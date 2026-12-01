@@ -2668,8 +2668,8 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'arcebispo-cantuaria',
     term: 'Arcebispo de Cantuária',
-    definition: 'Bispo da diocese de Cantuária, no sudoeste da Inglaterra. Arcebispo da província de Cantuária, Primaz de toda a Inglaterra e líder espiritual da Comunhão Anglicana. Convoca a Conferência de Lambeth e possui assento no Parlamento Britânico como membro da Câmara dos Lordes. O atual Arcebispo é Justin Welby.',
-    relatedTerms: ['Cantuária', 'Comunhão Anglicana', 'Primaz', 'Welby Justin Portal']
+    definition: 'Bispo da diocese de Cantuária, no sudeste da Inglaterra. Arcebispo da província de Cantuária, Primaz de toda a Inglaterra e líder espiritual da Comunhão Anglicana. Convoca a Conferência de Lambeth e possui assento no Parlamento Britânico como membro da Câmara dos Lordes. Desde 2026 o cargo é ocupado por Sarah Mullally, a 106ª pessoa e a primeira mulher a exercê-lo.',
+    relatedTerms: ['Cantuária', 'Comunhão Anglicana', 'Primaz', 'Sarah Elisabeth Mullally', 'Justin Portal Welby']
   },
   {
     id: 'arcediagado',
@@ -2764,7 +2764,7 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'cantuaria',
     term: 'Cantuária',
-    definition: 'Cidade a sudoeste de Londres e que é a sede da primeira diocese da Inglaterra.',
+    definition: 'Cidade a sudeste de Londres e que é a sede da primeira diocese da Inglaterra.',
     relatedTerms: ['Arcebispo de Cantuária', 'Inglaterra', 'Diocese']
   },
   {
@@ -3718,7 +3718,13 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'welby-justin-portal',
     term: 'Justin Portal Welby',
-    definition: '(105º) Arcebispo de Cantuária desde 2013, foi líder espiritual da Comunhão Anglicana.',
+    definition: '(105º) Arcebispo de Cantuária de 2013 a 2025. Nesse período foi líder espiritual da Comunhão Anglicana.',
+    relatedTerms: ['Arcebispo de Cantuária', 'Comunhão Anglicana', 'Primaz']
+  },
+  {
+    id: 'mullally-sarah-elisabeth',
+    term: 'Sarah Elisabeth Mullally',
+    definition: '(106ª) Arcebispa de Cantuária desde 2026 e a primeira mulher no cargo. Foi enfermeira e Chefe de Enfermagem da Inglaterra, depois Bispa de Crediton (2015-2018) e Bispa de Londres (2018-2026).',
     relatedTerms: ['Arcebispo de Cantuária', 'Comunhão Anglicana', 'Primaz']
   },
   {
