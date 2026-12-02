@@ -22,11 +22,13 @@ const contentPrevious = useWindowReport((_, before) => before ? api.content(befo
 
 const groups = computed(() => groupContent(content.data?.rows || []))
 const before = computed(() => contentPrevious.data ? groupContent(contentPrevious.data.rows || []) : null)
-const TABS: Array<{ id: ContentGroup; label: string; column: string; empty: string }> = [
-  { id: 'saints', label: 'Santos e datas', column: 'Santo ou data', empty: 'Nenhum santo aberto no período.' },
-  { id: 'documents', label: 'Documentos', column: 'Documento', empty: 'Nenhum documento aberto no período.' },
-  { id: 'posts', label: 'Artigos', column: 'Artigo', empty: 'Nenhum artigo aberto no período.' },
-  { id: 'rosaries', label: 'Rosários', column: 'Rosário', empty: 'Nenhum rosário do catálogo começado no período.' }
+// A catalogue rosary is counted when someone starts praying it (the API
+// tags those rows `content_kind: rosary`), so its column says so.
+const TABS: Array<{ id: ContentGroup; label: string; column: string; count: string; empty: string }> = [
+  { id: 'saints', label: 'Santos e datas', column: 'Santo ou data', count: 'Aberturas', empty: 'Nenhum santo aberto no período.' },
+  { id: 'documents', label: 'Documentos', column: 'Documento', count: 'Aberturas', empty: 'Nenhum documento aberto no período.' },
+  { id: 'posts', label: 'Artigos', column: 'Artigo', count: 'Aberturas', empty: 'Nenhum artigo aberto no período.' },
+  { id: 'rosaries', label: 'Rosários mais orados', column: 'Rosário', count: 'Orações começadas', empty: 'Nenhum rosário do catálogo começado no período.' }
 ]
 const tab = ref<ContentGroup>('saints')
 const search = ref('')
@@ -108,7 +110,7 @@ const topDocuments = computed(() => groups.value.documents.slice(0, 3))
             <tr>
               <th><span class="op-sr-only">Posição</span></th>
               <th scope="col">{{ tabMeta.column }}</th>
-              <th scope="col" class="is-num">Aberturas</th>
+              <th scope="col" class="is-num">{{ tabMeta.count }}</th>
               <th scope="col" class="is-num">Pessoas-dia</th>
               <th scope="col">{{ days }} dias <span v-if="sparksSoon" class="op-soon" title="A série diária por conteúdo ainda não está na API">em breve</span></th>
               <th scope="col" class="is-num">vs. anterior</th>

@@ -3,6 +3,7 @@ import OrdoBarList, { type BarListItem } from './BarList.vue'
 import OrdoChartCard from './ChartCard.vue'
 import OrdoIcon from './Icon.vue'
 import OrdoReviewWorkbench from './ReviewWorkbench.vue'
+import OrdoRosaryWeekly from './RosaryWeekly.vue'
 import OrdoSparkline from './Sparkline.vue'
 import { useOrdoApi } from '../../composables/useOrdoApi'
 import { useOrdoDashboardPresentation } from '../../composables/useOrdoDashboardPresentation'
@@ -31,6 +32,7 @@ const { isPending } = useDashboardContext()
 // reopens the same queue, filters and rosary:
 //   ?aba=operacao&situacao=aprovados&ordem=novos&busca=salmo&pagina=2&rosario=42
 //   ?aba=operacao&vista=regras&situacao=todas&busca=jejum
+//   ?aba=operacao&vista=semana&semana=2026-12-06
 const query = usePortalQuery()
 const slugOf = <T extends string>(map: Record<T, string>, value: T) => map[value]
 const valueOf = <T extends string>(map: Record<T, string>, slug: string | undefined, fallback: T) =>
@@ -40,16 +42,17 @@ const pageOf = (raw?: string) => Math.max(1, Number.parseInt(raw || '1', 10) || 
 const ROSARY_STATUS: Record<ModerationStatus, string> = { pending_review: 'em-revisao', approved: 'aprovados', rejected: 'rejeitados' }
 const ROSARY_ORDER: Record<ModerationOrder, string> = { oldest: 'antigos', newest: 'novos', title: 'titulo' }
 const RULE_STATUS: Record<LifeRuleStatus, string> = { pending: 'novas', approved: 'aprovadas', all: 'todas' }
-const VIEW_KEYS = ['situacao', 'ordem', 'busca', 'pagina', 'rosario']
+const VIEW_KEYS = ['situacao', 'ordem', 'busca', 'pagina', 'rosario', 'semana']
 
-type View = 'rosaries' | 'rules'
+type View = 'rosaries' | 'rules' | 'week'
+const VIEW_SLUGS: Record<View, string | null> = { rosaries: null, rules: 'regras', week: 'semana' }
 const view = computed<View>({
-  get: () => query.values.value.vista === 'regras' ? 'rules' : 'rosaries',
+  get: () => query.values.value.vista === 'regras' ? 'rules' : query.values.value.vista === 'semana' ? 'week' : 'rosaries',
   set: value => {
     if (value === view.value) return
-    query.set({ ...Object.fromEntries(VIEW_KEYS.map(key => [key, null])), vista: value === 'rules' ? 'regras' : null }, { push: true })
+    query.set({ ...Object.fromEntries(VIEW_KEYS.map(key => [key, null])), vista: VIEW_SLUGS[value] }, { push: true })
     if (value === 'rosaries') writeRosaryQuery()
-    else {
+    else if (value === 'rules') {
       ruleStatus.value = 'pending'
       ruleSearch.value = ''
       ruleOffset.value = 0
@@ -59,7 +62,7 @@ const view = computed<View>({
 })
 
 const initial = query.values.value
-const onRosaries = initial.vista !== 'regras'
+const onRosaries = initial.vista !== 'regras' && initial.vista !== 'semana'
 const moderation = useRosaryModeration(onRosaries
   ? {
       status: valueOf(ROSARY_STATUS, initial.situacao, 'pending_review'),
@@ -209,6 +212,9 @@ onMounted(() => {
         <button type="button" role="tab" :class="{ 'is-on': view === 'rules' }" :aria-selected="view === 'rules'" @click="view = 'rules'">
           Regras de vida <span v-if="lifeRuleStats?.pending_now" class="op-count op-count--quiet" style="margin-left: 6px">{{ formatNumber(lifeRuleStats?.pending_now) }}</span>
         </button>
+        <button type="button" role="tab" :class="{ 'is-on': view === 'week' }" :aria-selected="view === 'week'" @click="view = 'week'">
+          Oração da semana
+        </button>
       </div>
       <p v-if="summary" class="op-muted ops-summary" style="margin: 0; font-size: 13.5px">{{ summary }}</p>
     </div>
@@ -229,6 +235,8 @@ onMounted(() => {
       </section>
       <OrdoReviewWorkbench :moderation="moderation" />
     </template>
+
+    <OrdoRosaryWeekly v-else-if="view === 'week'" />
 
     <section v-else aria-label="Regras de vida" style="display: flex; flex-direction: column; gap: 14px">
       <div class="op-inline-note">
