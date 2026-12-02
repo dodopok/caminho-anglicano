@@ -33,7 +33,10 @@ const api = {
   fetchRosaryCategories: vi.fn(),
   approveCustomRosary: vi.fn(),
   rejectCustomRosary: vi.fn(),
-  fetchLifeRules: vi.fn()
+  fetchLifeRules: vi.fn(),
+  fetchRosaryWeekly: vi.fn(),
+  setRosaryWeek: vi.fn(),
+  clearRosaryWeek: vi.fn()
 }
 
 vi.mock('../../composables/useOrdoApi', () => ({ useOrdoApi: () => api }))
@@ -112,9 +115,27 @@ beforeEach(() => {
   ] } }))
   api.fetchRosaryCategories.mockResolvedValue({ rosary_categories: [{ documentId: 'cat_psalms', slug: 'psalms', name: 'Salmos' }] })
   api.fetchLifeRules.mockResolvedValue({ life_rules: [], pagination: { total: 0, limit: 8, offset: 0, count: 0 } })
+  api.fetchRosaryWeekly.mockResolvedValue({ current_week_start: '2026-11-22', weeks: [], choices: [] })
 })
 
 describe('OperationsPanel', () => {
+  it('opens the Oração da semana from the URL', async () => {
+    const { wrapper } = await mountAt({ aba: 'operacao', vista: 'semana' })
+
+    expect(wrapper.find('[aria-label="Oração da semana"]').exists()).toBe(true)
+    expect(api.fetchRosaryWeekly).toHaveBeenCalled()
+  })
+
+  it('writes the Oração da semana into the URL as its own place in history', async () => {
+    const { wrapper, writes } = await mountAt({ aba: 'operacao' })
+
+    await wrapper.findAll('[role="tab"]').find(item => item.text() === 'Oração da semana')!.trigger('click')
+    await flushPromises()
+
+    expect(writes.at(-1)).toMatchObject({ aba: 'operacao', vista: 'semana' })
+    expect(writes.at(-1)).not.toHaveProperty('situacao')
+  })
+
   it('reopens the life rules with their filter after a reload', async () => {
     const { wrapper } = await mountAt({ aba: 'operacao', vista: 'regras', situacao: 'todas', busca: 'jejum' })
 

@@ -11,6 +11,7 @@
 //   usage      normal | antes-do-resumo | dias-faltando | status-nulo   Uso (usage.mjs)
 //   books      normal | sem-api                    Livros (books.mjs; sem-api: /admin/prayer_books 404)
 //   flags      normal | agendadas | porcentagem | sem-api              Feature flags (flags.mjs)
+//   rosary     normal | sem-api                    Operação › Oração da semana (rosaryWeekly.mjs)
 //
 // Each fixture is pinned to one instant (2026-11-26, afternoon, Brasília); the
 // playground pins the browser clock to it too (server/plugins/mock-clock.ts),
@@ -20,6 +21,7 @@ import { handle as audio, NOW as AUDIO_NOW } from './audio.mjs'
 import { handle as books, cms as booksCms } from './books.mjs'
 import { handle as dashboard } from './dashboard.mjs'
 import { handle as flags } from './flags.mjs'
+import { handle as rosaryWeekly } from './rosaryWeekly.mjs'
 import { handle as usage } from './usage.mjs'
 
 export const SCENARIOS = {
@@ -27,10 +29,11 @@ export const SCENARIOS = {
   audio: ['normal', 'provedor-fora'],
   usage: ['normal', 'antes-do-resumo', 'dias-faltando', 'status-nulo'],
   books: ['normal', 'sem-api'],
-  flags: ['normal', 'agendadas', 'porcentagem', 'sem-api']
+  flags: ['normal', 'agendadas', 'porcentagem', 'sem-api'],
+  rosary: ['normal', 'sem-api']
 }
 
-export const DEFAULT_SCENARIO = { dashboard: 'normal', audio: 'normal', usage: 'normal', books: 'normal', flags: 'normal' }
+export const DEFAULT_SCENARIO = { dashboard: 'normal', audio: 'normal', usage: 'normal', books: 'normal', flags: 'normal', rosary: 'normal' }
 
 // The instant the browser clock is pinned to, by the tab the page opens on
 // (`?aba=`): Áudio's stories happen at 15:10 (14:05 with the provider down),
@@ -62,6 +65,7 @@ export function respond ({ method = 'GET', pathname, query, body = null, scenari
     || books({ ...args, scenario: scenario.books })
     || usage({ ...args, scenario: scenario.usage })
     || flags({ ...args, scenario: scenario.flags })
+    || rosaryWeekly({ ...args, scenario: scenario.rosary })
     || notFound(pathname)
 }
 

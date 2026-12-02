@@ -42,9 +42,9 @@ A navegação separa **Leitura** (Visão geral, Pessoas & hábito, Prática & co
 - **Pessoas & hábito**: contas novas, tempo até a primeira oração, funil, retorno por semana de chegada, por livro e por modo (só conta quem já teve tempo de voltar), mapa-múndi e escolhas do primeiro acesso.
 - **Prática & conteúdo**: ofícios por dia, as 24 horas em ordem, livros em uso, quem mais rezou e escreveu, compartilhamentos, favoritos e orações semanais.
 - **Negócio & API**: Ordo+ agora e entre quem reza, ciclo de assinaturas, requisições, endereços mais consultados (com o nome da documentação, `utils/endpoints.ts`), chaves perto do limite e quem usa a API: cada desenvolvedor abre um painel lateral (`DeveloperDetail.vue`, `GET /api/v1/dashboard/developers/:id`) com requisições por dia, cada chave (estado, uso, último acesso, limite), endereços, dias da semana e dias perto do limite.
-- **Uso**: a telemetria própria do app e da web, lida de `GET /api/v1/admin/usage/*` (estevao-api, `docs/USAGE_TELEMETRY.md`), não do `/dashboard`. Pessoas ativas no dia, em 7 e em 30 dias (e quem usa app **e** web), do último dia que o resumo noturno fechou; recursos e eventos mais usados; a série diária de um recurso (`?serie=office`, em vezes ou pessoas); os funis ofício aberto → concluído, compartilhamento e Ordo+; recortes por cliente, plataforma, livro, idioma e versão do app; e os slugs públicos do CMS mais abertos (santos, documentos, artigos). A API aceita no máximo 366 dias, então "Desde sempre" e períodos maiores são cortados aos últimos 366, com aviso. Cada relatório carrega sozinho: um que falha vira um aviso no próprio cartão, e se todos respondem 404 (a API ainda sem os relatórios) a aba diz isso numa tela só.
+- **Uso**: a telemetria própria do app e da web, lida de `GET /api/v1/admin/usage/*` (estevao-api, `docs/USAGE_TELEMETRY.md`), não do `/dashboard`. Pessoas ativas no dia, em 7 e em 30 dias (e quem usa app **e** web), do último dia que o resumo noturno fechou; recursos e eventos mais usados; a série diária de um recurso (`?serie=office`, em vezes ou pessoas); os funis ofício aberto → concluído, compartilhamento e Ordo+; recortes por cliente, plataforma, livro, idioma e versão do app; e os slugs públicos do CMS mais abertos (santos, documentos, artigos e os rosários mais orados, contados por oração começada). A API aceita no máximo 366 dias, então "Desde sempre" e períodos maiores são cortados aos últimos 366, com aviso. Cada relatório carrega sozinho: um que falha vira um aviso no próprio cartão, e se todos respondem 404 (a API ainda sem os relatórios) a aba diz isso numa tela só.
 - **Livros**: a galeria de capas por idioma (o número grande é "usam hoje", a preferência de hoje), o ranking com a parte de quem reza, a comparação de até 4 livros dia a dia e a exportação em CSV, e a página de cada livro (`?aba=livros&livro=loc_2015`): fatos e atalhos (Áudio, Uso, PDF, CMS, flag), cinco números, a série diária, o retorno, a hora do ofício, as trocas entre livros, a narração por Bíblia, o PDF e os documentos, e o que a comunidade faz com ele. Lê `GET /api/v1/admin/prayer_books` e `/:code` (estevao-api, com os livros em pré-lançamento); enquanto eles respondem 404, a aba usa o catálogo público, o `readers` de `admin/audio/readiness`, o `/dashboard`, `usage/breakdown?dimension=book` e os documentos do CMS (`prayer-book-documents/by-code`), com "em breve" no que ainda não existe.
-- **Operação**: a bancada de revisão de rosários, a fila de regras de vida (só leitura) e os sinais da plataforma.
+- **Operação**: a bancada de revisão de rosários, a fila de regras de vida (só leitura), a oração da semana e os sinais da plataforma.
 - **Feature flags** (`?aba=flags`): o que está ligado e para quem, lido de `GET /api/v1/admin/feature_flags` (estevao-api; contrato em `notes/painel-flags-livros/API-flags.md`). Um resumo feito só de dados (contagens, as próximas mudanças agendadas com a descrição da flag, livros em pré-lançamento), a lista com busca e filtros (`estado=`, `tipo=`, `busca=`), o detalhe de uma flag (`flag=<chave>`: regra geral desligada, porcentagem ou ligada para todos, com a porcentagem explicada na tela; agendamento; regras por pessoa; "Testar uma pessoa") e a criação (`vista=nova`). Todo horário é de Brasília. Mudar a regra geral de uma flag que alcança mais de 100 pessoas, apagar e lançar um livro em pré-lançamento pedem a chave (ou o código) digitada; toda escrita sai uma vez só (`composables/useFlagActions.ts`) e volta com Desfazer, que vale por 30 dias em Últimas mudanças. Enquanto a API responder 404, a aba diz "em breve".
 
 **Endereço.** Onde a pessoa está fica na URL, em português, e um F5 ou um link reabre o mesmo lugar: `?aba=operacao&vista=regras`, `?aba=operacao&situacao=aprovados&ordem=novos&rosario=42`, `?aba=audio&secao=gerar`, `?aba=negocio&dev=12`, `?periodo=7d` ou `?de=2026-01-01&ate=2026-03-31`. O padrão (Visão geral, 30 dias) nunca é escrito. Trocar de aba cria uma entrada no histórico; filtros só a substituem. Cada item da faixa "Pede uma decisão" abre o lugar exato que o resolve, e o login devolve ao endereço pedido (`?voltar=`, só dentro do portal). A loja é `composables/usePortalQuery.ts` (agrupa as mudanças de um mesmo instante numa navegação só), e o mapa de chaves é `utils/portalRoute.ts`.
@@ -68,6 +68,16 @@ A revisão é uma bancada com três colunas, não um modal (`ReviewWorkbench.vue
 ↑/↓ (ou J/K) navegam, A aprova e R abre a rejeição. Decidir abre o próximo da mesma lista; o detalhe do próximo já vem carregado em segundo plano, e a página se completa sozinha quando um item sai dela.
 
 A fila de regras de vida é somente leitura: existe apenas o endpoint `GET /api/v1/admin/life_rules`, sem ação administrativa de aprovação.
+
+## Oração da semana
+
+Quem não assina o Ordo+ pode orar o Rosário Tradicional, o da Disciplina e a oração da semana. A API escolhe a da semana pelo calendário litúrgico (os domingos do Advento, o Natal, a Epifania, o Batismo, a Quaresma, três dias de santos e, fora deles, um rodízio), e o app e o site leem a escolha dela. A vista `?aba=operacao&vista=semana` (`RosaryWeekly.vue`, regras em `utils/rosaryWeekly.ts`) lista as duas semanas que passaram e as próximas, de domingo a sábado:
+
+- cada semana diz o rosário em vigor, se veio do **Calendário** ou foi **Escolhida à mão** (e, nesse caso, qual seria a do calendário) e, nas que já começaram, quantas orações foram começadas e quantas pessoas-dia;
+- a semana atual e as próximas podem ser trocadas por outro rosário do catálogo (busca por nome, categoria ou endereço) ou voltar ao calendário; as que já acabaram são só leitura;
+- cada troca sai uma vez só e volta com **Desfazer** no aviso; a semana com a busca aberta fica na URL (`semana=2026-12-06`).
+
+Contrato (estevao-api): `GET /api/v1/admin/rosary_weekly?from&weeks` (`types/rosaryWeekly.ts`), `PUT /api/v1/admin/rosary_weekly/:week_start` com `{ slug }` e `DELETE` na mesma rota. Enquanto a API responder 404, a vista diz "em breve" e o app e o site continuam escolhendo pelo calendário.
 
 ## Operação de áudio
 
@@ -99,6 +109,7 @@ layers/ordo/
 │   ├── PlatformPanel.vue
 │   ├── OperationsPanel.vue         fila de cuidado e sinais da plataforma
 │   ├── ReviewWorkbench.vue         bancada de revisão de rosários
+│   ├── RosaryWeekly.vue            oração da semana (calendário ou escolhida à mão)
 │   ├── AudioOperationsPanel.vue
 │   ├── AudioReadiness.vue          narração pronta nas próximas 4 semanas
 │   ├── BookPicker.vue              escolha de livro com busca
@@ -131,7 +142,8 @@ layers/ordo/
 ├── types/usage.ts                  contrato de /api/v1/admin/usage/*
 ├── types/books.ts                  contrato de /api/v1/admin/prayer_books
 ├── types/flags.ts                  contrato de /api/v1/admin/feature_flags*
-└── utils/                          period, series, liturgical, countryMap, slug, portalRoute, compare, endpoints, usage, books, flags
+├── types/rosaryWeekly.ts           contrato de /api/v1/admin/rosary_weekly
+└── utils/                          period, series, liturgical, countryMap, slug, portalRoute, compare, endpoints, usage, books, flags, rosaryWeekly
 ```
 
 `pages/portal-do-ordo/index.vue` coordena autenticação, período, carregamento e navegação. Cada aba carrega suas seções em duas levas: a primeira desenha a tela, a segunda completa logo depois, junto com a janela anterior usada nas comparações. As telas de domínio ficam nos componentes de painel; a Operação busca a própria fila.
@@ -148,7 +160,7 @@ pnpm portal:test                # só os testes Vitest de layers/ordo
 pnpm portal:build               # compila só o playground (o portal:shots faz isso sozinho)
 ```
 
-**Modo mock.** O playground troca o plugin do Firebase por uma sessão falsa (`.playground/plugins/mock-auth.client.ts`) e manda as chamadas da API para o próprio servidor, onde `server/routes/api/v1` responde com as fixtures de `.playground/mocks/` (visão geral, pessoas, prática, negócio, operação, áudio, uso, livros e feature flags), no formato dos contratos (`types/dashboard.ts`, `types/audio.ts`, `types/usage.ts`, `types/flags.ts`). As fixtures são de 2026-11-26 e o relógio do navegador é fixado nesse instante (`?agora=real` desliga, `?agora=2026-11-20T09:00:00-03:00` escolhe outro). Cada aba tem cenários, trocados com `GET /__mock/scenario?audio=provedor-fora` (a lista sai em `GET /__mock/scenario`). As flags (`flags=normal|agendadas|porcentagem|sem-api`) guardam estado: criar, mudar, apagar e desfazer funcionam até o cenário mudar. `?mock=sem-sessao` abre a tela de login. Os documentos do CMS são respondidos em `/__mock/cms`, e as capas vêm de `public/locs` do site. Uma rota sem fixture responde 404 com o caminho, para saber o que falta.
+**Modo mock.** O playground troca o plugin do Firebase por uma sessão falsa (`.playground/plugins/mock-auth.client.ts`) e manda as chamadas da API para o próprio servidor, onde `server/routes/api/v1` responde com as fixtures de `.playground/mocks/` (visão geral, pessoas, prática, negócio, operação, oração da semana, áudio, uso, livros e feature flags), no formato dos contratos (`types/dashboard.ts`, `types/audio.ts`, `types/usage.ts`, `types/flags.ts`). As fixtures são de 2026-11-26 e o relógio do navegador é fixado nesse instante (`?agora=real` desliga, `?agora=2026-11-20T09:00:00-03:00` escolhe outro). Cada aba tem cenários, trocados com `GET /__mock/scenario?audio=provedor-fora` (a lista sai em `GET /__mock/scenario`). As flags (`flags=normal|agendadas|porcentagem|sem-api`) e a oração da semana (`rosary=normal|sem-api`) guardam estado: criar, mudar, apagar, trocar e desfazer funcionam até o cenário mudar. `?mock=sem-sessao` abre a tela de login. Os documentos do CMS são respondidos em `/__mock/cms`, e as capas vêm de `public/locs` do site. Uma rota sem fixture responde 404 com o caminho, para saber o que falta.
 
 O modo mock só existe no playground: o site estende `./layers/ordo` e nunca `.playground`, a configuração do playground se recusa a rodar na Vercel, a sessão falsa só entra em `localhost`, e `playground.test.ts` falha se algo fora do playground passar a citar os mocks.
 

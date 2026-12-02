@@ -39,6 +39,7 @@ import type {
   UsageSeriesResponse,
   UsageTopResponse
 } from '../types/usage'
+import type { RosaryWeek, RosaryWeeklyQuery, RosaryWeeklyResponse } from '../types/rosaryWeekly'
 
 interface RequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown
@@ -308,8 +309,31 @@ export const useOrdoApi = () => {
   const fetchUsageContent = async (period: UsageQuery, limit = 100): Promise<UsageContentResponse> =>
     request<UsageContentResponse>(usagePath('content', period, { limit: Math.min(Math.max(limit, 1), 100) }))
 
+  // Oração da semana (Operação). The API decides each week from the
+  // calendar; a PUT replaces that week's choice and a DELETE gives it back.
+  const fetchRosaryWeekly = async (query: RosaryWeeklyQuery = {}): Promise<RosaryWeeklyResponse> => {
+    const params = new URLSearchParams()
+    if (query.from) params.set('from', query.from)
+    if (query.weeks) params.set('weeks', String(Math.min(Math.max(query.weeks, 1), 26)))
+    const search = params.toString()
+    return request<RosaryWeeklyResponse>(`/api/v1/admin/rosary_weekly${search ? `?${search}` : ''}`)
+  }
+
+  const setRosaryWeek = async (weekStart: string, slug: string): Promise<RosaryWeek> =>
+    request<RosaryWeek>(`/api/v1/admin/rosary_weekly/${encodeURIComponent(weekStart)}`, {
+      method: 'PUT',
+      body: { slug }
+    })
+
+  const clearRosaryWeek = async (weekStart: string): Promise<void> => {
+    await request<null>(`/api/v1/admin/rosary_weekly/${encodeURIComponent(weekStart)}`, { method: 'DELETE' })
+  }
+
   return {
     fetchDashboard,
+    fetchRosaryWeekly,
+    setRosaryWeek,
+    clearRosaryWeek,
     fetchUsageTop,
     fetchUsageSeries,
     fetchUsageBreakdown,

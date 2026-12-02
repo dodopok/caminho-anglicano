@@ -17,6 +17,8 @@ export default [
   { name: 'negocio', path: '/portal-do-ordo?aba=negocio' },
   { name: 'operacao', path: '/portal-do-ordo?aba=operacao' },
   { name: 'operacao-regras', path: '/portal-do-ordo?aba=operacao&vista=regras', widths: [1440] },
+  { name: 'operacao-semana', path: '/portal-do-ordo?aba=operacao&vista=semana' },
+  { name: 'operacao-semana-trocar', path: '/portal-do-ordo?aba=operacao&vista=semana&semana=2026-12-06', widths: [1440] },
 
   { name: 'audio-visao-geral', path: '/portal-do-ordo?aba=audio' },
   { name: 'audio-cobertura', path: '/portal-do-ordo?aba=audio&secao=cobertura' },
