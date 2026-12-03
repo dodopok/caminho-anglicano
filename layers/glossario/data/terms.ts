@@ -754,7 +754,7 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'vesperas',
     term: 'Vésperas',
-    definition: 'Ofício da tarde, uma das principais Horas Canônicas do Ofício Divino, tradicionalmente celebrado ao pôr do sol. Também chamada de Oração Vespertina ou oração vespertina da Liturgia das Horas.',
+    definition: 'Nome antigo da oração do fim da tarde nos mosteiros. Na tradição anglicana, corresponde à Oração da Tarde do Livro de Oração Comum, que em inglês também se chama Evensong.',
     relatedTerms: ['Liturgia das Horas', 'Oração', 'Ofício', 'Ofício Divino', 'Horas Canônicas', 'Laudes']
   },
   {
@@ -1090,7 +1090,7 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'via-media',
     term: 'Via Média',
-    definition: 'Termo cunhado no século XVII para descrever as posições doutrinárias da Igreja Anglicana que evitam tanto o extremo romanista quanto o extremo protestante. Os anglicanos se consideram católicos, porém não romanos, e protestantes, mas não cismáticos.',
+    definition: 'Expressão latina para "caminho do meio". Descreve o anglicanismo como uma igreja ao mesmo tempo católica e reformada, que guardou a fé e a ordem da Igreja antiga e aceitou a Reforma, sem seguir Roma nem as igrejas protestantes do continente europeu. A expressão ficou conhecida no século XIX, com John Henry Newman, mas a ideia é mais antiga.',
     relatedTerms: ['Anglicanismo', 'Doutrina', 'Reforma']
   },
   {
@@ -3386,7 +3386,7 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'matinas',
     term: 'Matinas',
-    definition: 'Uma das principais Horas Canônicas do Ofício Divino, tradicionalmente celebrada antes do amanhecer ou de madrugada.',
+    definition: 'Nome antigo da primeira oração do dia nos mosteiros, feita de madrugada. Na tradição anglicana, a palavra passou a designar a Oração da Manhã do Livro de Oração Comum.',
     relatedTerms: ['Ofício Divino', 'Horas Canônicas', 'Laudes']
   },
   {
@@ -3476,7 +3476,7 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'oficio-diario',
     term: 'Ofício Diário',
-    definition: 'Conjunto de orações litúrgicas distribuídas ao longo do dia, também conhecido como Liturgia das Horas. Inclui Matinas, Laudes, Vésperas, Completas, entre outras.',
+    definition: 'As orações da Igreja em horas fixas do dia, com salmos, leituras da Bíblia, cânticos e orações. No anglicanismo, são sobretudo a Oração da Manhã e a Oração da Tarde do Livro de Oração Comum, que Cranmer formou em 1549 a partir das horas dos mosteiros. Muitos livros acrescentam a Oração do Meio-Dia e as Completas.',
     relatedTerms: ['Horas Canônicas', 'Matinas', 'Laudes', 'Vésperas']
   },
   {
