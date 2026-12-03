@@ -33,6 +33,20 @@
           </p>
         </section>
 
+        <!-- Rede de episcopado histórico -->
+        <section v-if="term.jurisdictionId" class="mb-8">
+          <NuxtLink
+            :to="`/episcopado/jurisdicao/${term.jurisdictionId}`"
+            data-testid="glossary-jurisdiction-link"
+            class="inline-flex items-center gap-2 text-amber-700 hover:text-amber-900 transition-colors font-medium"
+          >
+            Ver na rede de episcopado histórico
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+            </svg>
+          </NuxtLink>
+        </section>
+
         <!-- Termos Relacionados -->
         <section v-if="term.relatedTerms && term.relatedTerms.length > 0" class="mt-8">
           <h2 class="text-xl font-semibold text-stone-700 mb-4">Termos Relacionados</h2>

@@ -130,8 +130,8 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'anglicano',
     term: 'Anglicano',
-    definition: 'Relativo à Igreja da Inglaterra (Anglicana) e às igrejas em comunhão com ela. Derivado de "Anglicanus", a forma latina de "inglês".',
-    relatedTerms: ['Comunhão Anglicana', 'Igreja da Inglaterra']
+    definition: 'Da tradição cristã que se formou na Igreja da Inglaterra com a Reforma do século XVI e hoje está presente em igrejas do mundo todo. Os anglicanos têm em comum as Escrituras, os Credos, o Livro de Oração Comum, os formulários (como os 39 Artigos de Religião) e o episcopado histórico. Algumas igrejas anglicanas estão em comunhão com o Arcebispo de Cantuária, outras se ligam ao GAFCON e outras não pertencem a nenhum dos dois agrupamentos. A palavra vem do latim "Anglicanus", "inglês".',
+    relatedTerms: ['Comunhão Anglicana', 'GAFCON', 'Independente', 'Jurisdição', 'Livro de Oração Comum', '39 Artigos de Religião']
   },
   {
     id: 'ano-liturgico',
@@ -286,8 +286,8 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'comunhao-anglicana',
     term: 'Comunhão Anglicana',
-    definition: 'A família mundial de igrejas em comunhão com a Sé de Canterbury e o Arcebispo de Canterbury.',
-    relatedTerms: ['Anglicano', 'Canterbury', 'Igreja Mundial']
+    definition: 'A família mundial de igrejas (províncias) em comunhão com a Sé de Cantuária e com o Arcebispo de Cantuária. Seus instrumentos de unidade são o Arcebispo, a Conferência de Lambeth, o Conselho Consultivo Anglicano e a Reunião dos Primazes. No Brasil, a província da Comunhão é a IEAB. Nem toda igreja anglicana pertence à Comunhão.',
+    relatedTerms: ['Anglicano', 'Arcebispo de Cantuária', 'Cantuária', 'Laços de Afeição', 'IEAB']
   },
   {
     id: 'confessar',
@@ -808,8 +808,8 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'canterbury',
     term: 'Canterbury',
-    definition: 'Sede do Arcebispo de Canterbury, primaz da Igreja da Inglaterra e figura central da Comunhão Anglicana.',
-    relatedTerms: ['Arcebispo', 'Comunhão Anglicana', 'Primaz']
+    definition: 'Forma inglesa de Cantuária, a cidade do sudeste da Inglaterra onde fica a sé do Arcebispo de Cantuária.',
+    relatedTerms: ['Cantuária', 'Arcebispo de Cantuária', 'Comunhão Anglicana']
   },
   {
     id: 'cancao',
@@ -1018,7 +1018,7 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'provincia',
     term: 'Província',
-    definition: 'Agrupamento de dioceses sob a liderança de um arcebispo metropolita, constituindo uma unidade eclesiástica autônoma ou igreja nacional dentro da Comunhão Anglicana.',
+    definition: 'Agrupamento de dioceses sob a liderança de um arcebispo metropolita, constituindo uma unidade eclesiástica autônoma ou igreja nacional. O termo é usado na Comunhão Anglicana e também fora dela: a IAB, por exemplo, é reconhecida como província pelo GAFCON.',
     relatedTerms: ['Diocese', 'Comunhão Anglicana', 'Região', 'Metropolita']
   },
   {
@@ -1108,7 +1108,7 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'lacos-afeicao',
     term: 'Laços de Afeição',
-    definition: 'Expressão utilizada para designar os vínculos que unem as diversas Províncias da Comunhão Anglicana. Estes laços incluem tanto elementos teológicos (comunhão com o Arcebispo de Cantuária, o Livro de Oração Comum, os Credos históricos e os ministérios ordenados reconhecidos mutuamente) quanto quatro instrumentos institucionais: (1) Conferência de Lambeth (1867); (2) Conselho Consultivo Anglicano (1969); (3) Reunião dos Primazes (1978); e (4) O Arcebispo de Canterbury como foco de unidade.',
+    definition: 'Expressão utilizada para designar os vínculos que unem as diversas Províncias da Comunhão Anglicana. Estes laços incluem tanto elementos teológicos (comunhão com o Arcebispo de Cantuária, o Livro de Oração Comum, os Credos históricos e os ministérios ordenados reconhecidos mutuamente) quanto quatro instrumentos institucionais: (1) Conferência de Lambeth (1867); (2) Conselho Consultivo Anglicano (1969); (3) Reunião dos Primazes (1978); e (4) O Arcebispo de Cantuária como foco de unidade.',
     relatedTerms: ['Comunhão Anglicana', 'Conferência de Lambeth', 'Arcebispo', 'Arcebispo de Cantuária', 'Livro de Oração Comum']
   },
   {
@@ -1180,8 +1180,9 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'gafcon',
     term: 'GAFCON',
-    definition: 'Global Anglican Future Conference (Conferência Global sobre o Futuro Anglicano). Série de conferências iniciada em 2008 em Jerusalém reunindo anglicanos conservadores. Produziu a Declaração de Jerusalém e a Fellowship of Confessing Anglicans. Reuniões em 2008, 2013 e 2018.',
-    relatedTerms: ['Anglicanismo', 'Conservadorismo', 'Ortodoxia']
+    definition: 'Global Anglican Future Conference (Conferência Global sobre o Futuro Anglicano). Movimento de anglicanos conservadores que começou com a conferência de Jerusalém, em junho de 2008, de onde saíram a Declaração de Jerusalém e a Fellowship of Confessing Anglicans. Houve outras conferências em Nairóbi (2013), Jerusalém (2018) e Kigali (2023). Em 16 de outubro de 2025, os primazes do GAFCON declararam a Global Anglican Communion, liderada pelo movimento. Em março de 2026, em Abuja, o Conselho de Primazes deu lugar ao Global Anglican Council. No Brasil, a IAB é província do GAFCON.',
+    relatedTerms: ['Anglicano', 'Comunhão Anglicana', 'ACNA', 'IAB'],
+    jurisdictionId: 'gafcon'
   },
   {
     id: 'arcic',
@@ -1306,7 +1307,7 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'cranmer-thomas',
     term: 'Thomas Cranmer',
-    definition: 'Arcebispo de Canterbury (1489-1556) e principal articulador da Reforma Anglicana. Responsável pela anulação do casamento de Henrique VIII com Catarina de Aragão, pela confecção dos Dez Artigos (1536), por promover nova tradução da Bíblia para o inglês, pela publicação dos 42 Artigos de Religião (1551) que se tornariam 39 Artigos no período elisabetano, pelo Livro das Homilias (1547), e acima de tudo por ter compilado o Livro de Oração Comum (1549 e 1552), criando a liturgia anglicana. Morreu martirizado na fogueira em 1556 por ordem da Rainha Maria I.',
+    definition: 'Nascido em 1489, foi Arcebispo de Cantuária de 1533 a 1556 e o principal articulador da Reforma Anglicana. Responsável pela anulação do casamento de Henrique VIII com Catarina de Aragão, pela confecção dos Dez Artigos (1536), por promover nova tradução da Bíblia para o inglês, pela publicação dos 42 Artigos de Religião (1553) que se tornariam 39 Artigos no período elisabetano, pelo Livro das Homilias (1547), e acima de tudo por ter compilado o Livro de Oração Comum (1549 e 1552), criando a liturgia anglicana. Morreu martirizado na fogueira em 1556 por ordem da Rainha Maria I.',
     relatedTerms: ['Livro de Oração Comum', 'Reforma', 'Mártir', 'Reforma Inglesa']
   },
   {
@@ -1324,7 +1325,7 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'conferencia-lambeth',
     term: 'Conferência de Lambeth',
-    definition: 'Assembleia de todos os bispos da Comunhão Anglicana, convocada pelo Arcebispo de Canterbury. Realizada aproximadamente a cada dez anos desde 1867. Suas resoluções têm autoridade moral, mas não jurisdicional. É um dos Laços de Afeição da Comunhão.',
+    definition: 'Assembleia de todos os bispos da Comunhão Anglicana, convocada pelo Arcebispo de Cantuária. Realizada aproximadamente a cada dez anos desde 1867. Suas resoluções têm autoridade moral, mas não jurisdicional. É um dos Laços de Afeição da Comunhão.',
     relatedTerms: ['Comunhão Anglicana', 'Arcebispo', 'Laços de Afeição']
   },
   {
@@ -2554,8 +2555,9 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'acna',
     term: 'ACNA',
-    definition: 'A Igreja Anglicana na América do Norte une 132.000 anglicanos em 1.004 congregações nos Estados Unidos, Canadá e México em uma única Igreja. Representa a vertente mais conservadora dos Anglicanos. Em 16 de abril de 2009, foi reconhecido como uma província pela Comunidade Global de Anglicanos Confessionais. O Rev. Dr. Foley Beach é o atual Arcebispo da Igreja.',
-    relatedTerms: ['Comunhão Anglicana', 'Igrejas Continuantes', 'GAFCON']
+    definition: 'Igreja Anglicana na América do Norte (Anglican Church in North America). Formada em 2009 por membros e clérigos vindos da Igreja Episcopal dos Estados Unidos e da Igreja Anglicana do Canadá. Não é província da Comunhão Anglicana; é alinhada ao GAFCON e, desde março de 2026, integra o Global Anglican Council. Seus arcebispos foram Robert Duncan (2009-2014), Foley Beach (2014-2024) e Stephen Wood (eleito em 2024). Em novembro de 2025, com Wood suspenso, Julian Dobbs foi nomeado deão da província e passou a atuar como primaz interino. Não confundir com a igreja de mesmo nome formada em 1977 pelas Igrejas Continuantes.',
+    relatedTerms: ['GAFCON', 'Comunhão Anglicana', 'IAB', 'Igrejas Continuantes'],
+    jurisdictionId: 'acna'
   },
   {
     id: 'abstinencia',
@@ -2597,7 +2599,8 @@ export const glossaryTerms: GlossaryTerm[] = [
     id: 'amie',
     term: 'AMIE',
     definition: 'Anglican Mission in England. Sociedade missionária na Inglaterra que procura promover o crescimento do Evangelho em áreas nas quais a Igreja da Inglaterra se revela incapaz. É resultado da GFCA (Global Fellowship of Confessing Anglican), que se tornaria a GAFCON. Seu início data de 2011.',
-    relatedTerms: ['GAFCON', 'Missão', 'Igreja da Inglaterra']
+    relatedTerms: ['GAFCON', 'Missão', 'Igreja da Inglaterra'],
+    jurisdictionId: 'amie'
   },
   {
     id: 'amito',
@@ -3023,7 +3026,8 @@ export const glossaryTerms: GlossaryTerm[] = [
     id: 'efac',
     term: 'EFAC',
     definition: 'Sigla da associação chamada Evangelical fellowship in The Anglican Communion. Essa associação foi criada nos anos 60 por iniciativa do teólogo John Stott e que congrega as associações nacionais de Anglicanos evangelicais. No caso do Brasil, o mentor da formação da EFAC foi o Bispo Robinson Cavalcanti.',
-    relatedTerms: ['Evangelicalismo', 'John Stott', 'Comunhão Anglicana']
+    relatedTerms: ['Evangelicalismo', 'John Stott', 'Comunhão Anglicana'],
+    jurisdictionId: 'efac'
   },
   {
     id: 'elevacao',
@@ -3250,8 +3254,8 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'igrejas-continuantes',
     term: 'Igrejas Continuantes',
-    definition: 'Nome utilizado para designar um grupo de Igrejas que deixaram a Comunhão Anglicana em razão do movimento pela ordenação feminina em 1977, na Igreja Episcopal dos Estados Unidos. Desse encontro surge a Igreja Anglicana na América do Norte que, em três anos, se dividiu em três outras: a Igreja Católica Anglicana, a Província Anglicana de Cristo Rei e a Igreja Episcopal Unida da América do Norte.',
-    relatedTerms: ['Afirmação de Saint Louis', 'ACNA', 'Ordenação Feminina']
+    definition: 'Nome dado às igrejas que deixaram a Igreja Episcopal dos Estados Unidos e a Igreja Anglicana do Canadá depois da aprovação da ordenação de mulheres (1976), a partir do Congresso de St. Louis (1977) e da Afirmação de Saint Louis. A igreja formada ali, também chamada Igreja Anglicana na América do Norte, logo se dividiu na Igreja Católica Anglicana, na Província Anglicana de Cristo Rei e na Igreja Episcopal Unida da América do Norte. Não é a ACNA, formada em 2009. O termo é norte-americano; no Brasil, as igrejas anglicanas fora da Comunhão têm outras origens.',
+    relatedTerms: ['Afirmação de Saint Louis', 'Independente']
   },
   {
     id: 'improperios',
@@ -3905,67 +3909,77 @@ export const glossaryTerms: GlossaryTerm[] = [
     id: 'iecb',
     term: 'IECB',
     definition: 'Igreja Episcopal Carismática do Brasil. Jurisdição anglicana que enfatiza a renovação carismática e a experiência pentecostal dentro da tradição episcopal.',
-    relatedTerms: ['Anglicanismo', 'Renovação Carismática', 'Movimento Pentecostal', 'Jurisdição']
+    relatedTerms: ['Anglicanismo', 'Renovação Carismática', 'Movimento Pentecostal', 'Jurisdição'],
+    jurisdictionId: 'iecb'
   },
   {
     id: 'tac',
     term: 'TAC',
     definition: 'Traditional Anglican Church (Igreja Anglicana Tradicional). Jurisdição anglicana de tradição mais conservadora que mantém práticas litúrgicas tradicionais.',
-    relatedTerms: ['Anglicanismo', 'Liturgia Tradicional', 'Anglo-Catolicismo', 'Jurisdição']
+    relatedTerms: ['Anglicanismo', 'Liturgia Tradicional', 'Anglo-Catolicismo', 'Jurisdição'],
+    jurisdictionId: 'tac'
   },
   {
     id: 'iaeb',
     term: 'IAEB',
     definition: 'Igreja Anglicana Episcopal do Brasil. Uma das jurisdições anglicanas brasileiras que mantém a sucessão apostólica e a tradição episcopal.',
-    relatedTerms: ['Anglicanismo', 'Sucessão Apostólica', 'Episcopado', 'Jurisdição']
+    relatedTerms: ['Anglicanismo', 'Sucessão Apostólica', 'Episcopado', 'Jurisdição'],
+    jurisdictionId: 'iaeb'
   },
   {
     id: 'iarb',
     term: 'IARB',
-    definition: 'Igreja Anglicana Reformada do Brasil. Jurisdição anglicana que enfatiza os princípios da Reforma Protestante dentro da tradição anglicana.',
-    relatedTerms: ['Anglicanismo', 'Reforma Protestante', 'Baixa Igreja', 'Jurisdição']
+    definition: 'Igreja Anglicana Reformada do Brasil. Surgiu em 2005, em Bragança Paulista (SP), sob a liderança do bispo Francisco Buzzo Rodrigues. Esteve ligada à Igreja Episcopal Reformada e, de 2014 a 2021, à Free Church of England; desde 2021 é independente. Desde 2023 o primaz é Diógenes Monteiro da Silva. É de linha reformada e tem Livro de Oração Comum próprio, de 2009.',
+    relatedTerms: ['Baixa Igreja', 'Independente', 'Jurisdição'],
+    jurisdictionId: 'iarb'
   },
   {
     id: 'icab',
     term: 'ICAB',
     definition: 'Igreja Cristã Anglicana no Brasil. Jurisdição anglicana brasileira que busca manter os princípios históricos do anglicanismo.',
-    relatedTerms: ['Anglicanismo', 'Via Media', 'Tradição Anglicana', 'Jurisdição']
+    relatedTerms: ['Anglicanismo', 'Via Media', 'Tradição Anglicana', 'Jurisdição'],
+    jurisdictionId: 'icab'
   },
   {
     id: 'independente-jurisdicao',
     term: 'Independente',
-    definition: 'Termo usado para designar igrejas ou comunidades anglicanas que não estão formalmente vinculadas a uma jurisdição específica, mantendo autonomia local.',
-    relatedTerms: ['Jurisdição', 'Autonomia Eclesial', 'Governança', 'Jurisdição']
+    definition: 'Diz-se da igreja anglicana que não pertence à Comunhão Anglicana nem ao GAFCON. O termo cobre dois casos diferentes: uma igreja inteira, com bispo, dioceses e governo próprios, como a REB e a IARB, e uma comunidade local sem ligação com bispo algum, que depende de quem aceite supervisioná-la.',
+    relatedTerms: ['Jurisdição', 'Anglicano', 'REB', 'IARB']
   },
   {
     id: 'reb',
     term: 'REB',
-    definition: 'Rede Episcopal Brasileira. Uma comunhão de igrejas enraizadas na tradição cristã e comprometidas com a missão de Deus em um mundo em transformação.',
-    relatedTerms: ['Anglicanismo', 'Comunhão', 'Ecumenismo', 'Jurisdição']
+    definition: 'Rede Episcopal Brasileira. Rede de igrejas de tradição anglicana fundada em 20 de dezembro de 2024, com sede episcopal em Vitória (ES), sob o bispo Eric Rodrigues. Reuniu a Igreja Anglicana Âncora e outras igrejas que saíram da IAB. Não pertence à Comunhão Anglicana nem ao GAFCON. Ordena homens e mulheres ao diaconato, ao presbiterato e ao episcopado. Em 27 de janeiro de 2026 declarou comunhão com a IEUB. Seu livro de oração é o Livro de Oração Comum 2027.',
+    relatedTerms: ['Anglicano', 'IAB', 'IEUB', 'Independente', 'Jurisdição'],
+    jurisdictionId: 'reb'
   },
   {
     id: 'ieab',
     term: 'IEAB',
-    definition: 'Igreja Episcopal Anglicana do Brasil. Membro da Comunhão Anglicana mundial, em plena comunhão com a Sé de Cantuária, sendo a maior jurisdição anglicana do país.',
-    relatedTerms: ['Comunhão Anglicana', 'Cantuária', 'Anglicanismo', 'Jurisdição']
+    definition: 'Igreja Episcopal Anglicana do Brasil. Fundada oficialmente em 1º de junho de 1890, foi missão da Igreja Episcopal dos Estados Unidos até 1965, quando se tornou a 19ª província autônoma da Comunhão Anglicana. Reúne nove dioceses e um distrito missionário. Desde 2022 a primaz é Marinez Bassotto. É a província da Comunhão Anglicana no Brasil, em plena comunhão com a Sé de Cantuária.',
+    relatedTerms: ['Comunhão Anglicana', 'Cantuária', 'IAB', 'Jurisdição'],
+    jurisdictionId: 'ieab'
   },
   {
     id: 'ieub',
     term: 'IEUB',
-    definition: 'Igreja Episcopal Unida do Brasil. Jurisdição anglicana brasileira que mantém a tradição episcopal e litúrgica.',
-    relatedTerms: ['Anglicanismo', 'Episcopado', 'Liturgia', 'Jurisdição']
+    definition: 'Igreja Episcopal Unida do Brasil. Igreja de tradição reformada e anglicana fundada em 2023 por clérigos que saíram da IAB, sob a liderança de Hermany Soares, hoje seu bispo diocesano. Organiza-se como Diocese do Brasil, tem livro de oração próprio (2024) e ordena mulheres ao diaconato e ao presbiterato. Em janeiro de 2026 declarou comunhão com a REB.',
+    relatedTerms: ['IAB', 'REB', 'Liturgia', 'Jurisdição'],
+    jurisdictionId: 'ieub'
   },
   {
     id: 'iceb',
     term: 'ICEB',
     definition: 'Igreja Cristã Episcopal do Brasil. Jurisdição anglicana que mantém a sucessão apostólica e a tradição episcopal no contexto brasileiro.',
-    relatedTerms: ['Anglicanismo', 'Sucessão Apostólica', 'Tradição Episcopal', 'Jurisdição']
+    relatedTerms: ['Anglicanismo', 'Sucessão Apostólica', 'Tradição Episcopal', 'Jurisdição'],
+    jurisdictionId: 'iceb'
   },
   {
     id: 'iab',
     term: 'IAB',
-    definition: 'Igreja Anglicana do Brasil. Jurisdição anglicana brasileira, parte da GAFCON. Sua origem está no cisma ocorrido em 2005 dentro da IEAB, com a então Diocese do Recife e Robinson Cavalcanti.',
-    relatedTerms: ['Anglicanismo', 'Tradição Anglicana', 'GAFCON', 'Fé Cristã', 'Robinson Cavalcanti', 'Jurisdição']
+    definition: 'Igreja Anglicana no Brasil. Província criada em 12 de maio de 2018 a partir da Diocese do Recife, que rompeu com a IEAB em 2005, no episcopado de Robinson Cavalcanti. Miguel Uchôa foi o primeiro arcebispo e primaz. É reconhecida como província pelo GAFCON, está em comunhão com a ACNA e, desde março de 2026, é membro do Global Anglican Council. Não é reconhecida por Cantuária e, em fevereiro de 2023, declarou não reconhecer mais a Sé de Cantuária. Dela saíram a IEUB (2023) e a REB (2024).',
+    relatedTerms: ['GAFCON', 'ACNA', 'IEAB', 'Robinson Cavalcanti', 'Miguel Uchôa', 'Jurisdição'],
+    jurisdictionId: 'iab'
   },
   {
     id: 'jurisdicao',
@@ -3976,7 +3990,7 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'robinson-cavalcanti',
     term: 'Robinson Cavalcanti',
-    definition: 'Bispo anglicano brasileiro (1944-2012), teólogo, sociólogo e político. Foi bispo da Diocese do Recife da IEAB e liderou o cisma de 2005 que resultou na formação da Igreja Anglicana do Brasil (IAB). Conhecido por sua defesa da ortodoxia teológica e engajamento social cristão.',
+    definition: 'Bispo anglicano brasileiro (1944-2012), teólogo, sociólogo e político. Foi bispo da Diocese do Recife da IEAB e liderou o cisma de 2005 que resultou na formação da Igreja Anglicana no Brasil (IAB). Conhecido por sua defesa da ortodoxia teológica e engajamento social cristão.',
     relatedTerms: ['IAB', 'IEAB', 'Bispo', 'Teologia']
   },
   {
@@ -4018,7 +4032,7 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'miguel-uchoa',
     term: 'Miguel Uchôa',
-    definition: 'Bispo anglicano brasileiro, primaz da Igreja Anglicana do Brasil (IAB) e Vice-Presidente da GAFCON. Teólogo, escritor e comunicador, tem contribuído significativamente para a formação teológica anglicana no Brasil e para o movimento anglicano global através de seus escritos, liderança e ministério de ensino.',
+    definition: 'Bispo anglicano brasileiro, primaz da Igreja Anglicana no Brasil (IAB) e Vice-Presidente da GAFCON. Teólogo, escritor e comunicador, tem contribuído significativamente para a formação teológica anglicana no Brasil e para o movimento anglicano global através de seus escritos, liderança e ministério de ensino.',
     relatedTerms: ['IAB', 'GAFCON', 'Bispo', 'Primaz', 'Teologia', 'Anglicanismo']
   },
     {
