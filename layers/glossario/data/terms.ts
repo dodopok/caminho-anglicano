@@ -244,7 +244,7 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'catecismo',
     term: 'Catecismo',
-    definition: 'Uma instrução na fé cristã em forma de perguntas e respostas. O Livro de Oração Comum contém um Esboço de Fé, também chamado Catecismo.',
+    definition: 'Uma instrução na fé cristã em forma de perguntas e respostas. O Livro de Oração Comum traz um Catecismo; o livro americano de 1979 o chama de Esboço de Fé.',
     relatedTerms: ['Educação', 'Doutrina', 'Livro de Oração Comum']
   },
   {
@@ -1193,7 +1193,7 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'filioque',
     term: 'Filioque',
-    definition: 'Expressão latina que significa "e do Filho". Acrescentada ao Credo Niceno no Ocidente (Concílio de Toledo, 598) afirmando que o Espírito Santo procede do Pai "e do Filho". Rejeitada pelo Oriente, foi uma das causas do Grande Cisma de 1054.',
+    definition: 'Expressão latina que significa "e do Filho". Acrescentada ao Credo Niceno no Ocidente (Concílio de Toledo, 589) afirmando que o Espírito Santo procede do Pai "e do Filho". Rejeitada pelo Oriente, foi uma das causas do Grande Cisma de 1054.',
     relatedTerms: ['Credo Niceno', 'Espírito Santo', 'Cisma']
   },
   {
@@ -2303,7 +2303,7 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'palavra-deus',
     term: 'Palavra de Deus',
-    definition: 'A auto-revelação de Deus, plenamente em Cristo (o Verbo encarnado) e nas Escrituras inspiradas.',
+    definition: 'A autorrevelação de Deus, plenamente em Cristo (o Verbo encarnado) e nas Escrituras inspiradas.',
     relatedTerms: ['Escrituras', 'Cristo', 'Revelação']
   },
   {
@@ -2911,7 +2911,7 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'confissoes-fe',
     term: 'Confissões de Fé',
-    definition: 'São fórmulas doutrinárias destinadas à aceitação por parte de grupos, congregações ou Sínodos de Igrejas. Elas são basicamente oriundas da Reforma Protestante do século XVI. As principais Confissões de Fé reformadas são: a Confissão de Augsburgo (1530), a Confissão de Fé Fluminense (1558), a Confissão de Fé Galicana (1559), Confissão de Fé Escocesa (1560), a Confissão Belga (1661), o Catecismo de Heidelberg (1563), a Fórmula de Concórdia (1577), o Livro de Concórdia (1580), o documento do Sínodo de Dort (1619), e a Confissão de Fé de Westminster (1646).',
+    definition: 'São fórmulas doutrinárias destinadas à aceitação por parte de grupos, congregações ou Sínodos de Igrejas. Elas são basicamente oriundas da Reforma Protestante do século XVI. As principais são as luteranas (a Confissão de Augsburgo, de 1530, a Fórmula de Concórdia, de 1577, e o Livro de Concórdia, de 1580) e as reformadas (a Confissão de Fé Fluminense, de 1558, a Confissão de Fé Galicana, de 1559, a Confissão de Fé Escocesa, de 1560, a Confissão Belga, de 1561, o Catecismo de Heidelberg, de 1563, os Cânones do Sínodo de Dort, de 1619, e a Confissão de Fé de Westminster, de 1646).',
     relatedTerms: ['Reforma Protestante', 'Doutrina', 'Símbolos de Fé']
   },
   {
