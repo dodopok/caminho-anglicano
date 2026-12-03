@@ -53,6 +53,8 @@ const {
   getJurisdictionColor: _getJurisdictionColor,
   getJurisdictionSlug
 } = useJurisdictions()
+const route = useRoute()
+const router = useRouter()
 const { geocodePostalCode, geocodeAddress } = useGeocoding()
 
 const churches = ref<Church[]>([])
@@ -333,10 +335,30 @@ function getJurisdictionBadgeClass(jurisdictionId: string): string {
 }
 
 watch(() => filters.value.jurisdictionId, applyFilters)
+
+// O mapa já abre filtrado numa jurisdição com ?jurisdicao=<sigla> (ex.: /localizador?jurisdicao=ieab),
+// e o endereço acompanha o filtro, para o link poder ser compartilhado.
+function jurisdictionFromQuery(): string | undefined {
+  const raw = route.query.jurisdicao
+  const slug = (Array.isArray(raw) ? raw[0] : raw)?.toString().toLowerCase()
+  if (!slug) return undefined
+  return jurisdictions.value.find(j => j.slug.toLowerCase() === slug)?.id
+}
+
+watch(() => filters.value.jurisdictionId, (id) => {
+  const slug = id ? getJurisdictionSlug(id) : undefined
+  const current = route.query.jurisdicao?.toString().toLowerCase()
+  if ((slug || undefined) === (current || undefined)) return
+  const query = { ...route.query }
+  if (slug) query.jurisdicao = slug
+  else delete query.jurisdicao
+  router.replace({ query })
+})
 watch(() => filters.value.searchQuery, applyFilters)
 
 onMounted(async () => {
   await fetchJurisdictions()
+  filters.value.jurisdictionId = jurisdictionFromQuery()
   await loadChurches()
 })
 </script>
