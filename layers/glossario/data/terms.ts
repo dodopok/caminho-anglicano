@@ -484,8 +484,8 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'livro-oracao-comum',
     term: 'Livro de Oração Comum',
-    definition: 'O livro litúrgico oficial da Igreja Anglicana, contendo os ritos e orações para o culto público.',
-    relatedTerms: ['Liturgia', 'Anglicano', 'Culto']
+    definition: 'O livro de culto das igrejas anglicanas. Reúne o Ofício Diário, a Santa Comunhão, o Batismo, o Matrimônio, o Sepultamento, o Saltério e os demais ritos. O primeiro foi preparado por Thomas Cranmer em 1549; desde então, cada igreja anglicana tem o seu, na própria língua, a partir da mesma herança.',
+    relatedTerms: ['Liturgia', 'Anglicano', 'Culto', 'Thomas Cranmer']
   },
   {
     id: 'magnificat',
