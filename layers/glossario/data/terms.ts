@@ -1114,7 +1114,7 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     id: 'kinsolving-lucien',
     term: 'Lucien Lee Kinsolving',
-    definition: 'Primeiro Bispo Missionário do Sul do Brasil (1862-1929). Chegou ao Brasil em 1889 com James Watson Morris para estabelecer a Igreja Episcopal. Fundou a Igreja em Porto Alegre (1890) e foi consagrado Bispo Missionário em 1898. Permaneceu no Brasil até sua morte em 1929. Foi responsável pela fundação de diversas igrejas, escolas e obras sociais, tendo papel fundamental na consolidação da Igreja Episcopal do Brasil.',
+    definition: 'Primeiro Bispo Missionário do Sul do Brasil (1862-1929). Chegou ao Brasil em 1889 com James Watson Morris para estabelecer a Igreja Episcopal. Fundou a Igreja em Porto Alegre (1890) e foi consagrado Bispo Missionário em 1899. Permaneceu no Brasil até sua morte em 1929. Foi responsável pela fundação de diversas igrejas, escolas e obras sociais, tendo papel fundamental na consolidação da Igreja Episcopal do Brasil.',
     relatedTerms: ['Brasil', 'IEAB', 'Bispo', 'História', 'Bispo', 'Missão', 'História Anglicana', 'Vicente Brande']
   },
   {
