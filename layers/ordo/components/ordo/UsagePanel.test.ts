@@ -519,6 +519,70 @@ describe('UsagePanel · Compartilhamentos', () => {
     expect(wrapper.findAll('.op-empty').filter(item => item.text().startsWith('Sem dados ainda'))).toHaveLength(2)
   })
 
+  const VERSE_ROWS = [
+    row('share_sheet_opened', 'verse_selection', 'verse', { date_relation: 'today' }, 12),
+    row('share_sheet_opened', 'verse_selection', 'verse', { date_relation: 'past' }, 3),
+    row('share_performed', 'verse_selection', 'verse', { share_format: 'story', share_result: 'shared', date_relation: 'today' }, 8)
+  ]
+  const SEASON_ROWS = [
+    row('share_sheet_opened', 'season', 'season', { date_relation: 'today' }, 7),
+    row('share_performed', 'season', 'season', { share_format: 'story', share_result: 'saved', date_relation: 'today' }, 2)
+  ]
+  const CONTENT = [
+    { content_kind: 'saint', content_slug: 'santo-andre-apostolo', title: 'Santo André, Apóstolo', opened: 50, performed: 30, shared: 22, saved: 6 },
+    { content_kind: 'passage', content_slug: 'joao-3', title: 'João 3', opened: 12, performed: 8, shared: 8, saved: 0 },
+    { content_kind: 'passage', content_slug: 'salmos-23', title: 'Salmo 23', opened: 3, performed: 1, shared: 1, saved: 0 },
+    { content_kind: 'season', content_slug: 'season-advent', title: 'Advento', opened: 7, performed: 2, shared: 0, saved: 2 }
+  ]
+
+  it('lists saints, passages and seasons one kind at a time', async () => {
+    routes.set('/api/v1/admin/usage/shares', shares([...SAINT_ROWS, ...VERSE_ROWS, ...SEASON_ROWS], CONTENT))
+    const { wrapper } = await mountPanel({ aba: 'uso', secao: 'compartilhamentos' })
+    const kind = wrapper.find('select[aria-label="O que o card leva"]')
+
+    expect((kind.element as HTMLSelectElement).value).toBe('saint')
+    expect(wrapper.text()).toContain('Santos mais compartilhados')
+    expect(wrapper.text()).not.toContain('João 3')
+
+    await kind.setValue('passage')
+    expect(wrapper.text()).toContain('Passagens mais compartilhadas')
+    expect(wrapper.findAll('.op-rank tbody tr').map(tr => tr.text())).toEqual(expect.arrayContaining([expect.stringContaining('João 3'), expect.stringContaining('Salmo 23')]))
+    expect(wrapper.text()).not.toContain('Santo André, Apóstolo')
+
+    await kind.setValue('season')
+    expect(wrapper.text()).toContain('Tempos mais compartilhados')
+    expect(wrapper.text()).toContain('Advento')
+  })
+
+  it('follows the sheet picked above, for what the card carries and its day', async () => {
+    routes.set('/api/v1/admin/usage/shares', shares([...SAINT_ROWS, ...VERSE_ROWS, ...SEASON_ROWS], CONTENT))
+    const { wrapper } = await mountPanel({ aba: 'uso', secao: 'compartilhamentos' })
+
+    await wrapper.find('select[aria-label="Folha de compartilhar"]').setValue('verse_selection')
+
+    expect((wrapper.find('select[aria-label="O que o card leva"]').element as HTMLSelectElement).value).toBe('passage')
+    const day = wrapper.find('select[aria-label="Folha do dia do card"]')
+    expect((day.element as HTMLSelectElement).value).toBe('verse_selection')
+    expect(day.findAll('option').map(option => option.text())).toEqual(['Santo do dia', 'Tempo litúrgico', 'Versículos marcados'])
+    expect(wrapper.text()).toContain('Folhas de versículos marcados abertas')
+    expect(wrapper.text()).toContain('Um dia passado')
+
+    await day.setValue('season')
+    expect(wrapper.text()).toContain('Folhas do tempo litúrgico abertas')
+    expect(wrapper.text()).not.toContain('Um dia passado')
+  })
+
+  it('works with an API that knows only saints: passages wait for it, nothing breaks', async () => {
+    routes.set('/api/v1/admin/usage/shares', shares([...SAINT_ROWS, ...VERSE_ROWS], CONTENT.slice(0, 1)))
+    const { wrapper } = await mountPanel({ aba: 'uso', secao: 'compartilhamentos' })
+
+    expect(wrapper.text()).toContain('Santo André, Apóstolo')
+    await wrapper.find('select[aria-label="O que o card leva"]').setValue('passage')
+    expect(wrapper.text()).toContain('Sem dados ainda. A passagem chega')
+    await wrapper.find('select[aria-label="O que o card leva"]').setValue('season')
+    expect(wrapper.text()).toContain('Nenhum tempo litúrgico compartilhado no período.')
+  })
+
   it('says "em breve" when the API in use has no share report', async () => {
     const { wrapper } = await mountPanel({ aba: 'uso', secao: 'compartilhamentos' })
 

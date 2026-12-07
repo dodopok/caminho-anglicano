@@ -11,8 +11,10 @@
 //   dias-faltando   uso-06 state 2: telemetry since 12 nov; the previous window has no data
 //   status-nulo     the reports as in normal, but the status lost its bookkeeping after a
 //                   deploy: rollup.last_closed_day null and no days (production, nov 2026)
-//   santo-sem-dados as normal, but the app in the stores does not send which saint and which
-//                   day yet: the saint's share rows come without date_relation, no slugs
+//   santo-sem-dados as normal, but the app in the stores does not send what the card carries
+//                   and which day it shows yet: share rows without date_relation, no slugs
+//   api-anterior    the new app, but an API from before the passages and seasons
+//                   (estevao-api #392): the content list has saints only
 
 const TODAY = '2026-11-26'
 const DAY = 86_400_000
@@ -53,8 +55,8 @@ const range = query => {
 const isPrevious = period => period.end_date < '2026-10-27'
 
 // When the telemetry started in each scenario (null: before the first event).
-const STARTED = { normal: '2026-08-01', 'antes-do-resumo': '2026-11-25', 'dias-faltando': '2026-11-12', 'status-nulo': '2026-08-01', 'santo-sem-dados': '2026-08-01' }
-const CLOSED = { normal: '2026-11-25', 'antes-do-resumo': null, 'dias-faltando': '2026-11-25', 'status-nulo': '2026-11-25', 'santo-sem-dados': '2026-11-25' }
+const STARTED = { normal: '2026-08-01', 'antes-do-resumo': '2026-11-25', 'dias-faltando': '2026-11-12', 'status-nulo': '2026-08-01', 'santo-sem-dados': '2026-08-01', 'api-anterior': '2026-08-01' }
+const CLOSED = { normal: '2026-11-25', 'antes-do-resumo': null, 'dias-faltando': '2026-11-25', 'status-nulo': '2026-11-25', 'santo-sem-dados': '2026-11-25', 'api-anterior': '2026-11-25' }
 const hasData = (scenario, date) => {
   const closed = CLOSED[scenario]
   return Boolean(closed) && date >= STARTED[scenario] && date <= closed
@@ -370,10 +372,23 @@ const SHARE_ROWS = [
   ['share_performed', 'saint', 'saint_classic', 'feed', 'night', 'system_share', 'shared', 'today', 29, 33],
   ['share_performed', 'saint', 'saint_text', 'story', 'paper', 'save_image', 'saved', 'yesterday', 14, 12],
   ['share_performed', 'saint', 'saint_window', 'story', 'night', 'system_share', 'dismissed', 'today', 25, 22],
-  ['share_sheet_opened', 'readings', 'readings', null, null, null, null, null, 210, 230],
-  ['share_performed', 'readings', 'readings', 'story', 'night', 'system_share', 'shared', null, 70, 76],
-  ['share_performed', 'readings', 'verse', 'feed', 'paper', 'save_image', 'saved', null, 20, 18],
-  ['share_performed', 'readings', 'readings_list', 'text', null, 'copy_text', 'copied', null, 25, 21],
+  ['share_sheet_opened', 'readings', 'readings', null, null, null, null, 'today', 172, 190],
+  ['share_sheet_opened', 'readings', 'readings', null, null, null, null, 'yesterday', 14, 16],
+  ['share_sheet_opened', 'readings', 'readings', null, null, null, null, 'tomorrow', 18, 17],
+  ['share_sheet_opened', 'readings', 'readings', null, null, null, null, 'past', 6, 7],
+  ['share_performed', 'readings', 'readings', 'story', 'night', 'system_share', 'shared', 'today', 70, 76],
+  ['share_performed', 'readings', 'verse', 'feed', 'paper', 'save_image', 'saved', 'today', 20, 18],
+  ['share_performed', 'readings', 'verse', 'story', 'paper', 'system_share', 'shared', 'today', 31, 24],
+  ['share_performed', 'readings', 'season', 'story', 'night', 'system_share', 'shared', 'today', 9, 6],
+  ['share_performed', 'readings', 'readings_list', 'text', null, 'copy_text', 'copied', 'today', 25, 21],
+  ['share_sheet_opened', 'verse_selection', 'verse', null, null, null, null, 'today', 120, 96],
+  ['share_sheet_opened', 'verse_selection', 'verse', null, null, null, null, 'past', 11, 9],
+  ['share_performed', 'verse_selection', 'verse', 'story', 'paper', 'system_share', 'shared', 'today', 64, 50],
+  ['share_performed', 'verse_selection', 'verse', 'square', 'night', 'save_image', 'saved', 'today', 18, 13],
+  ['share_sheet_opened', 'season', 'season', null, null, null, null, 'today', 48, 20],
+  ['share_sheet_opened', 'season', 'season', null, null, null, null, 'future', 4, 2],
+  ['share_performed', 'season', 'season', 'story', 'night', 'system_share', 'shared', 'today', 21, 8],
+  ['share_performed', 'season', 'season', 'feed', 'night', 'save_image', 'saved', 'today', 7, 3],
   ['share_sheet_opened', 'office_invite', 'invite_qr', null, null, null, null, null, 150, 140],
   ['share_performed', 'office_invite', 'link', 'link', null, 'copy_link', 'copied', null, 60, 58],
   ['share_performed', 'office_invite', 'invite_qr', 'qr', null, 'download_qr', 'saved', null, 18, 15],
@@ -395,6 +410,20 @@ const SHARED_SAINTS = [
   ['clemente-de-roma', 20, 8, 3, 1]
 ]
 
+// [slug, title, opened, shared, saved, dismissed]: example Bible passages (book and chapter)
+// and seasons, titled as the API titles them.
+const SHARED_PASSAGES = [
+  ['joao-3', 'João 3', 58, 30, 9, 6],
+  ['salmos-23', 'Salmo 23', 41, 22, 8, 3],
+  ['romanos-8', 'Romanos 8', 27, 13, 5, 2],
+  ['isaias-40', 'Isaías 40', 19, 9, 3, 1],
+  ['mateus-5', 'Mateus 5', 15, 7, 2, 1]
+]
+const SHARED_SEASONS = [
+  ['season-advent', 'Advento', 40, 22, 6, 4],
+  ['season-christmas', 'Natal', 12, 6, 2, 1]
+]
+
 const shares = (scenario, period, query) => {
   const before = isPrevious(period)
   const factor = kept(scenario, period)
@@ -414,12 +443,21 @@ const shares = (scenario, period, query) => {
     merged.set(key, current)
   })
   const rows = [...merged.values()].filter(row => row.count > 0).sort((a, b) => b.count - a.count)
+  const scale = factor * (before ? 0.8 : 1)
+  const at = value => Math.round(value * scale)
+  const line = (kind, slug, title, opened, shared, saved, dismissed) =>
+    ({ content_kind: kind, content_slug: slug, title, opened: at(opened), performed: at(shared + saved + dismissed), shared: at(shared), saved: at(saved) })
+  const top = lines => lines.filter(item => item.opened > 0).slice(0, limit)
   const content = withSaint
-    ? SHARED_SAINTS.map(([slug, opened, shared, saved, dismissed]) => {
-        const scale = factor * (before ? 0.8 : 1)
-        const at = value => Math.round(value * scale)
-        return { content_kind: 'saint', content_slug: slug, title: TITLES[slug] || null, opened: at(opened), performed: at(shared + saved + dismissed), shared: at(shared), saved: at(saved) }
-      }).filter(line => line.opened > 0).slice(0, limit)
+    ? [
+        ...top(SHARED_SAINTS.map(([slug, ...counts]) => line('saint', slug, TITLES[slug] || null, ...counts))),
+        ...(scenario === 'api-anterior'
+          ? []
+          : [
+              ...top(SHARED_PASSAGES.map(([slug, title, ...counts]) => line('passage', slug, title, ...counts))),
+              ...top(SHARED_SEASONS.map(([slug, title, ...counts]) => line('season', slug, title, ...counts)))
+            ])
+      ]
     : []
   return { period, filter: {}, rows, content }
 }
