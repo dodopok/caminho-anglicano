@@ -35,6 +35,8 @@ export default [
   { name: 'uso-publico', path: '/portal-do-ordo?aba=uso&secao=publico', widths: [1440] },
   { name: 'uso-funis', path: '/portal-do-ordo?aba=uso&secao=funis', widths: [1440] },
   { name: 'uso-conteudo', path: '/portal-do-ordo?aba=uso&secao=conteudo', widths: [1440] },
+  { name: 'uso-compartilhamentos', path: '/portal-do-ordo?aba=uso&secao=compartilhamentos' },
+  { name: 'uso-compartilhamentos-santo-sem-dados', path: '/portal-do-ordo?aba=uso&secao=compartilhamentos', scenario: { usage: 'santo-sem-dados' } },
   { name: 'uso-antes-do-resumo', path: '/portal-do-ordo?aba=uso&periodo=7d', scenario: { usage: 'antes-do-resumo' }, widths: [1440] },
   { name: 'uso-dias-faltando', path: '/portal-do-ordo?aba=uso', scenario: { usage: 'dias-faltando' }, widths: [1440] },
 

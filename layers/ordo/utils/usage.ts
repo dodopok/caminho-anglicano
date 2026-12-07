@@ -285,13 +285,14 @@ export const ratePercent = (rate?: number | null) =>
 
 // --- The redesigned tab ------------------------------------------------------
 
-export type UsageSection = 'resumo' | 'recursos' | 'publico' | 'funis' | 'conteudo'
+export type UsageSection = 'resumo' | 'recursos' | 'publico' | 'funis' | 'conteudo' | 'compartilhamentos'
 export const USAGE_SECTIONS: Array<{ id: UsageSection; label: string }> = [
   { id: 'resumo', label: 'Resumo' },
   { id: 'recursos', label: 'Recursos' },
   { id: 'publico', label: 'Público' },
   { id: 'funis', label: 'Funis' },
-  { id: 'conteudo', label: 'Conteúdo' }
+  { id: 'conteudo', label: 'Conteúdo' },
+  { id: 'compartilhamentos', label: 'Compartilhamentos' }
 ]
 
 /** The icon beside each feature in the ranking. */

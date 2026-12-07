@@ -451,3 +451,78 @@ describe('UsagePanel · sections', () => {
     expect(wrapper.find('.op-rank thead .op-soon').exists()).toBe(false)
   })
 })
+
+describe('UsagePanel · Compartilhamentos', () => {
+  const row = (event: string, surface: string, option: string, extra: Partial<Record<string, string | null>> = {}, count = 1) => ({
+    event,
+    share_surface: surface,
+    share_option: option,
+    share_format: null,
+    share_style: null,
+    share_method: null,
+    share_result: null,
+    date_relation: null,
+    ...extra,
+    count,
+    user_days: count
+  })
+  const SAINT_ROWS = [
+    row('share_sheet_opened', 'saint', 'saint_classic', { date_relation: 'today' }, 60),
+    row('share_sheet_opened', 'saint', 'saint_classic', { date_relation: 'yesterday' }, 25),
+    row('share_performed', 'saint', 'saint_window', { share_format: 'story', share_result: 'shared', date_relation: 'today' }, 30),
+    row('share_performed', 'saint', 'saint_window', { share_format: 'story', share_result: 'saved', date_relation: 'today' }, 10),
+    row('share_performed', 'saint', 'saint_classic', { share_format: 'feed', share_result: 'dismissed', date_relation: 'today' }, 5)
+  ]
+  const READINGS_ROWS = [
+    row('share_sheet_opened', 'readings', 'readings', {}, 15),
+    row('share_performed', 'readings', 'verse', { share_format: 'feed', share_result: 'shared' }, 5)
+  ]
+  const shares = (rows: unknown[], content: unknown[]) => () => ({ period: {}, filter: {}, rows, content })
+
+  it('counts sheets, cards, formats and what was shared or saved, and names the saints', async () => {
+    routes.set('/api/v1/admin/usage/shares', shares([...SAINT_ROWS, ...READINGS_ROWS], [
+      { content_kind: 'saint', content_slug: 'santo-andre-apostolo', title: 'Santo André, Apóstolo', opened: 50, performed: 30, shared: 22, saved: 6 },
+      { content_kind: 'saint', content_slug: 'clemente-de-roma', title: null, opened: 9, performed: 4, shared: 3, saved: 1 }
+    ]))
+    const { wrapper } = await mountPanel({ aba: 'uso', secao: 'compartilhamentos' })
+    const text = wrapper.text()
+
+    expect(calls('/api/v1/admin/usage/shares').map(url => url.searchParams.get('end_date'))).toEqual([WINDOW.end, PREVIOUS.end])
+    expect(text).toContain('100 folhas abertas, 45 imagens enviadas ou salvas')
+    expect(text).toContain('O que mais sai: Janela em story (40).')
+    // Saint: 85 sheets, 40 of them ended shared or saved.
+    const saint = wrapper.findAll('.op-rank tbody tr').find(tr => tr.text().startsWith('Santo do dia'))
+    expect(saint?.text()).toContain('47%')
+    expect(text).toContain('Santo André, Apóstolo')
+    expect(text).toContain('Clemente de Roma')
+    expect(text).toContain('Hoje')
+    expect(text).toContain('Ontem')
+    expect(text).not.toContain('Sem dados ainda')
+  })
+
+  it('shows one sheet at a time', async () => {
+    routes.set('/api/v1/admin/usage/shares', shares([...SAINT_ROWS, ...READINGS_ROWS], []))
+    const { wrapper } = await mountPanel({ aba: 'uso', secao: 'compartilhamentos' })
+
+    await wrapper.find('select[aria-label="Folha de compartilhar"]').setValue('readings')
+
+    expect(wrapper.text()).toContain('15 folhas abertas, 5 imagens enviadas ou salvas')
+    expect(wrapper.text()).toContain('O que mais sai: Versículo em feed (5).')
+  })
+
+  it('says "sem dados ainda" for the saint and the day until the app sends them', async () => {
+    const before = SAINT_ROWS.map(item => ({ ...item, date_relation: null }))
+    routes.set('/api/v1/admin/usage/shares', shares(before, []))
+    const { wrapper } = await mountPanel({ aba: 'uso', secao: 'compartilhamentos' })
+
+    expect(wrapper.text()).toContain('85 folhas abertas')
+    expect(wrapper.findAll('.op-empty').filter(item => item.text().startsWith('Sem dados ainda'))).toHaveLength(2)
+  })
+
+  it('says "em breve" when the API in use has no share report', async () => {
+    const { wrapper } = await mountPanel({ aba: 'uso', secao: 'compartilhamentos' })
+
+    expect(wrapper.text()).toContain('Compartilhamentos em breve')
+    expect(wrapper.find('.op-state').exists()).toBe(false)
+  })
+})
