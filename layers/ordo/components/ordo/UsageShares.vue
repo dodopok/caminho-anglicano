@@ -10,23 +10,35 @@ import { useUsageContext, useWindowReport } from '../../composables/useUsageCont
 import { comparePeriods } from '../../utils/compare'
 import { contentTitle, shareText } from '../../utils/usage'
 import {
+  DAY_SURFACE_SHEETS,
+  SHARE_KINDS,
+  SHARE_SURFACE_LABELS,
+  daySurfaces,
   daysShown,
+  firstDaySurface,
+  firstKind,
   hasDays,
+  kindOfSurface,
+  kindRows,
   reachedRate,
   rowsOf,
   sent,
-  sharedSaints,
+  shareKind,
+  shareLabel,
+  sharedContent,
   sharesBy,
   shareTotals,
   topChoice,
+  type ShareKind,
   type ShareLine
 } from '../../utils/usageShares'
 
 // Compartilhamentos: the share sheets of the app and the web, from
 // `GET admin/usage/shares`. How many sheets open, which card and format leave
-// them, how many end shared or saved, and, for the saint of the day, which
-// saint and which day the card showed. The saint and the day come only from
-// the app release that sends them; until then those two cards say so.
+// them, how many end shared or saved, what the cards carried (saints, Bible
+// passages, seasons) and which day they showed. What a card carried and its
+// day come only from the app release that sends them; until then those two
+// cards say so.
 const api = useUsageApi()
 const { previousLabel } = useUsageContext()
 const shares = useWindowReport(range => api.shares(range, 20))
@@ -74,17 +86,41 @@ const bars = (lines: ShareLine[]): UsageBar[] => {
 const optionBars = computed(() => bars(sharesBy(rows.value, 'share_option')))
 const formatBars = computed(() => bars(sharesBy(rows.value, 'share_format')))
 
-// The saint and the day: only the saint's sheet sends them.
-const saintRows = computed(() => rowsOf(shares.data?.rows || [], 'saint'))
-const saints = computed(() => sharedSaints(shares.data?.content || []))
-const saintsWaiting = computed(() => !saints.value.length && saintRows.value.length > 0)
-const days = computed(() => daysShown(saintRows.value))
+// What the cards carried: one kind at a time, picked here or by the sheet
+// above when that sheet carries only one kind.
+const kindPicked = ref<ShareKind | ''>('')
+const content = computed(() => shares.data?.content || [])
+const kind = computed<ShareKind>({
+  get: () => kindPicked.value || kindOfSurface(surface.value || null) || firstKind(content.value),
+  set: value => { kindPicked.value = value }
+})
+const kindInfo = computed(() => shareKind(kind.value))
+const lines = computed(() => sharedContent(content.value, kind.value))
+const linesWaiting = computed(() => !lines.value.length && kindRows(shares.data?.rows || [], kind.value).length > 0)
+watch(surface, () => { kindPicked.value = '' })
+
+// The day a card showed, per sheet: the sheet picked above when it shows a
+// day, else the first that already says it.
+const dayPicked = ref('')
+const daySurface = computed({
+  get: () => dayPicked.value || firstDaySurface(shares.data?.rows || [], surface.value || null),
+  set: value => { dayPicked.value = value }
+})
+const dayChoices = computed(() => {
+  const list = daySurfaces(shares.data?.rows || [])
+  return list.includes(daySurface.value) ? list : [daySurface.value, ...list]
+})
+const dayRows = computed(() => rowsOf(shares.data?.rows || [], daySurface.value))
+const days = computed(() => daysShown(dayRows.value))
 const dayBars = computed<UsageBar[]>(() => {
   const whole = days.value.reduce((sum, line) => sum + line.opened, 0)
   return days.value.map(line => ({ key: line.key, label: line.label, value: line.opened, share: shareText(line.opened, whole), display: fmt(line.opened) }))
 })
+watch(surface, () => { dayPicked.value = '' })
+
 const nameOf = (slug: string, title: string | null) => contentTitle({ content_slug: slug, title })
-const WAITING = 'Sem dados ainda. O santo e o dia chegam com a versão do app que os envia; até ela estar nas lojas, só as contagens acima.'
+const waiting = (what: string) => `Sem dados ainda. ${what} chega com a versão do app que o envia; até ela estar nas lojas, só as contagens acima.`
+const surfaceName = (key: string) => shareLabel(SHARE_SURFACE_LABELS, key)
 </script>
 
 <template>
@@ -154,21 +190,26 @@ const WAITING = 'Sem dados ainda. O santo e o dia chegam com a versão do app qu
     </section>
 
     <section class="op-row">
-      <OrdoChartCard class="op-grow-2" :loading="shares.loading && !shares.data" eyebrow="Santo do dia" title="Santos mais compartilhados" description="Folhas abertas por santo e o que terminou compartilhado ou salvo.">
-        <template v-if="saints.length">
+      <OrdoChartCard class="op-grow-2" :loading="shares.loading && !shares.data" eyebrow="O que o card leva" :title="kindInfo.title" description="Folhas abertas e o que terminou compartilhado ou salvo.">
+        <template #actions>
+          <select v-model="kind" class="op-field op-usage__resource" aria-label="O que o card leva">
+            <option v-for="item in SHARE_KINDS" :key="item.key" :value="item.key">{{ item.label }}</option>
+          </select>
+        </template>
+        <template v-if="lines.length">
           <div class="op-table-wrap op-only-wide">
             <table class="op-rank">
               <thead>
                 <tr>
                   <th><span class="op-sr-only">Posição</span></th>
-                  <th scope="col">Santo</th>
+                  <th scope="col">{{ kindInfo.column }}</th>
                   <th scope="col" class="is-num">Abertas</th>
                   <th scope="col" class="is-num">Compartilhadas</th>
                   <th scope="col" class="is-num">Salvas</th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="(line, index) in saints" :key="line.content_slug">
+                <tr v-for="(line, index) in lines" :key="line.content_slug">
                   <td class="op-rank__n">{{ index + 1 }}</td>
                   <td><span class="op-rank__name"><span>{{ nameOf(line.content_slug, line.title) }}<small class="op-mono">{{ line.content_slug }}</small></span></span></td>
                   <td class="is-num"><strong>{{ fmt(line.opened) }}</strong></td>
@@ -179,20 +220,25 @@ const WAITING = 'Sem dados ainda. O santo e o dia chegam com a versão do app qu
             </table>
           </div>
           <dl class="op-statlist op-only-narrow">
-            <div v-for="line in saints" :key="line.content_slug" class="op-statlist__row">
+            <div v-for="line in lines" :key="line.content_slug" class="op-statlist__row">
               <dt>{{ nameOf(line.content_slug, line.title) }}<small>{{ fmt(line.shared) }} compartilhadas · {{ fmt(line.saved) }} salvas</small></dt>
               <dd>{{ fmt(line.opened) }}</dd>
             </div>
           </dl>
         </template>
-        <p v-else class="op-empty">{{ saintsWaiting ? WAITING : 'Nenhum santo compartilhado no período.' }}</p>
-        <template v-if="saints.length" #footer>
-          <span>O nome vem da API, como no Conteúdo; quando ela não o conhece, o slug é lido como nome.</span>
+        <p v-else class="op-empty">{{ linesWaiting ? waiting(kindInfo.what) : kindInfo.none }}</p>
+        <template v-if="lines.length" #footer>
+          <span>O nome vem da API; quando ela não o conhece, o slug é lido como nome.</span>
         </template>
       </OrdoChartCard>
-      <OrdoChartCard class="op-grow-1" :loading="shares.loading && !shares.data" eyebrow="Santo do dia" title="Que dia o card mostra" description="Folhas do santo abertas, pelo dia do card contra o hoje de quem compartilha.">
-        <OrdoUsageBars v-if="hasDays(saintRows)" :items="dayBars" />
-        <p v-else class="op-empty">{{ saintRows.length ? WAITING : 'Nenhuma folha do santo aberta no período.' }}</p>
+      <OrdoChartCard class="op-grow-1" :loading="shares.loading && !shares.data" eyebrow="Dia do card" title="Que dia o card mostra" :description="`${DAY_SURFACE_SHEETS[daySurface] || 'Folhas'} abertas, pelo dia do card contra o hoje de quem compartilha.`">
+        <template v-if="dayChoices.length > 1" #actions>
+          <select v-model="daySurface" class="op-field op-usage__resource" aria-label="Folha do dia do card">
+            <option v-for="key in dayChoices" :key="key" :value="key">{{ surfaceName(key) }}</option>
+          </select>
+        </template>
+        <OrdoUsageBars v-if="hasDays(dayRows)" :items="dayBars" />
+        <p v-else class="op-empty">{{ dayRows.length ? waiting('O dia do card') : 'Nenhuma folha aberta no período.' }}</p>
       </OrdoChartCard>
     </section>
   </template>

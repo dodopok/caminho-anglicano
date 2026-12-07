@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { daysShown, hasDays, reachedRate, rowsOf, sent, sharedSaints, sharesBy, shareTotals, topChoice } from './usageShares'
+import {
+  daySurfaces,
+  daysShown,
+  firstDaySurface,
+  firstKind,
+  hasDays,
+  kindOfSurface,
+  kindRows,
+  reachedRate,
+  rowsOf,
+  sent,
+  sharedContent,
+  sharedSaints,
+  sharesBy,
+  shareTotals,
+  topChoice
+} from './usageShares'
 import type { UsageShareRow } from '../types/usage'
 
 const row = (event: string, values: Partial<UsageShareRow>, count: number): UsageShareRow => ({
@@ -67,5 +83,58 @@ describe('compartilhamentos', () => {
   it('lists only saints in the saints list', () => {
     const line = { content_slug: 'x', title: null, opened: 1, performed: 0, shared: 0, saved: 0 }
     expect(sharedSaints([{ ...line, content_kind: 'saint' }, { ...line, content_kind: 'season' }, { ...line, content_kind: null }])).toHaveLength(1)
+  })
+
+  describe('what the card carries', () => {
+    const line = (content_kind: string | null, content_slug: string) =>
+      ({ content_kind, content_slug, title: null, opened: 1, performed: 0, shared: 0, saved: 0 })
+    const CONTENT = [line('saint', 'santo-andre'), line('commemoration', 'hilda'), line('passage', 'joao-3'), line('passage', 'salmos-23'), line('season', 'season-advent'), line(null, 'x')]
+
+    it('lists one kind at a time, commemorations with the saints', () => {
+      expect(sharedContent(CONTENT, 'saint').map(item => item.content_slug)).toEqual(['santo-andre', 'hilda'])
+      expect(sharedContent(CONTENT, 'passage').map(item => item.content_slug)).toEqual(['joao-3', 'salmos-23'])
+      expect(sharedContent(CONTENT, 'season').map(item => item.content_slug)).toEqual(['season-advent'])
+    })
+
+    it('opens on the first kind with lines, the saints otherwise (an API with saints only)', () => {
+      expect(firstKind(CONTENT)).toBe('saint')
+      expect(firstKind([line('season', 'season-advent')])).toBe('season')
+      expect(firstKind([])).toBe('saint')
+    })
+
+    it('finds the cards of each kind, the readings sheet carrying a verse and a season card', () => {
+      const rows = [
+        row('share_sheet_opened', { share_surface: 'verse_selection', share_option: 'verse' }, 1),
+        row('share_performed', { share_surface: 'readings', share_option: 'verse' }, 2),
+        row('share_performed', { share_surface: 'readings', share_option: 'season' }, 3),
+        row('share_sheet_opened', { share_surface: 'season', share_option: 'season' }, 4),
+        row('share_sheet_opened', { share_surface: 'readings', share_option: 'readings' }, 5)
+      ]
+      expect(kindRows(rows, 'passage').map(item => item.count)).toEqual([1, 2])
+      expect(kindRows(rows, 'season').map(item => item.count)).toEqual([3, 4])
+      expect(kindRows(rows, 'saint')).toEqual([])
+      expect([kindOfSurface('verse_selection'), kindOfSurface('season'), kindOfSurface('readings'), kindOfSurface(null)]).toEqual(['passage', 'season', null, null])
+    })
+  })
+
+  describe('the day per sheet', () => {
+    const DAY_ROWS = [
+      ...ROWS,
+      row('share_sheet_opened', { share_surface: 'season', share_option: 'season', date_relation: 'future' }, 3),
+      row('share_sheet_opened', { share_surface: 'streak', share_option: 'streak_vitral' }, 9)
+    ]
+
+    it('offers the sheets that show a day and had rows, in a fixed order', () => {
+      expect(daySurfaces(DAY_ROWS)).toEqual(['saint', 'readings', 'season'])
+      expect(daySurfaces([])).toEqual(['saint'])
+    })
+
+    it('follows the sheet picked above, else the first that already says the day', () => {
+      expect(firstDaySurface(DAY_ROWS, 'season')).toBe('season')
+      expect(firstDaySurface(DAY_ROWS, 'streak')).toBe('saint')
+      const older = DAY_ROWS.map(item => item.share_surface === 'saint' ? { ...item, date_relation: null } : item)
+      expect(firstDaySurface(older, null)).toBe('season')
+      expect(daysShown(rowsOf(DAY_ROWS, 'season')).map(item => [item.label, item.opened])).toEqual([['Um dia futuro', 3]])
+    })
   })
 })

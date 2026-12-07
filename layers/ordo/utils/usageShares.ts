@@ -1,7 +1,9 @@
 import type { UsageShareContent, UsageShareRow } from '../types/usage'
 
 // The Compartilhamentos section of the Uso tab: `GET admin/usage/shares`
-// (estevao-api, rollup version 5) turned into what the cards show. Every
+// (estevao-api, rollup version 5) turned into what the cards show. What a
+// card carried (a saint, a Bible passage, a season) and the day it showed
+// come only from the app release that sends them. Every
 // count here is a sum of the API's rows; people are not added up, because
 // the rows' person-days are exact only for each combination.
 
@@ -171,10 +173,81 @@ export const topChoice = (rows: UsageShareRow[]): ShareChoice | null => {
 /**
  * Whether the rows already say which day a card showed: the app sends
  * `content_slug` and `date_relation` only from the store release that
- * carries them, so until then the saint's counts come without them.
+ * carries them, so until then the counts come without them.
  */
 export const hasDays = (rows: UsageShareRow[]) => rows.some(row => row.date_relation)
 
 /** The saints of the content list, most shared first. */
-export const sharedSaints = (content: UsageShareContent[]) =>
-  content.filter(line => line.content_kind === 'saint' || line.content_kind === 'commemoration')
+export const sharedSaints = (content: UsageShareContent[]) => sharedContent(content, 'saint')
+
+/** What a card carries, as the API's `content[].content_kind` names it. */
+export type ShareKind = 'saint' | 'passage' | 'season'
+
+export interface ShareKindInfo {
+  key: ShareKind
+  /** The select's words ("Santos"). */
+  label: string
+  /** The card's title ("Santos mais compartilhados"). */
+  title: string
+  /** The table's column ("Santo"). */
+  column: string
+  /** What arrives with the new app release ("O santo"). */
+  what: string
+  /** Nothing of it in the period. */
+  none: string
+}
+
+export const SHARE_KINDS: ShareKindInfo[] = [
+  { key: 'saint', label: 'Santos', title: 'Santos mais compartilhados', column: 'Santo', what: 'O santo', none: 'Nenhum santo compartilhado no período.' },
+  { key: 'passage', label: 'Passagens bíblicas', title: 'Passagens mais compartilhadas', column: 'Passagem', what: 'A passagem', none: 'Nenhuma passagem compartilhada no período.' },
+  { key: 'season', label: 'Tempos litúrgicos', title: 'Tempos mais compartilhados', column: 'Tempo', what: 'O tempo litúrgico', none: 'Nenhum tempo litúrgico compartilhado no período.' }
+]
+
+export const shareKind = (key: ShareKind) => SHARE_KINDS.find(kind => kind.key === key) || SHARE_KINDS[0]!
+
+/** One kind's lines of the content list, most shared first (the API orders them). */
+export const sharedContent = (content: UsageShareContent[], kind: ShareKind) =>
+  content.filter(line => line.content_kind === kind || (kind === 'saint' && line.content_kind === 'commemoration'))
+
+/**
+ * The rows of the cards that carry [kind]: the saint's sheet carries a saint;
+ * the season card (its own sheet, or the readings') a season; the verse card
+ * (verses marked in a reading, or the readings' verse card) a passage.
+ */
+export const kindRows = (rows: UsageShareRow[], kind: ShareKind) => rows.filter(row => {
+  if (kind === 'saint') return row.share_surface === 'saint'
+  if (kind === 'season') return row.share_surface === 'season' || row.share_option === 'season'
+  return row.share_surface === 'verse_selection' || row.share_option === 'verse'
+})
+
+/** The kind a sheet picked above points to, when it carries only one. */
+export const kindOfSurface = (surface: string | null): ShareKind | null =>
+  surface === 'saint' ? 'saint' : surface === 'season' ? 'season' : surface === 'verse_selection' ? 'passage' : null
+
+/** The first kind with lines, the saints otherwise. */
+export const firstKind = (content: UsageShareContent[]): ShareKind =>
+  SHARE_KINDS.find(kind => sharedContent(content, kind.key).length)?.key || 'saint'
+
+/** The sheets whose cards show a day (`date_relation`). */
+export const DAY_SURFACES = ['saint', 'readings', 'season', 'verse_selection']
+
+/** "Folhas do santo": how the day card names one sheet's sheets. */
+export const DAY_SURFACE_SHEETS: Record<string, string> = {
+  saint: 'Folhas do santo',
+  readings: 'Folhas das leituras',
+  season: 'Folhas do tempo litúrgico',
+  verse_selection: 'Folhas de versículos marcados'
+}
+
+/** The day sheets that had any row in the period, in the order of DAY_SURFACES; the saint's when none. */
+export const daySurfaces = (rows: UsageShareRow[]) => {
+  const seen = DAY_SURFACES.filter(surface => rows.some(row => row.share_surface === surface))
+  return seen.length ? seen : ['saint']
+}
+
+/** The day sheet to show: the one picked above when it shows a day, else the first that already says it, else the first. */
+export const firstDaySurface = (rows: UsageShareRow[], picked: string | null) => {
+  if (picked && DAY_SURFACES.includes(picked)) return picked
+  const surfaces = daySurfaces(rows)
+  return surfaces.find(surface => hasDays(rowsOf(rows, surface))) || surfaces[0]!
+}
