@@ -12,6 +12,7 @@ import type {
   UsageQuery,
   UsageSeriesPoint,
   UsageSeriesResponse,
+  UsageSharesResponse,
   UsageStatusResponse,
   UsageTopResponse
 } from '../types/usage'
@@ -83,6 +84,14 @@ export const useUsageApi = () => {
   const content = (period: UsageQuery, limit = 100, withSeries = false) =>
     request<UsageContentResponse>(path('content', period, { limit: clampLimit(limit), with_series: withSeries ? 'true' : undefined }))
 
+  /**
+   * The share sheets (rollup version 5): every share event by its properties,
+   * and the slugs shared most with their titles. An API without it answers
+   * 404, which the screen shows as "em breve".
+   */
+  const shares = (period: UsageQuery, limit = 20) =>
+    request<UsageSharesResponse>(path('shares', period, { limit: clampLimit(limit) }))
+
   /** New (API-uso.md §7): what the telemetry receives, the last closed day and each day's state. */
   const status = (period?: UsageQuery) => request<UsageStatusResponse>(path('status', period || null))
 
@@ -130,5 +139,5 @@ export const useUsageApi = () => {
   /** Áudio's stored coverage (API-audio.md §1): the narration column beside each book. */
   const narrationCoverage = () => request<AudioReadinessSummary>('/api/v1/admin/audio/readiness?days=28')
 
-  return { narrationCoverage, top, series, breakdown, activeUsers, funnels, content, status, contentSeries, featureSeries, completions, calendarMonth, request }
+  return { narrationCoverage, top, series, breakdown, activeUsers, funnels, content, shares, status, contentSeries, featureSeries, completions, calendarMonth, request }
 }

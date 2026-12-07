@@ -11,6 +11,8 @@
 //   dias-faltando   uso-06 state 2: telemetry since 12 nov; the previous window has no data
 //   status-nulo     the reports as in normal, but the status lost its bookkeeping after a
 //                   deploy: rollup.last_closed_day null and no days (production, nov 2026)
+//   santo-sem-dados as normal, but the app in the stores does not send which saint and which
+//                   day yet: the saint's share rows come without date_relation, no slugs
 
 const TODAY = '2026-11-26'
 const DAY = 86_400_000
@@ -51,8 +53,8 @@ const range = query => {
 const isPrevious = period => period.end_date < '2026-10-27'
 
 // When the telemetry started in each scenario (null: before the first event).
-const STARTED = { normal: '2026-08-01', 'antes-do-resumo': '2026-11-25', 'dias-faltando': '2026-11-12', 'status-nulo': '2026-08-01' }
-const CLOSED = { normal: '2026-11-25', 'antes-do-resumo': null, 'dias-faltando': '2026-11-25', 'status-nulo': '2026-11-25' }
+const STARTED = { normal: '2026-08-01', 'antes-do-resumo': '2026-11-25', 'dias-faltando': '2026-11-12', 'status-nulo': '2026-08-01', 'santo-sem-dados': '2026-08-01' }
+const CLOSED = { normal: '2026-11-25', 'antes-do-resumo': null, 'dias-faltando': '2026-11-25', 'status-nulo': '2026-11-25', 'santo-sem-dados': '2026-11-25' }
 const hasData = (scenario, date) => {
   const closed = CLOSED[scenario]
   return Boolean(closed) && date >= STARTED[scenario] && date <= closed
@@ -352,6 +354,76 @@ const content = (scenario, period, query) => {
   return { period, filter: {}, rows: rows.slice(0, Math.max(limit, 140)) }
 }
 
+// --- Shares (GET admin/usage/shares, rollup version 5) --------------------------------
+
+// [event, surface, option, format, style, method, result, date_relation, now, before]
+const SHARE_ROWS = [
+  ['share_sheet_opened', 'saint', 'saint_classic', null, null, null, null, 'today', 250, 210],
+  ['share_sheet_opened', 'saint', 'saint_classic', null, null, null, null, 'yesterday', 38, 30],
+  ['share_sheet_opened', 'saint', 'saint_classic', null, null, null, null, 'tomorrow', 22, 20],
+  ['share_sheet_opened', 'saint', 'saint_classic', null, null, null, null, 'past', 21, 18],
+  ['share_sheet_opened', 'saint', 'saint_classic', null, null, null, null, 'future', 9, 6],
+  ['share_option_changed', 'saint', 'saint_window', 'story', 'night', null, null, 'today', 180, 120],
+  ['share_option_changed', 'saint', 'saint_text', 'feed', 'paper', null, null, 'today', 60, 64],
+  ['share_performed', 'saint', 'saint_window', 'story', 'night', 'system_share', 'shared', 'today', 118, 80],
+  ['share_performed', 'saint', 'saint_window', 'story', 'night', 'save_image', 'saved', 'today', 44, 31],
+  ['share_performed', 'saint', 'saint_classic', 'feed', 'night', 'system_share', 'shared', 'today', 29, 33],
+  ['share_performed', 'saint', 'saint_text', 'story', 'paper', 'save_image', 'saved', 'yesterday', 14, 12],
+  ['share_performed', 'saint', 'saint_window', 'story', 'night', 'system_share', 'dismissed', 'today', 25, 22],
+  ['share_sheet_opened', 'readings', 'readings', null, null, null, null, null, 210, 230],
+  ['share_performed', 'readings', 'readings', 'story', 'night', 'system_share', 'shared', null, 70, 76],
+  ['share_performed', 'readings', 'verse', 'feed', 'paper', 'save_image', 'saved', null, 20, 18],
+  ['share_performed', 'readings', 'readings_list', 'text', null, 'copy_text', 'copied', null, 25, 21],
+  ['share_sheet_opened', 'office_invite', 'invite_qr', null, null, null, null, null, 150, 140],
+  ['share_performed', 'office_invite', 'link', 'link', null, 'copy_link', 'copied', null, 60, 58],
+  ['share_performed', 'office_invite', 'invite_qr', 'qr', null, 'download_qr', 'saved', null, 18, 15],
+  ['share_performed', 'office_invite', 'invite_image', 'story', 'night', 'system_share', 'shared', null, 40, 37],
+  ['share_sheet_opened', 'streak', 'streak_vitral', null, null, null, null, null, 90, 70],
+  ['share_performed', 'streak', 'streak_vitral', 'story', 'night', 'system_share', 'shared', null, 35, 26],
+  ['share_performed', 'streak', 'streak_classic', 'square', 'paper', 'save_image', 'saved', null, 10, 9]
+]
+
+// [slug, opened, shared, saved, dismissed]: example saints (titles from TITLES; the
+// last one has none, to show the slug read as words).
+const SHARED_SAINTS = [
+  ['santo-andre-apostolo', 96, 44, 16, 8],
+  ['todos-os-santos', 61, 31, 10, 5],
+  ['sao-martinho-de-tours', 40, 17, 7, 4],
+  ['santa-cecilia', 33, 14, 6, 3],
+  ['hilda-de-whitby', 28, 12, 5, 2],
+  ['richard-hooker', 22, 9, 4, 2],
+  ['clemente-de-roma', 20, 8, 3, 1]
+]
+
+const shares = (scenario, period, query) => {
+  const before = isPrevious(period)
+  const factor = kept(scenario, period)
+  const withSaint = scenario !== 'santo-sem-dados'
+  const limit = Number(query.get('limit') || 20)
+  const merged = new Map()
+  SHARE_ROWS.forEach(([event, surface, option, format, style, method, result, relation, now, then]) => {
+    const row = {
+      event, share_surface: surface, share_option: option, share_format: format, share_style: style,
+      share_method: method, share_result: result, date_relation: withSaint ? relation : null, count: 0, user_days: 0
+    }
+    const key = Object.values(row).slice(0, 8).join('|')
+    const current = merged.get(key) || row
+    const count = Math.round((before ? then : now) * factor)
+    current.count += count
+    current.user_days += Math.round(count * 0.85)
+    merged.set(key, current)
+  })
+  const rows = [...merged.values()].filter(row => row.count > 0).sort((a, b) => b.count - a.count)
+  const content = withSaint
+    ? SHARED_SAINTS.map(([slug, opened, shared, saved, dismissed]) => {
+        const scale = factor * (before ? 0.8 : 1)
+        const at = value => Math.round(value * scale)
+        return { content_kind: 'saint', content_slug: slug, title: TITLES[slug] || null, opened: at(opened), performed: at(shared + saved + dismissed), shared: at(shared), saved: at(saved) }
+      }).filter(line => line.opened > 0).slice(0, limit)
+    : []
+  return { period, filter: {}, rows, content }
+}
+
 // --- Status -------------------------------------------------------------------------
 
 const status = (scenario, query) => {
@@ -453,6 +525,7 @@ export function handle ({ method = 'GET', pathname, query, scenario = 'normal' }
     }
     if (report === 'funnels') return ok(empty ? { period, raw_window: null, funnels: funnels(scenario, { start_date: '2000-01-01', end_date: '2000-01-01' }).funnels } : funnels(scenario, period))
     if (report === 'content') return ok(empty ? { period, filter: {}, rows: [] } : content(scenario, period, params))
+    if (report === 'shares') return ok(empty ? { period, filter: {}, rows: [], content: [] } : shares(scenario, period, params))
     return { status: 404, json: { error: 'Not found' } }
   }
 

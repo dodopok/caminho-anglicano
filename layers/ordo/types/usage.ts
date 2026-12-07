@@ -198,3 +198,40 @@ export interface UsageContentResponse {
   filter: { content_kind?: string; content_slug?: string }
   rows: UsageContentRow[]
 }
+
+/**
+ * `GET admin/usage/shares` (estevao-api, rollup version 5): the share events
+ * summed over the period per event and combination of share properties.
+ * Counts add up; `user_days` are exact for the combination only.
+ */
+export interface UsageShareRow {
+  event: 'share_sheet_opened' | 'share_option_changed' | 'share_performed' | string
+  share_surface: string | null
+  share_option: string | null
+  share_format: string | null
+  share_style: string | null
+  share_method: string | null
+  share_result: string | null
+  /** The day the card showed, against the reader's today (sent by the app from the saint sheet on). */
+  date_relation: string | null
+  count: number
+  user_days: number
+}
+
+/** One slug shared (a saint's post), with its title as the content report resolves it. */
+export interface UsageShareContent {
+  content_kind: string | null
+  content_slug: string
+  title: string | null
+  opened: number
+  performed: number
+  shared: number
+  saved: number
+}
+
+export interface UsageSharesResponse {
+  period: UsagePeriod
+  filter: { share_surface?: string }
+  rows: UsageShareRow[]
+  content: UsageShareContent[]
+}

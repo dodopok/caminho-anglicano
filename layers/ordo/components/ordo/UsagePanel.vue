@@ -6,6 +6,7 @@ import OrdoUsageFeatureDetail from './UsageFeatureDetail.vue'
 import OrdoUsageFeatures from './UsageFeatures.vue'
 import OrdoUsageFunnels from './UsageFunnels.vue'
 import OrdoUsagePartialState from './UsagePartialState.vue'
+import OrdoUsageShares from './UsageShares.vue'
 import OrdoUsageSummary from './UsageSummary.vue'
 import { usePortalHead } from '../../composables/usePortalHead'
 import { usePortalQuery, useQueryParam } from '../../composables/usePortalQuery'
@@ -160,6 +161,7 @@ usePortalHead(() => {
   if (section.value === 'publico') return { title: 'Quem usa e onde', description: 'App ou web, que aparelho, que idioma, que livro e que versão do app as pessoas têm nas mãos.', crumb: 'Público', live }
   if (section.value === 'funis') return { title: 'Onde as pessoas param', description: 'Cada caminho importante, passo a passo, dito em palavras: quantos começam, quantos chegam ao fim e onde se perde mais.', crumb: 'Funis', live }
   if (section.value === 'conteudo') return { title: 'O que se lê além do ofício', description: 'Santos e datas, documentos, artigos e rosários mais abertos no app e na web, com o que subiu desde o período anterior.', crumb: 'Conteúdo', live }
+  if (section.value === 'compartilhamentos') return { title: 'O que se compartilha', description: 'As folhas de compartilhar do app e da web: que card e formato saem, quantas terminam compartilhadas ou salvas e que santo e dia vão nas imagens.', crumb: 'Compartilhamentos', live }
   return { crumb: firstRollupPending.value ? 'Sem dados ainda' : undefined, live }
 })
 
@@ -225,6 +227,7 @@ const pickResource = (event: Event) => {
       <OrdoUsageAudience v-else-if="section === 'publico'" />
       <OrdoUsageFunnels v-else-if="section === 'funis'" />
       <OrdoUsageContent v-else-if="section === 'conteudo'" />
+      <OrdoUsageShares v-else-if="section === 'compartilhamentos'" />
     </template>
   </div>
 </template>
