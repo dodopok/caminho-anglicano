@@ -194,8 +194,8 @@ const seriesPrevious = computed(() => {
   return previous.map(day => day[field] ?? null)
 })
 const SERIES_WORDS: Record<CompareMetric, string> = {
-  pessoas: 'Pessoas distintas que rezaram ao menos um ofício nele, por dia.',
-  oficios: 'Ofícios rezados nele, por dia.',
+  pessoas: 'Pessoas distintas que oraram ao menos um ofício nele, por dia.',
+  oficios: 'Ofícios orados nele, por dia.',
   chegadas: 'Contas novas que o escolheram no primeiro acesso, por dia.'
 }
 const currentLabel = computed(() => windowLabel(data.value?.period || props.window))
@@ -252,7 +252,7 @@ const pdfSize = computed(() => [
           {{ launch.missing.length === 1 ? 'Falta' : 'Faltam' }}
           <template v-for="(item, index) in launch.missing" :key="index"><template v-for="(part, j) in item" :key="j"><b v-if="part.strong">{{ part.text }}</b><template v-else>{{ part.text }}</template></template>{{ index < launch.missing.length - 2 ? ', ' : index === launch.missing.length - 2 ? ' e ' : '.' }}</template>
         </template>
-        <template v-if="book.flag?.users_count"> {{ formatCount(book.flag.users_count) }} {{ book.flag.users_count === 1 ? 'pessoa de teste vê' : 'pessoas de teste veem' }} o livro<template v-if="book.completions !== null"> e {{ book.completions === 1 ? 'rezou' : 'rezaram' }} {{ formatCount(book.completions) }} {{ book.completions === 1 ? 'ofício' : 'ofícios' }} no período</template>.</template>
+        <template v-if="book.flag?.users_count"> {{ formatCount(book.flag.users_count) }} {{ book.flag.users_count === 1 ? 'pessoa de teste vê' : 'pessoas de teste veem' }} o livro<template v-if="book.completions !== null"> e {{ book.completions === 1 ? 'orou' : 'oraram' }} {{ formatCount(book.completions) }} {{ book.completions === 1 ? 'ofício' : 'ofícios' }} no período</template>.</template>
       </span>
     </div>
     <div v-if="book.narration !== null && book.narration < 100" class="op-summary__actions">
@@ -305,10 +305,10 @@ const pdfSize = computed(() => [
     <OrdoMetricCard title="Usam hoje" :value="formatCount(book.usingToday)" scope="lifetime" subtitle="pessoas com este livro escolhido hoje" />
     <OrdoMetricCard title="Escolheram ao chegar" :value="formatCount(book.chosenAtStart)" scope="lifetime" subtitle="no primeiro acesso, desde sempre" />
     <OrdoMetricCard title="Chegaram" :value="formatCount(book.newUsers)" scope="period" :delta="metrics.newUsers" :delta-label="previousLabel" subtitle="contas novas que escolheram este livro" />
-    <OrdoMetricCard title="Rezaram" :value="formatCount(book.praying)" :scope="book.praying !== null ? 'period' : null" :delta="metrics.praying" :delta-label="previousLabel" :subtitle="book.praying !== null ? 'pessoas com ao menos um ofício nele' : 'pessoas por livro chegam em breve'">
+    <OrdoMetricCard title="Oraram" :value="formatCount(book.praying)" :scope="book.praying !== null ? 'period' : null" :delta="metrics.praying" :delta-label="previousLabel" :subtitle="book.praying !== null ? 'pessoas com ao menos um ofício nele' : 'pessoas por livro chegam em breve'">
       <template v-if="book.praying === null" #badge><OrdoSoonState compact title="Em breve" /></template>
     </OrdoMetricCard>
-    <OrdoMetricCard title="Ofícios" :value="formatCount(book.completions)" scope="period" :delta="metrics.completions" :delta-label="previousLabel" :subtitle="book.praying ? `${formatPerPerson(book.completions, book.praying)} por pessoa` : 'rezados neste livro'" />
+    <OrdoMetricCard title="Ofícios" :value="formatCount(book.completions)" scope="period" :delta="metrics.completions" :delta-label="previousLabel" :subtitle="book.praying ? `${formatPerPerson(book.completions, book.praying)} por pessoa` : 'orados neste livro'" />
   </section>
 
   <div class="op-row">
@@ -316,7 +316,7 @@ const pdfSize = computed(() => [
       <div class="op-panel__head">
         <div class="op-panel__heading">
           <p class="op-eyebrow">Dia a dia</p>
-          <h2 id="livro-dia-a-dia">Quem reza com este livro</h2>
+          <h2 id="livro-dia-a-dia">Quem ora com este livro</h2>
           <p>{{ SERIES_WORDS[metric] }}<template v-if="seriesPrevious"> A linha tracejada é o mesmo dia do período anterior.</template></p>
         </div>
         <div v-if="!soon" class="op-seg op-seg--small" role="group" aria-label="O que mostrar">
@@ -330,14 +330,14 @@ const pdfSize = computed(() => [
         <OrdoTrendChart :points="seriesPoints" :previous="seriesPrevious" :previous-label="previousLabel" :height="220" :aria-label="`${METRIC_LABELS[metric]} por dia`" />
         <div class="op-legend"><span><i class="op-legend-line" />{{ currentLabel }}</span><span v-if="seriesPrevious"><i class="op-legend-line op-legend-line--prev" />{{ previousRange }}</span></div>
       </template>
-      <p v-else class="op-empty">Ninguém rezou com este livro no período.</p>
+      <p v-else class="op-empty">Ninguém orou com este livro no período.</p>
     </section>
 
     <section class="op-card op-panel op-grow-1" aria-labelledby="livro-habito">
       <div class="op-panel__heading">
         <p class="op-eyebrow">Hábito</p>
         <h3 id="livro-habito">Quem chegou, voltou?</h3>
-        <p>De quem escolheu este livro ao chegar, quantos voltaram a rezar.</p>
+        <p>De quem escolheu este livro ao chegar, quantos voltaram a orar.</p>
       </div>
       <div v-if="loading && !retention" class="op-skeleton" style="height: 96px; border-radius: 14px" aria-hidden="true" />
       <div v-else-if="retention?.tooFew" class="op-soon-state" role="note">

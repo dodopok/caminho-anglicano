@@ -156,7 +156,7 @@ describe('what changed', () => {
       phrase: 'nos últimos 30 dias', previousLabel: '30 dias anteriores',
       moves: [{ feature: 'rosary', kind: 'up', value: 18, title: '', detail: '' }, { feature: 'audio', kind: 'up', value: 12, title: '', detail: '' }, { feature: 'calendar', kind: 'down', value: -8, title: '', detail: '' }]
     })
-    expect(sentence.title).toBe('4.812 pessoas usaram o Ordo e rezaram 31.420 ofícios nos últimos 30 dias.')
+    expect(sentence.title).toBe('4.812 pessoas usaram o Ordo e oraram 31.420 ofícios nos últimos 30 dias.')
     expect(sentence.parts.map(part => part.text).join('')).toBe('São 11% mais ofícios que nos 30 dias anteriores, com 9% mais pessoas. O que mais cresceu foi o Rosário (+18%) e a Narração (+12%); o Calendário caiu 8%. Em média, 1.046 pessoas abrem o Ordo por dia.')
   })
 
@@ -212,7 +212,7 @@ describe('público', () => {
 describe('funnels in words', () => {
   it('tells a per-person funnel as "N de cada 10" and where people stop', () => {
     const view = funnelView({ key: 'office', per_user: true, steps: [{ event: 'office_opened', count: 9800, user_days: 6100 }, { event: 'office_completed', count: 31420, user_days: 24100 }], started: 6100, converted: 4330, rate: 0.71 })
-    expect(view.say.map(part => part.text).join('')).toBe('Em 7 de cada 10 dias em que alguém abre um ofício, ele termina marcado como rezado.')
+    expect(view.say.map(part => part.text).join('')).toBe('Em 7 de cada 10 dias em que alguém abre um ofício, ele termina marcado como orado.')
     expect(view.steps.map(step => step.value)).toEqual([6100, 4330])
     expect(view.steps[1].badge).toBe('71%')
     expect(view.drop?.text).toBe('29% fecharam sem marcar')
@@ -235,7 +235,7 @@ describe('funnels in words', () => {
     const view = funnelView({ key: 'first_access', per_user: true, steps: [{ event: 'onboarding_started', count: 410, user_days: 380, reached: 380 }, { event: 'onboarding_completed', count: 300, user_days: 290, reached: 285 }, { event: 'office_completed', count: 31420, user_days: 24100, reached: 120 }], started: 380, converted: 120, rate: 0.3158 })
     expect(view.title).toBe('Primeiro acesso')
     expect(view.steps.map(step => step.value)).toEqual([380, 285, 120])
-    expect(view.drop).toEqual({ afterStep: 1, text: '58% terminaram sem rezar no mesmo dia' })
+    expect(view.drop).toEqual({ afterStep: 1, text: '58% terminaram sem orar no mesmo dia' })
   })
 
   it('does not invent a rate when nobody started', () => {

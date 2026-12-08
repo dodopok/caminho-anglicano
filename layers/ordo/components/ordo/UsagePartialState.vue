@@ -94,7 +94,7 @@ const rows = computed<SourceRow[]>(() => {
     <section class="op-grow-2" style="display: flex; flex-direction: column; gap: 16px">
       <div class="op-grid" style="--op-min: 200px">
         <OrdoMetricCard title="Pessoas ativas" value="—" :subtitle="firstLine" />
-        <OrdoMetricCard title="Ofícios rezados" value="—" :subtitle="firstLine" />
+        <OrdoMetricCard title="Ofícios orados" value="—" :subtitle="firstLine" />
         <OrdoMetricCard title="Narrações começadas" value="—" :subtitle="appEvents ? firstLine : 'só web até o app 1.46'" />
       </div>
       <section class="op-card op-panel">

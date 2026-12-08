@@ -74,7 +74,7 @@ const perDaySub = computed(() => {
   const share = percent(now.value.perDay, now.value.latest?.mau ?? null)
   return share === null ? 'pessoas distintas por dia' : `${share}% das pessoas do mês voltam a cada dia`
 })
-const officesSub = computed(() => offices.value !== null && now.value.people ? `marcados como rezados · ${fmt(offices.value / now.value.people, 1)} por pessoa` : 'marcados como rezados')
+const officesSub = computed(() => offices.value !== null && now.value.people ? `marcados como orados · ${fmt(offices.value / now.value.people, 1)} por pessoa` : 'marcados como orados')
 const narrationSub = computed(() => {
   const heard = percent(narrationEnded.value, narrationCount.value)
   const web = appEvents.value ? '' : ' · só web, por ora'
@@ -97,7 +97,7 @@ const deltas = computed(() => ({
   <section class="op-tiles op-tiles--4 op-usage__kpis" aria-label="Números do período">
     <OrdoMetricCard title="Pessoas ativas" :value="fmt(now.people)" scope="period" :loading="core.active.loading && !core.active.data" :delta="deltas.people" :delta-label="previousLabel" :subtitle="peopleSub" />
     <OrdoMetricCard title="Por dia, em média" :value="fmt(now.perDay)" scope="period" :loading="core.active.loading && !core.active.data" :delta="deltas.perDay" :delta-label="previousLabel" :subtitle="perDaySub" />
-    <OrdoMetricCard title="Ofícios rezados" :value="fmt(offices)" scope="period" :loading="core.offices.loading && !core.offices.data" :delta="deltas.offices" :delta-label="previousLabel" :subtitle="officesSub" />
+    <OrdoMetricCard title="Ofícios orados" :value="fmt(offices)" scope="period" :loading="core.offices.loading && !core.offices.data" :delta="deltas.offices" :delta-label="previousLabel" :subtitle="officesSub" />
     <OrdoMetricCard title="Narrações começadas" :value="fmt(narrationCount)" scope="period" :loading="narrations.loading && !narrations.data" :delta="deltas.narrations" :delta-label="previousLabel" :subtitle="narrationSub" />
   </section>
 

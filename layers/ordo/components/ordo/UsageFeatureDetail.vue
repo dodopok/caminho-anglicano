@@ -77,7 +77,7 @@ const kpis = computed(() => {
   const before = rowBefore.value
   const third = prayed
     ? {
-        title: 'Rezados até o fim',
+        title: 'Orados até o fim',
         value: funnel.value?.rate === null || funnel.value?.rate === undefined ? '—' : `${Math.round(funnel.value.rate * 100)}%`,
         delta: funnel.value?.rate != null && funnelBefore.value?.rate != null ? comparePeriods(funnel.value.rate * 100, funnelBefore.value.rate * 100, { kind: 'rate' }) : null,
         subtitle: `dos dias com ofício aberto${appEvents.value ? '' : ' · só web, por ora'}`
@@ -223,15 +223,15 @@ const officeOpened = computed<BarListItem[]>(() => (officeType.data?.rows || [])
         <span>+ {{ hiddenBooks.count }} {{ hiddenBooks.count === 1 ? 'livro' : 'livros' }} com {{ hiddenBooks.share }} · <button type="button" class="op-link" @click="allBooks = !allBooks">{{ allBooks ? 'ver menos' : 'ver todos' }}</button></span>
       </template>
     </OrdoChartCard>
-    <OrdoChartCard v-if="prayed" :loading="completions.loading && !completions.data" eyebrow="Qual ofício" title="Por ofício rezado">
+    <OrdoChartCard v-if="prayed" :loading="completions.loading && !completions.data" eyebrow="Qual ofício" title="Por ofício orado">
       <template #actions><span class="op-pill op-pill--quiet">de Prática &amp; conteúdo</span></template>
-      <OrdoBarList :items="officeItems" :limit="8" :thickness="6" :empty-message="errorText(completions.error) || 'Nenhum ofício marcado como rezado no período.'" />
+      <OrdoBarList :items="officeItems" :limit="8" :thickness="6" :empty-message="errorText(completions.error) || 'Nenhum ofício marcado como orado no período.'" />
       <template v-if="officeOpened.length">
         <p class="op-eyebrow">Aberto por ofício, na telemetria</p>
         <OrdoBarList :items="officeOpened" :limit="8" :thickness="6" />
       </template>
       <template #footer>
-        <span>Ofícios marcados como rezados (tabela de conclusões).<template v-if="officeType.soon"> Aberto por ofício, na telemetria:</template></span>
+        <span>Ofícios marcados como orados (tabela de conclusões).<template v-if="officeType.soon"> Aberto por ofício, na telemetria:</template></span>
         <span v-if="officeType.soon" class="op-soon" title="O resumo noturno ainda não separa o ofício">em breve</span>
       </template>
     </OrdoChartCard>
@@ -245,7 +245,7 @@ const officeOpened = computed<BarListItem[]>(() => (officeType.data?.rows || [])
       :funnel="funnel"
       :previous="funnelBefore"
       eyebrow="Funil"
-      :title="funnel.key === 'office' ? 'Abrir → rezar' : undefined"
+      :title="funnel.key === 'office' ? 'Abrir → orar' : undefined"
       :show-drop="false"
       :partial="funnel.key === 'paywall' && !appEvents"
     >

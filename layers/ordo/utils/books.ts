@@ -25,11 +25,11 @@ import type { UsageBreakdownResponse, UsageContentRow } from '../types/usage'
 export const BOOKS_VIEWS = ['galeria', 'ranking'] as const
 export type BooksView = typeof BOOKS_VIEWS[number]
 
-export const RANKING_SORTS = ['rezaram', 'usam', 'chegaram', 'oficios', 'retorno', 'voz', 'nome'] as const
+export const RANKING_SORTS = ['oraram', 'usam', 'chegaram', 'oficios', 'retorno', 'voz', 'nome'] as const
 export type RankingSort = typeof RANKING_SORTS[number]
 
 export const RANKING_SORT_LABELS: Record<RankingSort, string> = {
-  rezaram: 'quem mais rezou',
+  oraram: 'quem mais orou',
   usam: 'quem mais usa hoje',
   chegaram: 'quem mais chegou',
   oficios: 'ofícios por pessoa',
@@ -86,7 +86,7 @@ export const parseBooksQuery = (values: Record<string, string | undefined>): Boo
   view: (BOOKS_VIEWS as readonly string[]).includes(values.vista || '') ? values.vista as BooksView : 'galeria',
   book: values.livro && CODE.test(values.livro) ? values.livro : null,
   compare: parseCompare(values.comparar),
-  sort: (RANKING_SORTS as readonly string[]).includes(values.ordem || '') ? values.ordem as RankingSort : 'rezaram',
+  sort: (RANKING_SORTS as readonly string[]).includes(values.ordem || '') ? values.ordem as RankingSort : 'oraram',
   filters: {
     search: (values.busca || '').slice(0, 80),
     language: values.idioma || '',
@@ -374,7 +374,7 @@ const byNumber = (read: (row: BookRow) => number | null) => (a: BookRow, b: Book
 export const groupBooks = (rows: BookRow[]): BookGroup[] => {
   const praying = rows.some(row => row.praying !== null)
   const order = praying ? byNumber(row => row.praying) : byNumber(row => row.usingToday)
-  const how = praying ? 'quem mais rezou primeiro' : 'quem mais usa hoje primeiro'
+  const how = praying ? 'quem mais orou primeiro' : 'quem mais usa hoje primeiro'
   const pick = (id: BookGroup['id']) => rows.filter(row => groupOf(row.language) === id).sort(order)
   const pt = pick('pt')
   const rest = pick('rest')
@@ -401,7 +401,7 @@ export const sortBooks = (rows: BookRow[], sort: RankingSort) => {
     })
   }
   const read: Record<Exclude<RankingSort, 'nome' | 'voz'>, (row: BookRow) => number | null> = {
-    rezaram: row => row.praying ?? row.usingToday,
+    oraram: row => row.praying ?? row.usingToday,
     usam: row => row.usingToday,
     chegaram: row => row.newUsers,
     oficios: perPerson,
@@ -519,7 +519,7 @@ const csvCell = (value: string | number | null) => {
 
 /** The ranking as CSV: numbers per book only, never a person. */
 export const booksCsv = (rows: BookRow[]) => {
-  const header = ['posicao', 'codigo', 'livro', 'idioma', 'usam_hoje', 'chegaram', 'rezaram', 'oficios', 'oficios_por_pessoa', 'voltam_7_dias_pct', 'voz_pct', 'pdf', 'documentos', 'pre_lancamento', 'ordo_mais']
+  const header = ['posicao', 'codigo', 'livro', 'idioma', 'usam_hoje', 'chegaram', 'oraram', 'oficios', 'oficios_por_pessoa', 'voltam_7_dias_pct', 'voz_pct', 'pdf', 'documentos', 'pre_lancamento', 'ordo_mais']
   const lines = rows.map((row, index) => [
     index + 1,
     row.code,

@@ -21,7 +21,7 @@ const audience = computed(() => {
 const funnel = computed(() => {
   const office = funnels.data?.funnels.find(item => item.key === 'office')
   if (!office || office.rate === null || office.rate === undefined || !office.started) return 'Ofício, compartilhamento e Ordo+, passo a passo'
-  return `${Math.round(office.rate * 100)}% dos dias em que alguém abre um ofício terminam com ele rezado`
+  return `${Math.round(office.rate * 100)}% dos dias em que alguém abre um ofício terminam com ele orado`
 })
 const reading = computed(() => {
   const saints = groupContent(content.data?.rows || []).saints

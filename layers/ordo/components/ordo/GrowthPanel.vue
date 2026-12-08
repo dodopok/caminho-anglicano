@@ -49,7 +49,7 @@ const funnel = computed(() => {
   const steps = [
     { key: 'registered', label: 'Criaram a conta', value: registered },
     { key: 'onboarding_completed', label: 'Terminaram a configuração', value: data.onboarding_completed || 0 },
-    { key: 'first_prayer', label: 'Rezaram o primeiro ofício', value: data.first_prayer || 0 },
+    { key: 'first_prayer', label: 'Oraram o primeiro ofício', value: data.first_prayer || 0 },
     { key: 'prayed_seven_times', label: 'Chegaram a sete orações', value: data.prayed_seven_times || 0 }
   ]
   let biggest = { index: -1, loss: 0 }
@@ -152,7 +152,7 @@ const languages = computed<BarListItem[]>(() => {
   <div style="display: flex; flex-direction: column; gap: 26px">
     <section class="op-grid" style="--op-min: 240px" aria-label="Resumo">
       <OrdoMetricCard :loading="isPending('users')" :delta="deltas.newUsers" :delta-label="previousLabel" :delta-loading="isPreviousPending('users')" title="Contas novas" :value="formatNumber(users.new_users_in_period)" scope="period" :scope-label="shortPeriod" subtitle="criadas no período" />
-      <OrdoMetricCard :loading="isPending('users')" :delta="deltas.active" :delta-label="previousLabel" :delta-loading="isPreviousPending('users')" title="Pessoas que rezaram" :value="formatNumber(users.active_users_in_period)" scope="period" :scope-label="shortPeriod" subtitle="ao menos um ofício no período" />
+      <OrdoMetricCard :loading="isPending('users')" :delta="deltas.active" :delta-label="previousLabel" :delta-loading="isPreviousPending('users')" title="Pessoas que oraram" :value="formatNumber(users.active_users_in_period)" scope="period" :scope-label="shortPeriod" subtitle="ao menos um ofício no período" />
       <OrdoMetricCard
         :loading="isPending('onboarding')"
         :delta="deltas.firstPrayer"
@@ -162,7 +162,7 @@ const languages = computed<BarListItem[]>(() => {
         :value="firstPrayer?.median_seconds != null ? formatDuration(firstPrayer.median_seconds) : '—'"
         scope="period"
         :scope-label="shortPeriod"
-        :subtitle="firstPrayer ? `metade reza antes disso · ${formatPercent(firstPrayer.within_1_hour_rate)} na primeira hora, ${formatPercent(firstPrayer.within_1_day_rate)} no primeiro dia` : 'Aparece quando a API publicar este número.'"
+        :subtitle="firstPrayer ? `metade ora antes disso · ${formatPercent(firstPrayer.within_1_hour_rate)} na primeira hora, ${formatPercent(firstPrayer.within_1_day_rate)} no primeiro dia` : 'Aparece quando a API publicar este número.'"
       />
       <OrdoMetricCard :loading="isPending('users')" title="Aparelhos com lembretes" :value="formatNumber(users.active_fcm_tokens)" scope="lifetime" subtitle="usados nos últimos 60 dias" />
     </section>
@@ -193,12 +193,12 @@ const languages = computed<BarListItem[]>(() => {
           </li>
         </ol>
         <template v-if="firstPrayer" #footer>
-          <span>Quem reza, reza cedo: metade faz o primeiro ofício em até <strong style="color: var(--op-ink)">{{ formatDuration(firstPrayer.median_seconds) }}</strong>; três em cada quatro, em até {{ formatDuration(firstPrayer.p75_seconds) }}.</span>
+          <span>Quem ora, ora cedo: metade faz o primeiro ofício em até <strong style="color: var(--op-ink)">{{ formatDuration(firstPrayer.median_seconds) }}</strong>; três em cada quatro, em até {{ formatDuration(firstPrayer.p75_seconds) }}.</span>
         </template>
       </OrdoChartCard>
     </section>
 
-    <OrdoChartCard :loading="isPending('retention')" :skeleton-height="280" eyebrow="Retorno" title="Quem volta a rezar" description="Parte de quem chegou que rezou de novo no dia seguinte, depois de uma semana e depois de um mês. Só conta quem já teve tempo para voltar.">
+    <OrdoChartCard :loading="isPending('retention')" :skeleton-height="280" eyebrow="Retorno" title="Quem volta a orar" description="Parte de quem chegou que orou de novo no dia seguinte, depois de uma semana e depois de um mês. Só conta quem já teve tempo para voltar.">
       <template #actions>
         <div class="op-seg op-seg--small" role="group" aria-label="Agrupar retorno">
           <button type="button" :class="{ 'is-on': retentionView === 'weeks' }" :aria-pressed="retentionView === 'weeks'" @click="retentionView = 'weeks'">Por semana</button>
@@ -256,7 +256,7 @@ const languages = computed<BarListItem[]>(() => {
         <span class="op-eyebrow" style="margin-top: 6px">Livro de oração</span>
         <OrdoBarList :items="chosenBooks" :limit="6" :thickness="6" />
       </OrdoChartCard>
-      <OrdoChartCard :loading="isPending('onboarding')" eyebrow="Idiomas" title="Em que língua rezam" description="O idioma do livro escolhido no primeiro acesso.">
+      <OrdoChartCard :loading="isPending('onboarding')" eyebrow="Idiomas" title="Em que língua oram" description="O idioma do livro escolhido no primeiro acesso.">
         <OrdoBarList :items="languages" :limit="6" :thickness="6" />
       </OrdoChartCard>
     </section>

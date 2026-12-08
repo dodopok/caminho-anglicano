@@ -88,7 +88,7 @@ const toggleSelected = (code: string) => {
     <header class="ordo-country-map__header">
       <div>
         <p class="ordo-kicker">Geografia</p>
-        <h2 id="ordo-country-map-title">De onde se reza</h2>
+        <h2 id="ordo-country-map-title">De onde se ora</h2>
         <p class="ordo-country-map__description">Vale o país que a pessoa informou. Quando ela não informou, usamos o fuso horário, mas só se ele apontar para um único país.</p>
       </div>
       <span class="op-tag op-tag--lifetime"><i aria-hidden="true" />Base total</span>

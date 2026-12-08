@@ -26,7 +26,7 @@ const props = defineProps<{
   allRows: BookRow[]
   kpis: BooksKpis
   loading: boolean
-  /** The admin endpoint is deployed: "rezaram" and the line exist per book. */
+  /** The admin endpoint is deployed: "oraram" and the line exist per book. */
   perBook: boolean
   phrase: string
   previousLabel: string
@@ -81,7 +81,7 @@ const catalogSub = computed(() => [
     />
     <OrdoMetricCard
       :loading="loading && kpis.praying === null"
-      title="Rezaram"
+      title="Oraram"
       :value="formatCount(kpis.praying)"
       scope="period"
       :delta="comparePeriods(kpis.praying, kpis.prayingPrevious)"
@@ -116,7 +116,7 @@ const catalogSub = computed(() => [
 
   <p v-if="rows.length" class="op-note">
     Cada capa abre o livro. "Usam hoje" conta as pessoas com o livro escolhido hoje, na preferência.
-    <template v-if="perBook">"Rezaram" e a linha contam quem rezou ao menos um ofício nele, no período.</template>
+    <template v-if="perBook">"Oraram" e a linha contam quem orou ao menos um ofício nele, no período.</template>
     "Novas" são as contas criadas no período que o escolheram no primeiro acesso.
   </p>
 </template>
