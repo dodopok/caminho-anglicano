@@ -7,6 +7,8 @@
 //   scenario   mock scenario per tab (mocks/index.mjs SCENARIOS); unset tabs are `normal`
 //   click      optional: the accessible name of a button to press before the photo,
 //              or { role, name } for another control (a switch)
+//   select     optional: { name, value } — a <select> by its accessible name, set to
+//              value before the photo
 //   widths     optional: only these widths for this entry
 //   fullPage   optional: false photographs only the screen (a dialog over the page)
 
@@ -37,6 +39,8 @@ export default [
   { name: 'uso-conteudo', path: '/portal-do-ordo?aba=uso&secao=conteudo', widths: [1440] },
   { name: 'uso-compartilhamentos', path: '/portal-do-ordo?aba=uso&secao=compartilhamentos' },
   { name: 'uso-compartilhamentos-santo-sem-dados', path: '/portal-do-ordo?aba=uso&secao=compartilhamentos', scenario: { usage: 'santo-sem-dados' } },
+  { name: 'uso-compartilhamentos-rosarios', path: '/portal-do-ordo?aba=uso&secao=compartilhamentos', select: { name: 'O que o card leva', value: 'rosary' } },
+  { name: 'uso-compartilhamentos-sem-rosario', path: '/portal-do-ordo?aba=uso&secao=compartilhamentos', scenario: { usage: 'api-sem-rosario' }, select: { name: 'O que o card leva', value: 'rosary' } },
   { name: 'uso-compartilhamentos-api-anterior', path: '/portal-do-ordo?aba=uso&secao=compartilhamentos', scenario: { usage: 'api-anterior' }, widths: [1440] },
   { name: 'uso-antes-do-resumo', path: '/portal-do-ordo?aba=uso&periodo=7d', scenario: { usage: 'antes-do-resumo' }, widths: [1440] },
   { name: 'uso-dias-faltando', path: '/portal-do-ordo?aba=uso', scenario: { usage: 'dias-faltando' }, widths: [1440] },

@@ -131,6 +131,11 @@ try {
           await page.getByRole(target.role, { name: target.name }).first().click({ timeout: 5_000 })
           await page.waitForLoadState('networkidle')
         }
+        if (route.select) {
+          // A <select> by its accessible name, set to one value.
+          await page.getByRole('combobox', { name: route.select.name }).first().selectOption(route.select.value, { timeout: 5_000 })
+          await page.waitForLoadState('networkidle')
+        }
         await page.waitForTimeout(600)
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
         await page.screenshot({ path: file, fullPage: route.fullPage !== false })

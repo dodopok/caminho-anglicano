@@ -88,17 +88,19 @@ describe('compartilhamentos', () => {
   describe('what the card carries', () => {
     const line = (content_kind: string | null, content_slug: string) =>
       ({ content_kind, content_slug, title: null, opened: 1, performed: 0, shared: 0, saved: 0 })
-    const CONTENT = [line('saint', 'santo-andre'), line('commemoration', 'hilda'), line('passage', 'joao-3'), line('passage', 'salmos-23'), line('season', 'season-advent'), line(null, 'x')]
+    const CONTENT = [line('saint', 'santo-andre'), line('commemoration', 'hilda'), line('passage', 'joao-3'), line('passage', 'salmos-23'), line('season', 'season-advent'), line('rosary', 'creio-em-ti-henriqueta-lisboa'), line(null, 'x')]
 
     it('lists one kind at a time, commemorations with the saints', () => {
       expect(sharedContent(CONTENT, 'saint').map(item => item.content_slug)).toEqual(['santo-andre', 'hilda'])
       expect(sharedContent(CONTENT, 'passage').map(item => item.content_slug)).toEqual(['joao-3', 'salmos-23'])
       expect(sharedContent(CONTENT, 'season').map(item => item.content_slug)).toEqual(['season-advent'])
+      expect(sharedContent(CONTENT, 'rosary').map(item => item.content_slug)).toEqual(['creio-em-ti-henriqueta-lisboa'])
     })
 
     it('opens on the first kind with lines, the saints otherwise (an API with saints only)', () => {
       expect(firstKind(CONTENT)).toBe('saint')
       expect(firstKind([line('season', 'season-advent')])).toBe('season')
+      expect(firstKind([line('rosary', 'traditional-anglican-rosary')])).toBe('rosary')
       expect(firstKind([])).toBe('saint')
     })
 
@@ -113,7 +115,24 @@ describe('compartilhamentos', () => {
       expect(kindRows(rows, 'passage').map(item => item.count)).toEqual([1, 2])
       expect(kindRows(rows, 'season').map(item => item.count)).toEqual([3, 4])
       expect(kindRows(rows, 'saint')).toEqual([])
+      expect(kindRows(rows, 'rosary')).toEqual([])
       expect([kindOfSurface('verse_selection'), kindOfSurface('season'), kindOfSurface('readings'), kindOfSurface(null)]).toEqual(['passage', 'season', null, null])
+    })
+
+    it('finds the rosary sheet\'s cards, which carry a rosary and no day', () => {
+      const rows = [
+        row('share_sheet_opened', { share_surface: 'rosary', share_option: 'rosary' }, 6),
+        row('share_performed', { share_surface: 'rosary', share_option: 'rosary', share_format: 'story', share_result: 'shared' }, 2),
+        row('share_sheet_opened', { share_surface: 'saint', share_option: 'saint_classic', date_relation: 'today' }, 4)
+      ]
+      expect(kindRows(rows, 'rosary').map(item => item.count)).toEqual([6, 2])
+      expect(kindRows(rows, 'passage')).toEqual([])
+      expect(kindOfSurface('rosary')).toBe('rosary')
+      expect(sharesBy(rows, 'share_surface').map(item => item.label)).toEqual(['Rosário', 'Santo do dia'])
+      expect(sharesBy(rows, 'share_option').map(item => item.label)).toContain('Rosário')
+      // The rosary sheet shows no day: picking it above keeps a sheet that does.
+      expect(daySurfaces(rows)).toEqual(['saint'])
+      expect(firstDaySurface(rows, 'rosary')).toBe('saint')
     })
   })
 
