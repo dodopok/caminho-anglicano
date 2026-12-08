@@ -140,6 +140,7 @@ const audioSummary = ref<DashboardAudio | null>(null)
 // Bumped by the refresh button; the Uso and Áudio panels reload on change.
 const usageReload = ref(0)
 const booksReload = ref(0)
+const practiceReload = ref(0)
 const audioReload = ref(0)
 const flagsReload = ref(0)
 let generation = 0
@@ -259,6 +260,7 @@ const refresh = async () => {
     return
   }
   if (activeTab.value === 'books') booksReload.value += 1
+  if (activeTab.value === 'practice') practiceReload.value += 1
   const sections = SECTIONS[activeTab.value].flat()
   loadedSections.value = loadedSections.value.filter(section => !sections.includes(section))
   if (activeTab.value === 'overview') loadAudioSummary()
@@ -420,7 +422,7 @@ watch([authReady, user], ([isReady, currentUser]) => {
         <template v-else>
           <OrdoOverviewPanel v-if="activeTab === 'overview'" :dashboard="dashboard" :audio="audioSummary" :period="period" :monthly="monthly" @navigate="navigate" />
           <OrdoGrowthPanel v-else-if="activeTab === 'growth'" :dashboard="dashboard" :period="period" :monthly="monthly" />
-          <OrdoPracticePanel v-else-if="activeTab === 'practice'" :dashboard="dashboard" :period="period" :monthly="monthly" />
+          <OrdoPracticePanel v-else-if="activeTab === 'practice'" :dashboard="dashboard" :period="period" :monthly="monthly" :reload-key="practiceReload" />
           <OrdoPlatformPanel v-else-if="activeTab === 'platform'" :dashboard="dashboard" :period="period" />
           <OrdoUsagePanel v-else-if="activeTab === 'usage'" :period="period" :monthly="monthly" :reload-key="usageReload" />
           <OrdoBooksPanel v-else-if="activeTab === 'books'" :dashboard="dashboard" :period="period" :reload-key="booksReload" @navigate="navigate" />
