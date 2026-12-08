@@ -27,7 +27,7 @@ import { handle as usage } from './usage.mjs'
 export const SCENARIOS = {
   dashboard: ['normal', 'vazio'],
   audio: ['normal', 'provedor-fora'],
-  usage: ['normal', 'antes-do-resumo', 'dias-faltando', 'status-nulo', 'santo-sem-dados', 'api-anterior'],
+  usage: ['normal', 'antes-do-resumo', 'dias-faltando', 'status-nulo', 'santo-sem-dados', 'api-anterior', 'api-sem-rosario'],
   books: ['normal', 'sem-api'],
   flags: ['normal', 'agendadas', 'porcentagem', 'sem-api'],
   rosary: ['normal', 'sem-api']

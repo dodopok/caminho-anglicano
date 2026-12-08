@@ -572,6 +572,49 @@ describe('UsagePanel · Compartilhamentos', () => {
     expect(wrapper.text()).not.toContain('Um dia passado')
   })
 
+  const ROSARY_ROWS = [
+    row('share_sheet_opened', 'rosary', 'rosary', {}, 9),
+    row('share_performed', 'rosary', 'rosary', { share_format: 'story', share_result: 'shared' }, 4)
+  ]
+  const ROSARIES = [
+    { content_kind: 'rosary', content_slug: 'creio-em-ti-henriqueta-lisboa', title: 'Creio em Ti - Henriqueta Lisboa', opened: 6, performed: 3, shared: 3, saved: 0 },
+    { content_kind: 'rosary', content_slug: 'traditional-anglican-rosary', title: 'Rosário Anglicano Tradicional', opened: 3, performed: 1, shared: 1, saved: 0 }
+  ]
+
+  it('lists the shared rosaries, and follows the rosary sheet without breaking the day card', async () => {
+    routes.set('/api/v1/admin/usage/shares', shares([...SAINT_ROWS, ...ROSARY_ROWS], [...CONTENT, ...ROSARIES]))
+    const { wrapper } = await mountPanel({ aba: 'uso', secao: 'compartilhamentos' })
+    const kind = wrapper.find('select[aria-label="O que o card leva"]')
+
+    expect(kind.findAll('option').map(option => option.text())).toEqual(['Santos', 'Passagens bíblicas', 'Tempos litúrgicos', 'Rosários'])
+    await kind.setValue('rosary')
+    expect(wrapper.text()).toContain('Rosários mais compartilhados')
+    expect(wrapper.findAll('.op-rank tbody tr').map(tr => tr.text())).toEqual(expect.arrayContaining([expect.stringContaining('Creio em Ti - Henriqueta Lisboa'), expect.stringContaining('Rosário Anglicano Tradicional')]))
+    expect(wrapper.findAll('.op-rank tbody tr').find(tr => tr.text().startsWith('Rosário'))?.text()).toContain('44%')
+
+    await wrapper.find('select[aria-label="Folha de compartilhar"]').setValue('rosary')
+    expect((kind.element as HTMLSelectElement).value).toBe('rosary')
+    expect(wrapper.text()).toContain('9 folhas abertas, 4 imagens enviadas ou salvas')
+    // The rosary card shows no day: the day card stays on a sheet that does.
+    expect(wrapper.text()).toContain('Folhas do santo abertas')
+  })
+
+  it('works with an API from before the shared rosaries: no rosary, nothing breaks', async () => {
+    routes.set('/api/v1/admin/usage/shares', shares(SAINT_ROWS, CONTENT))
+    const { wrapper } = await mountPanel({ aba: 'uso', secao: 'compartilhamentos' })
+
+    await wrapper.find('select[aria-label="O que o card leva"]').setValue('rosary')
+    expect(wrapper.text()).toContain('Nenhum rosário compartilhado no período.')
+  })
+
+  it('says the rosary waits for the app when its sheet has rows but no rosary yet', async () => {
+    routes.set('/api/v1/admin/usage/shares', shares([...SAINT_ROWS, ...ROSARY_ROWS], CONTENT))
+    const { wrapper } = await mountPanel({ aba: 'uso', secao: 'compartilhamentos' })
+
+    await wrapper.find('select[aria-label="O que o card leva"]').setValue('rosary')
+    expect(wrapper.text()).toContain('Sem dados ainda. O rosário chega')
+  })
+
   it('works with an API that knows only saints: passages wait for it, nothing breaks', async () => {
     routes.set('/api/v1/admin/usage/shares', shares([...SAINT_ROWS, ...VERSE_ROWS], CONTENT.slice(0, 1)))
     const { wrapper } = await mountPanel({ aba: 'uso', secao: 'compartilhamentos' })

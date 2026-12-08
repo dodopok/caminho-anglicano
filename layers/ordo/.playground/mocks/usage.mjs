@@ -15,6 +15,8 @@
 //                   and which day it shows yet: share rows without date_relation, no slugs
 //   api-anterior    the new app, but an API from before the passages and seasons
 //                   (estevao-api #392): the content list has saints only
+//   api-sem-rosario an API from before the shared rosaries (estevao-api #397): it
+//                   refuses the rosary sheet's events, so no rosary rows nor lines
 
 const TODAY = '2026-11-26'
 const DAY = 86_400_000
@@ -55,8 +57,8 @@ const range = query => {
 const isPrevious = period => period.end_date < '2026-10-27'
 
 // When the telemetry started in each scenario (null: before the first event).
-const STARTED = { normal: '2026-08-01', 'antes-do-resumo': '2026-11-25', 'dias-faltando': '2026-11-12', 'status-nulo': '2026-08-01', 'santo-sem-dados': '2026-08-01', 'api-anterior': '2026-08-01' }
-const CLOSED = { normal: '2026-11-25', 'antes-do-resumo': null, 'dias-faltando': '2026-11-25', 'status-nulo': '2026-11-25', 'santo-sem-dados': '2026-11-25', 'api-anterior': '2026-11-25' }
+const STARTED = { normal: '2026-08-01', 'antes-do-resumo': '2026-11-25', 'dias-faltando': '2026-11-12', 'status-nulo': '2026-08-01', 'santo-sem-dados': '2026-08-01', 'api-anterior': '2026-08-01', 'api-sem-rosario': '2026-08-01' }
+const CLOSED = { normal: '2026-11-25', 'antes-do-resumo': null, 'dias-faltando': '2026-11-25', 'status-nulo': '2026-11-25', 'santo-sem-dados': '2026-11-25', 'api-anterior': '2026-11-25', 'api-sem-rosario': '2026-11-25' }
 const hasData = (scenario, date) => {
   const closed = CLOSED[scenario]
   return Boolean(closed) && date >= STARTED[scenario] && date <= closed
@@ -395,7 +397,12 @@ const SHARE_ROWS = [
   ['share_performed', 'office_invite', 'invite_image', 'story', 'night', 'system_share', 'shared', null, 40, 37],
   ['share_sheet_opened', 'streak', 'streak_vitral', null, null, null, null, null, 90, 70],
   ['share_performed', 'streak', 'streak_vitral', 'story', 'night', 'system_share', 'shared', null, 35, 26],
-  ['share_performed', 'streak', 'streak_classic', 'square', 'paper', 'save_image', 'saved', null, 10, 9]
+  ['share_performed', 'streak', 'streak_classic', 'square', 'paper', 'save_image', 'saved', null, 10, 9],
+  // The rosary's sheet: its card shows no day.
+  ['share_sheet_opened', 'rosary', 'rosary', null, null, null, null, null, 64, 0],
+  ['share_performed', 'rosary', 'rosary', 'story', 'night', 'system_share', 'shared', null, 26, 0],
+  ['share_performed', 'rosary', 'rosary', 'feed', 'paper', 'save_image', 'saved', null, 7, 0],
+  ['share_performed', 'rosary', 'rosary', 'link', null, 'copy_link', 'copied', null, 9, 0]
 ]
 
 // [slug, opened, shared, saved, dismissed]: example saints (titles from TITLES; the
@@ -423,6 +430,15 @@ const SHARED_SEASONS = [
   ['season-advent', 'Advento', 40, 22, 6, 4],
   ['season-christmas', 'Natal', 12, 6, 2, 1]
 ]
+// [slug, title, opened, shared, saved, dismissed]: example rosaries of the catalogue, titled
+// with their name in the CMS.
+const SHARED_ROSARIES = [
+  ['creio-em-ti-henriqueta-lisboa', 'Creio em Ti - Henriqueta Lisboa', 22, 9, 3, 2],
+  ['traditional-anglican-rosary', 'Rosário Anglicano Tradicional', 18, 8, 2, 1],
+  ['tomai-senhor-santo-inacio-de-loyola', 'Tomai, Senhor - Santo Inácio de Loyola', 12, 5, 1, 1],
+  ['oracao-da-serenidade', 'Oração da Serenidade', 8, 3, 1, 0],
+  ['da-nos-a-paz-dom-pedro-casaldaliga', 'Dá-nos a Paz - Dom Pedro Casaldáliga', 4, 1, 0, 1]
+]
 
 const shares = (scenario, period, query) => {
   const before = isPrevious(period)
@@ -430,7 +446,9 @@ const shares = (scenario, period, query) => {
   const withSaint = scenario !== 'santo-sem-dados'
   const limit = Number(query.get('limit') || 20)
   const merged = new Map()
+  const withRosary = scenario !== 'api-sem-rosario'
   SHARE_ROWS.forEach(([event, surface, option, format, style, method, result, relation, now, then]) => {
+    if (surface === 'rosary' && !withRosary) return
     const row = {
       event, share_surface: surface, share_option: option, share_format: format, share_style: style,
       share_method: method, share_result: result, date_relation: withSaint ? relation : null, count: 0, user_days: 0
@@ -455,7 +473,8 @@ const shares = (scenario, period, query) => {
           ? []
           : [
               ...top(SHARED_PASSAGES.map(([slug, title, ...counts]) => line('passage', slug, title, ...counts))),
-              ...top(SHARED_SEASONS.map(([slug, title, ...counts]) => line('season', slug, title, ...counts)))
+              ...top(SHARED_SEASONS.map(([slug, title, ...counts]) => line('season', slug, title, ...counts))),
+              ...(withRosary ? top(SHARED_ROSARIES.map(([slug, title, ...counts]) => line('rosary', slug, title, ...counts))) : [])
             ])
       ]
     : []

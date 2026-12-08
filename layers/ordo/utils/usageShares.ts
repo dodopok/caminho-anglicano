@@ -2,7 +2,7 @@ import type { UsageShareContent, UsageShareRow } from '../types/usage'
 
 // The Compartilhamentos section of the Uso tab: `GET admin/usage/shares`
 // (estevao-api, rollup version 5) turned into what the cards show. What a
-// card carried (a saint, a Bible passage, a season) and the day it showed
+// card carried (a saint, a Bible passage, a season, a rosary) and the day it showed
 // come only from the app release that sends them. Every
 // count here is a sum of the API's rows; people are not added up, because
 // the rows' person-days are exact only for each combination.
@@ -23,7 +23,8 @@ export const SHARE_SURFACE_LABELS: Record<string, string> = {
   wrapped: 'Retrospectiva',
   exam_result: 'Resultado do exame',
   group_link: 'Link do grupo',
-  meeting_summary: 'Resumo do encontro'
+  meeting_summary: 'Resumo do encontro',
+  rosary: 'Rosário'
 }
 
 /** The cards (`share_option`), as the sheets name them. */
@@ -42,7 +43,8 @@ export const SHARE_OPTION_LABELS: Record<string, string> = {
   invite_image: 'Imagem do convite',
   link: 'Link',
   text: 'Texto',
-  summary: 'Resumo'
+  summary: 'Resumo',
+  rosary: 'Rosário'
 }
 
 export const SHARE_FORMAT_LABELS: Record<string, string> = {
@@ -181,7 +183,7 @@ export const hasDays = (rows: UsageShareRow[]) => rows.some(row => row.date_rela
 export const sharedSaints = (content: UsageShareContent[]) => sharedContent(content, 'saint')
 
 /** What a card carries, as the API's `content[].content_kind` names it. */
-export type ShareKind = 'saint' | 'passage' | 'season'
+export type ShareKind = 'saint' | 'passage' | 'season' | 'rosary'
 
 export interface ShareKindInfo {
   key: ShareKind
@@ -200,7 +202,8 @@ export interface ShareKindInfo {
 export const SHARE_KINDS: ShareKindInfo[] = [
   { key: 'saint', label: 'Santos', title: 'Santos mais compartilhados', column: 'Santo', what: 'O santo', none: 'Nenhum santo compartilhado no período.' },
   { key: 'passage', label: 'Passagens bíblicas', title: 'Passagens mais compartilhadas', column: 'Passagem', what: 'A passagem', none: 'Nenhuma passagem compartilhada no período.' },
-  { key: 'season', label: 'Tempos litúrgicos', title: 'Tempos mais compartilhados', column: 'Tempo', what: 'O tempo litúrgico', none: 'Nenhum tempo litúrgico compartilhado no período.' }
+  { key: 'season', label: 'Tempos litúrgicos', title: 'Tempos mais compartilhados', column: 'Tempo', what: 'O tempo litúrgico', none: 'Nenhum tempo litúrgico compartilhado no período.' },
+  { key: 'rosary', label: 'Rosários', title: 'Rosários mais compartilhados', column: 'Rosário', what: 'O rosário', none: 'Nenhum rosário compartilhado no período.' }
 ]
 
 export const shareKind = (key: ShareKind) => SHARE_KINDS.find(kind => kind.key === key) || SHARE_KINDS[0]!
@@ -212,17 +215,19 @@ export const sharedContent = (content: UsageShareContent[], kind: ShareKind) =>
 /**
  * The rows of the cards that carry [kind]: the saint's sheet carries a saint;
  * the season card (its own sheet, or the readings') a season; the verse card
- * (verses marked in a reading, or the readings' verse card) a passage.
+ * (verses marked in a reading, or the readings' verse card) a passage; the
+ * rosary's sheet the catalogue rosary it shares.
  */
 export const kindRows = (rows: UsageShareRow[], kind: ShareKind) => rows.filter(row => {
   if (kind === 'saint') return row.share_surface === 'saint'
   if (kind === 'season') return row.share_surface === 'season' || row.share_option === 'season'
+  if (kind === 'rosary') return row.share_surface === 'rosary'
   return row.share_surface === 'verse_selection' || row.share_option === 'verse'
 })
 
 /** The kind a sheet picked above points to, when it carries only one. */
 export const kindOfSurface = (surface: string | null): ShareKind | null =>
-  surface === 'saint' ? 'saint' : surface === 'season' ? 'season' : surface === 'verse_selection' ? 'passage' : null
+  surface === 'saint' ? 'saint' : surface === 'season' ? 'season' : surface === 'verse_selection' ? 'passage' : surface === 'rosary' ? 'rosary' : null
 
 /** The first kind with lines, the saints otherwise. */
 export const firstKind = (content: UsageShareContent[]): ShareKind =>

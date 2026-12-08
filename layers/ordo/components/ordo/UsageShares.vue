@@ -36,7 +36,7 @@ import {
 // Compartilhamentos: the share sheets of the app and the web, from
 // `GET admin/usage/shares`. How many sheets open, which card and format leave
 // them, how many end shared or saved, what the cards carried (saints, Bible
-// passages, seasons) and which day they showed. What a card carried and its
+// passages, seasons, rosaries) and which day they showed. What a card carried and its
 // day come only from the app release that sends them; until then those two
 // cards say so.
 const api = useUsageApi()
