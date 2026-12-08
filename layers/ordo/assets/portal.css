@@ -814,6 +814,13 @@ select.op-field { padding-right: 40px; appearance: none; background-image: url("
 .op-rlist__copy small { color: var(--op-ink-faint); font-size: 12.5px; line-height: 1.4; }
 .op-rlist__value { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-family: var(--op-font-display); font-size: 20px; font-weight: 600; line-height: 1; }
 .op-rlist__value small { color: var(--op-ink-faint); font-family: var(--op-font-ui); font-size: 11px; font-weight: 600; }
+/* Prática › Rosários: a ranking without covers, and its share bar. */
+.op-rlist--plain .op-rlist__row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 12px 0; }
+.op-rlist--plain li.is-private .op-rlist__copy strong, .op-rank tr.is-private td { color: var(--op-ink-soft); }
+.op-rosary__share-head { width: 22%; }
+.op-rosary__share { padding-left: 4px; padding-right: 14px; }
+.op-rosary__share span { display: block; height: 6px; border-radius: 999px; background: var(--op-s1); }
+.op-rank tr.is-private .op-rosary__share span { background: var(--op-hair); }
 .op-rank__sort { display: inline-flex; align-items: center; gap: 3px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; font: inherit; }
 .op-rank__sort.is-on { color: var(--op-ink); }
 .op-rank__name a { color: inherit; text-decoration: none; }

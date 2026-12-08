@@ -159,7 +159,7 @@ export const SOURCE_LABELS: Record<string, string> = {
 export const FUNNEL_LABELS: Record<string, { title: string; description: string }> = {
   office: {
     title: 'Ofício',
-    description: 'De abrir um ofício a marcá-lo como rezado.'
+    description: 'De abrir um ofício a marcá-lo como orado.'
   },
   share: {
     title: 'Compartilhamento',
@@ -171,7 +171,7 @@ export const FUNNEL_LABELS: Record<string, { title: string; description: string 
   },
   first_access: {
     title: 'Primeiro acesso',
-    description: 'De abrir o app pela primeira vez a rezar o primeiro ofício.'
+    description: 'De abrir o app pela primeira vez a orar o primeiro ofício.'
   }
 }
 
@@ -585,7 +585,7 @@ export const summarySentence = (input: {
     ? `Ainda sem pessoas contadas ${phrase}.`
     : offices === null
       ? `${fmt(people)} pessoas usaram o Ordo ${phrase}.`
-      : `${fmt(people)} pessoas usaram o Ordo e rezaram ${fmt(offices)} ofícios ${phrase}.`
+      : `${fmt(people)} pessoas usaram o Ordo e oraram ${fmt(offices)} ofícios ${phrase}.`
   const parts: SentencePart[] = []
   const officeChange = changeOf(offices, input.officesPrevious)
   const peopleChange = changeOf(people, input.peoplePrevious)
@@ -730,10 +730,10 @@ export interface FunnelView {
 }
 
 const FUNNEL_STEP_LABELS: Record<string, string[]> = {
-  office: ['Abriu um ofício', 'Marcou como rezado'],
+  office: ['Abriu um ofício', 'Marcou como orado'],
   share: ['Abriu o compartilhamento', 'Compartilhou', 'Link aberto por outra pessoa'],
   paywall: ['Viu a tela do Ordo+', 'Terminou a compra'],
-  first_access: ['Começou o primeiro acesso', 'Terminou o primeiro acesso', 'Rezou o primeiro ofício']
+  first_access: ['Começou o primeiro acesso', 'Terminou o primeiro acesso', 'Orou o primeiro ofício']
 }
 
 const percentText = (value: number) => `${value.toLocaleString('pt-BR', { maximumFractionDigits: value < 10 && value % 1 ? 1 : value > 90 && value % 1 ? 1 : 0 })}%`
@@ -776,9 +776,9 @@ export const funnelView = (funnel: UsageFunnel): FunnelView => {
     : funnel.steps.length > 2 ? funnel.steps.map(step => step.user_days) : [started, converted]
   const ratio = rate === null ? null : ratioWords(rate)
   const sayFor: Record<string, (n: string) => SentencePart[]> = {
-    office: n => [{ text: 'Em ' }, { text: n, bold: true }, { text: ' dias em que alguém abre um ofício, ele termina marcado como rezado.' }],
+    office: n => [{ text: 'Em ' }, { text: n, bold: true }, { text: ' dias em que alguém abre um ofício, ele termina marcado como orado.' }],
     paywall: n => [{ text: 'Em ' }, { text: n, bold: true }, { text: ' dias em que alguém vê a tela do Ordo+ na web, a compra termina. As compras do app ainda não entram aqui.' }],
-    first_access: n => [{ text: 'Em ' }, { text: n, bold: true }, { text: ' dias em que alguém começa o primeiro acesso, reza o primeiro ofício no mesmo dia.' }]
+    first_access: n => [{ text: 'Em ' }, { text: n, bold: true }, { text: ' dias em que alguém começa o primeiro acesso, ora o primeiro ofício no mesmo dia.' }]
   }
   const say = ratio && started
     ? (sayFor[funnel.key] || ((n: string) => [{ text: 'Em ' }, { text: n, bold: true }, { text: ' dias, o caminho chega ao fim.' }]))(`${ratio.count} de cada ${ratio.of}`)
@@ -794,7 +794,7 @@ export const funnelView = (funnel: UsageFunnel): FunnelView => {
   const DROP: Record<string, string[]> = {
     office: ['fecharam sem marcar'],
     paywall: ['saíram sem comprar'],
-    first_access: ['pararam antes de terminar o primeiro acesso', 'terminaram sem rezar no mesmo dia']
+    first_access: ['pararam antes de terminar o primeiro acesso', 'terminaram sem orar no mesmo dia']
   }
   const dropText = DROP[funnel.key]?.[dropAt] || DROP[funnel.key]?.[0] || 'pararam no caminho'
   return {

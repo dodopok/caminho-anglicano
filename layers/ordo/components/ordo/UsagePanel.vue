@@ -138,7 +138,7 @@ const firstRollupPending = computed(() => settled.value && beforeFirstRollup(cor
 // --- Head -------------------------------------------------------------------------
 
 const FEATURE_DESCRIPTIONS: Record<string, string> = {
-  office: 'Quem abre os ofícios, de onde, em que livro e quanto termina em oração marcada como rezada.'
+  office: 'Quem abre os ofícios, de onde, em que livro e quanto termina em oração marcada como orada.'
 }
 
 const featureOptions = computed(() => {

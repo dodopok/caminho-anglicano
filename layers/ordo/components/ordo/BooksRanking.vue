@@ -28,7 +28,7 @@ export interface CompareLine {
   values: Array<number | null>
 }
 
-// Parte de quem reza, the books side by side day by day, and every book in
+// Parte de quem ora, the books side by side day by day, and every book in
 // one table (a list on phones) that sorts by any number.
 const props = defineProps<{
   rows: BookRow[]
@@ -55,7 +55,7 @@ const emit = defineEmits<{
 }>()
 
 const METRIC_LABELS: Record<CompareMetric, string> = { pessoas: 'Pessoas', oficios: 'Ofícios', chegadas: 'Chegadas' }
-const METRIC_WORDS: Record<CompareMetric, string> = { pessoas: 'Pessoas que rezaram por dia.', oficios: 'Ofícios rezados por dia.', chegadas: 'Contas novas por dia, pelo livro do primeiro acesso.' }
+const METRIC_WORDS: Record<CompareMetric, string> = { pessoas: 'Pessoas que oraram por dia.', oficios: 'Ofícios orados por dia.', chegadas: 'Contas novas por dia, pelo livro do primeiro acesso.' }
 
 const share = computed(() => prayingShare(props.rows))
 const shareHeadline = computed(() => {
@@ -64,7 +64,7 @@ const shareHeadline = computed(() => {
   const top = rows.filter(row => row.code)
   const total = top.reduce((sum, row) => sum + row.share, 0)
   const words = ['Um livro reúne', 'Dois livros reúnem', 'Três livros reúnem', 'Quatro livros reúnem', 'Cinco livros reúnem']
-  return `${words[top.length - 1] || `${top.length} livros reúnem`} ${formatRate(total)} de quem reza`
+  return `${words[top.length - 1] || `${top.length} livros reúnem`} ${formatRate(total)} de quem ora`
 })
 
 const chart = computed(() => chartLines(props.compareLines, { index: props.indexed }))
@@ -97,7 +97,7 @@ const narrowRows = computed(() => showAll.value ? props.rows : props.rows.slice(
 const SORTABLE: Array<{ sort: RankingSort; label: string }> = [
   { sort: 'usam', label: 'Usam hoje' },
   { sort: 'chegaram', label: 'Chegaram' },
-  { sort: 'rezaram', label: 'Rezaram' },
+  { sort: 'oraram', label: 'Oraram' },
   { sort: 'oficios', label: 'Ofícios / pessoa' },
   { sort: 'retorno', label: 'Voltam em 7 dias' }
 ]
@@ -120,9 +120,9 @@ const narrationText = (row: BookRow) => narrationPill(row.narration).text.toLowe
   <section class="op-card op-panel" aria-labelledby="livros-parte">
     <div class="op-panel__head">
       <div class="op-panel__heading">
-        <p class="op-eyebrow">Parte de quem reza</p>
-        <h2 id="livros-parte">{{ share ? shareHeadline : 'Quem reza com cada livro' }}</h2>
-        <p>Pessoas que rezaram no período, por livro. Quem rezou em dois livros conta nos dois.</p>
+        <p class="op-eyebrow">Parte de quem ora</p>
+        <h2 id="livros-parte">{{ share ? shareHeadline : 'Quem ora com cada livro' }}</h2>
+        <p>Pessoas que oraram no período, por livro. Quem orou em dois livros conta nos dois.</p>
       </div>
     </div>
     <template v-if="share">
@@ -133,8 +133,8 @@ const narrationText = (row: BookRow) => narrationPill(row.narration).text.toLowe
         <span v-for="row in share" :key="row.label"><i class="op-swatch" :style="{ background: row.color }" />{{ row.label }} <OrdoLocBadge v-if="row.code" :code="row.code" /> {{ formatRate(row.share) }}</span>
       </div>
     </template>
-    <OrdoSoonState v-else-if="!perBook" title="Em breve" text="Pessoas que rezaram por livro aparecem aqui quando a API contar quem reza com cada livro." />
-    <p v-else class="op-empty">Ninguém rezou com estes livros no período.</p>
+    <OrdoSoonState v-else-if="!perBook" title="Em breve" text="Pessoas que oraram por livro aparecem aqui quando a API contar quem ora com cada livro." />
+    <p v-else class="op-empty">Ninguém orou com estes livros no período.</p>
   </section>
 
   <section class="op-card op-panel" aria-labelledby="livros-comparar">
@@ -206,7 +206,7 @@ const narrationText = (row: BookRow) => narrationPill(row.narration).text.toLowe
               <span><OrdoLocBadge :code="row.code" /></span>
               <small>{{ formatCount(row.usingToday) }} usam hoje · +{{ formatCount(row.newUsers) }} novas<template v-if="delta(row)"> ({{ delta(row)?.text }})</template> · {{ narrationText(row) }}</small>
             </span>
-            <span class="op-rlist__value">{{ formatCount(row.praying ?? row.usingToday) }}<small>{{ row.praying !== null ? 'rezaram' : 'usam hoje' }}</small></span>
+            <span class="op-rlist__value">{{ formatCount(row.praying ?? row.usingToday) }}<small>{{ row.praying !== null ? 'oraram' : 'usam hoje' }}</small></span>
           </a>
         </li>
       </ul>
@@ -261,8 +261,8 @@ const narrationText = (row: BookRow) => narrationPill(row.narration).text.toLowe
         <span>
           <span class="op-only-wide">Mostrando {{ wideRows.length }} de {{ rows.length }}.</span>
           <span class="op-only-narrow">Mostrando {{ narrowRows.length }} de {{ rows.length }}.</span>
-          "Usam hoje" é a preferência de hoje; "Voltam em 7 dias" conta quem chegou pelo livro e rezou no 7º dia.
-          <template v-if="!perBook">Rezaram, ofícios por pessoa e tendência por livro chegam em breve; até lá, o retorno só existe para os 8 livros com mais gente.</template>
+          "Usam hoje" é a preferência de hoje; "Voltam em 7 dias" conta quem chegou pelo livro e orou no 7º dia.
+          <template v-if="!perBook">Oraram, ofícios por pessoa e tendência por livro chegam em breve; até lá, o retorno só existe para os 8 livros com mais gente.</template>
         </span>
         <button v-if="rows.length > NARROW" type="button" class="op-link" @click="showAll = !showAll">{{ showAll ? 'Mostrar menos' : `Ver os ${rows.length}` }} <OrdoIcon :name="showAll ? 'chevron-up' : 'arrow'" :size="14" /></button>
       </div>

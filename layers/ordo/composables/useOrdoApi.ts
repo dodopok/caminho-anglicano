@@ -1,3 +1,4 @@
+import type { RosaryMetricsResponse } from '../types/rosaryMetrics'
 import {
   OrdoApiError,
   normalizeRosaryCategories,
@@ -110,6 +111,12 @@ export const useOrdoApi = () => {
 
     const query = params.toString()
     return request<DashboardResponse>(`/api/v1/dashboard${query ? `?${query}` : ''}`)
+  }
+
+  /** Prática › Rosários: the rosaries prayed in the period, with the window before it. */
+  const fetchRosaryMetrics = async (range: { start_date: string; end_date: string }, limit = 10): Promise<RosaryMetricsResponse> => {
+    const params = new URLSearchParams({ start_date: range.start_date, end_date: range.end_date, compare: 'previous', limit: String(limit) })
+    return request<RosaryMetricsResponse>(`/api/v1/admin/rosary/metrics?${params}`)
   }
 
   const fetchAudioSummary = async (): Promise<DashboardAudio> =>
@@ -331,6 +338,7 @@ export const useOrdoApi = () => {
 
   return {
     fetchDashboard,
+    fetchRosaryMetrics,
     fetchRosaryWeekly,
     setRosaryWeek,
     clearRosaryWeek,

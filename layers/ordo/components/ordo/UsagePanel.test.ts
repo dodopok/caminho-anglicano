@@ -148,7 +148,7 @@ describe('UsagePanel · Resumo', () => {
     expect(actives).toEqual(expect.arrayContaining([`${WINDOW.start}..${WINDOW.end}`, `${PREVIOUS.start}..${PREVIOUS.end}`]))
     const text = wrapper.text()
     // WAU of the last closed day is the people of a 7-day window: 300.
-    expect(text).toContain('300 pessoas usaram o Ordo e rezaram 770 ofícios nos últimos 7 dias.')
+    expect(text).toContain('300 pessoas usaram o Ordo e oraram 770 ofícios nos últimos 7 dias.')
     expect(text).toContain('10% mais ofícios')
     expect(text).toContain('11% mais pessoas')
     expect(text).toContain('O que mais cresceu foi o Rosário (+50%) e o Ofício (+10%); o Calendário caiu 25%.')
@@ -296,9 +296,9 @@ describe('UsagePanel · sections', () => {
     expect(calls('/api/v1/admin/usage/series').some(url => url.searchParams.get('feature') === 'office')).toBe(true)
     expect(calls('/api/v1/admin/usage/breakdown').some(url => url.searchParams.get('dimension') === 'client' && url.searchParams.get('feature') === 'office')).toBe(true)
     const text = wrapper.text()
-    expect(text).toContain('Rezados até o fim')
+    expect(text).toContain('Orados até o fim')
     expect(text).toContain('71%')
-    expect(text).toContain('Por ofício rezado')
+    expect(text).toContain('Por ofício orado')
     expect(text).toContain('Abriu um ofício')
     expect(text).not.toContain('share_performed')
     // office_type is not split by the rollup yet: "em breve", no error.
@@ -368,7 +368,7 @@ describe('UsagePanel · sections', () => {
     const { wrapper } = await mountPanel({ aba: 'uso', secao: 'funis' })
 
     expect(wrapper.text()).toContain('Em 4 de cada 10 dias em que alguém começa o primeiro acesso')
-    expect(wrapper.text()).toContain('50% terminaram sem rezar no mesmo dia')
+    expect(wrapper.text()).toContain('50% terminaram sem orar no mesmo dia')
     expect(wrapper.find('.op-usage__proposed').exists()).toBe(false)
   })
 

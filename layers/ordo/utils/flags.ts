@@ -168,7 +168,7 @@ export const STOP_LABEL: Record<FlagCheckStop, string> = {
   user_rule: 'decidiu a regra própria da pessoa',
   general_rule: 'decidiu a regra geral',
   no_rule: 'sem regra: conta como desligada',
-  availability: 'passou pela regra, mas a pessoa não rezou nenhum ofício este ano',
+  availability: 'passou pela regra, mas a pessoa não orou nenhum ofício este ano',
   released: 'o livro já saiu do pré-lançamento: todos veem'
 }
 

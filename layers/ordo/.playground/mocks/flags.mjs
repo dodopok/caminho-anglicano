@@ -69,7 +69,7 @@ const fixtures = (scenario) => {
   const flags = [
     base({ key: 'daily_office_audio', name: 'Narração do ofício', description: 'Áudio narrado nos ofícios do dia.', requires_premium: true, rule: 'on', updated: daysAgo(75) }),
     base({ key: 'background_music', name: 'Música de fundo', description: 'Trilha instrumental por baixo da narração.', requires_premium: true, rule: 'on', updated: daysAgo(54) }),
-    base({ key: 'prayer_groups', name: 'Grupos de oração', description: 'Criar e rezar em grupo, com convite por link.', requires_premium: true, rule: 'percentage', percentage: 10, enable_at: br(Date.parse('2026-12-07T09:00:00-03:00')), updated: daysAgo(3) }),
+    base({ key: 'prayer_groups', name: 'Grupos de oração', description: 'Criar e orar em grupo, com convite por link.', requires_premium: true, rule: 'percentage', percentage: 10, enable_at: br(Date.parse('2026-12-07T09:00:00-03:00')), updated: daysAgo(3) }),
     base({ key: 'yearly_wrapped', name: 'Retrospectiva do ano', description: 'O ano litúrgico de cada pessoa, de Advento a Advento.', rule: 'off', enable_at: br(Date.parse('2026-11-29T00:00:00-03:00')), updated: daysAgo(5) }),
     base({ key: 'prayer_book_loc_2027', name: 'REB - 2027', description: 'Livro em pré-lançamento.', kind: 'prayer_book', prayer_book_code: 'loc_2027', prayer_book_name: 'REB - 2027', prayer_book_release_gated: true, targeted: false, rule: 'off', updated: daysAgo(8) })
   ]

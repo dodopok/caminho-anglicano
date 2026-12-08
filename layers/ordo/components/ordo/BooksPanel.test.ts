@@ -171,7 +171,7 @@ describe('aba Livros: galeria', () => {
     expect(cards[0].find('.op-book__big').text()).toBe('4.120usam hoje')
     expect(cards[1].find('.op-book__big').text()).toBe('—usam hoje')
     expect(cards[0].text()).toContain('Linha em breve')
-    expect(cards[0].text()).not.toContain('rezaram')
+    expect(cards[0].text()).not.toContain('oraram')
     // No pre-release filter before the API can list those books.
     expect(wrapper.text()).not.toContain('Pré-lançamento')
     expect(wrapper.findAll('.op-tiles .op-metric__value').map(item => item.text())).toEqual(['2', '4.120', '37', '900'])
@@ -226,7 +226,7 @@ describe('aba Livros: galeria', () => {
 })
 
 describe('aba Livros: ranking', () => {
-  it('compara os três que mais rezaram até alguém escolher, e grava a escolha', async () => {
+  it('compara os três que mais oraram até alguém escolher, e grava a escolha', async () => {
     const { wrapper, last } = await mountPanel({ aba: 'livros', vista: 'ranking' })
     const compared = calls('/api/v1/admin/prayer_books/loc_2015').length + calls('/api/v1/admin/prayer_books/loc_2019_en').length + calls('/api/v1/admin/prayer_books/locb_2008').length
     expect(compared).toBe(3)
@@ -244,15 +244,15 @@ describe('aba Livros: ranking', () => {
     wrapper.unmount()
   })
 
-  it('ordena pela URL e mostra a parte de quem reza', async () => {
+  it('ordena pela URL e mostra a parte de quem ora', async () => {
     const { wrapper } = await mountPanel({ aba: 'livros', vista: 'ranking', ordem: 'usam' })
     const names = wrapper.findAll('.op-only-wide tbody tr').map(tr => tr.find('.op-rank__name a').text())
     expect(names).toEqual(['IEAB - 2015', 'ACNA - 2019', 'LOCb - 2008', 'REB - 2027'])
-    expect(wrapper.find('#livros-parte').text()).toBe('Quatro livros reúnem 100% de quem reza')
+    expect(wrapper.find('#livros-parte').text()).toBe('Quatro livros reúnem 100% de quem ora')
     wrapper.unmount()
   })
 
-  it('sem o endpoint novo, a parte de quem reza e a comparação ficam "em breve"', async () => {
+  it('sem o endpoint novo, a parte de quem ora e a comparação ficam "em breve"', async () => {
     install({ admin: false })
     const { wrapper } = await mountPanel({ aba: 'livros', vista: 'ranking' })
     expect(wrapper.findAll('.op-soon-state')).toHaveLength(2)

@@ -126,11 +126,11 @@ const nearLimit = computed(() => (api.value.near_daily_limit || []).map(item => 
         :delta="deltas.premiumShare"
         :delta-label="previousLabel"
         :delta-loading="isPreviousPending('premium')"
-        title="Ordo+ entre quem reza"
+        title="Ordo+ entre quem ora"
         :value="premium.premium_share_of_active != null ? formatPercent(premium.premium_share_of_active) : '—'"
         scope="period"
         :scope-label="shortPeriod"
-        :subtitle="premium.premium_share_of_active != null ? `${formatNumber(premium.premium_among_active)} de ${formatNumber(premium.active_users_in_period)} pessoas que rezaram` : 'Aparece quando a API publicar este número.'"
+        :subtitle="premium.premium_share_of_active != null ? `${formatNumber(premium.premium_among_active)} de ${formatNumber(premium.active_users_in_period)} pessoas que oraram` : 'Aparece quando a API publicar este número.'"
       />
       <OrdoMetricCard :loading="isPending('premium')" title="Vencem em 30 dias" :value="formatNumber(premium.expiring_next_30_days)" scope="lifetime" :subtitle="`${formatNumber(premium.expired)} já venceram ao todo`" />
       <OrdoMetricCard :loading="isPending('premium')" :delta="deltas.renewal" :delta-label="previousLabel" title="Renovação" :value="premium.renewal_rate_available ? formatPercent(premium.renewal_rate) : '—'" scope="period" :scope-label="shortPeriod" :subtitle="premium.renewal_rate_available ? `de quem chegou ao fim do ciclo no período` : 'Sem assinaturas que chegaram ao fim no período.'" />

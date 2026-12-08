@@ -19,7 +19,7 @@ const list = computed(() => [...(funnels.data?.funnels || [])]
   .sort((a, b) => (ORDER.indexOf(a.key) + 1 || 99) - (ORDER.indexOf(b.key) + 1 || 99)))
 const firstAccess = computed(() => funnels.data?.funnels.find(item => item.key === 'first_access') || null)
 const previousOf = (key: string) => funnelsPrevious.data?.funnels.find(item => item.key === key) || null
-const PROPOSED = ['Começou o primeiro acesso', 'Terminou o primeiro acesso', 'Rezou o primeiro ofício']
+const PROPOSED = ['Começou o primeiro acesso', 'Terminou o primeiro acesso', 'Orou o primeiro ofício']
 </script>
 
 <template>
@@ -46,7 +46,7 @@ const PROPOSED = ['Começou o primeiro acesso', 'Terminou o primeiro acesso', 'R
         <div class="op-panel__heading">
           <p class="op-eyebrow">Funil · proposto</p>
           <h3>Primeiro acesso</h3>
-          <p>De abrir o app pela primeira vez a rezar o primeiro ofício.</p>
+          <p>De abrir o app pela primeira vez a orar o primeiro ofício.</p>
         </div>
         <OrdoSoonState compact title="em breve" text="O funil ainda não está na API" />
       </div>

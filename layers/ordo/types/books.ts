@@ -44,7 +44,7 @@ export interface AdminPrayerBookMetrics {
   onboarding_users?: number | null
   /** "Chegaram": accounts created in the period with this book at the first access. */
   new_users?: number | null
-  /** "Rezaram": distinct people with an office in this book in the period. */
+  /** "Oraram": distinct people with an office in this book in the period. */
   praying_users?: number | null
   completions?: number | null
   /** % of who arrived by this book and prayed on day 7; null with nobody eligible. */

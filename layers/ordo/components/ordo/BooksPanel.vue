@@ -172,10 +172,10 @@ const openBook = (code: string) => {
 const closeBook = () => portalQuery.set({ livro: null }, { push: true })
 const setView = (view: 'galeria' | 'ranking', sort?: RankingSort) => {
   const patch: Record<string, string | null> = { vista: view === 'galeria' ? null : view }
-  if (sort) patch.ordem = sort === 'rezaram' ? null : sort
+  if (sort) patch.ordem = sort === 'oraram' ? null : sort
   portalQuery.set(patch, { push: true })
 }
-const setSort = (sort: RankingSort) => portalQuery.set({ ordem: sort === 'rezaram' ? null : sort })
+const setSort = (sort: RankingSort) => portalQuery.set({ ordem: sort === 'oraram' ? null : sort })
 const setFilter = (patch: Record<string, string | null>) => portalQuery.set(patch)
 const onSearch = (event: Event) => setFilter({ busca: (event.target as HTMLInputElement).value || null })
 const onLanguage = (event: Event) => setFilter({ idioma: (event.target as HTMLSelectElement).value || null })
@@ -193,7 +193,7 @@ const setIndexed = (value: boolean) => portalQuery.set({ escala: value ? 'indice
 // Until someone picks, the three books most people prayed with.
 const compared = computed(() => {
   if (address.value.compare.length) return address.value.compare
-  return sortBooks(rows.value, 'rezaram').filter(row => row.praying).slice(0, 3).map(row => row.code)
+  return sortBooks(rows.value, 'oraram').filter(row => row.praying).slice(0, 3).map(row => row.code)
 })
 const toggle = (code: string) => portalQuery.set({ comparar: compareToQuery(toggleCompare(compared.value, code)) })
 
@@ -296,7 +296,7 @@ const phrase = computed(() => periodPhrase(props.period, window.value))
 
     <p v-if="admin.state.soon && rows.length" class="op-inline-note">
       <OrdoIcon name="clock" :size="18" />
-      <span>Em breve: quem rezou com cada livro, a linha do período, as trocas entre livros e os livros em pré-lançamento. Os outros números já são os de hoje.</span>
+      <span>Em breve: quem orou com cada livro, a linha do período, as trocas entre livros e os livros em pré-lançamento. Os outros números já são os de hoje.</span>
     </p>
     <p v-else-if="adminError && rows.length" class="op-inline-error" role="alert">
       <OrdoIcon name="alert" :size="18" />

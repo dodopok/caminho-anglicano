@@ -51,7 +51,7 @@ const flag = (overrides: Partial<FeatureFlag>): FeatureFlag => ({
 })
 
 const NARRATION = flag({ key: 'daily_office_audio', name: 'Narração do ofício', requires_premium: true, rule: 'on', state: 'on', reach_estimate: 1910 })
-const GROUPS = flag({ key: 'prayer_groups', name: 'Grupos de oração', description: 'Criar e rezar em grupo.', requires_premium: true, rule: 'percentage', percentage: 10, state: 'partial', users_count: 14, reach_estimate: 200, enable_at: '2026-12-07T12:00:00Z' })
+const GROUPS = flag({ key: 'prayer_groups', name: 'Grupos de oração', description: 'Criar e orar em grupo.', requires_premium: true, rule: 'percentage', percentage: 10, state: 'partial', users_count: 14, reach_estimate: 200, enable_at: '2026-12-07T12:00:00Z' })
 // Ordo+ like the narration, which is on for everyone: its reach counts the base (1.910).
 const CALENDAR = flag({ key: 'new_calendar', name: 'Calendário novo', requires_premium: true, rule: 'off', state: 'partial', users_count: 3, reach_estimate: 3 })
 const BOOK = flag({ key: 'prayer_book_loc_2027', name: 'REB - 2027', kind: 'prayer_book', prayer_book_code: 'loc_2027', prayer_book_name: 'REB - 2027', prayer_book_release_gated: true, targeted: false, rule: 'off', state: 'partial', users_count: 6, reach_estimate: 6 })
@@ -74,7 +74,7 @@ const listOf = (flags: FeatureFlag[], changes: FlagChange[] = [change({})]): Fla
   flags,
   summary: {
     counts: { total: flags.length, on: flags.filter(f => f.state === 'on').length, partial: flags.filter(f => f.state === 'partial').length, off: flags.filter(f => f.state === 'off').length, scheduled: flags.filter(f => f.enable_at || f.disable_at).length, overdue: 0, feature: 3, prayer_book: 1, user_rules: 23 },
-    next_scheduled: [{ key: 'prayer_groups', name: 'Grupos de oração', description: 'Criar e rezar em grupo.', kind: 'feature', action: 'enable', scheduled_at: '2026-12-07T12:00:00Z', overdue: false }],
+    next_scheduled: [{ key: 'prayer_groups', name: 'Grupos de oração', description: 'Criar e orar em grupo.', kind: 'feature', action: 'enable', scheduled_at: '2026-12-07T12:00:00Z', overdue: false }],
     prerelease_books: [{ key: BOOK.key, prayer_book_code: 'loc_2027', name: 'REB - 2027', state: 'partial', users_count: 6, reach_estimate: 6 }]
   },
   recent_changes: changes
@@ -179,7 +179,7 @@ describe('FlagsPanel · lista', () => {
     const summary = wrapper.find('.op-summary').text()
     expect(summary).toContain('4 flags · 3 parciais · 1 com agendamento')
     expect(summary).toContain('Próxima: Grupos de oração liga para todos em 7 dez., 09:00')
-    expect(summary).toContain('"Criar e rezar em grupo."')
+    expect(summary).toContain('"Criar e orar em grupo."')
     expect(summary).toContain('1 livro em pré-lançamento: REB - 2027, para 6 pessoas')
     expect(wrapper.find('tr[data-flag="prayer_groups"]').text()).toContain('liga em 7 dez., 09:00')
   })

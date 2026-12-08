@@ -62,12 +62,12 @@ interface TabDefinition {
 }
 
 const TABS: TabDefinition[] = [
-  { id: 'overview', label: 'Visão geral', shortLabel: 'Resumo', icon: 'overview', group: 'reading', title: 'Ritmo do ofício', description: 'Como o Ordo está andando: quem reza, o que pede uma decisão e o que mudou no período.', usesPeriod: true },
+  { id: 'overview', label: 'Visão geral', shortLabel: 'Resumo', icon: 'overview', group: 'reading', title: 'Ritmo do ofício', description: 'Como o Ordo está andando: quem ora, o que pede uma decisão e o que mudou no período.', usesPeriod: true },
   { id: 'growth', label: 'Pessoas & hábito', shortLabel: 'Pessoas', icon: 'people', group: 'reading', title: 'Pessoas que permanecem', description: 'Onde uma pessoa começa e o que a faz voltar no dia seguinte.', usesPeriod: true },
-  { id: 'practice', label: 'Prática & conteúdo', shortLabel: 'Prática', icon: 'book', group: 'reading', title: 'O que está sendo rezado', description: 'Ofícios, livros, horários, diários e o que a comunidade compartilha.', usesPeriod: true },
+  { id: 'practice', label: 'Prática & conteúdo', shortLabel: 'Prática', icon: 'book', group: 'reading', title: 'O que está sendo orado', description: 'Ofícios, livros, horários, diários e o que a comunidade compartilha.', usesPeriod: true },
   { id: 'platform', label: 'Negócio & API', shortLabel: 'Negócio', icon: 'layers', group: 'reading', title: 'Ordo+ e integrações', description: 'Assinaturas, chaves de API e quem constrói em cima do Ordo.', usesPeriod: true },
   { id: 'usage', label: 'Uso', shortLabel: 'Uso', icon: 'activity', group: 'reading', title: 'O que as pessoas usam', description: 'Quem usou o Ordo, o que usou e o que mudou desde o período anterior, pela telemetria própria do app e da web.', usesPeriod: true },
-  { id: 'books', label: 'Livros', shortLabel: 'Livros', icon: 'shelf', group: 'reading', title: 'Os livros do Ordo', description: 'Cada livro de oração com quem reza com ele, quem chegou agora e o que falta para ele estar completo: voz, PDF e documentos.', usesPeriod: true },
+  { id: 'books', label: 'Livros', shortLabel: 'Livros', icon: 'shelf', group: 'reading', title: 'Os livros do Ordo', description: 'Cada livro de oração com quem ora com ele, quem chegou agora e o que falta para ele estar completo: voz, PDF e documentos.', usesPeriod: true },
   { id: 'operations', label: 'Operação', shortLabel: 'Operação', icon: 'inbox', group: 'care', title: 'Fila de cuidado', description: 'Rosários enviados pela comunidade e os sinais da plataforma que pedem alguém.', usesPeriod: false },
   { id: 'audio', label: 'Áudio', shortLabel: 'Áudio', icon: 'audio', group: 'care', title: 'Narração do ofício', description: 'O que os ofícios vão tocar nas próximas semanas, o que está sendo gerado agora e o que pede você.', usesPeriod: false },
   { id: 'flags', label: 'Feature flags', shortLabel: 'Flags', icon: 'flag', group: 'care', title: 'Feature flags', description: 'O que está ligado e para quem, o que muda sozinho em breve e os livros em pré-lançamento.', usesPeriod: false }
@@ -140,6 +140,7 @@ const audioSummary = ref<DashboardAudio | null>(null)
 // Bumped by the refresh button; the Uso and Áudio panels reload on change.
 const usageReload = ref(0)
 const booksReload = ref(0)
+const practiceReload = ref(0)
 const audioReload = ref(0)
 const flagsReload = ref(0)
 let generation = 0
@@ -259,6 +260,7 @@ const refresh = async () => {
     return
   }
   if (activeTab.value === 'books') booksReload.value += 1
+  if (activeTab.value === 'practice') practiceReload.value += 1
   const sections = SECTIONS[activeTab.value].flat()
   loadedSections.value = loadedSections.value.filter(section => !sections.includes(section))
   if (activeTab.value === 'overview') loadAudioSummary()
@@ -420,7 +422,7 @@ watch([authReady, user], ([isReady, currentUser]) => {
         <template v-else>
           <OrdoOverviewPanel v-if="activeTab === 'overview'" :dashboard="dashboard" :audio="audioSummary" :period="period" :monthly="monthly" @navigate="navigate" />
           <OrdoGrowthPanel v-else-if="activeTab === 'growth'" :dashboard="dashboard" :period="period" :monthly="monthly" />
-          <OrdoPracticePanel v-else-if="activeTab === 'practice'" :dashboard="dashboard" :period="period" :monthly="monthly" />
+          <OrdoPracticePanel v-else-if="activeTab === 'practice'" :dashboard="dashboard" :period="period" :monthly="monthly" :reload-key="practiceReload" />
           <OrdoPlatformPanel v-else-if="activeTab === 'platform'" :dashboard="dashboard" :period="period" />
           <OrdoUsagePanel v-else-if="activeTab === 'usage'" :period="period" :monthly="monthly" :reload-key="usageReload" />
           <OrdoBooksPanel v-else-if="activeTab === 'books'" :dashboard="dashboard" :period="period" :reload-key="booksReload" @navigate="navigate" />

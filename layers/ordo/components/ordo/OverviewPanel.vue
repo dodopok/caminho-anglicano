@@ -199,33 +199,33 @@ const books = computed<BarListItem[]>(() => {
             <span :style="{ flex: `${premiumShare} 1 0`, background: 'var(--op-gold)' }" />
           </div>
         </OrdoMetricCard>
-        <OrdoMetricCard :loading="isPending('users')" :delta="deltas.active" :delta-label="previousLabel" :delta-loading="isPreviousPending('users')" title="Rezaram no período" :value="formatNumber(users.active_users_in_period)" scope="period" :scope-label="shortPeriod" subtitle="ao menos um ofício rezado">
+        <OrdoMetricCard :loading="isPending('users')" :delta="deltas.active" :delta-label="previousLabel" :delta-loading="isPreviousPending('users')" title="Oraram no período" :value="formatNumber(users.active_users_in_period)" scope="period" :scope-label="shortPeriod" subtitle="ao menos um ofício orado">
           <OrdoSparkline :values="lastValues(presence)" />
         </OrdoMetricCard>
-        <OrdoMetricCard :loading="isPending('engagement')" title="Núcleo fiel" :value="core ? formatNumber(core.count) : '—'" scope="window" scope-label="Últimos 7 dias" :subtitle="core ? `rezaram em ${core.min_active_days ?? 4} ou mais dos últimos ${core.window_days ?? 7} dias · ${formatPercent(core.share_of_wau)} de quem rezou na semana` : 'Aparece quando a API publicar este número.'" />
-        <OrdoMetricCard :loading="isPending('completions')" :delta="deltas.completions" :delta-label="previousLabel" :delta-loading="isPreviousPending('completions')" title="Ofícios rezados" :value="formatNumber(completions.total_in_period)" scope="period" :scope-label="shortPeriod" :subtitle="completions.avg_duration_seconds ? `cada um dura ${formatDuration(completions.avg_duration_seconds)}, em média` : 'no período escolhido'">
+        <OrdoMetricCard :loading="isPending('engagement')" title="Núcleo fiel" :value="core ? formatNumber(core.count) : '—'" scope="window" scope-label="Últimos 7 dias" :subtitle="core ? `oraram em ${core.min_active_days ?? 4} ou mais dos últimos ${core.window_days ?? 7} dias · ${formatPercent(core.share_of_wau)} de quem orou na semana` : 'Aparece quando a API publicar este número.'" />
+        <OrdoMetricCard :loading="isPending('completions')" :delta="deltas.completions" :delta-label="previousLabel" :delta-loading="isPreviousPending('completions')" title="Ofícios orados" :value="formatNumber(completions.total_in_period)" scope="period" :scope-label="shortPeriod" :subtitle="completions.avg_duration_seconds ? `cada um dura ${formatDuration(completions.avg_duration_seconds)}, em média` : 'no período escolhido'">
           <OrdoSparkline :values="lastValues(completionSeries)" />
         </OrdoMetricCard>
       </div>
     </section>
 
     <section class="op-row">
-      <OrdoChartCard :loading="isPending('engagement')" :skeleton-height="260" class="op-grow-2" eyebrow="Presença" :title="monthly ? 'Quantas pessoas rezam por dia, mês a mês' : 'Quantas pessoas rezam por dia'" :description="monthly ? 'Média diária de pessoas que rezaram em cada mês.' : 'Pessoas diferentes que rezaram ao menos um ofício em cada dia.'">
+      <OrdoChartCard :loading="isPending('engagement')" :skeleton-height="260" class="op-grow-2" eyebrow="Presença" :title="monthly ? 'Quantas pessoas oram por dia, mês a mês' : 'Quantas pessoas oram por dia'" :description="monthly ? 'Média diária de pessoas que oraram em cada mês.' : 'Pessoas diferentes que oraram ao menos um ofício em cada dia.'">
         <template #actions>
           <dl class="op-kv" style="--op-kv-cols: 3; gap: 18px">
-            <div><dt>Rezaram hoje</dt><dd style="font-size: 20px">{{ formatNumber(engagement.dau) }}</dd></div>
+            <div><dt>Oraram hoje</dt><dd style="font-size: 20px">{{ formatNumber(engagement.dau) }}</dd></div>
             <div><dt>Em 7 dias</dt><dd style="font-size: 20px">{{ formatNumber(engagement.wau) }}</dd></div>
             <div><dt>Em 30 dias</dt><dd style="font-size: 20px">{{ formatNumber(engagement.mau) }}</dd></div>
           </dl>
         </template>
-        <OrdoTrendChart :points="presence" unit="pessoas" aria-label="Pessoas que rezaram por dia no período" />
+        <OrdoTrendChart :points="presence" unit="pessoas" aria-label="Pessoas que oraram por dia no período" />
         <template #footer>
-          <span v-if="steadiness !== null" style="color: var(--op-ink); font-size: 13px"><strong>Constância:</strong> de cada 10 pessoas que rezaram no mês, {{ steadiness }} voltaram nesta semana.</span>
+          <span v-if="steadiness !== null" style="color: var(--op-ink); font-size: 13px"><strong>Constância:</strong> de cada 10 pessoas que oraram no mês, {{ steadiness }} voltaram nesta semana.</span>
           <span>Hoje, 7 e 30 dias contam até o fim do período.</span>
         </template>
       </OrdoChartCard>
 
-      <OrdoChartCard :loading="isPending('completions')" :skeleton-height="220" class="op-grow-1" eyebrow="Prática" title="Horas do ofício" description="Ofícios rezados por tipo, na ordem do dia." scope="period" :scope-label="shortPeriod">
+      <OrdoChartCard :loading="isPending('completions')" :skeleton-height="220" class="op-grow-1" eyebrow="Prática" title="Horas do ofício" description="Ofícios orados por tipo, na ordem do dia." scope="period" :scope-label="shortPeriod">
         <OrdoBarList :items="offices" />
         <template #footer>
           <span>As cores são as das horas no app.</span>
@@ -234,7 +234,7 @@ const books = computed<BarListItem[]>(() => {
     </section>
 
     <section class="op-grid" style="--op-min: 320px">
-      <OrdoChartCard :loading="isPending('users')" :skeleton-height="240" eyebrow="Constância" title="Dias seguidos rezando" description="Quantas pessoas estão numa sequência agora." scope="lifetime">
+      <OrdoChartCard :loading="isPending('users')" :skeleton-height="240" eyebrow="Constância" title="Dias seguidos orando" description="Quantas pessoas estão numa sequência agora." scope="lifetime">
         <OrdoBarList v-if="streakBuckets.length" :items="streakBuckets" />
         <p v-else class="op-faint" style="margin: 0; font-size: 13px">Média atual: <strong style="color: var(--op-ink)">{{ formatNumber(users.avg_current_streak) }} dias</strong> · maior média: {{ formatNumber(users.avg_longest_streak) }} dias.</p>
         <p class="op-eyebrow" style="margin-top: 4px">Mais dias seguidos</p>
@@ -264,7 +264,7 @@ const books = computed<BarListItem[]>(() => {
         <template #footer><span>Aparelhos usados nos últimos 60 dias.</span></template>
       </OrdoChartCard>
 
-      <OrdoChartCard :loading="isPending('prayer_books', 'completions')" :skeleton-height="220" eyebrow="Livros de oração" title="Em uso no período" description="Ofícios rezados em cada livro, não a escolha do primeiro acesso." scope="period" :scope-label="shortPeriod">
+      <OrdoChartCard :loading="isPending('prayer_books', 'completions')" :skeleton-height="220" eyebrow="Livros de oração" title="Em uso no período" description="Ofícios orados em cada livro, não a escolha do primeiro acesso." scope="period" :scope-label="shortPeriod">
         <OrdoBarList :items="books" :limit="6" :thickness="6" />
         <template v-if="dashboard.prayer_books?.unattributed_completions" #footer>
           <span>Sem livro registrado: <strong style="color: var(--op-ink)">{{ formatNumber(dashboard.prayer_books?.unattributed_completions) }}</strong> ofícios, de antes de o app guardar essa informação.</span>

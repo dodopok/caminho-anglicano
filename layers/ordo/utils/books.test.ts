@@ -53,7 +53,7 @@ describe('o endereço da aba Livros', () => {
       view: 'galeria',
       book: null,
       compare: [],
-      sort: 'rezaram',
+      sort: 'oraram',
       filters: { search: '', language: '', premium: false, prerelease: false }
     })
     expect(parseBooksQuery({ vista: 'ranking', livro: 'loc_2015', comparar: 'loc_2015,locb_2008', ordem: 'voz', busca: 'ieab', idioma: 'pt-BR', ordomais: '1', prelancamento: '1' })).toEqual({
@@ -66,7 +66,7 @@ describe('o endereço da aba Livros', () => {
     const odd = parseBooksQuery({ vista: 'mosaico', livro: '../../etc', ordem: 'popular' })
     expect(odd.view).toBe('galeria')
     expect(odd.book).toBeNull()
-    expect(odd.sort).toBe('rezaram')
+    expect(odd.sort).toBe('oraram')
   })
 
   it('compara no máximo quatro livros, sem repetir', () => {
@@ -141,12 +141,12 @@ describe('galeria e ranking', () => {
     ])
   })
 
-  it('agrupa por idioma e põe primeiro quem mais rezou', () => {
+  it('agrupa por idioma e põe primeiro quem mais orou', () => {
     const groups = groupBooks(rows)
     expect(groups.map(group => group.id)).toEqual(['pt', 'en', 'rest'])
     expect(groups[0].books.map(item => item.code)).toEqual(['loc_2015', 'loc_1991_pt', 'loc_2027'])
-    expect(groups[0].note).toBe('pt-BR e pt-PT · quem mais rezou primeiro')
-    expect(groups[2].note).toBe('es · quem mais rezou primeiro')
+    expect(groups[0].note).toBe('pt-BR e pt-PT · quem mais orou primeiro')
+    expect(groups[2].note).toBe('es · quem mais orou primeiro')
   })
 
   it('antes do endpoint novo, ordena por quem usa hoje', () => {
@@ -182,7 +182,7 @@ describe('galeria e ranking', () => {
     expect(booksSummary(quiet, 'nos últimos 7 dias').detail).toEqual([])
   })
 
-  it('divide quem reza entre os cinco maiores e os outros', () => {
+  it('divide quem ora entre os cinco maiores e os outros', () => {
     const many = [...rows, ...['a', 'b'].map(code => row({ code, label: code, praying: 10 }))]
     const share = prayingShare(many)!
     expect(share).toHaveLength(6)
@@ -193,9 +193,9 @@ describe('galeria e ranking', () => {
   })
 
   it('exporta o ranking em CSV só com números de livros', () => {
-    const csv = booksCsv(sortBooks(rows, 'rezaram'))
+    const csv = booksCsv(sortBooks(rows, 'oraram'))
     const [header, first] = csv.split('\n')
-    expect(header).toBe('posicao,codigo,livro,idioma,usam_hoje,chegaram,rezaram,oficios,oficios_por_pessoa,voltam_7_dias_pct,voz_pct,pdf,documentos,pre_lancamento,ordo_mais')
+    expect(header).toBe('posicao,codigo,livro,idioma,usam_hoje,chegaram,oraram,oficios,oficios_por_pessoa,voltam_7_dias_pct,voz_pct,pdf,documentos,pre_lancamento,ordo_mais')
     // No 7-day return measured for it: an empty cell, not 0.
     expect(first).toBe('1,loc_2015,IEAB - 2015,pt-BR,600,50,300,900,3,,100,nao,0,nao,nao')
     expect(csv).not.toMatch(/@/)
