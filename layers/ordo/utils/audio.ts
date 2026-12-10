@@ -353,6 +353,10 @@ export const costOf = (characters: number, price: number | null) => price === nu
 /** What a run cost (or, for a dry run, would cost). */
 export const runCost = (run: AudioRun, price: number | null): { usd: number; estimated: boolean } | null => {
   if (run.cost && typeof run.cost.usd === 'number') return { usd: run.cost.usd, estimated: Boolean(run.cost.estimated) }
+  // The API priced the run and its provider has no price (Fish Audio's free
+  // model, or a price not configured): the price of another provider must not
+  // stand in for it.
+  if (run.cost && run.cost.provider && run.cost.usd_per_1k_characters === null && run.cost.usd === null) return null
   if (isDryRun(run)) {
     const missing = typeof run.result?.missing_characters === 'number' ? run.result.missing_characters : null
     const usdValue = missing === null ? null : costOf(missing, price)
@@ -449,7 +453,7 @@ export const KIND_LABELS: Record<string, string> = {
 export type Tone = 'info' | 'ok' | 'gold' | 'warn' | 'danger' | 'quiet'
 
 export interface RunStatus {
-  key: 'running' | 'waiting' | 'queued' | 'completed' | 'listen' | 'dry' | 'failed' | 'cancelled'
+  key: 'running' | 'waiting' | 'batch' | 'queued' | 'completed' | 'listen' | 'dry' | 'failed' | 'cancelled'
   label: string
   tone: Tone
   icon: 'refresh' | 'clock' | 'check' | 'pen' | 'alert' | 'close'
@@ -458,6 +462,7 @@ export interface RunStatus {
 export const runStatus = (run: AudioRun, { pendingCandidates = 0 } = {}): RunStatus => {
   if (isWaiting(run)) return { key: 'waiting', label: run.next_attempt_at ? `Nova tentativa às ${clock(run.next_attempt_at)}` : 'Esperando o provedor', tone: 'gold', icon: 'clock' }
   if (run.status === 'running') return { key: 'running', label: 'Rodando', tone: 'info', icon: 'refresh' }
+  if (run.status === 'queued' && run.waiting_for_batch) return { key: 'batch', label: 'Espera a vez', tone: 'quiet', icon: 'clock' }
   if (run.status === 'queued') return { key: 'queued', label: 'Na fila', tone: 'quiet', icon: 'clock' }
   if (run.status === 'failed') return { key: 'failed', label: 'Falhou', tone: 'danger', icon: 'alert' }
   if (run.status === 'cancelled') return { key: 'cancelled', label: 'Cancelada', tone: 'quiet', icon: 'close' }

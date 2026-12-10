@@ -4,7 +4,7 @@ import { useOrdoApi } from './useOrdoApi'
 import { usePortalQuery, useQueryParam } from './usePortalQuery'
 import { createReport, isNotDeployed, errorText } from './useReport'
 import { isSessionError, OrdoApiError, type AudioPrayerBook, type AudioWorkerQueuePurgeScope, type DashboardAudio } from '../types/dashboard'
-import type { AudioProviderHealth, AudioReadinessResponse, AudioRun } from '../types/audio'
+import type { AudioBatchResponse, AudioProviderHealth, AudioReadinessResponse, AudioRun } from '../types/audio'
 import { isLive, isWaiting, number, pricePer1k, providerIsDown, providerName } from '../utils/audio'
 
 /**
@@ -140,13 +140,17 @@ export const createAudioStore = () => {
   const book = computed(() => query.values.value.livro || '')
   const bible = computed(() => query.values.value.biblia || '')
   const runId = computed(() => query.values.value.execucao || '')
+  /** The batch just ordered, or opened from a link (`lote=12`). */
+  const batchId = computed(() => query.values.value.lote || '')
 
-  const go = (next: AudioSection, params: { livro?: string | null; biblia?: string | null; execucao?: string | number | null } = {}) => {
+  const go = (next: AudioSection, params: { livro?: string | null; biblia?: string | null; execucao?: string | number | null; lote?: string | number | null } = {}) => {
     query.set({
       secao: next === 'visao-geral' ? null : next,
       livro: params.livro ?? null,
+      livros: null,
       biblia: params.biblia ?? null,
-      execucao: params.execucao ?? null
+      execucao: params.execucao ?? null,
+      lote: params.lote ?? null
     }, { push: true })
   }
   const setParams = (params: Record<string, string | number | null>) => query.set(params)
@@ -308,6 +312,16 @@ export const createAudioStore = () => {
     }
   }
 
+  // What the API said about the books of the batch just ordered that it did
+  // not queue (a twin already running): Execuções says it beside the batch.
+  const batchNotice = ref<string | null>(null)
+  const noteBatch = (response: AudioBatchResponse) => {
+    const refused = response.books.filter(book => book.status !== 'created')
+    batchNotice.value = refused.length
+      ? refused.map(book => `${bookName(book.prayer_book_code)}: ${book.status === 'conflict' ? 'já tinha uma geração igual na fila' : book.error || 'recusado'}`).join(' · ')
+      : null
+  }
+
   // --- Generation draft ---------------------------------------------------------
   const draft = ref<GenerationDraft | null>(null)
   const openGeneration = (next: GenerationDraft = {}) => {
@@ -348,7 +362,7 @@ export const createAudioStore = () => {
 
   return {
     // place
-    section, book, bible, runId, go, setParams, sectionParam,
+    section, book, bible, runId, batchId, go, setParams, sectionParam,
     // data
     summary: summary.state, provider: provider.state, readiness: readiness.state, readinessDays,
     books, runs, runsError, loading, tick, now,
@@ -360,7 +374,8 @@ export const createAudioStore = () => {
     acknowledging, acknowledgeError, acknowledgeFailures,
     queueBusy, queueNotice, queueError, purgeQueue,
     runActions, actionFor, runAction,
-    draft, openGeneration
+    draft, openGeneration,
+    batchNotice, noteBatch
   }
 }
 

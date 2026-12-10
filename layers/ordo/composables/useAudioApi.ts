@@ -1,6 +1,10 @@
 import { useOrdoApi } from './useOrdoApi'
 import type { AudioOperationResponse } from '../types/dashboard'
 import type {
+  AudioBatch,
+  AudioBatchEstimate,
+  AudioBatchRequest,
+  AudioBatchResponse,
   AudioCatalogOrder,
   AudioEstimateDetail,
   AudioEstimateRequest,
@@ -66,7 +70,24 @@ export const useAudioApi = () => {
   const enqueueCatalog = (catalog: AudioCatalogOrder) =>
     request<AudioOperationResponse>(`${base}/catalog/generations`, { method: 'POST', body: { catalog } })
 
+  // Several books at once, one after the other. An API from before batches
+  // answers 404; the wizard then keeps to one book.
+  const estimateBatch = (batch: AudioBatchRequest) =>
+    request<{ estimate: AudioBatchEstimate }>(`${base}/batches/estimate`, { method: 'POST', body: { batch } })
+
+  const enqueueBatch = (batch: AudioBatchRequest) =>
+    request<AudioBatchResponse>(`${base}/batches`, { method: 'POST', body: { batch } })
+
+  const fetchBatches = () => request<{ batches: AudioBatch[] }>(`${base}/batches`)
+
+  const cancelBatch = (id: number | string) =>
+    request<{ batch: AudioBatch; cancelled: number; cancel_pending: boolean }>(`${base}/batches/${id}/cancel`, { method: 'POST' })
+
   return {
+    estimateBatch,
+    enqueueBatch,
+    fetchBatches,
+    cancelBatch,
     fetchReadiness,
     fetchReadinessBook,
     fetchProvider,
