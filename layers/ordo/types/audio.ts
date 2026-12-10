@@ -170,6 +170,10 @@ export interface AudioRun extends AudioOperation {
   actions?: { retry?: boolean; cancel?: boolean; try_now?: boolean } | null
   /** Absent: an API from before the history. `[]`: an operation from before it. */
   attempts?: AudioAttempt[]
+  /** A book of a batch: its batch and where it runs in it. */
+  batch?: { id: number; position: number | null } | null
+  /** Queued in a batch, waiting for the book before it to finish. */
+  waiting_for_batch?: boolean
 }
 
 export type AudioRunStatusFilter = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled' | 'waiting' | 'active'
@@ -238,4 +242,104 @@ export interface AudioGenerationOrder extends AudioGenerationRequest {
 
 export interface AudioCatalogOrder extends AudioCatalogRequest {
   character_budget?: number
+}
+
+// --- Several books at once (POST /admin/audio/batches) ------------------------
+
+export type AudioBatchKind = 'generate_office' | 'generate_catalog'
+
+/** How the provider of a book's language is priced: a configured price, a free model, or neither known. */
+export type AudioBilling = 'paid' | 'free' | 'unpriced'
+
+export interface AudioBatchRequest {
+  kind: AudioBatchKind
+  prayer_book_codes: string[]
+  start_date?: string
+  days?: number
+  offices?: string[]
+  /** Absent: every corpus each book reads. []: only the books' own texts. A list: those, where each book reads them. */
+  translations?: string[]
+  dry_run?: boolean
+  /** Per book, in characters. */
+  character_budget?: number
+}
+
+export interface AudioBatchSelection {
+  offices?: { requested?: string[] | null; applied: string[]; dropped: string[] }
+  translations?: { mode: 'all' | 'texts_only' | 'selected'; requested?: string[] | null; applied: string[]; dropped: string[] }
+}
+
+export interface AudioBatchEstimateBook extends AudioBatchSelection {
+  prayer_book_code: string
+  language?: string | null
+  provider?: { provider?: string; model?: string; voice?: string; language?: string } | null
+  billing: AudioBilling
+  usd_per_1k_characters?: number | null
+  /** False for a whole book (only a simulation counts it) or a book that could not be estimated. */
+  estimated: boolean
+  ready_clips?: number
+  missing_clips?: number
+  missing_characters?: number
+  estimated_cost?: number | null
+  cost?: AudioCost | null
+  error?: string
+}
+
+export interface AudioBatchProviderTotal {
+  provider: string | null
+  provider_name?: string | null
+  billing?: AudioBilling
+  books: number
+  estimated_books?: number
+  characters: number
+  missing_clips?: number
+  usd: number | null
+  usd_per_1k_characters?: number | null
+}
+
+export interface AudioBatchEstimate {
+  kind: AudioBatchKind
+  books: AudioBatchEstimateBook[]
+  totals: {
+    books: number
+    estimated_books: number
+    missing_clips?: number
+    missing_characters: number
+    usd: number
+    by_provider: AudioBatchProviderTotal[]
+  }
+  running_generations?: { count?: number | null; operations?: Array<Partial<AudioOperation>> } | null
+}
+
+export type AudioBatchStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled'
+
+export interface AudioBatch {
+  id: number
+  kind: AudioBatchKind
+  status: AudioBatchStatus
+  requested_by?: string | null
+  parameters?: Record<string, unknown>
+  created_at?: string | null
+  books: number
+  counts: Partial<Record<'queued' | 'running' | 'completed' | 'failed' | 'cancelled', number>>
+  current_operation_id?: number | null
+  generated_characters?: number
+  cost?: { estimated: boolean; usd: number; by_provider: Array<{ provider: string | null; provider_name?: string | null; characters: number; usd: number | null; books: number }> } | null
+  actions?: { cancel?: boolean } | null
+  operations: AudioRun[]
+}
+
+export interface AudioBatchBookResult extends AudioBatchSelection {
+  prayer_book_code: string
+  position: number
+  status: 'created' | 'conflict' | 'refused'
+  error?: string
+  code?: string
+  operation?: AudioRun | null
+}
+
+export interface AudioBatchResponse {
+  batch: AudioBatch | null
+  books: AudioBatchBookResult[]
+  running_generations?: { count?: number | null } | null
 }

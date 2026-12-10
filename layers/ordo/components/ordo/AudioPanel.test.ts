@@ -37,7 +37,11 @@ const audio = {
   tryRunNow: vi.fn(),
   estimate: vi.fn(),
   enqueueGeneration: vi.fn(),
-  enqueueCatalog: vi.fn()
+  enqueueCatalog: vi.fn(),
+  estimateBatch: vi.fn(),
+  enqueueBatch: vi.fn(),
+  fetchBatches: vi.fn(),
+  cancelBatch: vi.fn()
 }
 vi.mock('../../composables/useOrdoApi', () => ({ useOrdoApi: () => ordo }))
 vi.mock('../../composables/useAudioApi', () => ({ useAudioApi: () => audio }))
@@ -106,7 +110,9 @@ const failedRun: AudioRun = {
 
 const books = [
   { id: '1', code: 'loc_2015', name: 'LOC 2015', full_name: 'Livro de Oração Comum 2015', available_offices: ['morning', 'evening'], is_recommended: true, language: 'pt-BR' },
-  { id: '2', code: 'bas_1985_en', name: 'BAS 1985', available_offices: ['morning'] }
+  { id: '2', code: 'bas_1985_en', name: 'BAS 1985', available_offices: ['morning'], language: 'en' },
+  { id: '3', code: 'loc_2027', name: 'LOC 2027', available_offices: ['morning', 'midday', 'evening', 'compline'], language: 'pt-BR' },
+  { id: '4', code: 'loc_2019_pt', name: 'LOC 2019', available_offices: ['morning', 'evening'], language: 'pt-BR' }
 ]
 
 let query: PortalQuery
@@ -170,7 +176,36 @@ beforeEach(() => {
   })
   audio.enqueueGeneration.mockResolvedValue({ operation: { id: 1900, kind: 'generate_office', status: 'queued', prayer_book_code: 'loc_2015' } })
   audio.enqueueCatalog.mockResolvedValue({ operation: { id: 1901, kind: 'generate_catalog', status: 'queued', prayer_book_code: 'loc_2015' } })
+  // An API from before batches, unless a test says otherwise.
+  audio.fetchBatches.mockRejectedValue(missing())
+  audio.estimateBatch.mockResolvedValue({ estimate: batchEstimate })
+  audio.enqueueBatch.mockResolvedValue({
+    batch: { id: 12, kind: 'generate_office', status: 'queued', books: 2, counts: { queued: 2 }, operations: [] },
+    books: [
+      { prayer_book_code: 'loc_2015', position: 1, status: 'created', operation: { id: 1910, kind: 'generate_office', status: 'queued', prayer_book_code: 'loc_2015', batch: { id: 12, position: 1 } } },
+      { prayer_book_code: 'loc_2027', position: 2, status: 'conflict', error: 'already running', code: 'AUDIO_GENERATION_ALREADY_RUNNING' }
+    ]
+  })
+  ordo.request.mockImplementation((path: string) => Promise.resolve(path.includes('/usage/breakdown')
+    ? { rows: [{ value: 'loc_2027', count: 900 }, { value: 'bas_1985_en', count: 500 }, { value: 'loc_2019_pt', count: 300 }, { value: 'loc_2015', count: 100 }] }
+    : {}))
 })
+
+const batchEstimate = {
+  kind: 'generate_office',
+  books: [
+    { prayer_book_code: 'loc_2015', language: 'pt-BR', provider: { provider: 'elevenlabs' }, billing: 'paid', usd_per_1k_characters: 0.15, estimated: true, missing_clips: 20, missing_characters: 8000, cost: { usd: 1.2, usd_per_1k_characters: 0.15, characters: 8000, provider: 'elevenlabs' }, offices: { requested: null, applied: ['morning', 'evening'], dropped: [] } },
+    { prayer_book_code: 'bas_1985_en', language: 'en', provider: { provider: 'fish' }, billing: 'free', usd_per_1k_characters: null, estimated: true, missing_clips: 50, missing_characters: 20000, cost: { usd: null, usd_per_1k_characters: null, characters: 20000, provider: 'fish' }, offices: { requested: null, applied: ['morning'], dropped: [] } }
+  ],
+  totals: {
+    books: 2, estimated_books: 2, missing_clips: 70, missing_characters: 28000, usd: 1.2,
+    by_provider: [
+      { provider: 'elevenlabs', provider_name: 'ElevenLabs', billing: 'paid', books: 1, characters: 8000, usd: 1.2, usd_per_1k_characters: 0.15 },
+      { provider: 'fish', provider_name: 'Fish Audio', billing: 'free', books: 1, characters: 20000, usd: null, usd_per_1k_characters: null }
+    ]
+  },
+  running_generations: { count: 0 }
+}
 
 describe('AudioPanel · Visão geral', () => {
   it('opens with the sentence, the tiles, the coverage matrix and who listens', async () => {
@@ -417,6 +452,107 @@ describe('AudioPanel · Nova geração', () => {
     await button(wrapper, 'Simular catálogo')?.trigger('click')
     await flushPromises()
     expect(audio.enqueueCatalog).toHaveBeenCalledWith({ prayer_book_code: 'loc_2015', dry_run: true, translations: ['nvt'] })
+  })
+})
+
+describe('AudioPanel · Vários livros', () => {
+  it('picks the most used Portuguese books from the usage ranking, in the catalogue order', async () => {
+    const wrapper = await mountPanel({ aba: 'audio', secao: 'nova-geracao', livro: 'loc_2015' })
+    expect(ordo.request).toHaveBeenCalledWith(expect.stringContaining('/api/v1/admin/usage/breakdown?'))
+    await button(wrapper, 'Os 2 mais usados em português')?.trigger('click')
+    await flushPromises()
+    expect(query.values.value).toMatchObject({ livros: 'loc_2027,loc_2019_pt' })
+    expect(query.values.value.livro).toBeUndefined()
+    await button(wrapper, 'Todos em inglês')?.trigger('click')
+    await flushPromises()
+    // One book is the one-book wizard again, with its Bible.
+    expect(query.values.value).toMatchObject({ livro: 'bas_1985_en' })
+    expect(wrapper.text()).toContain('Bíblia das leituras')
+  })
+
+  it('estimates each book with its provider, says what is paid and confirms before ordering', async () => {
+    const wrapper = await mountPanel({ aba: 'audio', secao: 'nova-geracao', livros: 'loc_2015,bas_1985_en' })
+    expect(wrapper.text()).not.toContain('Bíblia das leituras')
+    await button(wrapper, 'Conferir custo')?.trigger('click')
+    await flushPromises()
+    expect(audio.estimate).not.toHaveBeenCalled()
+    expect(audio.estimateBatch).toHaveBeenCalledWith(expect.objectContaining({ kind: 'generate_office', prayer_book_codes: ['loc_2015', 'bas_1985_en'], days: 28 }))
+    const text = wrapper.text()
+    expect(text).toContain('ElevenLabs')
+    expect(text).toContain('Pago')
+    expect(text).toContain('Gratuito')
+    expect(text).toContain('US$ 1,20')
+
+    window.confirm = vi.fn(() => false)
+    await button(wrapper, 'Gerar 2 livros')?.trigger('click')
+    await flushPromises()
+    expect(audio.enqueueBatch).not.toHaveBeenCalled()
+    expect((window.confirm as ReturnType<typeof vi.fn>).mock.calls[0]?.[0]).toContain('ElevenLabs (pago): 1 livro, ≈ US$ 1,20')
+
+    window.confirm = vi.fn(() => true)
+    await button(wrapper, 'Gerar 2 livros')?.trigger('click')
+    await flushPromises()
+    expect(audio.enqueueBatch).toHaveBeenCalledTimes(1)
+    expect(query.values.value).toMatchObject({ secao: 'execucoes', lote: '12' })
+  })
+
+  it('asks each book for every corpus it reads unless some are chosen, and simulates the batch', async () => {
+    audio.estimateBatch.mockResolvedValue({ estimate: { ...batchEstimate, kind: 'generate_catalog', books: batchEstimate.books.map(book => ({ ...book, estimated: false })) } })
+    audio.enqueueBatch.mockResolvedValue({ batch: { id: 13, kind: 'generate_catalog', status: 'queued', books: 2, counts: { queued: 2 }, operations: [] }, books: [] })
+    const wrapper = await mountPanel({ aba: 'audio', secao: 'nova-geracao', livros: 'loc_2015,bas_1985_en' })
+    await button(wrapper, 'O que narrar')?.trigger('click')
+    await wrapper.findAll('button').find(item => item.text().includes('Tudo o que o livro pode ler'))?.trigger('click')
+    await flushPromises()
+    expect(ordo.fetchAudioCatalogTranslations).toHaveBeenCalledWith('bas_1985_en')
+    await button(wrapper, 'Conferir os livros')?.trigger('click')
+    await flushPromises()
+    expect(audio.estimateBatch).toHaveBeenLastCalledWith({ kind: 'generate_catalog', prayer_book_codes: ['loc_2015', 'bas_1985_en'] })
+
+    await button(wrapper, 'Alterar escopo')?.trigger('click')
+    await wrapper.findAll('[role="checkbox"]').find(item => item.text().includes('NVT'))?.trigger('click')
+    await button(wrapper, 'Conferir os livros')?.trigger('click')
+    await flushPromises()
+    expect(audio.estimateBatch).toHaveBeenLastCalledWith(expect.objectContaining({ translations: ['nvt'] }))
+    await button(wrapper, 'Simular 2 livros')?.trigger('click')
+    await flushPromises()
+    expect(audio.enqueueBatch).toHaveBeenCalledWith(expect.objectContaining({ kind: 'generate_catalog', translations: ['nvt'], dry_run: true }))
+  })
+
+  it('keeps to one book while the API has no batches', async () => {
+    audio.estimateBatch.mockRejectedValue(missing())
+    const wrapper = await mountPanel({ aba: 'audio', secao: 'nova-geracao', livros: 'loc_2015,bas_1985_en' })
+    await button(wrapper, 'Conferir custo')?.trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Vários livros de uma vez chegam com a próxima versão da API')
+  })
+
+  it('shows each batch in Execuções with its books in order, and cancels it as a whole', async () => {
+    const run = (id: number, position: number, code: string, status: string, extra = {}) => ({ id, kind: 'generate_catalog', status, prayer_book_code: code, batch: { id: 7, position }, ...extra })
+    const batch = {
+      id: 7, kind: 'generate_catalog', status: 'running', books: 3, parameters: { generate: true },
+      counts: { completed: 1, running: 1, queued: 1 }, actions: { cancel: true },
+      cost: { estimated: false, usd: 0, by_provider: [{ provider: 'fish', characters: 3_100_000, usd: null, books: 3 }] },
+      operations: [run(1971, 1, 'loc_2015', 'completed'), run(1972, 2, 'bas_1985_en', 'running', { progress_percentage: 42 }), run(1973, 3, 'loc_2027', 'queued', { waiting_for_batch: true })]
+    }
+    audio.fetchBatches.mockResolvedValue({ batches: [batch] })
+    const cancelled = { ...batch, status: 'cancelled', actions: { cancel: false } }
+    audio.cancelBatch.mockImplementation(() => {
+      audio.fetchBatches.mockResolvedValue({ batches: [cancelled] })
+      return Promise.resolve({ batch: cancelled, cancelled: 2, cancel_pending: true })
+    })
+    const wrapper = await mountPanel({ aba: 'audio', secao: 'execucoes', lote: '7' })
+    const text = wrapper.text()
+    expect(text).toContain('Livro inteiro · 3 livros')
+    expect(text).toContain('1 de 3 concluídos · 1 rodando · 1 na vez')
+    expect(text).toContain('Espera a vez')
+    expect(text).toContain('42%')
+    expect(text).toContain('grátis')
+    await wrapper.findAll('.batch__book')[1]?.trigger('click')
+    expect(query.values.value.execucao).toBe('1972')
+    await button(wrapper, 'Cancelar lote')?.trigger('click')
+    await flushPromises()
+    expect(audio.cancelBatch).toHaveBeenCalledWith(7)
+    expect(wrapper.text()).toContain('Cancelado')
   })
 })
 

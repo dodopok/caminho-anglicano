@@ -496,7 +496,7 @@ const summaryFor = scenario => {
     user_usage: { unique_users: 1_284, used_assets: 4_210, total_accesses: 29_870, by_type: { audio_clip: 18_420, background_track: 9_310, liturgical_text: 2_140 }, top_background_tracks: [] },
     active_operations: down ? 2 : 1,
     profiles: [
-      { provider: 'fish', model: 's1', voice: 'Ricardo', language: 'pt-BR', profile_status: 'current', configuration_fingerprint: 'ab12cd34ef56aa', clips: 31_200 },
+      { provider: 'elevenlabs', model: 'eleven_v4', voice: 'Victor Power', language: 'pt-BR', profile_status: 'current', configuration_fingerprint: 'ab12cd34ef56aa', clips: 31_200 },
       { provider: 'fish', model: 's1', voice: 'Daniel', language: 'en', profile_status: 'current', configuration_fingerprint: 'cd34ef56ab12bb', clips: 15_162 }
     ],
     worker_queue: down
@@ -511,7 +511,7 @@ const summaryFor = scenario => {
 
 const providerFor = scenario => {
   const profiles = [
-    { provider: 'fish', model: 's1', voice: 'Ricardo', language: 'pt-BR', speed: 1.0, configuration_fingerprint: 'ab12cd34ef56aa' },
+    { provider: 'elevenlabs', model: 'eleven_v4', voice: 'Victor Power', language: 'pt-BR', speed: 1.0, configuration_fingerprint: 'ab12cd34ef56aa' },
     { provider: 'fish', model: 's1', voice: 'Daniel', language: 'en', speed: 1.0, configuration_fingerprint: 'cd34ef56ab12bb' }
   ]
   if (scenario === 'provedor-fora') {
@@ -573,6 +573,130 @@ const CLIPS = [
 ]
 
 // --- Router --------------------------------------------------------------------
+
+// --- Several books at once (batches) -------------------------------------------
+// Production's split, with example prices: English (and Spanish) on Fish
+// Audio's free model, Portuguese on ElevenLabs, priced per character.
+const ELEVENLABS_PRICE = 0.15
+const voiceFor = language => (language || '').startsWith('pt')
+  ? { provider: 'elevenlabs', model: 'eleven_v4', voice: 'Victor Power', language, billing: 'paid', price: ELEVENLABS_PRICE, name: 'ElevenLabs' }
+  : { provider: 'fish', model: 's2.1-pro-free', voice: language === 'en' ? 'Adrian' : 'Ricardo', language, billing: 'free', price: null, name: 'Fish Audio' }
+const priced = (characters, voice) => ({
+  usd: voice.price === null ? null : Math.round(characters / 1000 * voice.price * 10000) / 10000,
+  usd_per_1k_characters: voice.price, characters, provider: voice.provider, provider_name: voice.name
+})
+
+const batchBook = (batch, code) => {
+  const book = PRAYER_BOOKS.find(item => item.code === code)
+  const voice = voiceFor(book?.language)
+  const row = {
+    prayer_book_code: code, language: book?.language || null,
+    provider: { provider: voice.provider, model: voice.model, voice: voice.voice, language: voice.language },
+    billing: voice.billing, usd_per_1k_characters: voice.price
+  }
+  if (batch.kind === 'generate_catalog') {
+    const available = (TRANSLATIONS[code] || []).map(([c]) => c)
+    const requested = Array.isArray(batch.translations) ? batch.translations : null
+    const mode = requested === null ? 'all' : requested.length ? 'selected' : 'texts_only'
+    const applied = requested === null ? available : requested.filter(c => available.includes(c))
+    return { ...row, estimated: false, translations: { mode, requested, applied, dropped: requested ? requested.filter(c => !available.includes(c)) : [] } }
+  }
+  const prays = book?.available_offices || OFFICES
+  const requested = batch.offices?.length ? batch.offices : null
+  const applied = requested ? requested.filter(office => prays.includes(office)) : prays
+  const offices = { requested, applied, dropped: requested ? requested.filter(office => !prays.includes(office)) : [] }
+  if (!applied.length) return { ...row, estimated: false, offices, error: `reads none of the offices asked for (it has: ${prays.join(', ')})` }
+  const { estimate: one } = estimate({ prayer_book_code: code, start_date: batch.start_date, days: batch.days, offices: applied })
+  const value = priced(one.missing_characters, voice)
+  return { ...row, estimated: true, offices, ready_clips: one.ready_clips, missing_clips: one.missing_clips, missing_characters: one.missing_characters, estimated_cost: value.usd === null ? null : Math.round(value.usd * 100) / 100, cost: value, variants: 1 }
+}
+
+const batchEstimate = batch => {
+  const books = (batch.prayer_book_codes || []).map(code => batchBook(batch, code))
+  const counted = books.filter(book => book.estimated)
+  const byProvider = [...new Set(books.filter(book => !book.error).map(book => book.provider.provider))].map(provider => {
+    const rows = books.filter(book => !book.error && book.provider.provider === provider)
+    const estimated = rows.filter(book => book.estimated)
+    const characters = estimated.reduce((sum, book) => sum + book.missing_characters, 0)
+    const voice = voiceFor(rows[0].language)
+    return { ...priced(characters, voice), books: rows.length, estimated_books: estimated.length, billing: voice.billing, missing_clips: estimated.reduce((sum, book) => sum + book.missing_clips, 0) }
+  })
+  return {
+    estimate: {
+      kind: batch.kind, books,
+      totals: {
+        books: books.length, estimated_books: counted.length,
+        missing_clips: counted.reduce((sum, book) => sum + book.missing_clips, 0),
+        missing_characters: counted.reduce((sum, book) => sum + book.missing_characters, 0),
+        usd: Math.round(byProvider.reduce((sum, row) => sum + (row.usd || 0), 0) * 10000) / 10000,
+        by_provider: byProvider
+      },
+      running_generations: { count: 1, operations: [] }
+    }
+  }
+}
+
+const batchRun = (batchId, position, code, kind, parameters, state) => {
+  const voice = voiceFor(PRAYER_BOOKS.find(item => item.code === code)?.language)
+  const characters = state.generated_characters || 0
+  return {
+    id: 1900 + batchId * 10 + position, kind, prayer_book_code: code, parameters: { prayer_book_code: code, ...parameters },
+    total_items: 0, processed_items: 0, generated_clips: 0, skipped_clips: 0, failed_items: 0, generated_characters: 0,
+    provider: voice.provider, waiting_for_provider: false, character_budget: null,
+    cost: { ...priced(characters, voice), estimated: false },
+    actions: { retry: ['failed', 'cancelled'].includes(state.status), cancel: ['queued', 'running'].includes(state.status), try_now: false },
+    batch: { id: batchId, position }, waiting_for_batch: false, requested_by: '42', created_at: at(TODAY, '13:40'), attempts: [],
+    ...state
+  }
+}
+
+const batchOf = (id, kind, parameters, runs, createdAt) => {
+  const counts = { queued: 0, running: 0, completed: 0, failed: 0, cancelled: 0 }
+  runs.forEach(run => { counts[run.status] += 1 })
+  const status = counts.running ? 'running' : counts.queued ? 'queued' : counts.failed ? 'failed' : counts.completed ? 'completed' : 'cancelled'
+  const byProvider = [...new Set(runs.map(run => run.provider))].map(provider => {
+    const rows = runs.filter(run => run.provider === provider)
+    const usdValues = rows.map(run => run.cost.usd).filter(value => typeof value === 'number')
+    return { provider, provider_name: rows[0].cost.provider_name, characters: rows.reduce((sum, run) => sum + run.cost.characters, 0), usd: usdValues.length ? usdValues.reduce((a, b) => a + b, 0) : null, books: rows.length }
+  })
+  return {
+    id, kind, status, requested_by: '42', parameters, created_at: createdAt, books: runs.length, counts,
+    current_operation_id: runs.find(run => run.status === 'running')?.id ?? null,
+    generated_characters: runs.reduce((sum, run) => sum + run.generated_characters, 0),
+    cost: { estimated: parameters.generate === false, usd: byProvider.reduce((sum, row) => sum + (row.usd || 0), 0), by_provider: byProvider },
+    actions: { cancel: counts.queued + counts.running > 0 },
+    operations: runs
+  }
+}
+
+// Example: every English book's catalogue, one after the other (Fish Audio,
+// free), and the two most used Portuguese books for a day (ElevenLabs, paid).
+const BATCHES = [
+  batchOf(7, 'generate_catalog', { prayer_book_codes: ['loc_2019_en', 'loc_1662_en', 'bas_1985_en'], generate: true }, [
+    batchRun(7, 1, 'loc_2019_en', 'generate_catalog', { generate: true }, { status: 'completed', total_items: 61_220, processed_items: 61_220, progress_percentage: 100, generated_clips: 18_420, skipped_clips: 42_800, generated_characters: 2_310_000, started_at: at(TODAY, '11:02'), completed_at: at(TODAY, '13:38') }),
+    batchRun(7, 2, 'loc_1662_en', 'generate_catalog', { generate: true }, { status: 'running', total_items: 48_900, processed_items: 20_540, progress_percentage: 42, generated_clips: 6_120, skipped_clips: 14_420, generated_characters: 812_000, started_at: at(TODAY, '13:38'), progress: { source: 'kjv', source_kind: 'bible', source_code: 'kjv' } }),
+    batchRun(7, 3, 'bas_1985_en', 'generate_catalog', { generate: true }, { status: 'queued', waiting_for_batch: true })
+  ], at(TODAY, '11:01')),
+  batchOf(6, 'generate_office', { prayer_book_codes: ['loc_2015', 'loc_2027'], start_date: '2026-11-25', days: 1 }, [
+    batchRun(6, 1, 'loc_2015', 'generate_office', { start_date: '2026-11-25', days: 1, offices: OFFICES }, { status: 'completed', total_items: 4, processed_items: 4, progress_percentage: 100, generated_clips: 38, skipped_clips: 410, generated_characters: 5_320, started_at: at('2026-11-25', '18:02'), completed_at: at('2026-11-25', '18:09'), created_at: at('2026-11-25', '18:02') }),
+    batchRun(6, 2, 'loc_2027', 'generate_office', { start_date: '2026-11-25', days: 1, offices: OFFICES }, { status: 'completed', total_items: 4, processed_items: 4, progress_percentage: 100, generated_clips: 52, skipped_clips: 380, generated_characters: 7_110, started_at: at('2026-11-25', '18:09'), completed_at: at('2026-11-25', '18:17'), created_at: at('2026-11-25', '18:02') })
+  ], at('2026-11-25', '18:02'))
+]
+const batchRuns = () => BATCHES.flatMap(batch => batch.operations)
+
+const createBatch = batch => {
+  const plan = batchEstimate(batch).estimate.books
+  const kind = batch.kind
+  const parameters = kind === 'generate_office'
+    ? { start_date: batch.start_date, days: batch.days }
+    : { generate: !batch.dry_run, ...(Array.isArray(batch.translations) ? { translations: batch.translations } : {}) }
+  const created = plan.filter(book => !book.error)
+  const runs = created.map((book, index) => batchRun(8, index + 1, book.prayer_book_code, kind, { ...parameters, ...(kind === 'generate_office' ? { offices: book.offices.applied } : { translations: book.translations.mode === 'all' ? undefined : book.translations.applied }) }, { status: 'queued', waiting_for_batch: index > 0, created_at: at(TODAY, '15:10') }))
+  const record = batchOf(8, kind, { prayer_book_codes: batch.prayer_book_codes, ...parameters }, runs, at(TODAY, '15:10'))
+  const books = plan.map((book, index) => ({ prayer_book_code: book.prayer_book_code, position: index + 1, status: book.error ? 'refused' : 'created', ...(book.error ? { error: book.error, code: 'INVALID_AUDIO_GENERATION' } : { operation: runs.find(run => run.prayer_book_code === book.prayer_book_code) }), ...(book.offices ? { offices: book.offices } : {}), ...(book.translations ? { translations: book.translations } : {}) }))
+  return { status: 202, json: { batch: record, books, running_generations: { count: 1, operations: [] } } }
+}
+
 const ok = json => ({ status: 200, json })
 
 export function handle ({ method = 'GET', pathname, query, body, scenario = 'normal' }) {
@@ -598,7 +722,7 @@ export function handle ({ method = 'GET', pathname, query, body, scenario = 'nor
   if (method === 'GET' && path === '/operations') return ok(runsPage(scenario, params))
   const one = path.match(/^\/operations\/(\d+)$/)
   if (method === 'GET' && one) {
-    const run = runsFor(scenario).find(item => item.id === Number(one[1]))
+    const run = [...runsFor(scenario), ...batchRuns()].find(item => item.id === Number(one[1]))
     return run ? ok({ operation: run }) : { status: 404, json: { error: 'Não encontrada', code: 'NOT_FOUND' } }
   }
   const action = path.match(/^\/operations\/(\d+)\/(retry|cancel|try_now)$/)
@@ -612,6 +736,16 @@ export function handle ({ method = 'GET', pathname, query, body, scenario = 'nor
   if (method === 'POST' && path === '/worker_queue/purge') return ok({ scope: body?.scope || 'dead', purged_jobs: 3, cancelled_operations: 0 })
   if (method === 'GET' && path === '/worker_queue') return ok(summaryFor(scenario).worker_queue)
 
+  if (method === 'POST' && path === '/batches/estimate') return ok(batchEstimate(body?.batch || {}))
+  if (method === 'POST' && path === '/batches') return createBatch(body?.batch || {})
+  if (method === 'GET' && path === '/batches') return ok({ batches: BATCHES })
+  const cancelBatch = path.match(/^\/batches\/(\d+)\/cancel$/)
+  if (method === 'POST' && cancelBatch) {
+    const batch = BATCHES.find(item => item.id === Number(cancelBatch[1]))
+    if (!batch) return { status: 404, json: { error: 'audio batch not found', code: 'NOT_FOUND' } }
+    const runs = batch.operations.map(run => ['queued', 'running'].includes(run.status) ? { ...run, status: 'cancelled', waiting_for_batch: false, actions: { retry: true, cancel: false, try_now: false } } : run)
+    return ok({ batch: batchOf(batch.id, batch.kind, batch.parameters, runs, batch.created_at), cancelled: 2, cancel_pending: true })
+  }
   if (method === 'POST' && path === '/generations/estimate') return ok(estimate(body?.generation || {}))
   if (method === 'POST' && path === '/generations') {
     const generation = body?.generation || {}
@@ -623,7 +757,7 @@ export function handle ({ method = 'GET', pathname, query, body, scenario = 'nor
   }
   if (method === 'GET' && path === '/catalog/translations') {
     const code = params.get('prayer_book_code')
-    return ok({ prayer_book_code: code, translations: [...(TRANSLATIONS[code] || []).map(([c, name, full, recommended]) => ({ code: c, name, full_name: full, language: PRAYER_BOOKS.find(book => book.code === code)?.language, is_recommended: Boolean(recommended), kind: 'bible' })), { code: `${code}_psalter`, name: 'Saltério do livro', full_name: 'Saltério do livro', kind: 'psalter' }] })
+    return ok({ prayer_book_code: code, translations: [...(TRANSLATIONS[code] || []).map(([c, name, full, recommended]) => ({ code: c, name, full_name: full, language: PRAYER_BOOKS.find(book => book.code === code)?.language, is_recommended: Boolean(recommended), kind: 'bible' })), { code: `${code}_psalter`, name: `${code}_psalter`.toUpperCase(), full_name: `Saltério ${code}_psalter`, kind: 'psalter' }] })
   }
   if (method === 'GET' && path === '/clips') return ok({ clips: CLIPS, pagination: { total: CLIPS.length, limit: 20, offset: 0, count: CLIPS.length } })
   const clipUrl = path.match(/^\/clips\/(\d+)\/url$/)

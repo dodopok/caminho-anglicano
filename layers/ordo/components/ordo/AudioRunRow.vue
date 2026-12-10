@@ -17,6 +17,7 @@ import {
   runTitle,
   usd
 } from '../../utils/audio'
+import { batchNote } from '../../utils/audioBatch'
 import type { AudioRun } from '../../types/audio'
 
 // One run in a list: what it is, where it stands, what it produced and, when
@@ -131,6 +132,7 @@ const onSelect = () => {
       <div v-if="meta.length" class="op-run__meta">
         <span v-for="item in meta" :key="item.key"><b v-if="item.strong">{{ item.strong }}</b>{{ item.text }}</span>
       </div>
+      <div v-if="batchNote(run)" class="op-run__meta"><span>{{ batchNote(run) }}</span></div>
       <p v-if="message" class="op-run__msg" :class="`op-run__msg--${message.tone}`">{{ message.text }}</p>
       <slot name="below" />
     </div>

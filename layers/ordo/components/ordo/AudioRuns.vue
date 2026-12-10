@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import OrdoAudioBatches from './AudioBatches.vue'
 import OrdoAudioRunActions from './AudioRunActions.vue'
 import OrdoAudioRunDetail from './AudioRunDetail.vue'
 import OrdoAudioRunRow from './AudioRunRow.vue'
@@ -110,6 +111,7 @@ const selectedRun = computed(() => list.value.find(run => String(run.id) === sel
 </script>
 
 <template>
+  <OrdoAudioBatches />
   <section class="op-row" style="align-items: flex-start">
     <section class="op-card op-panel op-grow-2">
       <div class="op-between">
