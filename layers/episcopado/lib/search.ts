@@ -40,3 +40,10 @@ export function searchNodes(nodes: GraphNode[], query: string, limit = 12): Sear
 
   return results.sort((a, b) => b.score - a.score || a.node.label.localeCompare(b.node.label, 'pt-BR')).slice(0, limit)
 }
+
+/** Só os campos usados na busca e na apresentação dos resultados do cabeçalho. */
+export function buildSearchIndex(nodes: GraphNode[]): GraphNode[] {
+  return nodes.map(({ id, kind, label, search, order, jurisdictionType }) => ({
+    id, kind, label, search, order, jurisdictionType
+  }))
+}
