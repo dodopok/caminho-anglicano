@@ -32,6 +32,12 @@ const audio = {
   fetchProvider: vi.fn(),
   fetchHealth: vi.fn(),
   fetchBudget: vi.fn(),
+  fetchProposals: vi.fn(),
+  refreshProposals: vi.fn(),
+  approveProposal: vi.fn(),
+  adjustProposal: vi.fn(),
+  dismissProposal: vi.fn(),
+  fetchGenerating: vi.fn(),
   fetchRuns: vi.fn(),
   fetchRun: vi.fn(),
   retryRun: vi.fn(),
@@ -165,6 +171,8 @@ beforeEach(() => {
   // An API from before "Saúde do áudio", unless a test says otherwise.
   audio.fetchHealth.mockRejectedValue(missing())
   audio.fetchBudget.mockRejectedValue(missing())
+  audio.fetchProposals.mockRejectedValue(missing())
+  audio.fetchGenerating.mockRejectedValue(missing())
   audio.estimate.mockResolvedValue({
     estimate: {
       ready_clips: 1904,
@@ -717,6 +725,106 @@ describe('AudioPanel · Pedidos repetidos e trabalho dividido', () => {
     expect(audio.retryRun).toHaveBeenCalledTimes(1)
     finish({ operation: { ...failedRun, status: 'queued' } })
     await flushPromises()
+  })
+})
+
+describe('AudioPanel · Propostas e Gerando agora', () => {
+  const item = { key: 'loc_2027:nvi:2026-11-26:7', prayer_book_code: 'loc_2027', prayer_book_name: 'LOC 2027', bible_version: 'nvi',
+    start_date: '2026-11-26', end_date: '2026-12-02', days: 7, bucket: 'near', characters: 21_400, readers: 38, score: 3.5,
+    character_budget: 23_540, fits: true, included: true }
+  const later = { ...item, key: 'loc_2027:nvi:2026-12-10:14', start_date: '2026-12-10', end_date: '2026-12-23', bucket: 'later', characters: 34_100, fits: false }
+  const proposal = { id: 31, status: 'pending', language: 'pt', provider: 'elevenlabs', provider_name: 'ElevenLabs', week_start: '2026-11-23',
+    margin: 0.1, operation_ids: [],
+    totals: { items: 1, characters: 21_400, character_budget: 23_540, credits: 9416, usd: null, balance_share: 0.2554, estimated_seconds: 214, readers: 38 },
+    waiting: { items: 1, characters: 34_100 }, items: [item, later] }
+  const listing = { proposals: [proposal], budgets: [], needs_code: [] }
+  const generating = { checked_at: '2026-11-26T15:10:00-03:00', providers: [{
+    provider: 'elevenlabs', provider_name: 'ElevenLabs', slots: { size: 5, in_use: 3 }, waiting: { today: 0, week: 2, month: 0, catalog: 0 },
+    breaker: { state: 'closed', failures: 0, resumes_in: null, paused_seconds: null }, stale: false, queued: 0,
+    operations: [{ id: 1871, kind: 'generate_office', status: 'running', prayer_book_code: 'loc_2015', started_at: '2026-11-26T15:02:00-03:00',
+      processed_items: 9, total_items: 28, generated_characters: 6900, character_budget: 23_540, characters_per_minute: 860, eta_at: '2026-11-26T15:27:00-03:00' }]
+  }] }
+
+  beforeEach(() => {
+    audio.fetchProposals.mockResolvedValue(listing)
+    audio.fetchGenerating.mockResolvedValue(generating)
+  })
+
+  it('shows each open proposal with what it buys and what waits for credit', async () => {
+    const wrapper = await mountPanel()
+    const text = wrapper.text()
+
+    expect(text).toContain('Propostas')
+    expect(text).toContain('Semana de 23/11 · ElevenLabs')
+    expect(text).toContain('≈ 9.416')
+    expect(text).toContain('26%')
+    expect(text).toContain('LOC 2027 · NVI')
+    expect(text).toContain('1 trecho (34 mil car.) aguardando crédito')
+    expect(button(wrapper, 'Aprovar 1 geração')).toBeTruthy()
+  })
+
+  it('approves with one click, says what was queued and reads "Gerando agora" again', async () => {
+    audio.approveProposal.mockResolvedValue({ proposal: { ...proposal, status: 'approved' }, operations: [{ key: item.key, status: 'created', operation: { id: 1880 } }] })
+    const wrapper = await mountPanel()
+    const reads = audio.fetchGenerating.mock.calls.length
+
+    await button(wrapper, 'Aprovar 1 geração')!.trigger('click')
+    await flushPromises()
+
+    expect(audio.approveProposal).toHaveBeenCalledWith(31)
+    expect(audio.approveProposal).toHaveBeenCalledTimes(1)
+    expect(audio.fetchGenerating.mock.calls.length).toBeGreaterThan(reads)
+  })
+
+  it('adjusts the stretches and the margin, and dismisses', async () => {
+    audio.adjustProposal.mockResolvedValue({ proposal })
+    audio.dismissProposal.mockResolvedValue({ proposal: { ...proposal, status: 'dismissed' } })
+    const wrapper = await mountPanel()
+
+    await button(wrapper, 'Ajustar')!.trigger('click')
+    const boxes = wrapper.findAll('.op-audio-proposal__adjust input[type="checkbox"]')
+    expect(boxes).toHaveLength(2)
+    await boxes[1].setValue(false)
+    await wrapper.find('.op-audio-proposal__adjust select').setValue('0.2')
+    await button(wrapper, 'Salvar ajuste')!.trigger('click')
+    await flushPromises()
+    expect(audio.adjustProposal).toHaveBeenCalledWith(31, { included_keys: [item.key], margin: 0.2 })
+
+    await button(wrapper, 'Dispensar')!.trigger('click')
+    await flushPromises()
+    expect(audio.dismissProposal).toHaveBeenCalledWith(31)
+  })
+
+  it('shows the error of a refused approval on its card', async () => {
+    audio.approveProposal.mockRejectedValue(new OrdoApiError('character_budget 61000 does not fit the ElevenLabs monthly cap', 422))
+    const wrapper = await mountPanel()
+
+    await button(wrapper, 'Aprovar 1 geração')!.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('.op-audio-proposal [role="alert"]').text()).toContain('does not fit')
+  })
+
+  it('shows per provider the slots in use, who waits, the breaker and when the generation ends', async () => {
+    const wrapper = await mountPanel()
+    const text = wrapper.text()
+
+    expect(text).toContain('Gerando agora')
+    expect(text).toContain('3 de 5 pedidos em uso')
+    expect(text).toContain('pedidos esperando: 2 7 dias')
+    expect(text).toContain('respondendo')
+    expect(text).toContain('termina ~15:27')
+  })
+
+  it('says "em breve" for both on an API from before them', async () => {
+    audio.fetchProposals.mockRejectedValue(missing())
+    audio.fetchGenerating.mockRejectedValue(missing())
+    const wrapper = await mountPanel()
+    const text = wrapper.text()
+
+    expect(text).toContain('As propostas chegam com a próxima versão da API.')
+    expect(text).toContain('O andamento por provedor chega com a próxima versão da API.')
+    expect(wrapper.find('.op-audio-proposals [role="alert"]').exists()).toBe(false)
   })
 })
 

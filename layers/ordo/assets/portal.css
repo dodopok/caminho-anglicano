@@ -722,6 +722,28 @@ select.op-field { padding-right: 40px; appearance: none; background-image: url("
 @media (max-width: 900px) {
   .op-audio-health__budget { order: -1; }
 }
+.op-audio-proposals { gap: 16px; }
+.op-audio-proposal { display: flex; flex-direction: column; gap: 14px; padding-top: 16px; border-top: 1px solid var(--op-hair-soft); }
+.op-audio-proposal h4 { margin: 2px 0 0; font-family: var(--op-font-display); font-size: 22px; font-weight: 600; }
+.op-audio-proposal__figures { --op-kv-cols: 5; }
+.op-audio-proposal .op-statlist__row.is-out { opacity: .55; }
+.op-audio-proposal__waiting { margin: 0; font-size: 13px; }
+.op-audio-proposal__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.op-audio-proposal__adjust { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; border: 0; }
+.op-audio-proposal__choice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid var(--op-hair-soft); font-size: 14px; cursor: pointer; }
+.op-audio-proposal__choice input { width: 18px; height: 18px; margin-top: 2px; }
+.op-audio-proposal__choice small { display: block; color: var(--op-ink-faint); font-size: 12px; }
+.op-audio-proposal__adjust .op-label { max-width: 260px; }
+.op-audio-generating__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.op-audio-generating__provider { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding-top: 12px; border-top: 1px solid var(--op-hair-soft); }
+.op-audio-generating__provider .op-statlist__row dt { flex: 1; }
+.op-audio-generating__provider .op-statlist__row .op-progress { margin-top: 6px; }
+@media (max-width: 900px) {
+  .op-audio-proposal__figures { --op-kv-cols: 2; }
+  .op-audio-proposal__actions .op-btn { flex: 1 1 auto; }
+  .op-audio-proposal__adjust .op-field { font-size: 16px; }
+  .op-audio-generating__grid { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* ---------- Uso: peças só desta aba ---------- */
 .op-usage { display: flex; flex-direction: column; gap: 26px; min-width: 0; }

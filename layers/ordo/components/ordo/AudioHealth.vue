@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import OrdoAudioGeneratingNow from './AudioGeneratingNow.vue'
+import OrdoAudioProposals from './AudioProposals.vue'
 import OrdoDeltaChip from './DeltaChip.vue'
 import OrdoMetricCard from './MetricCard.vue'
 import OrdoSoonState from './SoonState.vue'
@@ -39,6 +41,9 @@ const readinessSoon = computed(() => week.state.settled && !week.state.loading &
 const loadingTiles = computed(() => !week.state.settled || !health.state.settled)
 const healthError = computed(() => errorText(health.state.error))
 const budgetError = computed(() => errorText(budget.state.error))
+
+// An approval queues generations: "Gerando agora" reads again at once.
+const approvals = ref(0)
 
 const DOT: Record<HealthTone, string> = { ok: '', warn: 'op-dot--warn', danger: 'op-dot--danger', quiet: 'op-dot--quiet' }
 const TONE_WORD: Record<HealthTone, string> = { ok: 'no ponto', warn: 'atenção', danger: 'abaixo do esperado', quiet: 'sem medida' }
@@ -108,6 +113,9 @@ const worstPairs = computed(() => languages.value
         :text="readinessSoon && health.state.soon ? 'Os números por idioma chegam com a próxima versão da API.' : 'Ainda não há ofícios contados nem aberturas registradas.'"
       />
     </section>
+
+    <!-- What the coming days miss, priced; nothing is bought until approved. -->
+    <OrdoAudioProposals @approved="approvals += 1" />
 
     <!-- On a phone the budget comes before the gaps (CSS order), and the gaps
          are a list instead of the table. -->
@@ -183,5 +191,7 @@ const worstPairs = computed(() => languages.value
         </div>
       </section>
     </div>
+
+    <OrdoAudioGeneratingNow :bump="approvals" />
   </section>
 </template>
