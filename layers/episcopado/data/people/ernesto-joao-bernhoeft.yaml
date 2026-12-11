@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: ernesto-joao-bernhoeft
+name: Ernesto João Bernhoeft
+full_name: Ernesto João Bernhoeft
+aliases:
+- BERNHOEFT, ERNST JOHANNES
+- Ernst Johannes Bernhoeft
+birth:
+  date: '1917-05-14'
+  sources:
+  - source: cd1965
+    quote: b Germany 14 May 17
+  - source: cd1968
+    quote: BERNHOEFT, Ernst Johannes (SBra) Trans to Brazil Ch 25 Apr 65.
+biography: >-
+  Nascido na Alemanha em 14/5/1917, foi ordenado diácono em maio de 1946 e presbítero em maio de 1947 por William
+  M. M. Thomas, no Distrito Missionário do Sul do Brasil, e passou à Igreja Episcopal do Brasil em 25/4/1965.
+sources:
+- source: cd1965
+  quote: b Germany 14 May 17
+- source: cd1965
+  quote: D May 46 P May 47 Bp W M M Thomas
+- source: kickhofel-1995
+  quote: CLERO NACIONAL POR ORDEM DE ORDENAÇÃO AO DIACONATO … 1946 - … Ernesto João Bernhoeft
+  page: '370'
+- source: cd1968
+  quote: BERNHOEFT, Ernst Johannes (SBra) Trans to Brazil Ch 25 Apr 65.
+ordinations:
+- order: diaconate
+  date: 1946-05
+  jurisdiction: dmsb
+  ordained_by: william-matthews-merrick-thomas
+  status: confirmed
+  sources:
+  - source: cd1965
+    quote: D May 46 P May 47 Bp W M M Thomas
+  - source: kickhofel-1995
+    quote: CLERO NACIONAL POR ORDEM DE ORDENAÇÃO AO DIACONATO … 1946 - … Ernesto João Bernhoeft
+    page: '370'
+  notes: >-
+    Ordenante no diretório: 'Bp W M M Thomas'. Ano tirado da lista do clero nacional por ordem de ordenação ao diaconato
+    (Kickhöfel, 1995); ordenante não informado.
+- order: presbyterate
+  date: 1947-05
+  jurisdiction: dmsb
+  ordained_by: william-matthews-merrick-thomas
+  status: confirmed
+  sources:
+  - source: cd1965
+    quote: D May 46 P May 47 Bp W M M Thomas
+  notes: 'Ordenante no diretório: ''Bp W M M Thomas''.'
+affiliations:
+- jurisdiction: dmsb
+  role: clergy
+  start: '1946'
+  end: '1965-04-25'
+  end_reason: transfer
+  status: confirmed
+  sources:
+  - source: cd1965
+    quote: BERNHOEFT, ERNST JOHANNES (SBra)
+  - source: cd1965
+    quote: D May 46 P May 47 Bp W M M Thomas
+  - source: cd1968
+    quote: BERNHOEFT, Ernst Johannes (SBra) Trans to Brazil Ch 25 Apr 65.
+  notes: Início = ano do diaconato (convenção desta pesquisa); distrito = o do cabeçalho do verbete.
+- jurisdiction: ieab
+  role: clergy
+  start: '1946'
+  status: confirmed
+  sources:
+  - source: cd1968
+    quote: BERNHOEFT, Ernst Johannes (SBra) Trans to Brazil Ch 25 Apr 65.
+  - source: kickhofel-1995
+    quote: CLERO NACIONAL POR ORDEM DE ORDENAÇÃO AO DIACONATO … 1946 - … Ernesto João Bernhoeft
+    page: '370'
+  notes: >-
+    Transferência do distrito missionário (SBra) para a Igreja Episcopal do Brasil autônoma, conforme o Clerical
+    Directory 1968. Transferido para a Igreja Episcopal do Brasil autônoma em 25/04/1965. Consta da lista do clero
+    nacional da IEAB (Kickhöfel, 1995); início = ano do diaconato.

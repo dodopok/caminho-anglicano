@@ -1,0 +1,207 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: vicente-brande
+name: Vicente Brande
+death:
+  date: '1940'
+  sources:
+  - source: drv-efemerides-reb
+    quote: Fundador do Anglicanismo Brasileiro (IEAB), Sacerdote e Missionário, 1940
+biography: >-
+  Segundo uma fonte, acompanhou os missionários Kinsolving e Morris a Porto Alegre, onde chegaram em 21/04/1890;
+  outra o descreve como diretor de um colégio misto e membro da Igreja Presbiteriana, procurado pelos missionários
+  na chegada. Em 1892 participou, como catequista, da primeira convocação da missão, em Porto Alegre. Em 28/08/1893
+  foi ordenado diácono por George William Peterkin, bispo de Virgínia Ocidental em visita à missão, o primeiro ministro
+  nativo da igreja. Em 13/05/1897 foi ordenado presbítero por Waite Hockin Stirling, entre os três primeiros presbíteros
+  brasileiros, com Américo Vespúcio Cabral e Antônio Machado Fraga. Consta como falecido em 1940.
+sources:
+- source: wp-en-kinsolving
+  quote: >-
+    accompanied by four Brazilians, of whom Vicente Brande, Antonio M. de Fraga and Americo V. Cabral would all
+    serve the church for many years
+- source: wp-en-kinsolving
+  quote: The young Americans arrived at Porto Alegre on April 21, 1890, accompanied by four Brazilians
+- source: liv-implantacao-ieab
+  quote: >-
+    Chegaram e foram a procura do Sr Vicente Brande, diretor de un colégio misto, e também membro da Igreja presbiteriana.
+  page: '15'
+- source: kickhofel
+  quote: >-
+    Presentes: reverendos Morris, Brown, Meem e Kinsolving, e catequistas Boaventura, Brande e Cabral. Presidida
+    por Kinsolving e secretariada por Cabral.
+- source: drv-kinsolving-ivo
+  quote: >-
+    Em 28 de Agosto de 1893, no mesmo local, o Revmo. Peterkin ordenou diácono o Sr. Vicente Brande, o primeiro
+    ministro nativo da Igreja que desabrochava.
+- source: kickhofel
+  quote: >-
+    Ordenação de quatro diáconos: Vicente Brande, Américo Vespúcio Cabral, Antônio Machado Fraga e Boaventura de
+    Souza Oliveira.
+- source: kickhofel
+  quote: 'Ordenação dos três primeiros presbíteros: Cabral, Brande e Fraga.'
+- source: wp-en-kinsolving
+  quote: >-
+    Bishop Stirling ordained three of the Brazilian deacons to the priesthood (Peterkin having deposed the fourth).
+- source: drv-kinsolving-ivo
+  quote: >-
+    Esse prelado impôs as mãos sôbre 159 convertidos, elevando para 301 o número de eclesianos; e ordenou em presbíteros
+    os diáconos Vicente Brande, Américo Vespúcio Cabral e Antônio Machado de Fraga.
+- source: drv-efemerides-reb
+  quote: Fundador do Anglicanismo Brasileiro (IEAB), Sacerdote e Missionário, 1940
+ordinations:
+- order: diaconate
+  date: '1893-08-28'
+  place: Capela do Salvador, Rio Grande (RS)
+  jurisdiction: dmsb
+  ordained_by: george-william-peterkin
+  status: probable
+  sources:
+  - source: kickhofel
+    quote: >-
+      Ordenação de quatro diáconos: Vicente Brande, Américo Vespúcio Cabral, Antônio Machado Fraga e Boaventura
+      de Souza Oliveira.
+  - source: wit-1952-03-20
+    quote: >-
+      the visit of Bishop Peterkin in 1893 when almost one hun- dred and fifty persons were confirmed and four Brazilians
+      were ordained to the diaconate.
+  - source: wp-en-kinsolving
+    quote: >-
+      West Virginia's bishop George Peterkin made an episcopal visit in 1893, during which he ordained four Brazilians
+      as deacons
+  - source: drv-kinsolving-ivo
+    quote: >-
+      Em 28 de Agosto de 1893, no mesmo local, o Revmo. Peterkin ordenou diácono o Sr. Vicente Brande, o primeiro
+      ministro nativo da Igreja que desabrochava.
+  - source: liv-implantacao-ieab
+    quote: Esse Vicente Brande se tornaria no ano de 1893 o primeiro Reverendo bra sileiro da Igreja Episcopal.
+    page: '15'
+  - source: kickhofel-1995
+    quote: CLERO NACIONAL POR ORDEM DE ORDENAÇÃO AO DIACONATO … 1893 - … Vicente Brande
+    page: '369'
+  - source: costa2021
+    quote: >-
+      O primeiro brasileiro a ser ordenado pelo bispo George Peterkin foi Vicente Brande, na Capela do Salvador,
+      em Rio Grande, no dia 28 de agosto de 1893.
+    page: '53'
+  - source: d2s27-sinopse
+    quote: >-
+      dos primeiros diáconos brasileiros: Vicente Brande, Antônio Machado Fraga, Américo Vespúcio Cabral e Boaventura
+      de Souza Oliveira.
+  notes: >-
+    Fato (4 diáconos por Peterkin em 1893) confirmado por várias fontes; o nome deste ordenando consta só em Kickhofel.
+    Visita episcopal de Peterkin; biografia de Kinsolving (1961) dá a data completa. O 'mesmo local' é a cidade
+    do Rio Grande (Capela do Salvador, citada no parágrafo anterior). A monografia diz que Brande se tornou em 1893
+    o primeiro 'Reverendo' brasileiro da Igreja Episcopal; interpretado aqui como a ordenação diaconal de 1893 (a
+    fonte não detalha a ordem). Ano tirado da lista do clero nacional por ordem de ordenação ao diaconato (Kickhöfel,
+    1995); ordenante não informado. Citado entre os primeiros diáconos brasileiros da missão episcopal no Rio Grande
+    do Sul, em 1893; a cronologia não dá dia, local nem ordenante.
+- order: presbyterate
+  date: '1897-05-13'
+  jurisdiction: dmsb
+  ordained_by: waite-hockin-stirling
+  status: probable
+  sources:
+  - source: kickhofel
+    quote: 'Ordenação dos três primeiros presbíteros: Cabral, Brande e Fraga.'
+  - source: wp-en-kinsolving
+    quote: >-
+      Bishop Stirling ordained three of the Brazilian deacons to the priesthood (Peterkin having deposed the fourth).
+  - source: drv-kinsolving-ivo
+    quote: >-
+      Esse prelado impôs as mãos sôbre 159 convertidos, elevando para 301 o número de eclesianos; e ordenou em presbíteros
+      os diáconos Vicente Brande, Américo Vespúcio Cabral e Antônio Machado de Fraga.
+  - source: costa2021
+    quote: >-
+      de maio de 1987, o bispo Stirling ordenou três dos diáconos brasileiros – Brande, Fraga e Cabral – para a
+      ordem do presbiterato
+    page: '54'
+  notes: >-
+    Stirling, bispo das Falkland (Igreja da Inglaterra), agiu a pedido de Peterkin. Nomes só em Kickhofel. O bispo
+    é chamado 'Isterling', bispo das ilhas Falkland residente em Buenos Aires (Waite Hockin Stirling); a biografia
+    não dá a data (outras fontes: 1897). A tese escreve '13 de maio de 1987', erro evidente por 1897 (a visita de
+    Stirling começou em 6/5/1897).
+affiliations:
+- jurisdiction: dmsb
+  role: other
+  role_description: catequista
+  start: '1890'
+  status: probable
+  sources:
+  - source: liv-implantacao-ieab
+    quote: >-
+      Chegaram e foram a procura do Sr Vicente Brande, diretor de un colégio misto, e também membro da Igreja presbiteriana.
+    page: '15'
+  notes: >-
+    Em 1890 era presbiteriano e diretor de colégio; tornou-se depois o primeiro clérigo brasileiro da igreja episcopal.
+events:
+- type: other
+  date: '1890-06-01'
+  description: >-
+    Chegada de Kinsolving e Morris (com quatro brasileiros) a Porto Alegre em 21/04/1890 e primeiro culto público
+    em 1/06/1890 (domingo da Trindade).
+  status: probable
+  sources:
+  - source: wp-en-kinsolving
+    quote: The young Americans arrived at Porto Alegre on April 21, 1890, accompanied by four Brazilians
+  - source: wp-en-ieab
+    quote: where they held the first Anglican Mass in Portuguese on 1 June 1890.
+- type: other
+  date: '1893'
+  description: >-
+    Visita do bispo George W. Peterkin (Virgínia Ocidental) em 1893, enviado pelo Bispo Presidente: 142 confirmações,
+    ordenação dos quatro primeiros diáconos brasileiros, nomeação de comissões e designações das capelas.
+  status: confirmed
+  sources:
+  - source: wit-1952-03-20
+    quote: >-
+      the visit of Bishop Peterkin in 1893 when almost one hun- dred and fifty persons were confirmed and four Brazilians
+      were ordained to the diaconate.
+  - source: calvani-2005
+    quote: Em 1893 foram ordenados os quatro primeiros diáconos brasileiros.
+  - source: som-1893-11
+    quote: >-
+      The Presiding Bishop has sent one of our number, the Bishop of West Virginia, to visit the missions of this
+      Church in the Republic of Brazil
+  - source: wp-pt-ieab
+    quote: >-
+      No mesmo ano, a comunidade recebeu o bispo norte-americano George William Peterkin, que ordenou quatro diáconos.
+- type: other
+  date: '1892-05-23'
+  description: >-
+    Primeira convocação (não autorizada) da missão, Casa da Missão, Porto Alegre, 23-26/05/1892: presentes os revs.
+    Morris, Brown, Meem e Kinsolving e os catequistas Boaventura, Brande e Cabral.
+  status: probable
+  sources:
+  - source: kickhofel
+    quote: >-
+      Presentes: reverendos Morris, Brown, Meem e Kinsolving, e catequistas Boaventura, Brande e Cabral. Presidida
+      por Kinsolving e secretariada por Cabral.
+- type: other
+  date: null
+  description: >-
+    Quatro brasileiros foram ordenados diáconos em 1893 pelo bispo Peterkin: Vicente Brande (28/08, Rio Grande),
+    Antônio Machado Fraga (01/09, Pelotas), Américo Vespúcio Cabral (12/09, Porto Alegre) e Boaventura de Souza
+    Oliveira (Santa Rita do Rio dos Sinos, após 12/09). A biografia dá datas diferentes da outra versão (08/09 para
+    Cabral e Boaventura, em Porto Alegre).
+  status: contested
+  sources:
+  - source: drv-kinsolving-ivo
+    quote: >-
+      Durante a sua permanência no Rio Grande do Sul, confirmara 142 pessoas e ordenara 4 mo- ços no diaconato.
+- type: other
+  date: '1890-04-21'
+  description: >-
+    Chegada de Morris, Kinsolving e do casal Boaventura de Oliveira a Porto Alegre em 21/04/1890, com carta de apresentação
+    do professor Eduardo Carlos Pereira; foram recebidos pelo presbiteriano Vicente Brande, que localizou a casa
+    da missão (rua Voluntários da Pátria, 387, bairro Caminho do Meio).
+  status: probable
+  sources:
+  - source: liv-implantacao-ieab
+    quote: >-
+      Chegaram os missionários Morris e Kinsolving, juntamente com o casal Oliveira, no dia 21 de Abril de 1890
+      na cidade de Porto Alegre.
+    page: '15'
+  - source: liv-implantacao-ieab
+    quote: >-
+      Ficava essa casa na rua Voluntários da Pátria, 387, num bairro chamado na época Caminho do Meio, em Porto
+      Alegre.
+    page: '15'

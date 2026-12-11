@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: john-barrett-kerfoot
+name: Kerfoot
+full_name: John Barrett Kerfoot
+aliases:
+- John Barrett Kerfoot
+- John Kerfoot
+birth:
+  date: '1816'
+  sources:
+  - source: perry-episcopate-1895
+    quote: He died at Myersville, Somerset County, Pa., July 10, 1881.
+death:
+  date: '1881-07-10'
+  sources:
+  - source: perry-episcopate-1895
+    quote: He died at Myersville, Somerset County, Pa., July 10, 1881.
+wikidata: Q6220864
+biography: >-
+  Sagrado em 25/01/1866, em Pittsburgh, como primeiro bispo da diocese de Pittsburgh, com John Henry Hopkins entre
+  os sagrantes, morreu em 10/07/1881. Participou de cinco sagrações episcopais, entre elas as de George David Cummins
+  e Daniel Tuttle.
+sources:
+- source: perry-episcopate-1895
+  quote: >-
+    His consecration took place in Trinity Church, Pittsburg, Jan. 25, 1866. His consecrators were Bishops Hopkins,
+    Mcllvaine, Whit- tingham, John Williams, J. C. Talbot, Coxe, and Clarkson.
+- source: iab-poster-linhagem-uchoa
+  quote: >-
+    154a. John H. Hopkins (1832-1868) que sagrou John Kerfoot como o primeiro bispo de Pittsburgh, na Igreja da
+    Trindade, em Pittsburgh
+- source: perry-episcopate-1895
+  quote: He died at Myersville, Somerset County, Pa., July 10, 1881.
+- source: lin-fce-lista
+  quote: >-
+    4. GEORGE DAVID CUMMINS DD born 11 December, 1822. Consecrated by Bishops Hopkins, Smith, H. W. Lee, Talbot,
+    Quintard, Clarkson and Kerfoot, of the Protestant Episcopal Church, Louisville, Kentucky, 15 November, 1866.
+    Elected Presiding Bishop of the Reformed Episcopal Church, 2 December 1873. Died 1876.
+- source: perry-1895
+  quote: >-
+    It was not until May I, 1867, that he was set apart for his work. The service took place in Trinity Chapel,
+    New York. The consecrators were Bishops Hopkins, Horatio Potter, Odenheimer, Randall, Kerfoot, and Neely.
+ordinations:
+- order: episcopate
+  date: '1866-01-25'
+  place: Trinity Church, Pittsburgh
+  jurisdiction: tec
+  office: diocesan
+  principal_consecrator: john-henry-hopkins
+  co_consecrators:
+  - arthur-cleveland-coxe
+  - charles-pettit-mcilvaine
+  - john-williams
+  - joseph-cruikshank-talbot
+  - robert-harper-clarkson
+  - william-rollinson-whittingham
+  status: confirmed
+  sources:
+  - source: perry-episcopate-1895
+    quote: >-
+      His consecration took place in Trinity Church, Pittsburg, Jan. 25, 1866. His consecrators were Bishops Hopkins,
+      Mcllvaine, Whit- tingham, John Williams, J. C. Talbot, Coxe, and Clarkson.
+  - source: wp-kerfoot
+    quote: Kerfoot was consecrated on the feast of the Conversion of St. Paul, January 25, 1866, in Pittsburgh.
+  - source: wp-lista-bispos-tec
+    quote: >-
+      | 78 | [[John Barrett Kerfoot]] | [[John Henry Hopkins|26]] [[Charles Pettit McIlvaine|28]] [[William Rollinson
+      Whittingham|36]] | 1866 | [[Episcopal Diocese of Pittsburgh (Episcopal Church)|I Pittsburgh]] |
+  - source: iab-poster-linhagem-uchoa
+    quote: >-
+      154a. John H. Hopkins (1832-1868) que sagrou John Kerfoot como o primeiro bispo de Pittsburgh, na Igreja da
+      Trindade, em Pittsburgh
+  notes: >-
+    Pôster: Hopkins "sagrou John Kerfoot como o primeiro bispo de Pittsburgh, na Igreja da Trindade" — CONFIRMADO.
+    Nomes completos dos co-sagrantes inferidos dos sobrenomes dados por Perry (1895): McIlvaine (Ohio), Whittingham
+    (Maryland), John Williams (Connecticut), J. C. Talbot, A. C. Coxe (Western New York), Clarkson (Nebraska).

@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: william-markham
+name: William Markham
+full_name: William Markham
+aliases:
+- Archbishop Markham
+death:
+  date: '1807-11-03'
+  sources:
+  - source: stubbs-1897
+    quote: William Markham. Chester; York, 1777; d. 1807, Nov. 3.
+  - source: wikidata-api-2
+    quote: '"Q3568809": enwiki "William Markham (bishop)"'
+wikidata: Q3568809
+biography: >-
+  Sagrado em 17/02/1771 por Robert Hay Drummond, foi bispo de Chester e, de 1777 até morrer em 03/11/1807, arcebispo
+  de York. Participou de quatro sagrações episcopais, entre elas as de Beilby Porteus e William White.
+sources:
+- source: stubbs-1897
+  quote: >-
+    a. d. 1771, Feb. 17. William Markham. Chester; York, 1777; d. 1807, Nov. 3. Consecrated at Whitehall by Archbishop
+    Drummond of York, Richard of Durham, James of Worcester, and Edmund of Carlisle ;
+- source: stubbs-1897
+  quote: William Markham. Chester; York, 1777; d. 1807, Nov. 3.
+- source: stubbs-1897
+  quote: >-
+    a. d. 1777, Feb. 9. Beilby Porteus. Chester; London, 1787; d. 1809, May 14. Consecrated at Whitehall by Archbishop
+    Markham of York, John of Durham, Edmund of Carlisle, and Shute of Llandaff; Reg. Cornwallis, 225.
+- source: perry-1895
+  quote: >-
+    on the fourth day of February, 1787, at Lambeth Chapel, at the hands of the archbishop of Canterbury, Dr. Moore,
+    the archbishop of York, Dr. Markham, the bishop of Bath and Wells, Dr. Moss, and the bishop of Peterborough,
+    Dr. Hinchcliffe, William White and Samuel Provoost were duly and canonically, by the laying on of hands, made
+    bishops of the Church of God.
+- source: stubbs-1897
+  quote: >-
+    a. d. 1787, Feb. 4. William White. Pennsylvania ; d. 1836 ; and Samuel Provoost. New York ; d. 1815. Consecrated
+    at Lambeth by Archbishop Moore, William of York, Charles of Bath, and John of Peterborough ; Reg. Moore, 64.
+- source: wp-en-histlist
+  quote: >-
+    | [[William White (Bishop of Pennsylvania)|William White]] | [[John Moore (archbishop of Canterbury)|MOO]] [[William
+    Markham (bishop)|MAR]] [[Charles Moss (bishop of Bath and Wells)|MOS]] [[John Hinchliffe|HIN]]{{sfn|Perry|1895|pages=[https://archive.org/stream/cu31924050995525#page/n113/mode/1up
+    6]–[https://archive.org/stream/cu31924050995525#page/n118/mode/1up 7]}} | 1787
+ordinations:
+- order: episcopate
+  date: '1771-02-17'
+  place: Whitehall
+  jurisdiction: church-of-england
+  principal_consecrator: robert-hay-drummond
+  co_consecrators:
+  - edmund-law
+  - james-johnson
+  - richard-trevor
+  status: confirmed
+  sources:
+  - source: stubbs-1897
+    quote: >-
+      a. d. 1771, Feb. 17. William Markham. Chester; York, 1777; d. 1807, Nov. 3. Consecrated at Whitehall by Archbishop
+      Drummond of York, Richard of Durham, James of Worcester, and Edmund of Carlisle ;
+  notes: >-
+    Stubbs (Registrum Sacrum Anglicanum, 1897) segue os registros dos arcebispos (citados no fim de cada verbete)
+    e nomeia o sagrante que presidiu primeiro. Os co-sagrantes aparecem só como 'Prenome of Sé'; a identificação
+    dos nomes completos foi feita cruzando com os próprios verbetes de Stubbs (quem ocupava a sé na data). Sagrado
+    bispo de Chester. Richard of Durham = Richard Trevor; James of Worcester = James Johnson; Edmund of Carlisle
+    = Edmund Law.
+affiliations:
+- jurisdiction: church-of-england
+  role: diocesan_bishop
+  diocese: diocese-of-chester
+  start: '1771-02-17'
+  end: '1777'
+  end_reason: transfer
+  status: confirmed
+  sources:
+  - source: stubbs-1897
+    quote: William Markham. Chester; York, 1777; d. 1807, Nov. 3.
+  notes: >-
+    Datas de Stubbs: início = sagração ou ano da transferência; fim = ano da transferência seguinte, ou falecimento/deposição.
+- jurisdiction: church-of-england
+  role: archbishop
+  diocese: diocese-of-york
+  start: '1777'
+  end: '1807-11-03'
+  end_reason: death
+  status: confirmed
+  sources:
+  - source: stubbs-1897
+    quote: William Markham. Chester; York, 1777; d. 1807, Nov. 3.
+  notes: >-
+    Datas de Stubbs: início = sagração ou ano da transferência; fim = ano da transferência seguinte, ou falecimento/deposição.

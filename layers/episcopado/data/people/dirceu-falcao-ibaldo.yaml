@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: dirceu-falcao-ibaldo
+name: Dirceu Falcão Ibaldo
+aliases:
+- Dom Dirceu Falcão Ibaldo, ThD, DD.
+biography: >-
+  Bispo primaz da Congregação Missionária de Tradição Anglicana, em Santa Maria (RS), foi um dos bispos ordenados
+  por Josué Sousa Torres na fundação da Igreja Anglicana Ortodoxa no Brasil (IAOB), em janeiro de 2013, em Corumbá
+  de Goiás. Na IAOB é primaz emérito e bispo da Região Sul, à frente da Diocese Anglicana Ortodoxa Sul Brasileira.
+sources:
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Dirceu Falcão Ibaldo, então Primaz da Congregação Missionária de Tradição Anglicana da cidade de Santa Maria
+    Estado do Rio Grande do Sul
+  page: '131'
+- source: drv-ata-iaob-2014
+  quote: >-
+    Reverendíssimo Bispo Dom Dirceu Falcão Ibaldo, Primaz da Congregação Missionaria de Tradição Anglicana
+- source: costa2021
+  quote: >-
+    A Igreja Anglicana Ortodoxa no Brasil surgiu em janeiro de 2013, na cidade de Corumbá de Goiás (GO), a partir
+    de um grupo de clérigos de diferentes denominações. O novo clero foi ordenado pelo bispo Josué Sousa Torres
+    (da Igreja Evangélica do Evangelho Pleno), entre eles, os bispos Dirceu Falcão Ibaldo e Adolfo Batista Teodoro
+    Júnior.
+  page: '259'
+- source: lpq-iaob-clero
+  quote: >-
+    Dom++Dirceu Falcão Ibaldo - Primaz Emérito  e Bispo para Região Sul do Brasil IAOB - Residente em Santa Maria
+    - RS
+- source: cant-novas-igrejas-2024
+  quote: dom Dirceu Falcão Ibaldo, primaz emérito e bispo da Região Sul
+  page: '132'
+- source: lvc-iaob-blog-2014
+  quote: >-
+    Diocese Anglicana Ortodoxa Sul Brasileira sob a direção do Revmo Dom Dirceu Falcão Ibaldo  (Bispo Primaz Emérito)
+affiliations:
+- jurisdiction: cmta
+  role: primate
+  start: '2013'
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Dirceu Falcão Ibaldo, então Primaz da Congregação Missionária de Tradição Anglicana da cidade de Santa Maria
+      Estado do Rio Grande do Sul
+    page: '131'
+- jurisdiction: cmta
+  role: other
+  role_description: bispo_primaz
+  status: confirmed
+  sources:
+  - source: drv-ata-iaob-2014
+    quote: >-
+      Reverendíssimo Bispo Dom Dirceu Falcão Ibaldo, Primaz da Congregação Missionaria de Tradição Anglicana
+  notes: 'Local: Santa Maria, RS. Cargo em 2013-2014; data de início desconhecida.'
+- jurisdiction: iaob-2013
+  role: diocesan_bishop
+  diocese: diocese-anglicana-ortodoxa-sul-brasileira
+  status: confirmed
+  sources:
+  - source: lvc-iaob-blog-2014
+    quote: >-
+      Diocese Anglicana Ortodoxa Sul Brasileira sob a direção do Revmo Dom Dirceu Falcão Ibaldo  (Bispo Primaz Emérito)
+  - source: lvc-iaob-sobre
+    quote: Dom Dirceu Falcão Ibaldo - Bispo Primaz Emérito Sul do Brasil em Santa Maria – RS
+  notes: >-
+    Local: Santa Maria, RS. Em 2014 a IAOB tinha duas dioceses (Sul, com Dirceu; Centro-Oeste, com Adolfo Teodoro)
+    e um campo missionário em Brasília.
+- jurisdiction: iaob-2013
+  role: other
+  role_description: primaz_emerito
+  status: confirmed
+  sources:
+  - source: lpq-iaob-clero
+    quote: >-
+      Dom++Dirceu Falcão Ibaldo - Primaz Emérito  e Bispo para Região Sul do Brasil IAOB - Residente em Santa Maria
+      - RS
+  - source: lvc-iaob-sobre
+    quote: Dom++dirceu Falcão Ibaldo - Primaz Emerito
+  - source: cant-novas-igrejas-2024
+    quote: que posteriormente passou a integrar a IAOB como seu primaz-emérito.
+    page: '131'
+  - source: cant-novas-igrejas-2024
+    quote: dom Dirceu Falcão Ibaldo, primaz emérito e bispo da Região Sul
+    page: '132'
+  notes: >-
+    Local: Região Sul do Brasil (Santa Maria, RS). Pelo site da IAOB, Dirceu Falcão Ibaldo e Adolfo Teodoro são
+    os titulares das duas dioceses (Sul Brasileira e Centro-Oeste Brasileira) que formam a IAOB. Local: Região Sul.
+events:
+- type: other
+  date: null
+  description: >-
+    A Igreja Anglicana Ortodoxa no Brasil (IAOB) diz ter nascido da fusão da 'Congregação Missionária de Confissão
+    Anglicana' com a Igreja Ortodoxa Renovada, resultando em duas dioceses (Sul, de Dirceu Falcão Ibaldo, e Centro-Oeste,
+    de Adolfo Teodoro).
+  status: probable
+  sources:
+  - source: lvc-iaob-blog-2014
+    quote: >-
+      a fusão da Congregação Missionaria de Confissão Anglicana, com a Igreja Ortodoxa Renovada, resultando para
+      a maior Glória no reino de Deus, na criação e instalação pública da IGREJA ANGLICANA ORTODOXA NO BRASIL
+- type: other
+  date: 2013-01
+  description: >-
+    Na fundação da Igreja Anglicana Ortodoxa no Brasil (Corumbá de Goiás, janeiro de 2013), o novo clero, incluindo
+    os bispos Dirceu Falcão Ibaldo e Adolfo Batista Teodoro Júnior, foi ordenado pelo bispo Josué Sousa Torres (Igreja
+    Evangélica do Evangelho Pleno).
+  status: probable
+  sources:
+  - source: costa2021
+    quote: >-
+      A Igreja Anglicana Ortodoxa no Brasil surgiu em janeiro de 2013, na cidade de Corumbá de Goiás (GO), a partir
+      de um grupo de clérigos de diferentes denominações. O novo clero foi ordenado pelo bispo Josué Sousa Torres
+      (da Igreja Evangélica do Evangelho Pleno), entre eles, os bispos Dirceu Falcão Ibaldo e Adolfo Batista Teodoro
+      Júnior.
+    page: '259'

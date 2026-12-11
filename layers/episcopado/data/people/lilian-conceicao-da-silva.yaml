@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: lilian-conceicao-da-silva
+name: Lilian Conceição da Silva
+biography: >-
+  Lilian Conceição da Silva foi ordenada diácona em 29/12/2001 por Robinson Cavalcanti e presbítera em 29/11/2015,
+  na IEAB. Consta como diretora do Departamento de Missão da IEAB.
+sources:
+- source: rta-livro35
+  quote: 'Daiconato: 29 de dezembro de 2001.'
+- source: rcor-drv-diac-karla-lilian-quintino
+  quote: ORDENAÇÕES DIACONAIS - 29/12/2001 (Karla, Lilian e Quintino)
+- source: rcor-drv-diac-karla-lilian-quintino
+  quote: Hoje recebem o diaconato, ordem para o serviço
+- source: rta-livro35
+  quote: 'Presbiterado: 29 de novembro de 2015.'
+- source: d2s32-ieab-estrutura
+  quote: 'Diretora do Departamento de Missão: Lilian Conceição da Silva'
+ordinations:
+- order: diaconate
+  date: '2001-12-29'
+  jurisdiction: ieab
+  ordained_by: robinson-cavalcanti
+  status: confirmed
+  sources:
+  - source: rta-livro35
+    quote: 'Daiconato: 29 de dezembro de 2001.'
+  - source: rcor-drv-diac-karla-lilian-quintino
+    quote: ORDENAÇÕES DIACONAIS - 29/12/2001 (Karla, Lilian e Quintino)
+  - source: rcor-drv-diac-karla-lilian-quintino
+    quote: Hoje recebem o diaconato, ordem para o serviço
+  - source: rcor-drv-diac-karla-lilian-quintino
+    quote: Vocês sabem que não me chamo Edmund ou Clóvis, mas Robinson.
+  notes: >-
+    Datas informadas pela própria clériga no livro comemorativo '35 anos de Ordenação de Mulheres na IEAB' (2021).
+    Sermão assinado por Dom Robinson Cavalcanti, bispo diocesano. A data coincide com o diaconato de Lilian Conceição
+    da Silva; não é Lílian Linhares (presbítera desde 15/12/2001).
+- order: presbyterate
+  date: '2015-11-29'
+  jurisdiction: ieab
+  status: confirmed
+  sources:
+  - source: rta-livro35
+    quote: 'Presbiterado: 29 de novembro de 2015.'
+  notes: >-
+    Datas informadas pela própria clériga no livro comemorativo '35 anos de Ordenação de Mulheres na IEAB' (2021).
+affiliations:
+- jurisdiction: ieab
+  role: other
+  role_description: diretora do Departamento de Missão
+  status: probable
+  sources:
+  - source: d2s32-ieab-estrutura
+    quote: 'Diretora do Departamento de Missão: Lilian Conceição da Silva'
+  notes: >-
+    Departamento da Secretaria-Geral da IEAB; constava na página institucional capturada em junho de 2006.

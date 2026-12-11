@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../schemas/jurisdiction.json
+id: ilcae
+acronym: ILCAE
+name: Igreja Lusitana Católica Apostólica Evangélica (Igreja Episcopal em Portugal)
+type: national_church
+country: PT
+founded:
+  date: '1880'
+  sources:
+  - source: fund-wp-en-lus
+    quote: >-
+      It was established in 1880 thanks to the efforts of Church of England and Episcopal clergy passing through
+      Lisbon in 1839 and 1868
+description: >-
+  Primeiro bispo português sagrado em 1958; integração plena (província extra) em 1980 (a base inferia 1958).
+sources:
+- source: fund-wp-en-lus
+  quote: >-
+    It was established in 1880 thanks to the efforts of Church of England and Episcopal clergy passing through Lisbon
+    in 1839 and 1868

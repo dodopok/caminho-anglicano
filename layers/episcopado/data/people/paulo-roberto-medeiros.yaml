@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: paulo-roberto-medeiros
+name: Paulo Roberto Medeiros
+full_name: Paulo Roberto Medeiros
+biography: Ordenado diácono em 1969 na IEAB, foi pastor da Paróquia da Trindade de 1968 a 1973.
+sources:
+- source: kickhofel-1995
+  quote: CLERO NACIONAL POR ORDEM DE ORDENAÇÃO AO DIACONATO … 1969 - … Paulo Roberto Medeiros
+  page: '372'
+- source: costa2021
+  quote: >-
+    Em 1968, o reverendo Paulo Roberto Medeiros assumiu o pastoreio na Paróquia da Trindade, ficando até o ano de
+    1973.
+  page: '172'
+ordinations:
+- order: diaconate
+  date: '1969'
+  jurisdiction: ieab
+  status: probable
+  sources:
+  - source: kickhofel-1995
+    quote: CLERO NACIONAL POR ORDEM DE ORDENAÇÃO AO DIACONATO … 1969 - … Paulo Roberto Medeiros
+    page: '372'
+  notes: >-
+    Ano tirado da lista do clero nacional por ordem de ordenação ao diaconato (Kickhöfel, 1995); ordenante não informado.
+affiliations:
+- jurisdiction: ieab
+  role: clergy
+  diocese: ieab-darj
+  start: '1968'
+  end: '1973'
+  status: probable
+  sources:
+  - source: costa2021
+    quote: >-
+      Em 1968, o reverendo Paulo Roberto Medeiros assumiu o pastoreio na Paróquia da Trindade, ficando até o ano
+      de 1973.
+    page: '172'
+  notes: 'Local: Paróquia da Trindade, Recife.'
+- jurisdiction: ieab
+  role: clergy
+  start: '1969'
+  status: probable
+  sources:
+  - source: kickhofel-1995
+    quote: CLERO NACIONAL POR ORDEM DE ORDENAÇÃO AO DIACONATO … 1969 - … Paulo Roberto Medeiros
+    page: '372'
+  notes: Consta da lista do clero nacional da IEAB (Kickhöfel, 1995); início = ano do diaconato.

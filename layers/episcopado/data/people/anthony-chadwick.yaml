@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: anthony-chadwick
+name: Anthony Chadwick
+biography: >-
+  Citado como "Arcebispo da França"/"Bispo da França" e co-sagrante da sagração de Lucas Macieira em 2004. Identidade
+  e título episcopal não confirmados em fonte independente (ver dúvidas).
+sources:
+- source: lielb-ig-sagracao
+  quote: Bispo Anthony Chadwick da França
+- source: pasc-arcebispo-primaz
+  quote: também o Senhor Arcebispo da França bishop Anthony Chadwick

@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: vera-lucia-lima-de-almeida
+name: Vera Lúcia Lima de Almeida
+biography: Ordenada diácona em 18/05/2003 e presbítera em 21/09/2003, na IEAB.
+sources:
+- source: rta-livro35
+  quote: 'Diaconato: 18 de maio de 2003.'
+- source: rta-livro35
+  quote: 'Presbiterado: 21 de setembro de 2003.'
+ordinations:
+- order: diaconate
+  date: '2003-05-18'
+  jurisdiction: ieab
+  status: confirmed
+  sources:
+  - source: rta-livro35
+    quote: 'Diaconato: 18 de maio de 2003.'
+  notes: >-
+    Datas informadas pela própria clériga no livro comemorativo '35 anos de Ordenação de Mulheres na IEAB' (2021).
+    A 'Vera Lucia lins Silva' que o Anexo VI do mesmo livro registra em 1999 é outra clériga (Veralúcia Lins Silva).
+- order: presbyterate
+  date: '2003-09-21'
+  jurisdiction: ieab
+  status: confirmed
+  sources:
+  - source: rta-livro35
+    quote: 'Presbiterado: 21 de setembro de 2003.'
+  notes: >-
+    Datas informadas pela própria clériga no livro comemorativo '35 anos de Ordenação de Mulheres na IEAB' (2021).
+    A 'Vera Lucia lins Silva' que o Anexo VI do mesmo livro registra em 1999 é outra clériga (Veralúcia Lins Silva).

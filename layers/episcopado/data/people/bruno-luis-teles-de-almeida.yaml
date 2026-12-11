@@ -1,0 +1,257 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: bruno-luis-teles-de-almeida
+name: Bruno Luís Teles de Almeida
+aliases:
+- Bruno Almeida
+- Bruno Luiz Teles de Almeida
+- Revdo. Bruno Almeida
+biography: >-
+  Bruno Luís Teles de Almeida, frei da Ordem de São Francisco, iniciou em 13/07/2002 os trabalhos do Ponto Missionário
+  da Natividade, em Camaçari (BA), e integra o clero da Diocese Anglicana do Recife. Foi ordenado diácono em 25/10/2003
+  e presbítero em 25/01/2005 na IEAB, assumindo no mesmo dia a função de pároco, nomeado pelo bispo Filadelfo Oliveira.
+  Consta como guardião da Fraternidade Bahia da Ordem de São Francisco e como membro da Comissão de Credenciais
+  e Diplomacia da diocese. Pároco da Paróquia Anglicana Bom Pastor, em Salvador, propôs em 2015 que o rev. Adriano
+  Portela iniciasse o trabalho missionário anglicano em Feira de Santana (BA).
+sources:
+- source: d2s23-bahia-paroquia
+  quote: >-
+    13 de julho de 2002 foram iniciados os trabalhos do Ponto Missionário da Natividade do Nosso Senhor Jesus Cristo
+    em Camaçarí-Bahia pelo Frei Bruno Luiz Teles de Almeida
+- source: d2s23-bahia-paroquia
+  quote: >-
+    tendo como auxiliar o Rev. Bruno Luiz Teles de Almeida, osf, ordenado ao diaconato no dia 25/10/2003.
+- source: costa2021
+  quote: Bruno foi ordenado diácono em 25/10/2003 e presbítero em 25/01/2005
+  page: '190'
+- source: costa2021
+  quote: >-
+    Bruno foi ordenado diácono em 25/10/2003 e presbítero em 25/01/2005 assumindo a função de pároco neste mesmo
+    dia nomeado pelo Bispo D. Filadelfo Oliveira
+  page: '190'
+- source: d2s28-clero04
+  quote: Guardião da Ordem de São Francisco (Fraternidade Bahia)
+- source: d2s31-sec
+  quote: ii. Rev. Bruno Luiz Teles de Almeida, osf
+- source: dar-2026-feira
+  quote: >-
+    A missão teve início em 2015 , a partir de uma proposta do então pároco da Paróquia Anglicana Bom Pastor, em
+    Salvador, rev. Bruno Almeida , para que o rev. Adriano Portela , à época em processo de reconhecimento de ordens,
+    desse início a um trabalho missionário em Feira de Santana.
+ordinations:
+- order: diaconate
+  date: '2003-10-25'
+  jurisdiction: ieab
+  status: probable
+  sources:
+  - source: costa2021
+    quote: Bruno foi ordenado diácono em 25/10/2003 e presbítero em 25/01/2005
+    page: '190'
+  - source: d2s23-bahia-paroquia
+    quote: >-
+      tendo como auxiliar o Rev. Bruno Luiz Teles de Almeida, osf, ordenado ao diaconato no dia 25/10/2003.
+  notes: >-
+    Diocese Anglicana do Recife (Salvador, BA). Ordenante não informado (Robinson era o diocesano). Tese cita BÍBLIA,
+    2015, p. 3. A tese grafa 'Bruno Luiz Teles de Almeida'. A página não informa local nem ordenante; grafa o nome
+    como Bruno Luiz Teles de Almeida, osf.
+- order: presbyterate
+  date: '2005-01-25'
+  jurisdiction: ieab
+  status: probable
+  sources:
+  - source: costa2021
+    quote: >-
+      Bruno foi ordenado diácono em 25/10/2003 e presbítero em 25/01/2005 assumindo a função de pároco neste mesmo
+      dia nomeado pelo Bispo D. Filadelfo Oliveira
+    page: '190'
+  notes: >-
+    Ordenante não informado explicitamente; no mesmo dia foi nomeado pároco pelo bispo Filadelfo Oliveira (possível
+    ordenante, não afirmado). Tese cita BÍBLIA, 2015, p. 3.
+affiliations:
+- jurisdiction: ieab
+  role: other
+  role_description: auxiliar do pároco / responsável pelo Ponto Missionário da Natividade
+  diocese: ieab-dar
+  start: '2002-07-13'
+  status: confirmed
+  sources:
+  - source: d2s23-bahia-paroquia
+    quote: >-
+      13 de julho de 2002 foram iniciados os trabalhos do Ponto Missionário da Natividade do Nosso Senhor Jesus
+      Cristo em Camaçarí-Bahia pelo Frei Bruno Luiz Teles de Almeida
+  - source: d2s23-bahia-paroquia
+    quote: Continuam os trabalhos sob a direção do Rev. Bruno Luiz Teles de Almeida, osf.
+  notes: >-
+    Local: Ponto Missionário da Natividade do Nosso Senhor Jesus Cristo (Camaçari-BA). A data é a do início dos
+    trabalhos do ponto missionário; em outubro de 2004 a direção continuava com ele, já diácono, e ele era auxiliar
+    do pároco das paróquias do Bom Pastor e Cristo o Salvador. A página traz a sigla osf após o nome.
+- jurisdiction: ieab
+  role: clergy
+  diocese: ieab-dar
+  start: 2003-06
+  status: confirmed
+  sources:
+  - source: ieab-2004-decreto-recife
+    quote: 'Considerando a solicitação dos clérigos e clérigas a seguir relacionados:'
+  - source: ieab-2004-decreto-recife
+    quote: Rev. Bruno Luís Teles de Almeida,
+  - source: dar-clero-diocesano
+    quote: CLERO DIOCESANO
+  - source: dar-clero-diocesano
+    quote: Revdo. Bruno Luiz Teles de Almeida
+  - source: costa2021
+    quote: >-
+      Considerando a solicitação dos clérigos e clérigas a seguir relacionados: … Rev. Bruno Luís Teles de Almeida,
+      osf, (Paróquia do Bom Pastor e Capela Cristo o Salvador)
+    page: '545'
+  - source: costa2021
+    quote: Rev. Bruno Luís Teles de Almeida, osf (Missão Cristo o Salvador)
+    page: '217'
+  - source: costa2021
+    quote: >-
+      Em junho de 2003 assumiu como ministro encarregado da Paróquia Anglicana do Bom Pastor o postulante Bruno
+      Luiz Teles de Almeida, nomeado pelo Bispo Diocesano D. Robinson Cavalcanti.
+    page: '190'
+  - source: costa2021
+    quote: >-
+      Atualmente são arcediagos os reverendos Bruno Almeida (Arcediagado Sul), Gecionny Pinto (Arcediagado Norte)
+      e Cláudio Linhares (Arcediagado Oeste).
+    page: '249'
+  - source: d2s32-decreto-camara
+    quote: Rev. Bruno Luís Teles de Almeida, osf, (Paróquia do Bom Pastor e Capela Cristo o Salvador)
+  notes: >-
+    Clérigo(a) da DAR em setembro de 2004, entre os 13 que pediram à Câmara dos Bispos supervisão episcopal especial
+    por divergência com o bispo Robinson Cavalcanti — isto é, o grupo que permaneceu na IEAB. Paróquia do Bom Pastor
+    e Capela Cristo o Salvador; OSF. Depois pároco do Bom Pastor (Salvador) e arcediago da Região Sul da DAR Listado
+    no clero diocesano da DAR (página consultada em 2026-10). A página grafa "Luiz"; o decreto de 2004, "Luís".
+    Anexo K: em 2004 era clérigo(a) da Diocese Anglicana do Recife e foi um dos 13 que pediram à Câmara dos Bispos
+    supervisão episcopal alternativa (decreto de 16/09/2004), mantendo a comunhão com a IEAB. Início e fim do vínculo
+    não informados. Signatário de 'Não sairemos' (01/09/2004): permaneceu na IEAB na crise de 2004-2005. Hoje arcediago
+    do Arcediagado Sul. Local: Paróquia do Bom Pastor, Salvador. Pároco desde 25/01/2005 (nomeado por Filadelfo).
+    Arcediago Sul em 2021. Local: Paróquia do Bom Pastor e Capela Cristo o Salvador. Relacionado no decreto da Câmara
+    dos Bispos da IEAB (16/09/2004) entre os clérigos da Diocese Anglicana do Recife que, segundo o decreto, solicitaram
+    supervisão episcopal especial; em exercício em setembro de 2004.
+- jurisdiction: ieab
+  role: deacon
+  diocese: ieab-dar
+  status: confirmed
+  sources:
+  - source: d2s28-clero04
+    quote: Diáconos (as) - (13) Bruno Luiz Teles de ALmeida, OSF (23/10)
+  notes: >-
+    Em exercício em outubro de 2004 (página capturada em 24/10/2004). Listado entre os diáconos e diáconas.
+- jurisdiction: osf
+  role: other
+  role_description: guardião
+  status: confirmed
+  sources:
+  - source: d2s28-clero04
+    quote: Guardião da Ordem de São Francisco (Fraternidade Bahia)
+  notes: >-
+    Local: OSF. Em exercício em outubro de 2004 (página capturada em 24/10/2004). Guardião da Fraternidade Bahia
+    da Ordem de São Francisco (OSF).
+- jurisdiction: ieab
+  role: other
+  role_description: ministro auxiliar
+  diocese: ieab-dar
+  status: confirmed
+  sources:
+  - source: d2s28-comun04
+    quote: 'Auxiliar: Rev. Bruno Luiz Teles de Almeida, OSF'
+  notes: >-
+    Local: Paróquia Anglicana do Bom Pastor (Salvador-BA). Em exercício em outubro de 2004 (página capturada em
+    24/10/2004).
+- jurisdiction: ieab
+  role: other
+  role_description: ministro auxiliar
+  diocese: ieab-dar
+  status: confirmed
+  sources:
+  - source: d2s28-comun04
+    quote: >-
+      MISSÃO ANGLICANA CRISTO O SALVADOR (16/12) Pároco Pró-Témpore: Dom Filadelfo Oliveira Neto, OSE Auxiliar:
+      Rev. Bruno Luiz Teles de Almeida, OSF
+  notes: >-
+    Local: Missão Anglicana Cristo o Salvador (Itaparica-BA). Em exercício em outubro de 2004 (página capturada
+    em 24/10/2004).
+- jurisdiction: ieab
+  role: other
+  role_description: responsável
+  diocese: ieab-dar
+  status: confirmed
+  sources:
+  - source: d2s28-comun04
+    quote: PONTO MISSIONÁRIO ANGLICANO DA NATIVIDADE Bruno Luiz Teles de Almeida, OSF
+  notes: >-
+    Local: Ponto Missionário Anglicano da Natividade (Camaçari-BA). Em exercício em outubro de 2004 (página capturada
+    em 24/10/2004).
+- jurisdiction: ieab-dar
+  role: priest
+  status: confirmed
+  sources:
+  - source: d2s31-clero
+    quote: Presbíteros(as) - (12)
+  - source: d2s31-clero
+    quote: Rev. Bruno Luiz Teles de Almeida, TSSF
+  notes: >-
+    Local: Diocese Anglicana do Recife. Em exercício em abril de 2006, segundo a lista do clero da Diocese Anglicana
+    do Recife reorganizada pela IEAB. Listado entre os presbíteros.
+- jurisdiction: ieab-dar
+  role: other
+  role_description: pároco
+  status: confirmed
+  sources:
+  - source: d2s31-comun
+    quote: 'Pároco : Rev. Bruno Luiz Teles de Almeida, TSSF'
+  notes: >-
+    Local: Diocese Anglicana do Recife, Paróquia Anglicana do Bom Pastor (Salvador, BA). Em exercício em abril de
+    2006, segundo a lista de paróquias e missões da Diocese Anglicana do Recife reorganizada pela IEAB.
+- jurisdiction: ieab-dar
+  role: other
+  role_description: membro da Comissão de Credenciais e Diplomacia
+  status: confirmed
+  sources:
+  - source: d2s31-sec
+    quote: ii. Rev. Bruno Luiz Teles de Almeida, osf
+  notes: >-
+    Local: Diocese Anglicana do Recife. Em exercício em outubro de 2004, segundo a lista de cargos diocesanos publicada
+    pela Diocese Anglicana do Recife quando integrava a IEAB. A página grafa Bruno Luiz Teles de Almeida.
+- jurisdiction: ieab-dar
+  role: clergy
+  status: confirmed
+  sources:
+  - source: d2s31-sala
+    quote: Orar pela Capela Cristo Salvador, em Itaparica BA, pelo Rev. Bruno Almeida
+  notes: >-
+    Local: Diocese Anglicana do Recife, Capela Cristo Salvador (Itaparica, BA). Atestado no calendário de intercessão
+    da diocese de julho e agosto de 2004 (comunidade citada ao lado do nome).
+events:
+- type: other
+  date: '2015'
+  description: >-
+    Rev. Adriano Portela inicia, em processo de reconhecimento de ordens, o trabalho missionário anglicano em Feira
+    de Santana (BA), a convite do Rev. Bruno Almeida
+  status: confirmed
+  sources:
+  - source: dar-2026-feira
+    quote: >-
+      A missão teve início em 2015 , a partir de uma proposta do então pároco da Paróquia Anglicana Bom Pastor,
+      em Salvador, rev. Bruno Almeida , para que o rev. Adriano Portela , à época em processo de reconhecimento
+      de ordens, desse início a um trabalho missionário em Feira de Santana.
+- type: other
+  date: '2004-09-01'
+  description: >-
+    Documento 'Não sairemos', assinado pelo bispo sufragâneo Filadelfo Oliveira e clérigos e leigos da Diocese Anglicana
+    do Recife, reafirmando o vínculo com a IEAB independentemente das decisões do diocesano.
+  status: probable
+  sources:
+  - source: costa2021
+    quote: >-
+      Em 1º de setembro de 2004, foi publicado o texto intitulado Não sairemos, o primeiro documento que enfrentou
+      Robinson quando este sinalizou que romperia com a Província, assinado pelo bispo sufragâneo, Filadelfo Oliveira,
+      e vários outros clérigos e leigos da Diocese
+    page: '217'
+  - source: costa2021
+    quote: >-
+      Assinaram este documento: Dom Filadelfo Oliveira Neto, ose (Bispo Sufragâneo da DAR); Revmo. Sérgio L. Andrade
+      (Deão da Catedral Anglicana da SS. Trindade)
+    page: '217'

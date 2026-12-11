@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: francisco-de-assis-linhares
+name: Francisco de Assis Linhares
+full_name: Francisco de Assis Linhares
+biography: Francisco de Assis Linhares é listado como presbítero da Igreja Anglicana Continuante (IAC).
+sources:
+- source: lpq-iac-presbiteros
+  quote: Reverendo (Frei) Francisco de Assis Linhares
+- source: cant-novas-igrejas-2024
+  quote: Como presbíteros a Igreja possui os reverendos Francisco de Assis Linhares e Sebastião Goveia Lima
+  page: '108'
+affiliations:
+- jurisdiction: iac
+  role: priest
+  status: confirmed
+  sources:
+  - source: lpq-iac-presbiteros
+    quote: Reverendo (Frei) Francisco de Assis Linhares
+  notes: Lista sem datas de ordenação nem ordenantes.
+- jurisdiction: iac
+  role: clergy
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: Como presbíteros a Igreja possui os reverendos Francisco de Assis Linhares e Sebastião Goveia Lima
+    page: '108'
+  notes: Presbítero.

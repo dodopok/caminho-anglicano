@@ -1,0 +1,418 @@
+# yaml-language-server: $schema=../../schemas/jurisdiction.json
+id: iecb
+acronym: IECB
+name: Igreja Episcopal Carismática do Brasil
+aliases:
+- iecb
+type: national_church
+tradition: charismatic_episcopal
+country: BR
+founded:
+  date: 2002-10
+  sources:
+  - source: queiroz-2004-ufpe
+    quote: >-
+      a vinculação do Pr. Paulo à Igreja Episcopal Carismática, na qual ele foi sagrado o primeiro Bispo do Brasil.
+  - source: ptwiki-iecb
+    quote: >-
+      No Brasil, a Igreja Episcopal Carismática organiza-se em 2003, a partir da saída do Reverendo Paulo Ruiz Garcia
+      da Igreja Episcopal Anglicana do Brasil
+  - source: ptwiki-iecb
+    quote: A sede da IECB se encontra na Catedral da Trindade (Recife), localizada nos Aflitos (Recife).
+  - source: costa2021
+    quote: Esta denominação chegou ao Brasil no ano de 2002.
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Após o rompimento do reverendo Paulo Garcia com a Diocese Anglicana do Recife, este estabeleceu, na mesma
+      cidade, a Igreja Episcopal Carismática do Brasil (IECB), sendo eleito o seu primeiro bispo.
+    page: '46'
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      A ruptura de Paulo Garcia com a Igreja Episcopal Anglicana do Brasil foi formalizada em outubro de 2002, com
+      a sua saída da Comunhão Anglicana e a filiação na Comunhão Internacional da Igreja Episcopal Carismática (ICCEC).
+    page: '54'
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Com a ruptura de Garcia, em 2002, sua saída da Comunhão Anglicana e a fundação da Igreja Episcopal Carismática
+      do Brasil, a comunidade e o templo ficaram junto à nova jurisdição
+    page: '109'
+  - source: cant-novas-igrejas-2024
+    quote: Igreja Episcopal Carismática do Brasil (IECB) [2002]
+    page: '171'
+  - source: cant-novas-igrejas-2024
+    quote: Origem no templo da Holy Trinity Church (1838), filiada à IEAB até o cisma [1955-2002]
+    page: '171'
+  - source: cant-novas-igrejas-2024
+    quote: Comunhão Internacional da Igreja Episcopal Carismática (ICCEC) [2002-2021]
+    page: '171'
+  - source: cant-novas-igrejas-2024
+    quote: Atualmente vinculada à Comunhão Episcopal Internacional (CEI) [2021]
+    page: '171'
+  - source: costa2021
+    quote: Atualmente, a Igreja Episcopal Carismática do Brasil possui nove bispos e cinco dioceses.
+    page: '260'
+locator_slug: iecb
+wikidata: Q138547121
+website: https://novo.iecbrasil.com.br/
+description: >-
+  A Igreja Episcopal Carismática do Brasil formou-se em 2002, na chamada "Pequena Crise do Recife", quando Paulo
+  Garcia, deão da Catedral da Santíssima Trindade, rompeu com a Diocese do Recife e a Província, levando as comunidades
+  do Janga, Timbaúba e Vitória de Santo Antão. Garcia vinculou-se à Comunhão Internacional da Igreja Episcopal Carismática
+  (ICCEC), foi eleito primeiro bispo e reconhecido como arcebispo e primaz; a sede é a Catedral da Trindade, no
+  Recife. Em 14 de abril de 2007 foram sagrados Alexandre Ximenes, responsável pela Diocese do Litoral Sul e Alagoas
+  (depois Zona Sul; emérito em 2025, sucedido por Ivan Rocha), e Frederico Bastos, da Diocese de Vitória de Santo
+  Antão; Adonias Ramos de Souza foi instituído bispo da Diocese do Paulista. Seguiram-se André Novaes (2009), Alexandre
+  Lins (2014), Edgar Batista (2019) e Jean Clayton (2020). Em 24 de março de 2019, a IECB rompeu com a ICCEC e passou
+  a se organizar em torno da Comunhão Episcopal Internacional (CEI). No início de 2021, por divergências com a liderança,
+  entre elas a ordenação de mulheres, a comunidade de Aldeia (Igreja Episcopal Monte Moriá) rompeu com a CEI. Francisco
+  Rubem da Silva foi eleito bispo da Diocese de Olinda, criada em 2022, e Tony Belo Pereira foi o primeiro bispo
+  de Petrolina (2022–2025). Em 13 de outubro de 2024, foram instaladas as dioceses de Garanhuns (Thúlio Luna) e
+  de Limoeiro (João Humberto do Rêgo Vasconcelos). Raniere Campos, Marcos Cefas e Roberto Schuller saíram por divergências
+  com Garcia.
+sources:
+- source: costa2021
+  quote: >-
+    Em setembro de 2002, ocorreu o que chamamos de “Pequena Crise do Recife”105, quando o reverendo Paulo Garcia,
+    então deão da Catedral da Santíssima Trindade, rompeu com a Diocese e a Província.
+- source: drv-resgatando-iv
+  quote: >-
+    Leva com ele as comunidades do Janga, Timbaúba e Vitória do Santo Antão-PE, e os reverendos: Frederico, Célio,
+    Adonias e Edgar.
+- source: ptwiki-iecb
+  quote: >-
+    Posteriormente, ele se filiou à Comunhão Internacional da Igreja Episcopal Carismática e fundou, no Recife,
+    a Igreja Episcopal Carismática do Brasil (IECB).
+- source: cant-novas-igrejas-2024
+  quote: >-
+    este estabeleceu, na mesma cidade, a Igreja Episcopal Carismática do Brasil (IECB), sendo eleito o seu primeiro
+    bispo.
+  page: '46'
+- source: costa2021
+  quote: Com isso, Paulo Ruiz Garcia foi reconhecido como Arcebispo e Primaz da IECB.
+  page: '260'
+- source: ptwiki-iecb
+  quote: A sede da IECB se encontra na Catedral da Trindade (Recife), localizada nos Aflitos (Recife).
+- source: ptwiki-iecb
+  quote: >-
+    Em 14 de abril de 2007, foram sagrados dois novos bispos: Alexandre Barbosa Monteiro Ximenes, responsável pela
+    Diocese do Litoral Sul e Alagoas
+- source: ptwiki-iecb
+  quote: e Frederico Carneiro Rêgo Bastos, da Diocese de Vitória de Santo Antão
+- source: ptwiki-iecb
+  quote: Dom Alexandre Barbosa Monteiro Ximenes – 1º Bispo Diocesano, hoje Emérito (2007-2025)
+- source: ptwiki-iecb
+  quote: Dom Ivan Barreto de Lima Rocha – 2º Bispo Diocesano (2025-)
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Instituído como bispo da recém-criada Diocese do Paulista, dom Adonias deu início à expansão da Igreja Episcopal
+    Carismática
+  page: '57'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    No dia 24 de março de 2019 um comunicado foi publicado na página do Facebook e nos boletins das paróquias e
+    catedrais, informando que a denominação
+  page: '60'
+- source: ptwiki-iecb
+  quote: >-
+    Atualmente, a Igreja Episcopal Carismática do Brasil é uma Igreja nacional autônoma, que se organiza em torno
+    da Comunhão Episcopal Internacional (CEI).
+- source: cant-novas-igrejas-2024
+  quote: >-
+    no início de 2021, por divergências pessoais com a liderança da IECB – dentre elas, a ordenação de mulheres
+    para o clero local, prática vedada pelos Cânones da Igreja Episcopal Carismática do Brasil – o reverendo Alexsandro
+    rompeu com a Comunhão Episcopal Internacional (CEI)
+  page: '148'
+- source: cant-novas-igrejas-2024
+  quote: Igreja Episcopal Monte Moriá – Aldeia-PE
+  page: '172'
+- source: costa2021
+  quote: >-
+    o reverendo Francisco Rubem da Silva foi eleito para ser o bispo para a Diocese de Olinda, que será criada no
+    início de 2022
+- source: ptwiki-iecb
+  quote: Dom Tony Belo Pereira – 1º Bispo Diocesano (2022-2025)
+- source: cant-novas-igrejas-2024
+  quote: também foi instalada em 13 de outubro de 2024, sendo liderada pelo bispo Thúlio Luna.
+  page: '62'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Já a Diocese de Limoeiro, sob a Catedral da Redenção, foi instalada em 13 de outubro de 2024, sendo liderada
+    pelo bispo dom João Humberto do Rêgo Vasconcelos.
+  page: '62'
+- source: costa2021
+  quote: >-
+    alguns bispos saíram da denominação por divergências com a liderança de Paulo, como Raniere Campos, Marcos Cephas
+    e Roberto Schuller, que se filiaram a outras igrejas.
+  page: '260'
+relations:
+- type: schism_from
+  target: ieab
+  date: '2002-09-20'
+  led_by:
+  - paulo-garcia
+  status: probable
+  sources:
+  - source: costa2021
+    quote: >-
+      Em setembro de 2002, ocorreu o que chamamos de “Pequena Crise do Recife”105, quando o reverendo Paulo Garcia,
+      então deão da Catedral da Santíssima Trindade, rompeu com a Diocese e a Província.
+  - source: queiroz-2004-ufpe
+    quote: >-
+      O templo que está sendo disputado na justiça é o mesmo que o Pr. Paulo Garcia transformou na Igreja Episcopal
+      Carismática.
+  - source: queiroz-2004-ufpe
+    quote: só foi trocar
+  - source: queiroz-2004-ufpe
+    quote: “episcopal anglicana” por “episcopal carismática”.
+  - source: ptwiki-iecb
+    quote: >-
+      Em 20 de setembro de 2002, durante um culto noturno, Paulo Garcia anunciou seu rompimento com a IEAB. Por
+      meio de uma assembleia paroquial, a comunidade aprovou a desvinculação da Comunhão Anglicana.
+  - source: ptwp-dar
+    quote: A primeira divisão ocorreu com o então deão da Catedral Anglicana do Recife, reverendo Paulo Garcia.
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      A ruptura de Paulo Garcia com a Igreja Episcopal Anglicana do Brasil foi formalizada em outubro de 2002, com
+      a sua saída da Comunhão Anglicana e a filiação na Comunhão Internacional da Igreja Episcopal Carismática (ICCEC).
+    page: '54'
+  - source: cant-novas-igrejas-2024
+    quote: Origem no templo da Holy Trinity Church (1838), filiada à IEAB até o cisma [1955-2002]
+    page: '171'
+  - source: iab-poster-linhagem-meira
+    quote: >-
+      Em 2002, o deão Paulo Garcia, então líder da catedral em Recife, rompeu com a IEAB por divergências teológicas
+      e fundou a Igreja Episcopal Carismática do Brasil (IECB)
+  - source: costa2021
+    quote: >-
+      Após o rompimento do reverendo Paulo Garcia com a Diocese Anglicana do Recife, este estabeleceu, na mesma
+      cidade, a Igreja Episcopal Carismática do Brasil (IECB), sendo eleito o seu
+    page: '134'
+  - source: costa2021
+    quote: >-
+      No dia 20 setembro de 2002, durante um culto noturno, Paulo Garcia anunciou o seu rompimento com a IEAB.
+    page: '197'
+  - source: costa2021
+    quote: >-
+      vinculou-se, depois, à Comunhão Internacional da Igreja Episcopal Carismática, e fundou, no Recife, a Igreja
+      Episcopal Carismática do Brasil (IECB).
+    page: '197'
+  - source: d2s25-orientacao
+    quote: >-
+      relação ao deplorável cisma porque passamos recentemente, há de se reconhecer que nós todos que fazemos a
+      Diocese Anglicana do Recife, temos obtido inequívocas vitórias morais e políticas, enquanto continuamos a
+      travar batalhas jurídicas e no campo da informação.
+  notes: >-
+    Fundou a Igreja Episcopal Carismatica do Brasil (ICCEC). Fora do escopo episcopal da IEAB; registrado como contexto.
+    A comunidade da Catedral da Santíssima Trindade (Recife) seguiu Paulo Garcia para a Igreja Episcopal Carismática.
+    A sigla IECB designa a Igreja Episcopal Carismática do Brasil. A data do rompimento (2002) confirma os pôsteres
+    da IAB quanto ao ano; a organização formal da IECB e a sagração de Garcia são de 2003. Ambas as fontes são Wikipédia
+    (terciárias), apoiadas em Queiroz (2004) e Costa (2025). Paulo Garcia era o deão/reitor da Catedral da Trindade
+    (Diocese do Recife). Saída da Catedral da Santíssima Trindade (Diocese Anglicana do Recife); três paróquias
+    o seguiram (p. 55). Queiroz (2017) chama o episódio de 'primeiro cisma da Diocese do Recife'. Saída da Catedral
+    da SS. Trindade (Rua Carneiro Vilela, Recife), com o templo e quase todos os membros; três paróquias o seguiram.
+    Na orientação de 06/01/2003 o bispo diocesano trata como cisma a separação, em 2002, de parte da Diocese do
+    Recife que passou à Igreja Episcopal Carismática; a página não nomeia seus líderes nem a data exata.
+  discrepancies:
+  - field: date
+    value: 2002-10
+    sources:
+    - source: cant-novas-igrejas-2024
+      quote: >-
+        A ruptura de Paulo Garcia com a Igreja Episcopal Anglicana do Brasil foi formalizada em outubro de 2002,
+        com a sua saída da Comunhão Anglicana e a filiação na Comunhão Internacional da Igreja Episcopal Carismática
+        (ICCEC).
+      page: '54'
+- type: member_of
+  target: iccec
+  date: '2003'
+  end: '2019-03-24'
+  led_by:
+  - paulo-garcia
+  status: probable
+  sources:
+  - source: costa2021
+    quote: Esta denominação chegou ao Brasil no ano de 2002.
+  - source: lpg-boletim-2012-05-20
+    quote: suas caminhadas na Comunhão Internacional das Igrejas Episcopais Carismáticas
+  - source: costa2021
+    quote: >-
+      a denominação brasileira havia se separado da Comunhão Internacional da Igreja Episcopal Carismática.
+  - source: ptwiki-iecb
+    quote: >-
+      Posteriormente, ele se filiou à Comunhão Internacional da Igreja Episcopal Carismática e fundou, no Recife,
+      a Igreja Episcopal Carismática do Brasil (IECB).
+  - source: ptwp-dar
+    quote: >-
+      Este acabou fundando a Igreja Episcopal Carismática do Brasil (IECB) – parte da Comunhão Internacional da
+      Igreja Episcopal Carismática (em inglês, International Communion of the Charismatic Episcopal Church - ICCEC)
+      – no final de 2002
+  - source: costa2021
+    quote: >-
+      No dia 24 de março de 2019 um comunicado foi publicado na página do Facebook e nos boletins das paróquias
+      e catedrais, informando que a denominação brasileira havia se separado da Comunhão Internacional da Igreja
+      Episcopal Carismática.
+  - source: enwiki-iccec-bispos
+    quote: '|42||8 September 2003||1 4 6||Paulo Ruiz Garcia||Abp. and Primate Brazil|| Resigned'
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      com a sua saída da Comunhão Anglicana e a filiação na Comunhão Internacional da Igreja Episcopal Carismática
+      (ICCEC).
+    page: '54'
+  - source: cant-novas-igrejas-2024
+    quote: Comunhão Internacional da Igreja Episcopal Carismática (ICCEC) [2002-2021]
+    page: '171'
+  - source: costa2021
+    quote: vinculou-se, depois, à Comunhão Internacional da Igreja Episcopal Carismática
+    page: '197'
+  - source: costa2021
+    quote: >-
+      informando que a denominação brasileira havia se separado da Comunhão Internacional da Igreja Episcopal Carismática.
+    page: '263'
+  notes: >-
+    A IECB atuou como parte da ICCEC (Comunhão Internacional da Igreja Episcopal Carismática) desde a sagração de
+    Garcia em 2003 até o comunicado de 24/03/2019. Costa data a chegada da ICCEC ao Brasil em 2002. Data de saída
+    da ICCEC não encontrada; a Wikipédia descreve a IECB 'atualmente' como igreja nacional autônoma organizada em
+    torno da CEI, o que sugere desligamento ou autonomia posterior. Não confirmado em fonte da ICCEC. CORREÇÃO:
+    segundo Costa (2021), a IECB só deixou a ICCEC em 24/3/2019, depois de atritos com o patriarca Craig Bates (visita
+    ao Recife em ago/2018) por padronização litúrgica e pela aposentadoria compulsória de Garcia aos 80 anos. A
+    ausência de sagrações brasileiras na lista da Wikipédia após 2009 é, portanto, lacuna da lista, não indício
+    de saída. Na lista oficial reproduzida pela Wikipédia EN, Garcia figura como 'Abp. and Primate Brazil' da ICCEC,
+    com a nota 'Resigned'. As sagrações brasileiras até 16/11/2009 constam da lista; depois disso não aparecem,
+    o que sugere saída da IECB da ICCEC após 2009 (data não encontrada). O site atual da ICCEC não menciona o Brasil.
+    CORREÇÃO: segundo Costa (2021), a IECB só deixou a ICCEC em 24/3/2019, depois de atritos com o patriarca Craig
+    Bates (visita ao Recife em ago/2018) por padronização litúrgica e pela aposentadoria compulsória de Garcia aos
+    80 anos. A ausência de sagrações brasileiras na lista da Wikipédia após 2009 é, portanto, lacuna da lista, não
+    indício de saída.
+  discrepancies:
+  - field: date
+    value: 2002-10
+    sources:
+    - source: cant-novas-igrejas-2024
+      quote: >-
+        com a sua saída da Comunhão Anglicana e a filiação na Comunhão Internacional da Igreja Episcopal Carismática
+        (ICCEC).
+      page: '54'
+  - field: date
+    value: '2002'
+    sources:
+    - source: cant-novas-igrejas-2024
+      quote: Comunhão Internacional da Igreja Episcopal Carismática (ICCEC) [2002-2021]
+      page: '171'
+    - source: costa2021
+      quote: Esta denominação chegou ao Brasil no ano de 2002.
+      page: '134'
+    - source: costa2021
+      quote: vinculou-se, depois, à Comunhão Internacional da Igreja Episcopal Carismática
+      page: '197'
+    - source: costa2021
+      quote: >-
+        informando que a denominação brasileira havia se separado da Comunhão Internacional da Igreja Episcopal
+        Carismática.
+      page: '263'
+  - field: end
+    value: '2021'
+    sources:
+    - source: cant-novas-igrejas-2024
+      quote: Comunhão Internacional da Igreja Episcopal Carismática (ICCEC) [2002-2021]
+      page: '171'
+- type: member_of
+  target: cei
+  date: '2019-09-14'
+  led_by:
+  - paulo-garcia
+  status: probable
+  sources:
+  - source: lpg-iecb-identidade
+    quote: A Igreja Episcopal Carismática do Brasil (IECB) é mãe da comunhão episcopal internacional (CEI)
+  - source: costa2021
+    quote: >-
+      foi criada nova organização, em nível internacional – a Comunhão Episcopal Internacional – para administrar
+      as missões da Igreja que estão se estabelecendo em outros países lusófonos, como Angola e Portugal
+  - source: ptwiki-iecb
+    quote: >-
+      Atualmente, a Igreja Episcopal Carismática do Brasil é uma Igreja nacional autônoma, que se organiza em torno
+      da Comunhão Episcopal Internacional (CEI).
+  - source: cant-novas-igrejas-2024
+    quote: organização criada para abrigar as comunidades que congregam em torno da IECB.
+    page: '62'
+  - source: cant-novas-igrejas-2024
+    quote: Atualmente vinculada à Comunhão Episcopal Internacional (CEI) [2021]
+    page: '171'
+  - source: cant-novas-igrejas-2024
+    quote: antes filiada à ICCEC, hoje à Comunhão Episcopal Internacional (CEI)
+    page: '174'
+  - source: costa2021
+    quote: >-
+      quando ele foi instituído como Arcebispo do Recife e Primaz da Comunhão Episcopal Internacional (CEI), organização
+      criada para abrigar as comunidades que congregam em torno da IECB.
+    page: '264'
+  notes: >-
+    A CEI foi criada após a saída da ICCEC para reunir a IECB e as missões em países lusófonos (Angola, Portugal).
+    Material de formação da própria IECB (2024) descreve a IECB como "mãe" da CEI. Garcia foi instituído arcebispo
+    do Recife e primaz da CEI em 14/09/2019.
+  discrepancies:
+  - field: date
+    value: '2021'
+    sources:
+    - source: cant-novas-igrejas-2024
+      quote: Atualmente vinculada à Comunhão Episcopal Internacional (CEI) [2021]
+      page: '171'
+    - source: cant-novas-igrejas-2024
+      quote: antes filiada à ICCEC, hoje à Comunhão Episcopal Internacional (CEI)
+      page: '174'
+- type: broke_communion_with
+  target: iccec
+  date: '2019-03-24'
+  led_by:
+  - andre-novaes-de-albuquerque-cavalcanti
+  - paulo-garcia
+  status: probable
+  sources:
+  - source: costa2021
+    quote: >-
+      Por solicitação do Arcebispo +Dom Paulo Garcia, comunico aos integrantes do Clero que os Bispos da Igreja
+      Episcopal Carismática do Brasil-IECB, após vários dias de oração, compreenderam, clara e consensualmente,
+      que Deus estabeleceu uma nova orientação para a Igreja Brasileira.
+  - source: costa2021
+    quote: >-
+      Por conta de problemas com a sucessão da liderança de Paulo Garcia, em 2019 o arcebispo brasileiro rompeu
+      com o Patriarca Bates e a denominação carismática se tornou uma Igreja independente no Brasil, formando a
+      sua própria Comunhão
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      No dia 24 de março de 2019 um comunicado foi publicado na página do Facebook e nos boletins das paróquias
+      e catedrais, informando que a denominação
+    page: '60'
+  - source: cant-novas-igrejas-2024
+    quote: brasileira havia se separado da Comunhão Internacional da Igreja Episcopal Carismática.
+    page: '61'
+  - source: costa2021
+    quote: >-
+      em 2019 o arcebispo brasileiro rompeu com o Patriarca Bates e a denominação carismática se tornou uma Igreja
+      independente no Brasil, formando a sua própria Comunhão146.
+    page: '135'
+  notes: >-
+    Comunicado assinado pelo bispo André Novaes (auxiliar do Recife), datado de 24/3/2019 e citado por Costa a partir
+    da Catedral da Reconciliação. O comunicado diz desejar 'manter uma relação fraternal' com a ICCEC. A CEI foi
+    criada para as missões da IECB em Angola e Portugal. Contexto: resistência de Paulo Garcia à aposentadoria compulsória
+    aos 80 anos exigida pelos cânones da ICCEC (reunião com o Patriarca Craig Bates em agosto de 2018). Comunicado
+    assinado pelo bispo André Novaes.
+- type: schism_from
+  target: ieab-dar
+  date: '2002'
+  led_by:
+  - paulo-garcia
+  status: probable
+  sources:
+  - source: drv-nota-cursilho-2008
+    quote: >-
+      Igreja Episcopal Carismática, liderada pelo Revmo. Paulo Garcia, instituição eclesiástica de caráter não-anglicano,
+      resultante do cisma ocorrido em 2002
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Com a ruptura de Garcia, em 2002, sua saída da Comunhão Anglicana e a fundação da Igreja Episcopal Carismática
+      do Brasil, a comunidade e o templo ficaram junto à nova jurisdição
+    page: '109'
+  notes: >-
+    Descrição da Diocese do Recife (2008), que declara não ter relação institucional com a IECB desde então; a IECB
+    não se define como cisma.

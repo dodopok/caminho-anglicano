@@ -1,0 +1,194 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: antonio-bessa
+name: Antônio Bessa
+full_name: Antônio José Pereira Bessa
+aliases:
+- Antonio Jose Pereira Bessa
+- Antônio José Pereira Bessa
+- Bessa
+- Pereira-Bessa Antonio Jose
+- dom Antônio José Pereira Bessa
+biography: >-
+  Antônio José Pereira Bessa, presbítero responsável pela Catedral Divina Misericórdia na Diocese do Ceará da Igreja
+  Anglicana Católica do Espírito Santo, foi sagrado bispo em 2019, em Fortaleza (CE), por Leonardo Marin-Saavedra,
+  da Igreja Anglicana Latino-Americana, e depois se desligou dessa província e de José Fernando de Faria. Foi arcebispo
+  e primaz da Província Anglo-Católica da Santíssima Trindade do Brasil e arcebispo da Igreja Católica Apostólica
+  de Confissão Anglicana.
+sources:
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Então presbítero, foi responsável pela Catedral Divina Misericórdia da Diocese do Ceará da Igreja Anglicana
+    Católica do Espírito Santo.
+  page: '161'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Em 2019, o arcebispo Leonardo Marin-Saavedra da Igreja Anglicana Latino-Americana realizou algumas visitas ao
+    Brasil, consagrando novos bispos para o continente, ratificando as Ordens de clérigos com sucessão apostólica
+    considerada duvidosa, e ordenando novos diáconos e presbíteros para diferentes Igrejas. Uma dessas sagrações
+    episcopais realizadas foi a de Antônio Bessa, na cidade de Fortaleza.
+- source: lac-ial-sucessao
+  quote: >-
+    42nd (Fortieth-Second) Bishop consecrated by IAL USA/Canada: -067. PEREIRA-Bessa Antonio Jose. – Married - Brazilian
+    Citizen - In 2019 - Fortaleza city, Ceara, Brazil - (Still living).
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Este bispo foi sagrado bispo por dom Leonardo Marin-Saavedra, do Movimento Anglicano Contínuo dos Estados Unidos.
+  page: '105'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Já ordenado bispo, Antônio Bessa se desligou da Província Anglicana Católica do Espírito Santo e do seu bispo
+    José Fernando de Faria
+  page: '161'
+- source: cant-novas-igrejas-2024
+  quote: através do bispo José Fernando de Faria, à época, auxiliado por dom Antônio Bessa.
+  page: '105'
+- source: lac-yt-bessa-nf
+  quote: Arcebispo da Província Anglo-católica da Santíssima Trindade do Brasil!
+- source: cant-novas-igrejas-2024
+  quote: >-
+    A Província Anglo-Católica da Santíssima Trindade também continuou com o bispo Antônio Bessa como seu primaz.
+  page: '162'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    A Igreja Católica Apostólica de Confissão Anglicana trata-se de uma Igreja Anglicana Independente, que teve
+    como seu arcebispo a figura de dom Antônio José Pereira Bessa.
+  page: '161'
+ordinations:
+- order: episcopate
+  date: '2019'
+  place: Fortaleza (CE)
+  jurisdiction: icala
+  principal_consecrator: leonardo-marin-saavedra
+  status: confirmed
+  sources:
+  - source: lac-ial-sucessao
+    quote: >-
+      42nd (Fortieth-Second) Bishop consecrated by IAL USA/Canada: -067. PEREIRA-Bessa Antonio Jose. – Married -
+      Brazilian Citizen - In 2019 - Fortaleza city, Ceara, Brazil - (Still living).
+  - source: lac-yt-bessa-ord
+    quote: Ordenação Episcopal de Dom Antônio Bessa.
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Em 2019, o arcebispo Leonardo Marin-Saavedra da Igreja Anglicana Latino-Americana realizou algumas visitas
+      ao Brasil, consagrando novos bispos para o continente, ratificando as Ordens de clérigos com sucessão apostólica
+      considerada duvidosa, e ordenando novos diáconos e presbíteros para diferentes Igrejas. Uma dessas sagrações
+      episcopais realizadas foi a de Antônio Bessa, na cidade de Fortaleza.
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Este bispo foi sagrado bispo por dom Leonardo Marin-Saavedra, do Movimento Anglicano Contínuo dos Estados
+      Unidos.
+    page: '105'
+  notes: >-
+    A lista de bispos consagrados pela Iglesia Anglicana Latino-Americana (IAL), cujo primaz é Leonardo Marin-Saavedra,
+    traz Bessa sem a marca 'Ratification' (que aparece nos casos de bispos já ordenados antes), isto é, como consagração
+    nova. A lista não nomeia quem presidiu cada rito; a atribuição a Marin-Saavedra vem de Cant (2024), que relata
+    visitas dele ao Brasil em 2019. Um vídeo do canal de Bessa, enviado ao YouTube em 12/05/2021, intitula-se 'Ordenação
+    Episcopal de Dom Antônio Bessa.' (a data da cerimônia não consta da descrição). A mesma lista anota que Bessa
+    tem 'ecclesiastical impediment to consecrate New Bishops' (por ser casado, segundo a regra da própria IAL) —
+    ponto relevante para a sagração de Rafael Moraes por ele. Frase ambígua: 'Este bispo' segue imediatamente a
+    menção a 'dom Antônio Bessa' (antecedente mais próximo), mas pode referir-se a José Fernando de Faria. Ver dúvidas.
+    Sagração durante visitas de Marin-Saavedra (Igreja Anglicana Latino-Americana) ao Brasil em 2019. Co-sagrantes
+    não informados.
+affiliations:
+- jurisdiction: pacst
+  role: bishop
+  start: '2021'
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: Dom Antônio José Pereira Bessa, em Fortaleza (CE)
+    page: '105'
+- jurisdiction: pacst
+  role: archbishop
+  status: probable
+  sources:
+  - source: lac-yt-bessa-nf
+    quote: Arcebispo da Província Anglo-católica da Santíssima Trindade do Brasil!
+  - source: lac-yt-bessa-canal
+    quote: >-
+      Apóstolos da Misericórdia (Igreja Católica Apostólica ANGLICANA da Santíssima Trindade.) Fortaleza - Ceará.
+  notes: >-
+    Local: Fortaleza, CE. Situação em julho de 2021 (vídeo de 23/07/2021). O mesmo canal fala de 'nós da igreja
+    nacional Católica, apostólica da Santíssima Trindade do Brasil, localizada no Ceará'.
+- jurisdiction: paces
+  role: auxiliary_bishop
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: através do bispo José Fernando de Faria, à época, auxiliado por dom Antônio Bessa.
+    page: '105'
+- jurisdiction: paces
+  role: clergy
+  diocese: diocese-do-ceara
+  end_reason: left
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Então presbítero, foi responsável pela Catedral Divina Misericórdia da Diocese do Ceará da Igreja Anglicana
+      Católica do Espírito Santo.
+    page: '161'
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Já ordenado bispo, Antônio Bessa se desligou da Província Anglicana Católica do Espírito Santo e do seu bispo
+      José Fernando de Faria
+    page: '161'
+  notes: 'Local: Catedral Divina Misericórdia. Saída após a sagração episcopal (2019).'
+- jurisdiction: icaca
+  role: archbishop
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      A Igreja Católica Apostólica de Confissão Anglicana trata-se de uma Igreja Anglicana Independente, que teve
+      como seu arcebispo a figura de dom Antônio José Pereira Bessa.
+    page: '161'
+  notes: Fundador/organizador; até 2021 Bessa e Moraes eram os dois bispos da jurisdição.
+- jurisdiction: pacst
+  role: primate
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      A Província Anglo-Católica da Santíssima Trindade também continuou com o bispo Antônio Bessa como seu primaz.
+    page: '162'
+  - source: costa2021
+    quote: Dom Antônio Bessa, em Fortaleza (CE), Primaz
+    page: '139'
+  notes: 'Local: Ceará. Situação em 2021.'
+events:
+- type: other
+  date: '2019'
+  description: >-
+    Lista de bispos da IAL registra em Fortaleza (CE), em 2019, as sagrações/ratificações dos brasileiros José Fernando
+    de Faria (ratificação), Paulo Cesar Gomes (ratificação) e Antonio Jose Pereira-Bessa, além do argentino Cristian
+    Gerardo Romero, também em Fortaleza.
+  status: confirmed
+  sources:
+  - source: lac-ial-sucessao
+    quote: >-
+      40th (Fortieth) Bishop consecrated by IAL USA/Canada: -066. GOMES Paulo Cesar. - Single. (Ratification) -
+      Brazilian Citizen - In 2019 - Fortaleza city, Ceara, Brazil - (Still living).
+  - source: lac-ial-sucessao
+    quote: >-
+      39th ( Thirty-Nineth ) Bishop consecrated by IAL USA/Canada: -065. ROMERO Cristian Gerardo. - Married. - Argentinean
+      Citizen - in 2019 - Fortaleza city, Ceara, Brazil - (Still living).
+- type: other
+  date: '2021-07-23'
+  description: >-
+    Vídeo de 23/07/2021 do canal de Antônio Bessa, em que Rafael Moraes protesta contra afirmação de um padre católico
+    romano de que todas as igrejas nacionais seriam falsas; o canal fala em 'igreja nacional Católica, apostólica
+    da Santíssima Trindade do Brasil, localizada no Ceará'.
+  status: confirmed
+  sources:
+  - source: lac-yt-bessa-nf
+    quote: nós da igreja nacional Católica, apostólica da Santíssima Trindade do Brasil, localizada no Ceará
+- type: other
+  date: '2021-05-12'
+  description: >-
+    O vídeo 'Ordenação Episcopal de Dom Antônio Bessa.' foi publicado no YouTube em 12/05/2021, no canal 'Dom Antonio
+    Bessa (Apóstolos da Misericórdia)'.
+  status: probable
+  sources:
+  - source: testemunho-mantenedor-2026-10-08-bessa
+    quote: Bessa a data do vídeo é 12 de mai. de 2021

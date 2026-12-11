@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: benedito-de-oliveira-martins
+name: Benedito de Oliveira Martins
+full_name: Benedito de Oliveira Martins
+aliases:
+- Dom Benedito
+biography: >-
+  Benedito de Oliveira Martins é bispo diocesano de São Paulo na Igreja Católica Anglicana do Brasil (ICA-Brasil).
+sources:
+- source: lica-icabr-quemsomos
+  quote: Dom Benedito de Oliveira Martins Bispo Diocesano São Paulo
+- source: cant-novas-igrejas-2024
+  quote: Dom Benedito de Oliveira Martins, bispo de São Paulo
+  page: '139'
+affiliations:
+- jurisdiction: ica-brasil
+  role: diocesan_bishop
+  status: probable
+  sources:
+  - source: lica-icabr-quemsomos
+    quote: Dom Benedito de Oliveira Martins Bispo Diocesano São Paulo
+  notes: 'Local: São Paulo.'
+- jurisdiction: ica-brasil
+  role: bishop
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: Dom Benedito de Oliveira Martins, bispo de São Paulo
+    page: '139'
+  notes: 'Local: São Paulo.'

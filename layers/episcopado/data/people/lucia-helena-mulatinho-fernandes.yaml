@@ -1,0 +1,120 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: lucia-helena-mulatinho-fernandes
+name: Lúcia Helena Mulatinho Fernandes
+biography: >-
+  Lúcia Helena Mulatinho Fernandes foi ordenada diácona em 05/07/2008 por Robinson Cavalcanti, bispo diocesano do
+  Recife, na Catedral Anglicana do Bom Samaritano, em Boa Viagem (Recife), no encerramento do retiro do clero, em
+  cerimônia que ordenou cinco diáconos. Na Diocese Anglicana do Recife (DAR) consta como ministra auxiliar. Nas
+  listas de cargos e comissões de 2009 e 2010 aparece como coordenadora pedagógica do seminário e integrante da
+  comissão de credenciais e diplomacia da diocese.
+sources:
+- source: drv-ordenacoes-diaconais-2008
+  quote: >-
+    apresentamos Josean, Lúcia Helena, Márcia, Márcio e Maria de Fátima para serem Ordenados ao Diaconato na Santa
+    Igreja de Cristo.
+- source: drv-ordenacoes-diaconais-2008
+  quote: Recife (PE), 05 de julho de 2008
+- source: drp2-ord-diac-2008-07-05
+  quote: +Dom Robinson Cavalcanti Bispo Diocesano
+- source: drp2-ord-diac-2008-07-05
+  quote: >-
+    Sermão de Ordenações Diaconais Reverendos: Josean, Lúcia Helena, Márcia Coelho, Márcio Simões e Maria de Fátima
+    Encerramento do Retiro do Clero Catedral Anglicana do Bom Samaritano Boa Viagem, Recife (PE), 05/07/2008
+- source: dard2-com-pb
+  quote: 'Ministra Auxiliar: Revda. Lúcia Helena Mulatinho Fernandes'
+- source: dard1-cargos-2009a
+  quote: Coordenador Pedagógico Revda. Lúcia Helena Mulatinho Fernandes
+- source: dard1-comissoes-2009a
+  quote: Revda. Lúcia Helena Mulatinho Fernandes
+- source: dard1-cargos-2010
+  quote: Coordenador Pedagógico Revda. Lúcia Helena Mulatinho Fernandes
+- source: dard1-comissoes-2010
+  quote: Revda. Lúcia Helena Mulatinho Fernandes
+ordinations:
+- order: diaconate
+  date: '2008-07-05'
+  place: Catedral Anglicana do Bom Samaritano, Boa Viagem, Recife-PE
+  jurisdiction: diocese-anglicana-recife
+  ordained_by: robinson-cavalcanti
+  status: confirmed
+  sources:
+  - source: drv-ordenacoes-diaconais-2008
+    quote: >-
+      apresentamos Josean, Lúcia Helena, Márcia, Márcio e Maria de Fátima para serem Ordenados ao Diaconato na Santa
+      Igreja de Cristo.
+  - source: drv-ordenacoes-diaconais-2008
+    quote: Recife (PE), 05 de julho de 2008
+  - source: drp2-ord-diac-2008-07-05
+    quote: >-
+      Sermão de Ordenações Diaconais Reverendos: Josean, Lúcia Helena, Márcia Coelho, Márcio Simões e Maria de Fátima
+      Encerramento do Retiro do Clero Catedral Anglicana do Bom Samaritano Boa Viagem, Recife (PE), 05/07/2008
+  - source: drp2-ord-diac-2008-07-05
+    quote: +Dom Robinson Cavalcanti Bispo Diocesano
+  notes: >-
+    Rito de ordenação diaconal de cinco pessoas presidido pelo bispo Edward Robinson de Barros Cavalcanti, que consta
+    como ordinante e pregador.
+affiliations:
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: ministra auxiliar
+  status: confirmed
+  sources:
+  - source: dard2-com-pb
+    quote: 'Ministra Auxiliar: Revda. Lúcia Helena Mulatinho Fernandes'
+  - source: d2s01-pj-pb
+    quote: 'Ministra Auxiliar: Revda. Lúcia Helena Mulatinho Fernandes'
+  notes: >-
+    Local: Missão Anglicana do Cristo (João Pessoa-PB; Arcediagado PB/RN/CE). Página "Comunidades" do arcediagado,
+    criada em 20/08/2009 e capturada em 29/11/2010; cargo atestado nesse intervalo, sem data de posse. Local: Missão
+    Anglicana do Cristo (João Pessoa-PB). Em exercício em ago/2010, segundo a página "Um Projeto Missionário Anglicano
+    Ortodoxo para o Brasil III – Estado da Paraíba" (publicada em 26/08/2010). Local: Missão Anglicana do Cristo
+    (João Pessoa-PB).
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: coordenador_pedagogico_do_seminario
+  status: confirmed
+  sources:
+  - source: dard1-cargos-2009a
+    quote: Coordenador Pedagógico Revda. Lúcia Helena Mulatinho Fernandes
+  - source: dard1-cargos-2010
+    quote: Coordenador Pedagógico Revda. Lúcia Helena Mulatinho Fernandes
+  notes: >-
+    Local: SAT-PB (Seminário Anglicano Teológico da Paraíba). Consta na lista de "Cargos Diocesanos" capturada em
+    jan/2009 e na de jul/2009 (atualizada em 28/09/2010); a página não informa a data de início.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: comissao_de_credenciais_e_diplomacia
+  status: confirmed
+  sources:
+  - source: dard1-comissoes-2009a
+    quote: Revda. Lúcia Helena Mulatinho Fernandes
+  - source: dard1-comissoes-2010
+    quote: Revda. Lúcia Helena Mulatinho Fernandes
+  notes: "Local: Comissão de Credenciais e Diplomacia. Consta nas listas de cargos designados pelo bispo sob homologação\
+    \ do Concílio, na versão de jan/2009 e na de 01/07/2009. "
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: ministro_auxiliar
+  status: confirmed
+  sources:
+  - source: dard1-com-pbrnce-2009a
+    quote: 'Ministra Auxiliar: Revda. Lúcia Mulatinho'
+  notes: >-
+    Local: Missão Anglicana do Cristo (João Pessoa). Consta na página de comunidades do Arcediagado PB/RN/CE capturada
+    em 03/01/2009 (sem data de publicação visível). O ministro encarregado aparece apenas como "Rev. Fernandes Filho",
+    sem identificação segura.
+- jurisdiction: diocese-anglicana-recife
+  role: clergy
+  status: confirmed
+  sources:
+  - source: d2s03-hom-pbcern
+    quote: Revda. Lúcia Mulatinho
+  - source: d2s03-hom-pbcern
+    quote: (Mensagem do Arcediagado PB/CE/RN)
+  - source: d2s03-hom-pbcern
+    quote: Ven. Arc. Rev. Côn. Luiz Souza de França (Arcediagado PB/CE/RN) … Revda. Lúcia Mulatinho
+  notes: >-
+    Local: Arcediagado PB/CE/RN. Em exercício em outubro de 2010, conforme a mensagem publicada em 05/10/2010 no
+    site da Diocese do Recife; listado entre os signatários da mensagem do Arcediagado PB/CE/RN Local: Arcediagado
+    PB/CE/RN. Consta entre os clérigos que assinam a mensagem do Arcediagado PB/CE/RN de 05/10/2010 (grafia do site:
+    "Revda. Lúcia Mulatinho"); em exercício em outubro/2010.

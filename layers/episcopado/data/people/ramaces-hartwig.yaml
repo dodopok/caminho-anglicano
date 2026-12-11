@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: ramaces-hartwig
+name: Ramacés Hartwig
+full_name: Ramacés Hartwig
+biography: >-
+  Consta em lista do clero nacional como ordenado diácono na IEAB em 1982. Em 15 de julho de 2004 integrava a Comissão
+  de Sistematização do I Simpósio de Teologia Anglicana, na Diocese Anglicana do Recife. Em 19 de agosto de 2007,
+  após o pedido de licença ministerial do Rev. Cláudio, foi empossado pelo bispo diocesano como novo pároco de uma
+  comunidade da diocese.
+sources:
+- source: kickhofel-1995
+  quote: CLERO NACIONAL POR ORDEM DE ORDENAÇÃO AO DIACONATO … 1982 - … Ramacés Hartwig
+  page: '372'
+- source: d2s32-simposio
+  quote: a Comissão de Sistematização, formada pelos reverendos Ramacés Hartwig, Elias Vergara e Jorge Aquino
+- source: darb2-breves-18
+  quote: >-
+    Diante do pedido de licença ministerial do Rev. Cláudio, no dia 19.08 , o Rev. Ramacés Hartwig foi devidamente
+    empossado pelo Bispo Diocesano como novo Pároco da comunidade
+ordinations:
+- order: diaconate
+  date: '1982'
+  jurisdiction: ieab
+  status: probable
+  sources:
+  - source: kickhofel-1995
+    quote: CLERO NACIONAL POR ORDEM DE ORDENAÇÃO AO DIACONATO … 1982 - … Ramacés Hartwig
+    page: '372'
+  notes: >-
+    Ano tirado da lista do clero nacional por ordem de ordenação ao diaconato (Kickhöfel, 1995); ordenante não informado.
+affiliations:
+- jurisdiction: ieab
+  role: clergy
+  start: '1982'
+  status: probable
+  sources:
+  - source: kickhofel-1995
+    quote: CLERO NACIONAL POR ORDEM DE ORDENAÇÃO AO DIACONATO … 1982 - … Ramacés Hartwig
+    page: '372'
+  notes: Consta da lista do clero nacional da IEAB (Kickhöfel, 1995); início = ano do diaconato.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: pároco
+  start: '2007-08-19'
+  status: confirmed
+  sources:
+  - source: darb2-breves-18
+    quote: >-
+      Diante do pedido de licença ministerial do Rev. Cláudio, no dia 19.08 , o Rev. Ramacés Hartwig foi devidamente
+      empossado pelo Bispo Diocesano como novo Pároco da comunidade
+  notes: >-
+    Local: Paróquia Anglicana do Salvador. Posse pelo bispo diocesano em 19/08/2007 como novo pároco da Paróquia
+    Anglicana do Salvador (a localidade, Salvador/BA, não é dita na peça; o texto cita só o nome da paróquia). Identificado
+    com o Rev. Ramacés Hartwig pelo nome.
+events:
+- type: other
+  date: '2004-07-15'
+  description: >-
+    I Simpósio de Teologia Anglicana (julho de 2004), sobre o conceito de Inclusividade: em 15/07/2004 foi prestada
+    homenagem ao Rev. Dr. Jaci Maraschin pelos 50 anos de ministério ordenado; em 16/07/2004 a Comissão de Sistematização
+    (revs. Ramacés Hartwig, Elias Vergara e Jorge Aquino, com a inclusão de Eduardo Grillo e Gustavo Gilson) apresentou
+    a versão inicial do documento final, e o Primaz concedeu entrevista a emissora de TV local.
+  status: confirmed
+  sources:
+  - source: d2s32-simposio
+    quote: >-
+      As atividades do dia encerraram com uma homenagem ao Rev. Dr. Jaci Maraschin, por ocasião dos seus 50 anos
+      de ministério ordenado.
+  - source: d2s32-simposio
+    quote: a Comissão de Sistematização, formada pelos reverendos Ramacés Hartwig, Elias Vergara e Jorge Aquino
+  - source: d2s32-simposio
+    quote: >-
+      decidiu-se pela inclusão de mais dois integrantes, Rev. Eduardo Grillo e Rev. Gustavo Gilson, para auxiliar
+      no trabalho de redação

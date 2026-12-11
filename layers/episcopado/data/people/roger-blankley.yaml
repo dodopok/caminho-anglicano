@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: roger-blankley
+name: Roger Blankley
+biography: >-
+  Missionário da IEAB que, com Stuart Broughton, pastoreou uma capelania quando esta passou à jurisdição da Diocese
+  Central e teve início o trabalho missionário entre brasileiros.
+sources:
+- source: kickhofel-1995
+  quote: >-
+    Cento e doze anos depois, a capelania passou a jurisdição da Diocese Central sob o pastorado dos missionários
+    Roger Blankley e Stuart Broughton, quando começou o trabalho missionário entre os brasileiros, surgindo as primeiras
+    conversões.
+  page: '297'
+- source: costa2021
+  quote: >-
+    Cento e doze anos depois, a capelania passou a jurisdição da Diocese Central sob o pastorado dos missionários
+    Roger Blankley e Stuart Broughton
+  page: '174'
+affiliations:
+- jurisdiction: ieab
+  role: clergy
+  diocese: ieab-dar
+  status: probable
+  sources:
+  - source: kickhofel-1995
+    quote: >-
+      Cento e doze anos depois, a capelania passou a jurisdição da Diocese Central sob o pastorado dos missionários
+      Roger Blankley e Stuart Broughton, quando começou o trabalho missionário entre os brasileiros, surgindo as
+      primeiras conversões.
+    page: '297'
+  notes: Missionário na capelania inglesa de Salvador (Christ Church / Missão de Cristo Redentor).
+- jurisdiction: ieab
+  role: clergy
+  diocese: ieab-darj
+  status: probable
+  sources:
+  - source: costa2021
+    quote: >-
+      Cento e doze anos depois, a capelania passou a jurisdição da Diocese Central sob o pastorado dos missionários
+      Roger Blankley e Stuart Broughton
+    page: '174'
+  notes: 'Local: Salvador (capelania). Missionário; citação de KICKHÖFEL, 1995.'

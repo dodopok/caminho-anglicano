@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: mauricio-pereira-da-silva
+name: Maurício Pereira da Silva
+full_name: Maurício Pereira da Silva
+biography: Diácono da Igreja Anglicana Continuante (IAC).
+sources:
+- source: lpq-iac-diaconos
+  quote: Diácono Maurício Pereira da Silva
+- source: cant-novas-igrejas-2024
+  quote: junto com os diáconos Alexandre Dias Oliveira, Maurício Pereira da Silva e Leila Bruno Fernandes.
+  page: '108'
+affiliations:
+- jurisdiction: iac
+  role: deacon
+  status: confirmed
+  sources:
+  - source: lpq-iac-diaconos
+    quote: Diácono Maurício Pereira da Silva
+  notes: Lista sem datas de ordenação nem ordenantes.
+- jurisdiction: iac
+  role: clergy
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: junto com os diáconos Alexandre Dias Oliveira, Maurício Pereira da Silva e Leila Bruno Fernandes.
+    page: '108'
+  notes: Diácono(a).

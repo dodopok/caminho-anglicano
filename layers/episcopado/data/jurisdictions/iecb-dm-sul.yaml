@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../schemas/jurisdiction.json
+id: iecb-dm-sul
+name: Diocese Missionária Sul (IECB)
+aliases:
+- Diocese Missionária Sul
+type: diocese
+tradition: charismatic_episcopal
+country: BR
+description: A Diocese Missionária Sul da IECB tem como bispo Luis Fernando Lopes da Silveira.
+sources:
+- source: lie-betesda-paroquias
+  quote: Bispo Luis Fernando Lopes
+relations:
+- type: part_of
+  target: iecb
+  status: probable
+  sources:
+  - source: lie-betesda-paroquias
+    quote: Bispo Luis Fernando Lopes

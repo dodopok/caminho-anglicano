@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../schemas/jurisdiction.json
+id: iecb-mof
+acronym: IECB-MOF
+name: Igreja Episcopal Cristã Brasileira (Ministério Orando em Família)
+type: national_church
+country: BR
+founded:
+  date: '2010'
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Dom Markos Leal é o fundador da Igreja Episcopal Cristã Brasileira. Em seu brasão, encontrado na Internet,
+      tem-se o ano de 2010, porém, juridicamente a data de registro dos Cânones da Igreja é o ano de 2016.
+    page: '143'
+website: https://igrejaepiscopalcristabrasileira.org/
+description: >-
+  A Igreja Episcopal Cristã Brasileira (Ministério Orando em Família) foi fundada por Dom Markos Leal; seu brasão
+  traz o ano de 2010, o ministério nasceu em janeiro de 2011 e os cânones foram registrados juridicamente em 2016.
+  Sua principal atividade é a celebração de casamentos no Recife, onde o ministério começou.
+sources:
+- source: cant-novas-igrejas-2024
+  quote: Dom Markos Leal é o fundador da Igreja Episcopal Cristã Brasileira.
+  page: '143'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Dom Markos Leal é o fundador da Igreja Episcopal Cristã Brasileira. Em seu brasão, encontrado na Internet, tem-se
+    o ano de 2010, porém, juridicamente a data de registro dos Cânones da Igreja é o ano de 2016.
+  page: '143'
+- source: cant-novas-igrejas-2024
+  quote: Nosso ministério nasceu em Janeiro de 2011.
+  page: '143'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Como principal atividade eclesial, dom Markos celebra casamentos na cidade do Recife, onde iniciou o seu Ministério,
+    intitulado Orando em Família.
+  page: '143'

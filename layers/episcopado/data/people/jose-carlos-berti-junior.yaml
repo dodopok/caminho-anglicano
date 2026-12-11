@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: jose-carlos-berti-junior
+name: José Carlos Berti Júnior
+aliases:
+- Carlos Berti
+- reverendo Berti
+- reverendo Carlos
+biography: >-
+  Fundou em 2023, no Recife, a Igreja Episcopal Católica Brasileira (IECAB) e, em 01/08/2023, instituiu a Diocese
+  de Olinda, da qual consta como supervisor diocesano. Em 2024 buscou vínculo episcopal com o bispo Megino Carneiro
+  Souza (Igreja Anglicana Bom Pastor) e, em 01/05/2026, foi recebido na CEFIP por decreto de Elias Batista Nogueira,
+  como diácono e fundador da Igreja Episcopal Brasileira.
+sources:
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Esta denominação tem origem em 2023, na pessoa do reverendo José Carlos Berti Júnior, professor de História,
+    Geografia e Teólogo da cidade do Recife
+  page: '163'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    documento intitulado Ato de Nomeação, escrito pelo próprio reverendo, e datado de 1º de agosto de 2023, instituindo
+    a Diocese de Olinda e apresentando-se como Supervisor Episcopal da IECAB.
+  page: '163'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    concede ao Rev. José Carlos Berti Júnior nomeação de supervisor diocesano da Diocese de Olinda, no Estado de
+    Pernambuco, da Igreja Episcopal Católica Brasileira
+  page: '163'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    no ano de 2024, o reverendo Berti buscou criar este vínculo com o bispo Megino Carneiro Souza (Igreja Anglicana
+    Bom Pastor)
+  page: '163'
+- source: lpq-cefip-home
+  quote: >-
+    Fica reconhecido e recebido nesta Comunhão e filiado nesta Convenção o Reverendo Diácono José Carlos Berti Junior
+    na condição de Líder Espiritual e Fundador da Igreja Episcopal Brasileira
+affiliations:
+- jurisdiction: iecab
+  role: founder
+  start: '2023'
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Esta denominação tem origem em 2023, na pessoa do reverendo José Carlos Berti Júnior, professor de História,
+      Geografia e Teólogo da cidade do Recife
+    page: '163'
+- jurisdiction: iecab
+  role: other
+  role_description: supervisor diocesano
+  start: '2023-08-01'
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      documento intitulado Ato de Nomeação, escrito pelo próprio reverendo, e datado de 1º de agosto de 2023, instituindo
+      a Diocese de Olinda e apresentando-se como Supervisor Episcopal da IECAB.
+    page: '163'
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      concede ao Rev. José Carlos Berti Júnior nomeação de supervisor diocesano da Diocese de Olinda, no Estado
+      de Pernambuco, da Igreja Episcopal Católica Brasileira
+    page: '163'
+  notes: 'Local: Diocese de Olinda. Auto-nomeação por ''Ato de Nomeação'' escrito por ele mesmo.'
+events:
+- type: other
+  date: '2026-05-01'
+  description: >-
+    Decreto Episcopal 0002/2026 (01/05/2026): Dom Elias Batista Nogueira, como Bispo Primaz da Comunhão Episcopal
+    Protestante no Brasil e Presidente da CEFIP, reconhece e recebe na Convenção o "Reverendo Diácono José Carlos
+    Berti Junior" como líder espiritual e fundador da Igreja Episcopal Brasileira, além de líderes de igrejas da
+    Assembleia de Deus.
+  status: confirmed
+  sources:
+  - source: lpq-cefip-home
+    quote: >-
+      Fica reconhecido e recebido nesta Comunhão e filiado nesta Convenção o Reverendo Diácono José Carlos Berti
+      Junior na condição de Líder Espiritual e Fundador da Igreja Episcopal Brasileira
+- type: other
+  date: '2024'
+  description: >-
+    José Carlos Berti Júnior busca vínculo episcopal para a IECAB com o bispo Megino Carneiro Souza (Igreja Anglicana
+    Bom Pastor)
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      no ano de 2024, o reverendo Berti buscou criar este vínculo com o bispo Megino Carneiro Souza (Igreja Anglicana
+      Bom Pastor)
+    page: '163'

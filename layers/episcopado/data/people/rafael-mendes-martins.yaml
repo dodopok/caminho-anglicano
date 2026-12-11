@@ -1,0 +1,152 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: rafael-mendes-martins
+name: Rafael Mendes Martins
+aliases:
+- Dom Rafael Mendes
+- Pe. Rafael Mendes
+- Rafael Mendes
+- dom Rafael Martins
+- dom Rafael Mendes
+- monsenhor Rafael Mendes Martins
+biography: >-
+  Rafael Mendes Martins foi ordenado presbítero em 2016 pela Igreja Anglicana Tradicional do Brasil (IATB) e atuou
+  na Paróquia Cristo Rei, em Anápolis (GO), sendo arcediago da Diocese Anglicana de Anápolis em 2018. Foi sagrado
+  bispo em 10 de outubro de 2021, em Paraisópolis (MG), em rito presidido por Rafael Moraes e Lucas Macieira (outra
+  versão indica 21 de novembro de 2021), e é bispo diocesano da Diocese Anglo-Católica de Minas Gerais, ligada à
+  Província Anglo-Católica da Santíssima Trindade.
+sources:
+- source: cant-novas-igrejas-2024
+  quote: >-
+    A Diocese tem origem na ordenação presbiteral de Rafael Mendes, ocorrida em 2016, através da Igreja Anglicana
+    Tradicional do Brasil (IATB)
+  page: '105'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    A Paróquia Cristo Rei, localizada nesta cidade, era liderada pelos reverendos Rafael Mendes e Eudlon Junior.
+  page: '105'
+- source: lac-yt-rmendes-2018
+  quote: Sou Pe. Rafael Mendes, Arcediago da Diocese Anglicana de Anápolis
+- source: cant-novas-igrejas-2024
+  quote: >-
+    O então reverendo Rafael Mendes Martins foi sagrado ao episcopado em cerimônia ocorrida em 10 de outubro de
+    2021, na Paróquia Anglicana São Miguel, em Paraisópolis. O rito foi presidido pelos bispos dom Rafael Moraes
+    e dom Lucas Macieira
+  page: '105'
+- source: cant-novas-igrejas-2024
+  quote: No dia 21 de novembro de 2021, o monsenhor Rafael Mendes Martins foi ordenado ao episcopado.
+  page: '161'
+- source: cant-novas-igrejas-2024
+  quote: A Diocese Anglo-Católica de Minas Gerais tem origem na iniciativa do bispo Rafael Mendes Martins.
+  page: '105'
+- source: cant-novas-igrejas-2024
+  quote: e Dom Rafael Mendes Martins, em Paraisópolis (MG).
+  page: '105'
+ordinations:
+- order: presbyterate
+  date: '2016'
+  jurisdiction: iatb
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      A Diocese tem origem na ordenação presbiteral de Rafael Mendes, ocorrida em 2016, através da Igreja Anglicana
+      Tradicional do Brasil (IATB)
+    page: '105'
+- order: episcopate
+  date: '2021-10-10'
+  place: Paróquia Anglicana São Miguel, Paraisópolis (MG)
+  jurisdiction: dacmg
+  office: diocesan
+  principal_consecrator: rafael-moraes
+  co_consecrators:
+  - iranildo-macieira-da-silva
+  status: contested
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      O então reverendo Rafael Mendes Martins foi sagrado ao episcopado em cerimônia ocorrida em 10 de outubro de
+      2021, na Paróquia Anglicana São Miguel, em Paraisópolis. O rito foi presidido pelos bispos dom Rafael Moraes
+      e dom Lucas Macieira
+    page: '105'
+  - source: cant-novas-igrejas-2024
+    quote: No dia 21 de novembro de 2021, o monsenhor Rafael Mendes Martins foi ordenado ao episcopado.
+    page: '161'
+  discrepancies:
+  - field: date
+    value: '2021-11-21'
+    sources:
+    - source: cant-novas-igrejas-2024
+      quote: No dia 21 de novembro de 2021, o monsenhor Rafael Mendes Martins foi ordenado ao episcopado.
+      page: '161'
+  notes: >-
+    O livro diz que o rito foi 'presidido pelos bispos dom Rafael Moraes e dom Lucas Macieira', sem distinguir o
+    sagrante principal. CONTESTADO internamente: o mesmo livro (p. 161) diz "No dia 21 de novembro de 2021, o monsenhor
+    Rafael Mendes Martins foi ordenado ao episcopado". O trecho principal diz "presidido pelos bispos dom Rafael
+    Moraes e dom Lucas Macieira" (dois presidentes; ordem dos nomes não indica o principal). Sagrantes não informados;
+    contexto da ICACA/Província Anglo-Católica.
+affiliations:
+- jurisdiction: iatb
+  role: clergy
+  diocese: diocese-anglicana-de-anapolis-go-paroquia-cristo-rei
+  start: '2016'
+  end_reason: left
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      A Paróquia Cristo Rei, localizada nesta cidade, era liderada pelos reverendos Rafael Mendes e Eudlon Junior.
+    page: '105'
+  notes: Saiu da IATB depois de 2018 ('Posteriormente Rafael saiu da IATB').
+- jurisdiction: pacst
+  role: bishop
+  start: '2021'
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: e Dom Rafael Mendes Martins, em Paraisópolis (MG).
+    page: '105'
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Esta segunda Província a ser organizada, foi intitulada Província Anglo-Católica da Santíssima Trindade, sendo
+      era formada pelos bispos dom Antônio Bessa (bispo do Ceará) e dom Rafael Moraes (hoje bispo da Província Anglo-Católica
+      da Santíssima Trindade, em Nova Friburgo), dom Cristiano Alves (hoje bispo da Diocese Anglo-Católica Cristo
+      Bom Pastor, no Rio de Janeiro, ligada à Igreja Anglicana Tradicional do Brasil - IATB) e dom Rafael Mendes
+      (hoje bispo da Diocese Anglo-Católica de Minas Gerais, como uma igreja autocéfala local).
+    page: '162'
+  - source: costa2021
+    quote: >-
+      atualmente formada por quatro bispos: Dom Antônio Bessa, em Fortaleza (CE), Primaz; Dom Rafael Moraes, em
+      Nova Friburgo (RJ); Dom Cristiano Alves, no Rio de Janeiro (RJ); e Dom Rafael Mendes Martins, em Paraisópolis
+      (MG).
+    page: '139'
+  notes: >-
+    Membro na formação da província; hoje na Diocese Anglo-Católica de Minas Gerais (autocéfala). Local: Paraisópolis
+    (MG). Situação em 2021.
+- jurisdiction: dacmg
+  role: diocesan_bishop
+  start: '2021-10-10'
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: A Diocese Anglo-Católica de Minas Gerais tem origem na iniciativa do bispo Rafael Mendes Martins.
+    page: '105'
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Esta segunda Província a ser organizada, foi intitulada Província Anglo-Católica da Santíssima Trindade, sendo
+      era formada pelos bispos dom Antônio Bessa (bispo do Ceará) e dom Rafael Moraes (hoje bispo da Província Anglo-Católica
+      da Santíssima Trindade, em Nova Friburgo), dom Cristiano Alves (hoje bispo da Diocese Anglo-Católica Cristo
+      Bom Pastor, no Rio de Janeiro, ligada à Igreja Anglicana Tradicional do Brasil - IATB) e dom Rafael Mendes
+      (hoje bispo da Diocese Anglo-Católica de Minas Gerais, como uma igreja autocéfala local).
+    page: '162'
+  notes: Situação na data do livro.
+- jurisdiction: iatb
+  role: clergy
+  diocese: diocese-anglicana-de-anapolis
+  status: probable
+  sources:
+  - source: lac-yt-rmendes-2018
+    quote: Sou Pe. Rafael Mendes, Arcediago da Diocese Anglicana de Anápolis
+  notes: >-
+    Local: GO. Em 08/04/2018 já era presbítero ('Pe.') e arcediago da Diocese Anglicana de Anápolis. O vídeo não
+    cita a IATB; a ligação dessa diocese à IATB vem de Cant (2024). Fala em 'perseguição que nossa missão anglicana
+    Cristo Rei vem sofrendo neste último ano' por parte de fiéis e clérigos da diocese católico-romana de Anápolis.

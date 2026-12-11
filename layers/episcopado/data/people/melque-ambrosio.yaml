@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: melque-ambrosio
+name: Melque Ambrósio
+aliases:
+- Rev. Melque
+biography: >-
+  Reverendo da Diocese Anglicana do Natal (TAC), integrou o grupo que saiu de Votorantim em 2018 e atua na expansão
+  da Igreja em Natal. Em 2021, com Rodson Ricardo, contatou o arcebispo Michael Gill, o que iniciou o diálogo com
+  a TAC, e em maio de 2025 participou do primeiro Sínodo Geral da Traditional Anglican Church, em Columbus (Geórgia).
+sources:
+- source: cant-novas-igrejas-2024
+  quote: Clérigos como os Reverendos Rodson Ricardo e Melque Ambrósio, em Natal, e Elias Alves em Olinda
+  page: '82'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Clérigos como os Reverendos Rodson Ricardo e Melque Ambrósio, em Natal, e Elias Alves em Olinda, têm feito um
+    trabalho de expansão da Igreja
+  page: '82'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Junto com o reverendo Melque, em 2021 foi feito contato com o Arcebispo da África do Sul, Michael Gill, de Joanesburgo,
+    e assim, iniciou-se o diálogo com a TAC.
+  page: '81'
+- source: cont-tac-synod-prayers-2025
+  quote: >-
+    first General Synod of the worldwide Traditional Anglican Church (to be held at St. George’s Cathedral in Columbus,
+    Georgia from May 20 to 23)
+- source: cont-tac-synod-feedback-2025
+  quote: Fr Melque Ambrósio (Diocese Anglicana do Natal – Brazil, South America)
+affiliations:
+- jurisdiction: tac-natal
+  role: clergy
+  start: '2018'
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Clérigos como os Reverendos Rodson Ricardo e Melque Ambrósio, em Natal, e Elias Alves em Olinda, têm feito
+      um trabalho de expansão da Igreja
+    page: '82'
+events:
+- type: other
+  date: 2025-05
+  description: >-
+    Primeiro Sínodo Geral da Traditional Anglican Church, em St. George's Cathedral, Columbus (Geórgia, EUA), 20-23/05/2025;
+    o padre Melque Ambrósio (Diocese Anglicana do Natal) participou; a Ad Clerum 2025.2 (já na base) registra que
+    as dioceses do Brasil foram 'oficialmente recebidas por unanimidade' nesse sínodo.
+  status: confirmed
+  sources:
+  - source: cont-tac-synod-prayers-2025
+    quote: >-
+      first General Synod of the worldwide Traditional Anglican Church (to be held at St. George’s Cathedral in
+      Columbus, Georgia from May 20 to 23)
+  - source: cont-tac-synod-feedback-2025
+    quote: Fr Melque Ambrósio (Diocese Anglicana do Natal – Brazil, South America)
+- type: other
+  date: '2021'
+  description: >-
+    Contato do clero de Natal (Rodson e Melque) com o arcebispo Michael Gill e início do diálogo com a TAC; reunião
+    com o primaz Shane Janzen.
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Junto com o reverendo Melque, em 2021 foi feito contato com o Arcebispo da África do Sul, Michael Gill, de
+      Joanesburgo, e assim, iniciou-se o diálogo com a TAC.
+    page: '81'

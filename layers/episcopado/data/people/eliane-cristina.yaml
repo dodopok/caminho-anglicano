@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: eliane-cristina
+name: Eliane Cristina
+full_name: Eliane Cristina Vieira
+aliases:
+- Eliane Cristina Vieira
+- Revda. Eliane Cristina
+biography: >-
+  Presbítera da Diocese Anglicana do Recife, foi ministra encarregada em João Pessoa (2021) e serviu na Paróquia
+  Anglicana Boas Novas, em Caaporã (PB), e na Missão Maria Madalena; em 2025 foi transferida para a Diocese Anglicana
+  da Amazônia.
+sources:
+- source: dar-2021-joaopessoa
+  quote: Ministra Encarregada, Revda. Eliane Cristina.
+- source: ieab-2021-eliane
+  quote: >-
+    sou Eliane Cristina Vieira, professora e presbítera da Igreja Episcopal Anglicana do Brasil, servindo na Paróquia
+    Anglicana Boas Novas, em Caaporã/PB, e à Missão Maria Madalena, em João Pessoa/PB.
+- source: dar-clero-diocesano
+  quote: Revda. Eliane Cristina Vieira (Em disponibilidade para a Diocese da Amazônia)
+- source: dar-2025-paulino-diac
+  quote: a transferência da Revda. Eliane Cristina para a Diocese Anglicana da Amazônia.
+- source: dar-2025-paulino-diac
+  quote: principalmente após a transferência da Revda. Eliane Cristina para a Diocese Anglicana da Amazônia.
+- source: daa-clero
+  quote: Revda. Eliane Cristina.
+affiliations:
+- jurisdiction: ieab
+  role: clergy
+  diocese: ieab-daa
+  start: '2025'
+  status: confirmed
+  sources:
+  - source: daa-clero
+    quote: Revda. Eliane Cristina.
+  - source: dar-2025-paulino-diac
+    quote: a transferência da Revda. Eliane Cristina para a Diocese Anglicana da Amazônia.
+- jurisdiction: ieab
+  role: clergy
+  diocese: ieab-dar
+  end: '2025'
+  end_reason: transfer
+  status: confirmed
+  sources:
+  - source: dar-2025-paulino-diac
+    quote: principalmente após a transferência da Revda. Eliane Cristina para a Diocese Anglicana da Amazônia.
+  - source: dar-2021-joaopessoa
+    quote: Ministra Encarregada, Revda. Eliane Cristina.
+  - source: dar-clero-diocesano
+    quote: Revda. Eliane Cristina Vieira (Em disponibilidade para a Diocese da Amazônia)
+  - source: ieab-2021-eliane
+    quote: >-
+      sou Eliane Cristina Vieira, professora e presbítera da Igreja Episcopal Anglicana do Brasil, servindo na Paróquia
+      Anglicana Boas Novas, em Caaporã/PB, e à Missão Maria Madalena, em João Pessoa/PB.
+  notes: >-
+    Pároca da Paróquia das Boas Novas (Caaporã, PB) e encarregada da Missão Maria Madalena (João Pessoa); transferida
+    para a DAA em c.2025. Nome completo: Eliane Cristina Vieira. Formalmente da DAR, em disponibilidade para a Diocese
+    da Amazônia. Presbítera em 2021.
+events:
+- type: other
+  date: '2004-09-01'
+  description: >-
+    Documento 'Não sairemos', assinado pelo bispo sufragâneo Filadelfo Oliveira e clérigos e leigos da Diocese Anglicana
+    do Recife, reafirmando o vínculo com a IEAB independentemente das decisões do diocesano.
+  status: probable
+  sources:
+  - source: costa2021
+    quote: >-
+      Em 1º de setembro de 2004, foi publicado o texto intitulado Não sairemos, o primeiro documento que enfrentou
+      Robinson quando este sinalizou que romperia com a Província, assinado pelo bispo sufragâneo, Filadelfo Oliveira,
+      e vários outros clérigos e leigos da Diocese
+    page: '217'
+  - source: costa2021
+    quote: >-
+      Assinaram este documento: Dom Filadelfo Oliveira Neto, ose (Bispo Sufragâneo da DAR); Revmo. Sérgio L. Andrade
+      (Deão da Catedral Anglicana da SS. Trindade)
+    page: '217'

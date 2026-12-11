@@ -1,0 +1,158 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: josephino-lobato-de-souza
+name: Josephino Lobato de Souza
+aliases:
+- Joselino Lobato de Souza
+biography: >-
+  Primeiro paraense ordenado, foi ordenado diácono em 1974 por Elliott Sorge, bispo de Ohio (EUA), a pedido do bispo
+  Sherrill, e presbítero em 4 de dezembro de 1975 por Edmund Knox Sherrill. Atuou em Belém (PA), na Paróquia de
+  Santa Maria, e participou do primeiro Concílio da Diocese Setentrional, em Recife, em junho de 1976. Recebeu o
+  título de Venerável Arcipreste e, em 2000, figura entre os clérigos que permaneceram no Distrito Missionário da
+  Amazônia.
+sources:
+- source: cant-amazonia
+  quote: >-
+    conato o primeiro paraense, Rev. Josephino Lobato de Souza, por Elliot Sorge, na época bispo da Diocese de Ohio
+    Estados Unidos, atendendo solicitação do bispo Sherrill
+- source: kickhofel-1995
+  quote: CLERO NACIONAL POR ORDEM DE ORDENAÇÃO AO DIACONATO … 1974 - … Josephino Lobato de Souza
+  page: '372'
+- source: cant-amazonia
+  quote: O Rev. Lobato vai ser ordenado ao presbiterado, pelo bispo Sherril, em 04 de dezembro de 1975.
+- source: costa2021
+  quote: >-
+    CLÉRIGOS: Dom Edmund Knox Sherrill, bispo da Diocese Setentrional e presidente do concílio … Joselino Lobato
+    de Souza, da Paróquia de Santa Maria, Belém, Pará
+  page: '529'
+- source: costa2021
+  quote: >-
+    Teve lugar em Recife, Pernambuco, do período de 25 a 27 de junho passado, o primeiro concílio da Diocese Setentrional
+    da Igreja Episcopal do Brasil.
+  page: '528'
+- source: d2s28-m05
+  quote: Honramos a vida e o ministério do Rev. Lobato, outorgando-lhe o título de ... Venerável Arcipreste
+- source: drv-resgatando-iv
+  quote: >-
+    Ficaram no DAM os reverendos: Amaro Daniel, Abimael Rodrigues, Fernando Poçadilha, Raimundo Nonato e Josephino
+    Lobato
+ordinations:
+- order: diaconate
+  date: '1974'
+  jurisdiction: ieab
+  ordained_by: elliott-lorenz-sorge
+  status: probable
+  sources:
+  - source: cant-amazonia
+    quote: >-
+      conato o primeiro paraense, Rev. Josephino Lobato de Souza, por Elliot Sorge, na época bispo da Diocese de
+      Ohio Estados Unidos, atendendo solicitação do bispo Sherrill
+  - source: kickhofel-1995
+    quote: CLERO NACIONAL POR ORDEM DE ORDENAÇÃO AO DIACONATO … 1974 - … Josephino Lobato de Souza
+    page: '372'
+  notes: >-
+    Ano tirado da lista do clero nacional por ordem de ordenação ao diaconato (Kickhöfel, 1995); ordenante não informado.
+- order: presbyterate
+  date: '1975-12-04'
+  jurisdiction: ieab
+  ordained_by: edmund-knox-sherrill
+  status: probable
+  sources:
+  - source: cant-amazonia
+    quote: O Rev. Lobato vai ser ordenado ao presbiterado, pelo bispo Sherril, em 04 de dezembro de 1975.
+  notes: >-
+    O diaconato foi conferido por Elliott Sorge (então bispo na Diocese de Ohio, EUA) a pedido de Sherrill; data
+    do diaconato não está no trecho.
+affiliations:
+- jurisdiction: ieab-dam
+  role: clergy
+  start: '2000'
+  status: probable
+  sources:
+  - source: drv-resgatando-iv
+    quote: >-
+      Ficaram no DAM os reverendos: Amaro Daniel, Abimael Rodrigues, Fernando Poçadilha, Raimundo Nonato e Josephino
+      Lobato
+  notes: >-
+    Entre os clérigos que permaneceram no Distrito Missionário da Amazônia (também Amaro Daniel, Abimael Rodrigues,
+    Fernando Poçadilha e Raimundo Nonato, sem sobrenomes completos na fonte).
+- jurisdiction: ieab
+  role: clergy
+  diocese: ieab-dar
+  status: probable
+  sources:
+  - source: costa2021
+    quote: >-
+      CLÉRIGOS: Dom Edmund Knox Sherrill, bispo da Diocese Setentrional e presidente do concílio … Joselino Lobato
+      de Souza, da Paróquia de Santa Maria, Belém, Pará
+    page: '529'
+  notes: >-
+    Anexo G: clérigo participante do primeiro concílio da Diocese Setentrional (Recife, 25-27/06/1976), ligado à
+    Paróquia de Santa Maria, Belém (PA). Datas de início e fim do vínculo não informadas; o vínculo está apenas
+    atestado em junho de 1976. A tese grafa 'Joselino Lobato de Souza'; identificado com 'Josephino Lobato de Souza'
+    da base pela semelhança do nome, sem confirmação.
+- jurisdiction: ieab-dar
+  role: clergy
+  status: probable
+  sources:
+  - source: darl3-hist2
+    quote: 'Os outros Ministros Ordenados durante o período Sherrill foram: Josephino Lobato , de Belém-PA'
+  notes: >-
+    Local: Diocese Setentrional, Recife. Ordenado durante o período Sherrill; em 2000 passou ao Distrito Missionário
+    da Amazônia (texto de Resgatando Nossa História IV).
+- jurisdiction: ieab
+  role: other
+  role_description: arcipreste (título)
+  diocese: ieab-dar
+  status: probable
+  sources:
+  - source: d2s28-m05
+    quote: Honramos a vida e o ministério do Rev. Lobato, outorgando-lhe o título de ... Venerável Arcipreste
+  notes: >-
+    Local: região amazônica. Título honorífico de "Venerável Arcipreste" concedido pelo bispo diocesano antes de
+    30/07/2000; o texto só diz "Rev. Lobato", identificado como Josephino Lobato de Souza, de Belém.
+events:
+- type: other
+  date: 1977/1985
+  description: >-
+    O bispo Sherrill criou o NAET (Núcleo de Estudos Anglicanos), onde estudaram Ian Meldrum, Robinson Cavalcanti
+    e Antônio Carlos (da Bahia); também foram ordenados no período Sherrill Josephino Lobato (Belém) e um fazendeiro
+    japonês, ministro local. Washington Franco foi deixado já preparado para a ordenação.
+  status: probable
+  sources:
+  - source: drv-resgatando-ii
+    quote: >-
+      onde estudaram três dos seus ordinandos, os futuros reverendos: Ian Meldrum, Robinson Cavalcanti e Antônio
+      Carlos (da Bahia)
+  - source: drv-resgatando-ii
+    quote: >-
+      Os outros Ministros Ordenados durante o período Sherrill foram: Josephino Lobato, de Belém-PA e um fazendeiro
+      japonês
+  - source: drv-resgatando-ii
+    quote: Deixou o Bispo, ao final, já preparado o processo do Postulante e depois Rev. Washington Franco.
+- type: other
+  date: '1976-06-25'
+  description: >-
+    Primeiro Concílio da Diocese Setentrional da Igreja Episcopal do Brasil, em Recife, de 25 a 27 de junho de 1976,
+    convocado e presidido pelo bispo diocesano Edmund Knox Sherrill, com representantes da Paróquia da SS. Trindade
+    (Recife), da Paróquia de Santa Maria (Belém) e da Missão Cristo Redentor (Salvador). Participaram cinco clérigos
+    (Sherrill, Anselmo João Stein, Joselino Lobato de Souza, Paulo Ruiz Garcia, Stuart Roger Broughton), quatro
+    delegados leigos e dois suplentes. Aprovou-se proposta de orçamento para 1977; o culto de encerramento foi pregado
+    pelo Rev. Stuart Broughton.
+  status: probable
+  sources:
+  - source: costa2021
+    quote: >-
+      Teve lugar em Recife, Pernambuco, do período de 25 a 27 de junho passado, o primeiro concílio da Diocese Setentrional
+      da Igreja Episcopal do Brasil.
+    page: '528'
+  - source: costa2021
+    quote: '(Fonte: Estandarte Cristão, nº 1595, 1976, p. 8)'
+    page: '528'
+  - source: costa2021
+    quote: em boa hora convocado pelo bispo diocesano Edmund Knox Sherrill
+    page: '528'
+  - source: costa2021
+    quote: >-
+      Participaram do histórico concílio cinco clérigos, quatro delegados leigos, dois suplentes e diversos membros
+      da congregação local e da Missão do Salvador.
+    page: '529'

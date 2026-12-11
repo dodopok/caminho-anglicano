@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: william-meade
+name: William Meade
+full_name: William Meade
+aliases:
+- Bp. Meade
+wikidata: Q8015522
+biography: >-
+  William Meade foi sagrado bispo em 19/08/1829, em St. James's Church, na Filadélfia, por William White e outros
+  bispos, como auxiliar da Diocese da Virgínia (TEC). Com a morte de Moore, em 1841, assumiu a diocese, da qual
+  foi bispo até morrer, em 1862. Participou de três sagrações episcopais, entre elas as de Alfred Lee (1841) e Gregory
+  Thurston Bedell (1859).
+sources:
+- source: perry-1895
+  quote: >-
+    He was consecrated in St. James's Church, Philadelphia, Aug. 19, 1829, by Bishops White, Hobart, Griswold, Channijig
+    Moore, Croes, Brownell, and H. U. Onderdonk.
+- source: wp-en-histlist
+  quote: >-
+    | [[William Meade]] | [[William White (Bishop of Pennsylvania)|2]] [[John Henry Hobart|11]] [[Alexander Viets
+    Griswold|12]] | 1829
+- source: perd10-wp-meade
+  quote: >-
+    In 1829, after Wilmer's unexpected death and as Bishop Moore approached retirement, Meade became assistant Bishop
+    of the [[Episcopal Diocese of Virginia]].
+- source: perd10-wp-meade
+  quote: When Bishop Moore died later that year, Meade succeeded him as Bishop of Virginia
+- source: perd10-wp-meade
+  quote: '| term = 1841–1862'
+- source: perry-1895
+  quote: >-
+    He was consecrated bishop of Delaware in St. Paul's Chapel, New York, Oct. 12, 1 84 1, by Bishops Griswold,
+    Moore, Chase, Brownell, H. U. Onderdonk, Meade, and Mcllvaine.
+- source: wp-en-histlist
+  quote: >-
+    | [[Alfred Lee (bishop)|Alfred Lee]] | [[Alexander Viets Griswold|12]] [[Richard Channing Moore|14]] [[Philander
+    Chase|18]] | 1841
+- source: perry-1895
+  quote: >-
+    His consecration as coadjutor bishop of Ohio took place in St. Paul's Church, Richmond, Va., Oct. 13, 1859.
+    The consecrators were Bishops Meade, Mcllvaine, Johns, Eastburn, Upfold, Rutledge, Horatio Potter, and Payne.
+- source: wp-en-histlist
+  quote: >-
+    | [[Gregory T. Bedell]] | [[William Meade|22]] [[Charles Pettit McIlvaine|28]] [[John Johns|39]] | 1859
+ordinations:
+- order: episcopate
+  date: '1829-08-19'
+  place: St. James's Church, Filadélfia
+  jurisdiction: tec
+  office: auxiliary
+  principal_consecrator: william-white
+  co_consecrators:
+  - alexander-viets-griswold
+  - channing-moore
+  - croes
+  - h-u-onderdonk
+  - john-henry-hobart
+  - thomas-church-brownell
+  status: confirmed
+  sources:
+  - source: perry-1895
+    quote: >-
+      He was consecrated in St. James's Church, Philadelphia, Aug. 19, 1829, by Bishops White, Hobart, Griswold,
+      Channijig Moore, Croes, Brownell, and H. U. Onderdonk.
+  - source: wp-en-histlist
+    quote: >-
+      | [[William Meade]] | [[William White (Bishop of Pennsylvania)|2]] [[John Henry Hobart|11]] [[Alexander Viets
+      Griswold|12]] | 1829
+  notes: >-
+    Perry (1895) lista os sagrantes começando pelo que presidiu; a lista da Wikipédia (que cita Perry) põe o mesmo
+    bispo em primeiro. Co-sagrantes sem prenome em Perry ficam só com o sobrenome, como na fonte. Eleito bispo assistente
+    da Virgínia ('assistant bishopric'). 'Channijig' é erro de OCR de 'Channing'.
+affiliations:
+- jurisdiction: tec
+  role: bishop
+  diocese: diocese-of-virginia
+  start: '1829-08-19'
+  status: confirmed
+  sources:
+  - source: perry-1895
+    quote: On the death of Moore he became, without opposition, bishop of Virginia
+  notes: >-
+    Início = data da sagração. O fim só aparece quando a fonte o dá; se faltar, não significa que o episcopado continua.
+- jurisdiction: tec
+  role: auxiliary_bishop
+  diocese: diocese-da-virginia
+  start: '1829-08-19'
+  end: '1841'
+  status: probable
+  sources:
+  - source: perd10-wp-meade
+    quote: >-
+      In 1829, after Wilmer's unexpected death and as Bishop Moore approached retirement, Meade became assistant
+      Bishop of the [[Episcopal Diocese of Virginia]].
+  - source: perd10-wp-meade
+    quote: '| previous_post = Assistant Bishop of Virginia <small>''''(1829–1841)''''</small>'
+  notes: >-
+    Bispo assistente da Virgínia sob Richard Channing Moore, até assumir a diocese com a morte deste, em 1841.
+- jurisdiction: tec
+  role: diocesan_bishop
+  diocese: diocese-da-virginia
+  start: '1841'
+  end: '1862'
+  end_reason: death
+  status: probable
+  sources:
+  - source: perd10-wp-meade
+    quote: When Bishop Moore died later that year, Meade succeeded him as Bishop of Virginia
+  - source: perd10-wp-meade
+    quote: '| term = 1841–1862'
+  notes: Terceiro bispo da Virgínia.

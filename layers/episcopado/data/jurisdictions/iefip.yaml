@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../schemas/jurisdiction.json
+id: iefip
+acronym: IEFIP
+name: Igreja Episcopal Filhos da Promessa
+aliases:
+- Igreja Evangélica Filhos da Promessa
+type: national_church
+country: BR
+description: >-
+  Igreja do bispo-primaz Elias Batista Nogueira, com Roberto de Avelar como bispo-missionário, sediada em Engenheiro
+  Pedreira, Japeri (RJ). Nogueira assina como diretor presidente da Convenção Eclesiástica Filhos da Promessa (CEFIP),
+  em documento de 5 de março de 2011.
+sources:
+- source: lpq-yt-iefip
+  quote: >-
+    IGREJA EPISCOPAL FILHOS DA PROMESSA - IEFIP Bispo-Primaz - Elias Batista Nogueira Bispo-Missionário - Roberto
+    Avelar Engenheiro Pedreira - Japeri - RJ - Brasil
+- source: lpq-yt-iefip
+  quote: IGREJA EPISCOPAL FILHOS DA PROMESSA - IEFIP Bispo-Primaz - Elias Batista Nogueira
+- source: lpq-yt-iefip
+  quote: Bispo-Missionário - Roberto Avelar
+- source: lpq-cefip-estatuto
+  quote: Rio de Janeiro, 05 de Março de 2011. Rev. Elias Batista Nogueira Diretor Presidente

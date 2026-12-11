@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../schemas/jurisdiction.json
+id: darn-spa
+acronym: DARN-SPA
+name: Diocese Anglicana do Rio Grande do Norte (Diocese São Paulo Apóstolo)
+type: diocese
+country: BR
+description: >-
+  Diocese fundada pelo bispo Wanderson Rodrigo Pereira da Silva, que atua no Rio Grande do Norte e na Paraíba e
+  se denomina anglicana tradicional, sem vínculo com a IATB.
+sources:
+- source: cant-novas-igrejas-2024
+  quote: Este fundou a Diocese Anglicana do Rio Grande do Norte (Diocese São Paulo Apóstolo)
+  page: '137'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Atualmente, Wanderson exerce o episcopado entre os estados do Rio Grande do Norte e Paraíba, sendo responsável
+    por uma Igreja que se denomina também Anglicana Tradicional, porém, sem vínculos com a IATB.
+  page: '137'
+relations:
+- type: schism_from
+  target: iatb
+  date: null
+  led_by:
+  - wanderson-rodrigo-pereira-da-silva
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Atualmente, Wanderson exerce o episcopado entre os estados do Rio Grande do Norte e Paraíba, sendo responsável
+      por uma Igreja que se denomina também Anglicana Tradicional, porém, sem vínculos com a IATB.
+    page: '137'
+  notes: >-
+    O livro diz que Wanderson deixou a IATB com um grupo de clérigos e fundou esta diocese; não usa a palavra cisma.

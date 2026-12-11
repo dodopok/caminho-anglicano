@@ -1,0 +1,322 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: donald-harvey
+name: Donald Harvey
+full_name: Donald Frederick Harvey
+aliases:
+- Bishop Harvey
+- Don Harvey
+- Donald Frederick Harvey
+birth:
+  date: '1939-09-13'
+  sources:
+  - source: wp-harvey
+    quote: '''''''Donald Frederick Harvey'''''' (born 13 September 1939) is a Canadian Anglican bishop.'
+  - source: perd04-wp-harvey
+    quote: Donald Frederick Harvey (born 13 September 1939) is a Canadian Anglican bishop.
+wikidata: Q5292755
+biography: >-
+  Donald Frederick Harvey nasceu em St John's, Newfoundland, em 13 de setembro de 1939, estudou na Memorial University
+  of Newfoundland e foi ordenado presbítero na Igreja Anglicana do Canadá em 1964. Foi elevado ao episcopado em
+  1993 como terceiro bispo da Diocese de Eastern Newfoundland and Labrador, com as fontes divergindo quanto ao sagrante
+  principal (Michael Peers ou Stewart Payne), e se aposentou em 2004. Em novembro de 2007 deixou o ministério na
+  Igreja Anglicana do Canadá e transferiu-se para a Igreja Anglicana do Cone Sul; foi bispo moderador da Anglican
+  Network in Canada (2009–2014). Como moderador da Rede da Comunhão Anglicana no Canadá, pregou nos 30 anos da Diocese
+  do Recife (20/05/2006), como representante do primaz Gregory Venables, e no encerramento do XXVIII Concílio da
+  diocese, em dezembro de 2008. Em janeiro de 2010 foi designado deão da ACNA pelo arcebispo Robert Duncan, cargo
+  equivalente a vigário-geral provincial.
+sources:
+- source: perd04-wp-harvey
+  quote: >-
+    Born in St John's, Newfoundland on 13 September 1939, Harvey was educated at the Memorial University of Newfoundland
+    and, following a short period of service as a school teacher, ordained a priest in the Anglican Church of Canada
+    in 1964.
+- source: wp-harvey
+  quote: >-
+    He was elevated to the ACC episcopate in 1993 as [[Anglican Diocese of Eastern Newfoundland and Labrador|Bishop
+    of Eastern Newfoundland and Labrador]].
+- source: wp-harvey
+  quote: '| consecrated_by = [[Michael Peers]]'
+- source: nlchurchman-1993-02
+  quote: >-
+    Chief Consecrator was the Metropolitan, Most Rev'd Stewart Payne, Archbishop of Western Newfoundland, who was
+    assisted by Bishops
+- source: nlchurchman-1993-02
+  quote: >-
+    witness the Episcopal Ordination and Enthronement of Dean Harvey as a Bishop of the Church of Christ, and third
+    Bishop of the Diocese of Eastern Newfoundland and Labrador.
+- source: perd04-wp-harvey
+  quote: He retired as a bishop of the Anglican Church of Canada in 2004 after 12 years.
+- source: wp-harvey
+  quote: >-
+    In November 2007, Harvey relinquished his ministry in the Anglican Church of Canada pursuant to Canon XIX
+- source: darl3-idx-p16
+  quote: >-
+    O Bispo aposentado da Diocese de Newfoundland, Revmo. Donald Harvey, se transferiu para a Igreja Anglicana do
+    Cone Sul da América, e reverteu ao ministério ativo
+- source: perd04-wp-harvey
+  quote: >-
+    He was the Moderator Bishop and director of the Anglican Network in Canada, a founding diocese of the Anglican
+    Church in North America, from 2009 to 2014
+- source: drp2-breves-06-2006
+  quote: >-
+    O Sermão será proferido pelo Revmo. Bispo Donald Harvey, Moderador da Rede da Comunhão Anglicana, no Canadá,
+    sendo o representante pessoal do nosso Primaz, Revmo. Bispo Gregório J. Venables
+- source: darl3-hist6
+  quote: >-
+    No dia 20 de maio de 2006, a Diocese do Recife, em Culto de Ação de Graças, tendo como pregador o Revmo. Bispo
+    Donald Harvey , Moderador da Rede Anglicana do Canadá, e representante pessoal e oficial do nosso Primaz Revmo.
+    Gregory J. Venables , comemora os 30 anos de sua Organização Eclesiástica
+- source: darl3-n4612
+  quote: >-
+    Um dos líderes da nova Província, o Bispo canadense Donald Harvey foi o pregador do Culto de Encerramento do
+    XXVIII Concílio do Recife
+- source: darn2-harvey-deao-2010
+  quote: >-
+    foi designado “Deão” da Igreja Anglicana na América do Norte (ACNA) pelo Primaz Arcebispo Robert Duncan
+- source: darn2-harvey-deao-2010
+  quote: O novo cargo equivale a uma espécie de Vigário-Geral Provincial.
+ordinations:
+- order: episcopate
+  date: '1993-01-25'
+  place: Catedral Anglicana de São João Batista, St. John's, Terra Nova
+  jurisdiction: anglican-church-of-canada
+  office: diocesan
+  principal_consecrator: michael-peers
+  co_consecrators:
+  - a-bruce-stavert
+  - andrew-hutchison
+  - arthur-g-peters
+  - edward-f-marsh
+  - george-c-lemmon
+  - harold-a-nutter
+  - james-p-allen
+  - mark-genge
+  - martin-mate
+  status: contested
+  sources:
+  - source: wp-harvey
+    quote: '| consecrated_by = [[Michael Peers]]'
+  - source: wp-harvey
+    quote: >-
+      He was elevated to the ACC episcopate in 1993 as [[Anglican Diocese of Eastern Newfoundland and Labrador|Bishop
+      of Eastern Newfoundland and Labrador]].
+  - source: nlchurchman-1993-02
+    quote: >-
+      Chief Consecrator was the Metropolitan, Most Rev'd Stewart Payne, Archbishop of Western Newfoundland, who
+      was assisted by Bishops
+  - source: nlchurchman-1993-02
+    quote: >-
+      G. Peters and James P. Allen of Nova Scotia, Bishop George C. Le~mon of Fredericto~ Bishop Andrew S. Hutchison
+      of Montreal, Bi hop Edward F. Marsh of Central Newfoundland, Bishop A.
+  - source: nlchurchman-1993-02
+    quote: >-
+      Bruce Stavert of Quebec, Archbishop Harold A. Nutter (retired), Bishop Mark Genge (retired), and Bishop Harvey's
+      predecessor, Bishop Mate.
+  - source: nlchurchman-1993-02
+    quote: >-
+      On Monday, January 25, the Feast of the Conversion of St Paul, Donald Frederick Harvey stood on the steps
+      of The Anglican Cathedral of St. John the Baptist
+  - source: nlchurchman-1993-02
+    quote: >-
+      the Bishopelect knelt with the ten ordaining Bishops surrounding him. The Archbishop offered up prayer for
+      the ordinand, culminating with all of the Bishops laying their hands on him
+  discrepancies:
+  - field: principal_consecrator
+    value: stewart-payne
+    sources:
+    - source: nlchurchman-1993-02
+      quote: >-
+        Chief Consecrator was the Metropolitan, Most Rev'd Stewart Payne, Archbishop of Western Newfoundland, who
+        was assisted by Bishops
+    - source: nlchurchman-1993-02
+      quote: >-
+        G. Peters and James P. Allen of Nova Scotia, Bishop George C. Le~mon of Fredericto~ Bishop Andrew S. Hutchison
+        of Montreal, Bi hop Edward F. Marsh of Central Newfoundland, Bishop A.
+    - source: nlchurchman-1993-02
+      quote: >-
+        Bruce Stavert of Quebec, Archbishop Harold A. Nutter (retired), Bishop Mark Genge (retired), and Bishop
+        Harvey's predecessor, Bishop Mate.
+    - source: nlchurchman-1993-02
+      quote: >-
+        On Monday, January 25, the Feast of the Conversion of St Paul, Donald Frederick Harvey stood on the steps
+        of The Anglican Cathedral of St. John the Baptist
+    - source: nlchurchman-1993-02
+      quote: >-
+        the Bishopelect knelt with the ten ordaining Bishops surrounding him. The Archbishop offered up prayer for
+        the ordinand, culminating with all of the Bishops laying their hands on him
+  notes: >-
+    Michael Peers era o primaz do Canadá em 1993. Só a infobox da Wikipédia nomeia o sagrante; data exata e co-sagrantes
+    não encontrados. VERSÃO A (fonte primária, jornal diocesano do mês seguinte, testemunho): sagrante principal
+    Stewart Payne, arcebispo de Western Newfoundland e metropolita da Província Eclesiástica do Canadá; nove co-sagrantes,
+    todos impuseram as mãos. O OCR traz 'Le~mon of Fredericto~' (= George C. Lemmon, de Fredericton) e quebra 'Bishop
+    A. / Arthur / Bruce Stavert' (= Bishops Arthur G. Peters ... e A. Bruce Stavert). Michael Peers (primaz do Canadá)
+    NÃO aparece entre os bispos citados. Contradiz a Wikipédia (versão B). VERSÃO B (só a infobox da Wikipédia,
+    sem nota): Michael Peers, primaz do Canadá. O relato primário do Newfoundland Churchman (versão A) dá Stewart
+    Payne como 'Chief Consecrator' e não cita Peers; a versão B é provavelmente um palpite pela função de primaz.
+    Já registrada em pontes-estrangeiras.json como 'provavel'; recomenda-se rebaixar.
+affiliations:
+- jurisdiction: anglican-church-of-canada
+  role: diocesan_bishop
+  diocese: eastern-newfoundland-and-labrador
+  start: '1993-01-25'
+  status: confirmed
+  sources:
+  - source: nlchurchman-1993-02
+    quote: >-
+      witness the Episcopal Ordination and Enthronement of Dean Harvey as a Bishop of the Church of Christ, and
+      third Bishop of the Diocese of Eastern Newfoundland and Labrador.
+  - source: perd04-wp-harvey
+    quote: >-
+      He was previously the Bishop of Eastern Newfoundland and Labrador in the Anglican Church of Canada from 1993
+      to 2004.
+  - source: perd04-wp-harvey
+    quote: He retired as a bishop of the Anglican Church of Canada in 2004 after 12 years.
+  notes: >-
+    Fim (2004, segundo a Wikipédia) não verificado nesta frente. Sigla 'anglican-church-of-canada' criada aqui (Igreja
+    Anglicana do Canadá); pontes-estrangeiras.json usa 'ACC'. Fim do episcopado diocesano em 2004 (Wikipedia). Em
+    novembro de 2007 deixou o ministério na Igreja Anglicana do Canadá.
+  end: '2004'
+  end_reason: retirement
+- jurisdiction: iacs
+  role: bishop
+  start: 2007-11
+  status: probable
+  sources:
+  - source: wp-harvey
+    quote: >-
+      In November 2007, Harvey relinquished his ministry in the Anglican Church of Canada pursuant to Canon XIX
+  - source: darl3-idx-p16
+    quote: Bispo Donald Harvey se Transfere Para o Cone Sul
+  - source: darl3-idx-p16
+    quote: >-
+      O Bispo aposentado da Diocese de Newfoundland, Revmo. Donald Harvey, se transferiu para a Igreja Anglicana
+      do Cone Sul da América, e reverteu ao ministério ativo
+  notes: >-
+    and was received into the [[Anglican Church of the Southern Cone of America|Anglican Church of the Southern
+    Cone]] under its primate, [[Gregory Venables]] Bispo aposentado da Diocese de Newfoundland (Igreja Anglicana
+    do Canadá) que se transferiu para o Cone Sul e voltou ao ministério ativo (notícia de 18/11/2007); depois moderador
+    da Rede Anglicana do Canadá.
+- jurisdiction: anic
+  role: bishop
+  start: '2009'
+  end: 2014-06
+  status: probable
+  sources:
+  - source: perd04-wp-harvey
+    quote: >-
+      He was the Moderator Bishop and director of the Anglican Network in Canada, a founding diocese of the Anglican
+      Church in North America, from 2009 to 2014
+  - source: perd04-wp-harvey
+    quote: Harvey retired as bishop/moderator of the Anglican Network in Canada in June 2014
+  notes: Bispo moderador (Moderator Bishop) da Anglican Network in Canada, diocese fundadora da ACNA.
+- jurisdiction: acna
+  role: other
+  role_description: deão da ACNA
+  start: 2010-01
+  status: probable
+  sources:
+  - source: darn2-harvey-deao-2010
+    quote: >-
+      foi designado “Deão” da Igreja Anglicana na América do Norte (ACNA) pelo Primaz Arcebispo Robert Duncan
+  - source: darn2-harvey-deao-2010
+    quote: O novo cargo equivale a uma espécie de Vigário-Geral Provincial.
+  notes: >-
+    Designação noticiada em 12/01/2010, por indicação do Conselho Executivo da ACNA; notícia reproduzida de anglican-mainstream.net.
+    O bispo Donald Harvey foi o pregador do culto do 30º aniversário da Diocese do Recife (20/05/2006).
+events:
+- type: other
+  date: 2008-12
+  description: >-
+    XXVIII Concílio da Diocese do Recife: por unanimidade, exclui dos Cânones o dispositivo que permitia eleger
+    bispas (herança da IEAB), mantendo a ordenação de mulheres ao diaconato e presbiterato; a diocese tinha 14 'reverendas'
+  status: confirmed
+  sources:
+  - source: dar-2008-pastoras-nao-bispas
+    quote: >-
+      A Diocese do Recife, que conta com 14 reverendas (pastoras), ao nível de Presbíteras e Diáconas, ocupando
+      todos os tipos de cargos e funções, deliberou, por unanimidade do plenário do seu XXVIII Concílio, excluir
+      o dispositivo canônico que permitia a eleição de Bispas (Episcopisas), como um gesto de maior integração à
+      maioria ortodoxa do Anglicanismo (o dispositivo era uma herança da IEAB).
+- type: other
+  date: null
+  description: >-
+    Festividades dos 30 anos da Diocese do Recife em 19-20 de maio de 2006, com jantar e culto de ação de graças
+    na Paróquia Anglicana do Espírito Santo; pregou o bispo Donald Harvey (Rede da Comunhão Anglicana, Canadá),
+    representante pessoal do primaz Gregory Venables.
+  status: confirmed
+  sources:
+  - source: drv-breves-episcopais-07
+    quote: Aconteceram nos dias 19 e 20 próximos passados, as festividades do aniversário da nossa Diocese.
+  - source: drv-breves-episcopais-07
+    quote: o representante pessoal do nosso Primaz, Revmo. Bispo Gregório J. Venables
+- type: other
+  date: '2006-05-20'
+  description: >-
+    O bispo Donald Harvey, da Rede Anglicana do Canadá, pregou no culto de ação de graças pelos 30 anos da Diocese
+    do Recife, em 20/05/2006.
+  status: confirmed
+  sources:
+  - source: drp2-memorias-decada-x
+    quote: >-
+      do Bispo Donald Harvey, da Rede Anglicana do Canadá, pregador no Culto em Ação de Graças pelos 30 anos de
+      criação da Diocese (20.05.2006)
+- type: other
+  date: '2006-05-20'
+  description: >-
+    No culto de ação de graças pelos 30 anos da Diocese do Recife (20/05/2006, Paróquia Anglicana do Espírito Santo),
+    o sermão foi do bispo Donald Harvey, moderador da Rede da Comunhão Anglicana no Canadá, como representante pessoal
+    do Primaz do Cone Sul, Gregory Venables.
+  status: confirmed
+  sources:
+  - source: drp2-breves-06-2006
+    quote: >-
+      O Sermão será proferido pelo Revmo. Bispo Donald Harvey, Moderador da Rede da Comunhão Anglicana, no Canadá,
+      sendo o representante pessoal do nosso Primaz, Revmo. Bispo Gregório J. Venables
+- type: other
+  date: '2007-07-01'
+  description: >-
+    Consulta Anglicana "Seguindo a Cristo Como Senhor - Na Comunhão, No Pacto e na Missão", realizada em Oxford
+    (Inglaterra) de 1 a 6 de julho de 2007, sob patrocínio do Instituto da Comunhão Anglicana e do seminário Wycliffe
+    Hall, com 110 participantes de 15 países, entre eles Dom Robinson Cavalcanti, o bispo Peter Beckwith (diocese
+    companheira de Springfield) e o bispo Donald Harvey (moderador da Rede da Comunhão Anglicana do Canadá).
+  status: confirmed
+  sources:
+  - source: darb2-breves-13
+    quote: >-
+      foi um dos 110 participantes, de 15 países convidados da Consulta Anglicana "Seguindo a Cristo Como Senhor
+      - Na Comunhão, No Pacto e na Missão", realizada em Oxford, Inglaterra, de 01 a 06 do corrente mês
+  - source: darb2-breves-13
+    quote: >-
+      O Bispo da Diocese Companheira de Springfield, Bispo Peter Beckwith, o Moderador da Rede da Comunhão Anglicana
+      do Canadá, Bispo Donald Harvey
+  - source: darb2-breves-12
+    quote: Dia 01 a 10.07 - Viagem à Inglaterra - quando participará das reuniões do Wicliffe Hall, em Oxford
+- type: other
+  date: '2006-05-20'
+  description: >-
+    Em 20/05/2006, em culto de ação de graças pelos 30 anos de organização eclesiástica da diocese, pregou o bispo
+    Donald Harvey, moderador da Rede Anglicana do Canadá e representante pessoal e oficial do Primaz do Cone Sul,
+    Gregory J. Venables.
+  status: confirmed
+  sources:
+  - source: darl3-hist6
+    quote: >-
+      No dia 20 de maio de 2006, a Diocese do Recife, em Culto de Ação de Graças, tendo como pregador o Revmo. Bispo
+      Donald Harvey , Moderador da Rede Anglicana do Canadá, e representante pessoal e oficial do nosso Primaz Revmo.
+      Gregory J. Venables , comemora os 30 anos de sua Organização Eclesiástica
+- type: other
+  date: 2008-12
+  description: >-
+    O XXVIII Concílio Diocesano aprovou por unanimidade moção de congratulações pela criação da Igreja Anglicana
+    na América do Norte (ACNA), cuja constituição foi divulgada em 03/12/2008 e que reuniria 700 comunidades e 100
+    mil membros dos Estados Unidos e Canadá; o bispo canadense Donald Harvey pregou no culto de encerramento.
+  status: confirmed
+  sources:
+  - source: darl3-n4612
+    quote: >-
+      O XXVIII Concílio de Diocese do Recife – Comunhão Anglicana aprovou, por unanimidade, moção em que se congratula
+      com a criação da Igreja Anglicana na América do Norte
+  - source: darl3-n4612
+    quote: >-
+      Um dos líderes da nova Província, o Bispo canadense Donald Harvey foi o pregador do Culto de Encerramento
+      do XXVIII Concílio do Recife

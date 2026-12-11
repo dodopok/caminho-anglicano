@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: giselle-gomes
+name: Giselle Gomes
+biography: >-
+  Giselle Gomes, reverenda que auxiliava o deão Sérgio Andrade na Igreja Anglicana da Santíssima Trindade, deixou
+  a IEAB em 2017, alguns meses após a ruptura da comunidade.
+sources:
+- source: cant-novas-igrejas-2024
+  quote: Alguns meses depois, ocorreu a saída da reverenda Giselle Gomes, que auxiliava o deão.
+  page: '112'
+- source: costa2021
+  quote: Alguns meses depois, ocorreu a saída da reverenda Giselle Gomes, que auxiliava o deão.
+  page: '247'
+affiliations:
+- jurisdiction: iast
+  role: clergy
+  start: '2017'
+  end: c.2017
+  end_reason: left
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: Alguns meses depois, ocorreu a saída da reverenda Giselle Gomes, que auxiliava o deão.
+    page: '112'
+- jurisdiction: ieab
+  role: clergy
+  diocese: ieab-dar
+  end: '2017'
+  end_reason: left
+  status: probable
+  sources:
+  - source: costa2021
+    quote: Alguns meses depois, ocorreu a saída da reverenda Giselle Gomes, que auxiliava o deão.
+    page: '247'
+  notes: >-
+    Ambíguo: auxiliava o deão Sérgio Andrade; a tese não deixa claro se saiu da IEAB junto com ele ou depois, do
+    grupo dele (ver dúvidas).

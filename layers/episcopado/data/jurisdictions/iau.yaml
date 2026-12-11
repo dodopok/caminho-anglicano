@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../schemas/jurisdiction.json
+id: iau
+acronym: IAU
+name: Igreja Anglicana Unida – Província da América do Sul
+aliases:
+- Igreja Anglicana Unida
+type: province
+country: BR
+website: https://sites.google.com/view/igreja-anglicana-unida
+description: >-
+  Jurisdição episcopal de tradição anglicana que ordena mulheres e pessoas LGBTQIA+ em todos os níveis e é a Província
+  Sul-Americana da Free Protestant Episcopal Church of England (FPEC), cujo arcebispo primaz é Ricardo Lorite de
+  Lima; a FPEC surgiu para acolher anglicanos que queriam continuar "anglicanos clássicos". Tem sedes nacionais
+  em Ribeirão Preto (SP) e Concepción (Chile). O bispo moderador, Virgílio Cezar Henrique Pereira Torres, é também
+  bispo do Sínodo do Brasil e reitor da Comunidade da Reconciliação em Ribeirão Preto; Cristian Vidal é bispo do
+  Sínodo do Chile. Josué Augusto é citado como bispo desde 2018.
+sources:
+- source: iau-historia
+  quote: A Igreja Anglicana Unida (IAU) é uma jurisdição episcopal de tradição anglicana
+- source: iau-faq
+  quote: Ordenamos mulheres e LGBTQUIA+ em todos os níveis de nossos ministérios.
+- source: ig-iau-2025-12-18
+  quote: >-
+    A Igreja Anglicana Unida (IAU) é a Província Sul-Americana da The Free Episcopal Protestant Church of England
+    (FPEC). Com 128 anos de história contínua, cujo o líder éo Arcebispo Primaz, Revmo. Dom Ricardo Lorite de Lima.
+    A IAU tem como Bispo moderador o Revmo. Dom Virgílio Cezar Henrique Pereira Torres.
+- source: rtb-iau-alta-igreja
+  quote: >-
+    A “ Free Protestant Episcopal Church of England” – Comunhão a que a “Igreja Anglicana Unida – Província da América
+    do Sul” está vinculada - surgiu exatamente para acolher os anglicanos que queriam e querem continuar “anglicanos
+    clássicos”.
+- source: perd02-iau-home
+  quote: Sede Nacional do Brasil - Ribeirão Preto/SP Sed Nacional de Chile - Concepción
+- source: lpq-iau-clero
+  quote: >-
+    Dom Virgilio Cezar Henrique Pereira Torres Bispo Moderador da IGREJA ANGLICANA UNIDA - PROVÍNCIA DA AMÉRICA
+    DO SUL e Bispo do Sínodo do Brasil Reitor da Comunidade da Reconciliação em Ribeirão Preto - SP
+- source: lpq-iau-clero
+  quote: >-
+    Revmo. Obispo Cristian Vidal Obispo del Sínodo de Chile. Rector de la Comunidad del Camino en la región de Concepción.
+- source: cant-novas-igrejas-2024
+  quote: dom Josué Augusto, da Igreja Anglicana Unida do Brasil
+  page: '125'
+relations:
+- type: member_of
+  target: fpec
+  date: null
+  led_by:
+  - ricardo-lorite-de-lima
+  - virgilio-cezar-henrique-pereira-torres
+  status: probable
+  sources:
+  - source: rtb-iau-alta-igreja
+    quote: >-
+      A “ Free Protestant Episcopal Church of England” – Comunhão a que a “Igreja Anglicana Unida – Província da
+      América do Sul” está vinculada - surgiu exatamente para acolher os anglicanos que queriam e querem continuar
+      “anglicanos clássicos”.
+  - source: lpq-iau-clero
+    quote: Arcebispo Primus da The Free Episcopal Protestante Church in England - Worldwide Communion
+  notes: >-
+    Texto completo do artigo lido (autodescrição da IAU); sem data da filiação. O site da IAU lista o Primus da
+    FPEC entre seus bispos; snippet de busca do artigo "Anglicanos da Alta igreja" do mesmo site diz: "A 'Free Protestant
+    Episcopal Church of England' - Comunhão a que a 'Igreja Anglicana Unida - Província da América do Sul' está
+    vinculada".
+- type: part_of
+  target: fpec
+  date: null
+  status: probable
+  sources:
+  - source: ig-iau-2025-12-18
+    quote: >-
+      A Igreja Anglicana Unida (IAU) é a Província Sul-Americana da The Free Episcopal Protestant Church of England
+      (FPEC). Com 128 anos de história contínua, cujo o líder éo Arcebispo Primaz, Revmo. Dom Ricardo Lorite de
+      Lima. A IAU tem como Bispo moderador o Revmo. Dom Virgílio Cezar Henrique Pereira Torres.
+  notes: >-
+    A IAU se apresenta como Província Sul-Americana da FPEC, com sedes em Ribeirão Preto (Brasil) e Concepción (Chile).

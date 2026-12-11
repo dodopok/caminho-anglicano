@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/jurisdiction.json
+id: ipu
+acronym: IPU
+name: Igreja Protestante Unida
+aliases:
+- IPU-Lorite
+type: other
+country: BR
+founded:
+  date: c.2017
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Em 30 de outubro de 2017, a Igreja Anglicana do Brasil encerrou suas atividades, deixando uma mensagem em
+      seu site, restando apenas este como registro dos acontecimentos acima narrados. Após isto, o bispo Ricardo
+      Lorite reorganizou o grupo e fundou a Igreja Protestante Unida, filiando-se à Aliança de Batistas do Brasil.
+description: >-
+  Igreja fundada pelo bispo Ricardo Lorite de Lima após o encerramento, em 30 de outubro de 2017, da Igreja Anglicana
+  do Brasil, de cujo grupo é sucessora. Filiou-se à Aliança de Batistas do Brasil.
+sources:
+- source: cant-novas-igrejas-2024
+  quote: o bispo Ricardo Lorite reorganizou o grupo e fundou a Igreja Protestante Unida
+  page: '120'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Em 30 de outubro de 2017, a Igreja Anglicana do Brasil encerrou suas atividades, deixando uma mensagem em seu
+    site, restando apenas este como registro dos acontecimentos acima narrados. Após isto, o bispo Ricardo Lorite
+    reorganizou o grupo e fundou a Igreja Protestante Unida, filiando-se à Aliança de Batistas do Brasil.
+- source: cant-novas-igrejas-2024
+  quote: Após isto, o bispo Ricardo Lorite reorganizou o grupo e fundou a Igreja Protestante Unida
+  page: '120'
+- source: cant-novas-igrejas-2024
+  quote: fundou a Igreja Protestante Unida, filiando-se à Aliança de Batistas do Brasil.
+  page: '120'
+relations:
+- type: successor_of
+  target: iadb-lorite
+  date: '2017'
+  led_by:
+  - ricardo-lorite-de-lima
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: Após isto, o bispo Ricardo Lorite reorganizou o grupo e fundou a Igreja Protestante Unida
+    page: '120'
+  - source: costa2021
+    quote: Após isto, o bispo Ricardo Lorite reorganizou o grupo e fundou a Igreja Protestante Unida
+    page: '145'
+  notes: O livro diz que Lorite 'reorganizou o grupo' após o encerramento de 30/10/2017.
+- type: member_of
+  target: abb
+  date: null
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: fundou a Igreja Protestante Unida, filiando-se à Aliança de Batistas do Brasil.
+    page: '120'

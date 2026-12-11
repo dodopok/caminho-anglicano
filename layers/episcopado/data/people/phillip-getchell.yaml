@@ -1,0 +1,109 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: phillip-getchell
+name: Phillip Getchell
+full_name: Phillip Getchell
+aliases:
+- GETCHELL, PHILIP ARMOUR
+- Philip Armour Getchell
+birth:
+  date: '1934-01-27'
+  sources:
+  - source: cd1965
+    quote: b Medford Ore 27 Jan 34
+  - source: cd1968
+    quote: GETCHELL, Philip Armour (CBra) Trans to Brazil Ch 25 Apr 65.
+biography: >-
+  Nascido em Medford (Oregon) em 1934, foi ordenado diácono em junho de 1959 e presbítero em dezembro de 1959 e
+  serviu no Distrito Missionário do Brasil Central até ser transferido para a Igreja Episcopal do Brasil em 25 de
+  abril de 1965. Trabalhou no Recife com John Said, atendendo à congregação de estrangeiros, e permaneceu à frente
+  da igreja ali até 1975.
+sources:
+- source: cd1965
+  quote: b Medford Ore 27 Jan 34
+- source: cd1965
+  quote: D Jun 59 P Dec 59 Bp Carman
+- source: cd1965
+  quote: GETCHELL, PHILIP ARMOUR (CBra)
+- source: cd1968
+  quote: GETCHELL, Philip Armour (CBra) Trans to Brazil Ch 25 Apr 65.
+- source: costa2021
+  quote: >-
+    Nesse período os reverendos norte-americanos John Said e Philip Getchell trabalharam como có-párocos nos últimos
+    anos. Este último permaneceu à frente da Igreja no Recife até 1975.
+  page: '172'
+- source: kickhofel-1995
+  quote: >-
+    Um segundo capelão brasileiro foi designado em 1968, que passou a trabalhar com os missionários americanos John
+    Said e Phillip Getchell, que atendiam a congregação dos estrangeiros, formada principalmente por americanos
+    e ingleses, até março de 1975
+  page: '295'
+ordinations:
+- order: diaconate
+  date: 1959-06
+  jurisdiction: tec
+  status: confirmed
+  sources:
+  - source: cd1965
+    quote: D Jun 59 P Dec 59 Bp Carman
+  notes: >-
+    Ordenante no diretório: 'Bp Carman'. Ordenado pelo bispo Carman, da igreja de origem, antes de servir no Brasil;
+    nome completo do bispo não identificado.
+- order: presbyterate
+  date: 1959-12
+  jurisdiction: tec
+  status: confirmed
+  sources:
+  - source: cd1965
+    quote: D Jun 59 P Dec 59 Bp Carman
+  notes: >-
+    Ordenante no diretório: 'Bp Carman'. Ordenado pelo bispo Carman, da igreja de origem, antes de servir no Brasil;
+    nome completo do bispo não identificado.
+affiliations:
+- jurisdiction: dmcb
+  role: clergy
+  start: '1959'
+  end: '1965-04-25'
+  end_reason: transfer
+  status: confirmed
+  sources:
+  - source: cd1965
+    quote: GETCHELL, PHILIP ARMOUR (CBra)
+  - source: cd1965
+    quote: D Jun 59 P Dec 59 Bp Carman
+  - source: cd1968
+    quote: GETCHELL, Philip Armour (CBra) Trans to Brazil Ch 25 Apr 65.
+  notes: Início = ano do diaconato (convenção desta pesquisa); distrito = o do cabeçalho do verbete.
+- jurisdiction: ieab
+  role: clergy
+  end: '1975'
+  status: confirmed
+  sources:
+  - source: cd1968
+    quote: GETCHELL, Philip Armour (CBra) Trans to Brazil Ch 25 Apr 65.
+  - source: drv-resgatando-i
+    quote: >-
+      serviram no Recife dois norte-americanos: os reverendos John Said (depois Bispo Sufragâneo em Miami) e Phillip
+      Getchell, até 1975
+  - source: costa2021
+    quote: >-
+      Nesse período os reverendos norte-americanos John Said e Philip Getchell trabalharam como có-párocos nos últimos
+      anos. Este último permaneceu à frente da Igreja no Recife até 1975.
+    page: '172'
+  notes: >-
+    Transferência do distrito missionário (CBra) para a Igreja Episcopal do Brasil autônoma, conforme o Clerical
+    Directory 1968. Transferido para a Igreja Episcopal do Brasil autônoma em 25/04/1965. Local: Recife, Holy Trinity.
+    A fonte diz 'até 1975' para o período de transição; não é claro se aplica a ambos. Local: Paróquia da Trindade,
+    Recife. Missionário norte-americano.
+- jurisdiction: ieab
+  role: clergy
+  diocese: ieab-dar
+  end: 1975-03
+  status: probable
+  sources:
+  - source: kickhofel-1995
+    quote: >-
+      Um segundo capelão brasileiro foi designado em 1968, que passou a trabalhar com os missionários americanos
+      John Said e Phillip Getchell, que atendiam a congregação dos estrangeiros, formada principalmente por americanos
+      e ingleses, até março de 1975
+    page: '295'
+  notes: Missionário americano na congregação estrangeira da Paróquia da Santíssima Trindade, Recife.

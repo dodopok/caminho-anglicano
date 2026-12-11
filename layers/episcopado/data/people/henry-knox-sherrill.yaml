@@ -1,0 +1,169 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: henry-knox-sherrill
+name: Henry Knox Sherrill
+full_name: Henry Knox Sherrill
+aliases:
+- Bishop Sherrill
+- Bp. Sherrill
+- Henry K. Sherrill
+birth:
+  date: '1890-11-06'
+  sources:
+  - source: witness-1930-10-16
+    quote: >-
+      Bishop Henry K. Sherrill was con­ secrated Bishop of Massachusetts at Trinity, Boston, on October 14th.
+death:
+  date: '1980-05-11'
+  sources:
+  - source: witness-1930-10-16
+    quote: >-
+      Bishop Henry K. Sherrill was con­ secrated Bishop of Massachusetts at Trinity, Boston, on October 14th.
+wikidata: Q15441875
+biography: >-
+  Sagrado bispo de Massachusetts em 14/10/1930, por James De Wolf Perry. Bispo Presidente da Igreja Episcopal (1947-1958),
+  participou de duas ordenações de diáconos e presbíteros, foi sagrante principal em duas sagrações episcopais,
+  as de Louis Chester Melcher (1948) e Edmund Knox Sherrill (1959), e assinou em 1955, com Geoffrey Fisher, o acordo
+  sobre as capelanias inglesas no Brasil.
+sources:
+- source: tlc-1930-10-25
+  quote: >-
+    Fourteen bishops joined in the laying on of hands: Bishop James DeWolf Perry, consecrator; Bishop William Lawrence
+    and Bishop Alexander Mann, co-consecrators ;
+- source: tlc-1930-10-25
+  quote: Dr. Henry Knox Sherrill Consecrated Ninth Bishop of Massachusetts
+- source: wit-1948-01-29
+  quote: The Presiding Bishop will be the consecrator
+- source: wit-1958-12-25
+  quote: >-
+    Bishop Sherrill, who retired on Novem- ber 15 as Presiding Bishop, will act as his son's consecrator.
+- source: costa2021
+  quote: >-
+    Após encontrar um denominador comum, em 1955, um Acordo foi assinado entre a Igreja da Inglaterra e a Igreja
+    Episcopal dos Estados Unidos, através do Arcebispo de Cantuária, Geoffrey Fisher, e o Bispo Presidente, Henry
+    Knox Sherrill.
+  page: '74'
+- source: costa2021
+  quote: >-
+    Acordo assinado em 1955 entre a Igreja da Inglaterra e a Igreja Episcopal dos Estados Unidos sobre as capelanias
+    inglesas no Brasil.
+  page: '525'
+- source: cd1965
+  quote: Con Bp Coadj of SBra 5 Feb 48.
+- source: wit-1948-02-12
+  quote: >-
+    Bishop Middle- ton Barnwell of Georgia, preaching at the consecration of the Rev. Louis C. Melcher to be the
+    bishop coadju­ tor of Southern Brazil, said that it is the task of Christians
+- source: wit-1948-02-12
+  quote: The service was held at Trinity Church here on February 5th.
+- source: wit-1948-01-29
+  quote: >-
+    The Presiding Bishop will be the consecrator, assisted by Bishop Gra- vatt of Upper South Carolina and Bishop
+    Dandridge of Tennessee.
+- source: cd1965
+  quote: D Jun 51 P Dec 51 Bp Sherrill for Ma, Con Bp of
+- source: cd1965
+  quote: CBra 25 Jan 59. m 25 Aug 49
+- source: wit-1958-12-25
+  quote: >-
+    Other participating in the con- secration will be the bishops of Southern Brazil and Southwest- ern Brazil,
+    Egmont M. Krischke and Plinio L. Simoes as co-con- secrators and as presenting bishops.
+ordinations:
+- order: episcopate
+  date: '1930-10-14'
+  place: Trinity Church, Boston
+  jurisdiction: tec
+  office: diocesan
+  principal_consecrator: james-de-wolf-perry
+  co_consecrators:
+  - alexander-mann
+  - logan-herbert-roots
+  - william-lawrence
+  status: confirmed
+  sources:
+  - source: tlc-1930-10-25
+    quote: >-
+      Fourteen bishops joined in the laying on of hands: Bishop James DeWolf Perry, consecrator; Bishop William
+      Lawrence and Bishop Alexander Mann, co-consecrators ;
+  - source: tlc-1930-10-25
+    quote: Bishops Alexander Mann and Lawrence, co-consecrators ; The Presiding Bishop, consecrator.
+  - source: wp-en-histlist
+    quote: >-
+      | [[Henry Knox Sherrill]] | [[James De Wolf Perry|247]] [[William Lawrence (bishop)|171]] [[Logan H. Roots
+      (bishop)|221]] | 1930
+  - source: witness-1930-10-16
+    quote: >-
+      Bishop Henry K. Sherrill was con­ secrated Bishop of Massachusetts at Trinity, Boston, on October 14th. Bishop
+      Lawrence was the preacher.
+  - source: wp-hksherrill
+    quote: '| consecrated_by = [[James De Wolf Perry]]'
+  - source: wp-lista-bispos-tec
+    quote: >-
+      bgcolor="#D4B1BB " | 372 | [[Henry Knox Sherrill]] | [[James De Wolf Perry|247]] [[William Lawrence (bishop)|171]]
+      [[Logan H. Roots (bishop)|221]] | 1930 | [[Episcopal Diocese of Massachusetts|IX Massachusetts]] | <ref group="N"
+      name="sherrill">Henry Knox Sherrill (372 & PB20) was the principal consecrator of his son Edmund Sherrill
+      (560).</ref> [[List of presiding bishops of the Episcopal Church
+  - source: iab-poster-linhagem-uchoa
+    quote: >-
+      158c. Henry St. George Tucker (1912-1958) que, em 1930, sagrou Henry Knox Sherrill como bispo de Massachusetts.
+  discrepancies:
+  - field: principal_consecrator
+    value: henry-st-george-tucker
+    sources:
+    - source: iab-poster-linhagem-uchoa
+      quote: >-
+        158c. Henry St. George Tucker (1912-1958) que, em 1930, sagrou Henry Knox Sherrill como bispo de Massachusetts.
+  notes: >-
+    CORRIGE pontes-estrangeiras.json, que marcava o sagrante como 'provavel'. A fonte primária (The Living Church,
+    25/10/1930) dá Perry como 'consecrator' e Lawrence e Alexander Mann como co-sagrantes. A Wikipédia põe Logan
+    H. Roots no lugar de Mann; Roots só impôs as mãos. CORRIGIDO: o pôster diz que Henry St. George Tucker sagrou
+    Sherrill em 1930; a Wikipédia (artigo e lista de sucessão) dá James De Wolf Perry (então Presiding Bishop) como
+    sagrante principal, com William Lawrence e Logan H. Roots. Data e local confirmados por fonte primária (The
+    Witness, 16/10/1930), que não nomeia o sagrante; por isso o sagrante fica "provavel". Tucker não aparece em
+    nenhuma fonte desta sagração.
+affiliations:
+- jurisdiction: tec
+  role: bishop
+  diocese: diocese-of-massachusetts
+  start: '1930-10-14'
+  status: confirmed
+  sources:
+  - source: tlc-1930-10-25
+    quote: Dr. Henry Knox Sherrill Consecrated Ninth Bishop of Massachusetts
+  notes: >-
+    Início = data da sagração. O fim só aparece quando a fonte o dá; se faltar, não significa que o episcopado continua.
+events:
+- type: other
+  date: '1955'
+  description: >-
+    Acordo de 1955 entre a Igreja da Inglaterra e a Igreja Episcopal dos EUA sobre as capelanias inglesas no Brasil:
+    toda a Comunhão Anglicana no Brasil fica nas dioceses da Igreja Episcopal dos EUA, salvo as capelanias inglesas,
+    sob jurisdição exclusiva de um bispo da Igreja da Inglaterra nomeado pelo Arcebispo de Cantuária (por ora, o
+    bispo da Argentina, América do Sul e Ilhas Falklands).
+  status: probable
+  sources:
+  - source: costa2021
+    quote: >-
+      Acordo assinado em 1955 entre a Igreja da Inglaterra e a Igreja Episcopal dos Estados Unidos sobre as capelanias
+      inglesas no Brasil.
+    page: '525'
+  - source: costa2021
+    quote: >-
+      O bispo credenciado, por ora, continuará exercendo jurisdição independente como bispo da Argentina, América
+      do Sul e Ilhas Falklands
+    page: '526'
+  - source: costa2021
+    quote: + Geoffrey Cantuar + Henry Knox Sherrill
+    page: '527'
+- type: other
+  date: '1955'
+  description: >-
+    Acordo entre a Igreja da Inglaterra (Geoffrey Fisher) e a Igreja Episcopal dos EUA (Henry Knox Sherrill) sobre
+    as capelanias inglesas no Brasil
+  status: probable
+  sources:
+  - source: costa2021
+    quote: >-
+      Após encontrar um denominador comum, em 1955, um Acordo foi assinado entre a Igreja da Inglaterra e a Igreja
+      Episcopal dos Estados Unidos, através do Arcebispo de Cantuária, Geoffrey Fisher, e o Bispo Presidente, Henry
+      Knox Sherrill.
+    page: '74'

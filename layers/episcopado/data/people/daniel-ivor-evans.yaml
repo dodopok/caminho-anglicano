@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: daniel-ivor-evans
+name: Daniel Ivor Evans
+biography: >-
+  Bispo anglicano (Igreja da Inglaterra) da Argentina e das Falkland; apresentante na sagração de Simões (1956).
+sources:
+- source: lc-1956-04-01
+  quote: the Rt. Rey. Daniel Ivor Evans, British Bishop of Argentina and the Falkland Islands
+events:
+- type: other
+  date: '1946-12-08'
+  description: >-
+    O bispo inglês Daniel Evans consagrou o novo templo da Holy Trinity Church (Rua da Matinha, atual Carneiro Vilela,
+    Recife) em 8 de dezembro de 1946.
+  status: probable
+  sources:
+  - source: costa2021
+    quote: No dia 08 de dezembro do mesmo ano, o bispo inglês Daniel Evans consagrou a nova igreja.
+    page: '165'

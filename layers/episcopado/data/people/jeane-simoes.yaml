@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: jeane-simoes
+name: Jeane Simões
+aliases:
+- Jeane de Lima Simões
+biography: >-
+  Ordenada diácona em 19/05/2023 por Márcio Simões, bispo da Diocese de Vitória da IAB, em ordenação realizada na
+  Catedral Ressurreição (Vitória de Santo Antão-PE), onde consta como reverenda.
+sources:
+- source: iabord-yt-nudrgezuuho
+  quote: ORDENAÇÃO DIACONAL || 19/05
+- source: iabord-yt-nudrgezuuho
+  quote: 'Ordenação Diaconal de: JEANE DE LIMA SIMÕES FERNANDO ZARZAR PINHEIRO'
+- source: testemunho-mantenedor-2026-10-08-vitoria
+  quote: O bispo da Diocese de Vitória da IAB é o Marcio Simoes
+- source: dv-pastores
+  quote: Revda. Jeane Simões
+- source: dv-bispo
+  quote: O Bispo Márcio casou-se com Jeane Simões – atualmente Revda. na Catedral Ressurreição
+ordinations:
+- order: diaconate
+  date: '2023-05-19'
+  place: Catedral Anglicana Ressurreição, Vitória de Santo Antão (PE)
+  jurisdiction: iab
+  ordained_by: marcio-simoes
+  status: confirmed
+  sources:
+  - source: iabord-yt-nudrgezuuho
+    quote: 'Ordenação Diaconal de: JEANE DE LIMA SIMÕES FERNANDO ZARZAR PINHEIRO'
+  - source: testemunho-mantenedor-2026-10-08-vitoria
+    quote: O bispo da Diocese de Vitória da IAB é o Marcio Simoes
+  notes: >-
+    Completa a lacuna ('ordenação não datada'): Jeane Simões, hoje Revda. na Catedral Ressurreição e esposa do bispo
+    Márcio Simões, foi ordenada diácona em 19/05/2023 (data no título; transmissão ao vivo de 19/05/2023). Ordenante
+    não nomeado. Ordenante: o bispo diocesano de Vitória, Márcio Simões, segundo o mantenedor (o vídeo não nomeia
+    o bispo).
+affiliations:
+- jurisdiction: iab
+  role: clergy
+  diocese: iab-diocese-vitoria
+  status: confirmed
+  sources:
+  - source: dv-pastores
+    quote: Revda. Jeane Simões
+  - source: dv-bispo
+    quote: O Bispo Márcio casou-se com Jeane Simões – atualmente Revda. na Catedral Ressurreição
+  notes: Listado(a) em 2026. Esposa do bispo Márcio Simões; ordenação não datada.

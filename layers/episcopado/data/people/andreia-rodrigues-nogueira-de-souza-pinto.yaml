@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: andreia-rodrigues-nogueira-de-souza-pinto
+name: Andreia Rodrigues Nogueira De Souza Pinto
+aliases:
+- Andreia Rodrigues Nogueira Pinto
+biography: >-
+  Andreia Rodrigues Nogueira de Souza Pinto foi admitida como postulante na REB em 20/12/2024 e ordenada diácona
+  em 24/10/2025 pelo bispo Eric Rodrigues. Atua na Anglicana Família, em Jacareí (SP).
+sources:
+- source: reb-portaria-01-2024
+  quote: Andreia Rodrigues Nogueira De Souza Pinto
+- source: reb-calendario-2026
+  quote: 24/10/2025 – Aniversário de Ordenação • Revda. Andreia
+- source: testemunho-mantenedor-2026-10-08-reb-sinodo-2025
+  quote: >-
+    Na mesma data foi ordenado ao diaconato o Rafael Rodrigues (de Brasília), Paula Pires e Andreia Nogueira (esposa
+    do Reinaldo, de Jacareí, da Anglicana Família)
+- source: testemunho-mantenedor-2026-10-08-reb-sinodo-2025
+  quote: Elias e Joyce foram ordenados presbíteros junto comigo e Cynthia, pelo bispo Eric, mesmo dia
+- source: rbc-reb-post-jacarei
+  quote: >-
+    Dou graças a Deus pela vida e pelo ministério do Reverendo Reinaldo, da Reverenda Andreia, da Reverenda Paula
+    e de toda a equipe da Anglicana Família.
+ordinations:
+- order: diaconate
+  date: '2025-10-24'
+  jurisdiction: reb
+  ordained_by: eric-rodrigues
+  status: confirmed
+  sources:
+  - source: testemunho-mantenedor-2026-10-08-reb-sinodo-2025
+    quote: Elias e Joyce foram ordenados presbíteros junto comigo e Cynthia, pelo bispo Eric, mesmo dia
+  - source: testemunho-mantenedor-2026-10-08-reb-sinodo-2025
+    quote: >-
+      Na mesma data foi ordenado ao diaconato o Rafael Rodrigues (de Brasília), Paula Pires e Andreia Nogueira (esposa
+      do Reinaldo, de Jacareí, da Anglicana Família)
+  - source: reb-calendario-2026
+    quote: 24/10/2025 – Aniversário de Ordenação • Revda. Andreia
+  - source: reb-calendario-2026
+    quote: "Diáconos \nWeiden de Morais Mendes\nAndreia Rodrigues Nogueira Pinto\nPaula Pires do Nascimento Silva\n\
+      Rafael Santos Rodrigues"
+  notes: >-
+    Ordenações no Sínodo Diocesano da REB; o calendário da REB dá 24/10/2025 para as ordenações diaconais da mesma
+    celebração. Post da REB sobre a celebração: https://www.instagram.com/p/DQSr0ENjmrg/ (publicado em 26/10/2025).
+    No Sínodo Diocesano de outubro/2025; ainda diácono(a) em 2026, logo a ordenação é diaconal. Ordenante não informado.
+affiliations:
+- jurisdiction: reb
+  role: other
+  role_description: postulante
+  start: '2024-12-20'
+  status: confirmed
+  sources:
+  - source: reb-portaria-01-2024
+    quote: Andreia Rodrigues Nogueira De Souza Pinto
+  notes: >-
+    Postulante em 20/12/2024; em 2026 a página "Estrutura" da REB já o(a) lista entre os clérigos (Rev./Revda.)
+    — ordenação 2025–2026 pelo bispo Eric Rodrigues provável, mas sem notícia/data encontrada.
+- jurisdiction: reb
+  role: clergy
+  start: '2025-10-24'
+  status: probable
+  sources:
+  - source: reb-estrutura
+    quote: Revda. Andreia Pinto
+  - source: testemunho-mantenedor-2026-10-08-reb-sinodo-2025
+    quote: >-
+      Na mesma data foi ordenado ao diaconato o Rafael Rodrigues (de Brasília), Paula Pires e Andreia Nogueira (esposa
+      do Reinaldo, de Jacareí, da Anglicana Família)
+  notes: 'Listado(a) em 2026. Local: Igreja Anglicana Família, Jacareí, SP.'
+- jurisdiction: reb
+  role: other
+  role_description: diacona (Igreja Anglicana Família, Jacareí/SP)
+  status: probable
+  sources:
+  - source: rbc-reb-post-jacarei
+    quote: >-
+      Dou graças a Deus pela vida e pelo ministério do Reverendo Reinaldo, da Reverenda Andreia, da Reverenda Paula
+      e de toda a equipe da Anglicana Família.
+  notes: >-
+    Em visita pastoral de 02/03/2026, o bispo Eric Rodrigues agradece ao Reverendo Reinaldo, à Reverenda Andreia
+    e à Reverenda Paula e à equipe da Anglicana Família (paróquia em Jacareí/SP, "região periférica"). O texto cita
+    só os primeiros nomes; a identificação com cada pessoa decorre da lista de clérigos da REB. A página "Nossas
+    igrejas" lista a Igreja Anglicana Família em Jacareí/SP.
+- jurisdiction: reb
+  role: deacon
+  status: confirmed
+  sources:
+  - source: reb-calendario-2026
+    quote: "Diáconos \nWeiden de Morais Mendes\nAndreia Rodrigues Nogueira Pinto\nPaula Pires do Nascimento Silva\n\
+      Rafael Santos Rodrigues"
+  notes: >-
+    Diácono(a) na lista do clero do Calendário REB 2026. Consta na lista do clero do Calendário REB 2026.

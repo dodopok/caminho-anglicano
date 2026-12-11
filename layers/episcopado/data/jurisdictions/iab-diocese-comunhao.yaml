@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../schemas/jurisdiction.json
+id: iab-diocese-comunhao
+name: Diocese Anglicana Comunhão (IAB)
+aliases:
+- Diocese Anglicana Comunhão
+- Diocese Anglicana Comunhão (Igreja Anglicana no Brasil)
+type: diocese
+tradition: anglican
+country: BR
+founded:
+  date: '2026-06-19'
+  sources:
+  - source: yt-fundacao-dioc-comunhao
+    quote: CULTO DE FUNDAÇÃO DIOCESSE COMUNHÃO ANGLICANA | 19/06/2026 |
+  - source: ig-daf-2026-06-21
+    quote: >-
+      Regozijamo-nos com a posse do @bispomiguelneto  como primeiro Bispo Diocesano desta nova diocese e com a elevação
+      da Igreja Anglicana Comunhão, em Patos-PB, à condição de Catedral Diocesana.
+  - source: ig-dac-perfil
+    quote: '"full_name":"Diocese Anglicana Comunhão"'
+website: https://www.instagram.com/dac.anglicananobrasil/
+description: >-
+  Diocese da IAB fundada em 19 de junho de 2026, por multiplicação da Diocese Anglicana Família, com a Igreja Anglicana
+  Comunhão, em Patos (PB), elevada a catedral; Miguel Neto foi empossado como primeiro bispo diocesano.
+sources:
+- source: yt-fundacao-dioc-comunhao
+  quote: CULTO DE FUNDAÇÃO DIOCESSE COMUNHÃO ANGLICANA | 19/06/2026 |
+- source: ig-daf-2026-06-21
+  quote: >-
+    Regozijamo-nos com a posse do @bispomiguelneto  como primeiro Bispo Diocesano desta nova diocese e com a elevação
+    da Igreja Anglicana Comunhão, em Patos-PB, à condição de Catedral Diocesana.
+- source: ig-daf-2026-06-21
+  quote: >-
+    celebramos a multiplicação da ação missionária da Diocese Anglicana Família através do nascimento da Diocese
+    Anglicana Comunhão
+- source: ig-daf-2026-06-21
+  quote: Regozijamo-nos com a posse do @bispomiguelneto  como primeiro Bispo Diocesano desta nova diocese
+relations:
+- type: part_of
+  target: iab
+  date: '2026-06-19'
+  status: confirmed
+  sources:
+  - source: ig-daf-2026-06-21
+    quote: >-
+      celebramos a multiplicação da ação missionária da Diocese Anglicana Família através do nascimento da Diocese
+      Anglicana Comunhão
+  - source: ig-daf-2026-06-21
+    quote: Regozijamo-nos com a posse do @bispomiguelneto  como primeiro Bispo Diocesano desta nova diocese
+  - source: yt-fundacao-dioc-comunhao
+    quote: CULTO DE FUNDAÇÃO DIOCESSE COMUNHÃO ANGLICANA | 19/06/2026 |
+  - source: testemunho-mantenedor-2026-10-08-videos
+    quote: >-
+      quem abriu a assembleia sinodal foi marcio meira, clérigos que passaram a compor a diocese: Miguel neto como
+      bispo
+  - source: testemunho-mantenedor-2026-10-08-videos
+    quote: revda. priscila neto

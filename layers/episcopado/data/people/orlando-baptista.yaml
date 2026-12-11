@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: orlando-baptista
+name: Orlando Baptista
+biography: >-
+  Clérigo do Distrito Missionário do Sul do Brasil (Porto Alegre), ordenado diácono em novembro de 1930 e presbítero
+  em agosto de 1933 pelo bispo William Matthews Merrick Thomas.
+sources:
+- source: rta-ecd1950
+  quote: D—Nov., 1930, P—Aug., 1933, Bp. W. M. M. Thomas
+- source: rta-ecd1950
+  quote: BAPTISTA, Orlando (S.Bra.), Caixa 790, Porto Alegre
+ordinations:
+- order: diaconate
+  date: 1930-11
+  jurisdiction: ieab
+  ordained_by: william-matthews-merrick-thomas
+  status: confirmed
+  sources:
+  - source: rta-ecd1950
+    quote: D—Nov., 1930, P—Aug., 1933, Bp. W. M. M. Thomas
+  notes: >-
+    Datas e bispo do verbete do anuário; 'Bp.' no verbete vale para as duas ordenações quando citado uma só vez.
+- order: presbyterate
+  date: 1933-08
+  jurisdiction: ieab
+  ordained_by: william-matthews-merrick-thomas
+  status: confirmed
+  sources:
+  - source: rta-ecd1950
+    quote: D—Nov., 1930, P—Aug., 1933, Bp. W. M. M. Thomas
+  notes: >-
+    Datas e bispo do verbete do anuário; 'Bp.' no verbete vale para as duas ordenações quando citado uma só vez.
+affiliations:
+- jurisdiction: ieab
+  role: clergy
+  status: confirmed
+  sources:
+  - source: rta-ecd1950
+    quote: BAPTISTA, Orlando (S.Bra.), Caixa 790, Porto Alegre
+  notes: 'Local: Brasil Meridional, Porto Alegre. Verbete da edição de 1950.'

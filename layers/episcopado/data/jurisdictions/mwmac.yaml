@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../schemas/jurisdiction.json
+id: mwmac
+acronym: MWMAC
+name: Mercy Worldwide Ministries Anglican Church
+type: other
+description: Igreja anglicana independente com a qual a WAC entrou em intercomunhão em dezembro de 2018.
+sources:
+- source: lwac-wac-about
+  quote: >-
+    the WAC and Mercy Worldwide Ministries Anglican Church (MWMAC) came into Intercommunion with each other to form
+    a robust union in December 2018.

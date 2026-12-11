@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: josean-da-silva
+name: Josean da Silva
+biography: >-
+  Ordenado diácono em 5 de julho de 2008 por Robinson Cavalcanti, na Catedral Anglicana do Bom Samaritano (Recife),
+  no encerramento do Retiro do Clero, integrou a equipe pastoral da Diocese do Recife ao lado de Marconi Alves.
+sources:
+- source: drv-ordenacoes-diaconais-2008
+  quote: >-
+    apresentamos Josean, Lúcia Helena, Márcia, Márcio e Maria de Fátima para serem Ordenados ao Diaconato na Santa
+    Igreja de Cristo.
+- source: drp2-ord-diac-2008-07-05
+  quote: >-
+    Sermão de Ordenações Diaconais Reverendos: Josean, Lúcia Helena, Márcia Coelho, Márcio Simões e Maria de Fátima
+    Encerramento do Retiro do Clero Catedral Anglicana do Bom Samaritano Boa Viagem, Recife (PE), 05/07/2008
+- source: drp2-ord-diac-2008-07-05
+  quote: +Dom Robinson Cavalcanti Bispo Diocesano
+- source: dard2-com-pb
+  quote: 'Equipe Pastoral: Rev. Josean da Silva, Rev Marconi Alves , ofa'
+ordinations:
+- order: diaconate
+  date: '2008-07-05'
+  place: Catedral Anglicana do Bom Samaritano, Boa Viagem, Recife-PE
+  jurisdiction: diocese-anglicana-recife
+  ordained_by: robinson-cavalcanti
+  status: confirmed
+  sources:
+  - source: drv-ordenacoes-diaconais-2008
+    quote: >-
+      apresentamos Josean, Lúcia Helena, Márcia, Márcio e Maria de Fátima para serem Ordenados ao Diaconato na Santa
+      Igreja de Cristo.
+  - source: drv-ordenacoes-diaconais-2008
+    quote: Recife (PE), 05 de julho de 2008
+  - source: drp2-ord-diac-2008-07-05
+    quote: >-
+      Sermão de Ordenações Diaconais Reverendos: Josean, Lúcia Helena, Márcia Coelho, Márcio Simões e Maria de Fátima
+      Encerramento do Retiro do Clero Catedral Anglicana do Bom Samaritano Boa Viagem, Recife (PE), 05/07/2008
+  - source: drp2-ord-diac-2008-07-05
+    quote: +Dom Robinson Cavalcanti Bispo Diocesano
+  notes: >-
+    Rito de ordenação diaconal de cinco pessoas presidido pelo bispo Edward Robinson de Barros Cavalcanti, que consta
+    como ordinante e pregador.
+affiliations:
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: membro da equipe pastoral
+  status: confirmed
+  sources:
+  - source: dard2-com-pb
+    quote: 'Equipe Pastoral: Rev. Josean da Silva, Rev Marconi Alves , ofa'
+  notes: >-
+    Local: Con-Catedral Anglicana da Ressurreição (João Pessoa-PB). Na equipe pastoral da Con-Catedral da Ressurreição
+    segundo a página do Arcediagado PB/RN/CE de 20/08/2009.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: equipe pastoral
+  status: confirmed
+  sources:
+  - source: d2s01-pj-pb
+    quote: 'Equipe Pastoral: Rev. Josean da Silva, Rev Marconi Alves , ofa'
+  notes: >-
+    Local: Con-Catedral Anglicana da Ressurreição (João Pessoa-PB). Em exercício em ago/2010, segundo a página "Um
+    Projeto Missionário Anglicano Ortodoxo para o Brasil III – Estado da Paraíba" (publicada em 26/08/2010). Local:
+    Con-Catedral Anglicana da Ressurreição (João Pessoa-PB).

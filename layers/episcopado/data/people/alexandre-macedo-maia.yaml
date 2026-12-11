@@ -1,0 +1,155 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: alexandre-macedo-maia
+name: Alexandre Macedo Maia
+aliases:
+- Maia
+biography: >-
+  Alexandre Macedo Maia foi sagrado bispo por Rogério Ribeiro Campos, governou em 2005 a Diocese Anglicana de Santo
+  Agostinho de Cantuária (IAAB) e foi fundador e arcebispo primaz da Igreja Anglicana Brasileira (IABRA), além de
+  cofundador, no fim de 2006, do Movimento Anglicano Causa Comum. Depois ingressou na Diocese do Recife como oblato,
+  abrindo mão das ordens episcopais, e passou à Igreja Siríaca Ortodoxa de Antioquia, onde foi ordenado sacerdote.
+sources:
+- source: ccc-brasil-sucessao-vaticana
+  quote: »O Dom Campos sagrou o Bispo Dom Alexandre Macêdo Maia.
+- source: rta-abulense-historia
+  quote: O Bispo Maia, ordenado e sagrado pela CCC
+- source: cant-novas-igrejas-2024
+  quote: >-
+    A Igreja Anglicana Brasileira (IABRA) teve como fundador o bispo Alexandre Macedo Maia, intitulado como Arcebispo
+    Primaz do Brasil.
+  page: '156'
+- source: drv-comunicado-imprensa-2006
+  quote: Dom Alexandre Macedo Maia, Arcebispo Primaz
+- source: rta-abulense-historia
+  quote: >-
+    Em fins do ano de 2006 o Bispo Maia é aceito como co-fundador do Movimento Anglicano Causa Comum que reúne bispos
+    de diversas jurisdições anglicanas
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Alexandre Macedo Maia foi convidado pelo mesmo para ingressar na Igreja Anglicana – Diocese do Recife, porém,
+    abrindo mão das ordens episcopais (à semelhança do que aconteceu com o bispo Hermany Soares).
+  page: '156'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Maia se tornou um oblato da Ordem de São Bento da denominação recifense, posteriormente deixando o Anglicanismo
+  page: '156'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    ingressando na Igreja Sirian Ortodoxa de Antioquia, sendo iniciado na vida monástica e ordenado sacerdote, exercendo
+    o mesmo até o início da década de 2020
+  page: '156'
+ordinations:
+- order: episcopate
+  date: null
+  jurisdiction: null
+  principal_consecrator: rogerio-ribeiro-campos
+  status: probable
+  sources:
+  - source: ccc-brasil-sucessao-vaticana
+    quote: »O Dom Campos sagrou o Bispo Dom Alexandre Macêdo Maia.
+  - source: ccc-brasil-sucessao-vaticana
+    quote: >-
+      No dia 08 de janeiro de 2006 na cidade de Catende - Pernambuco , o Bispo Dom Alexandre Macêdo Maia, ordenou
+      o Presbítero Paulo Bacalháo de Barros Lobo
+  notes: >-
+    Sem data; foi depois de 26/06/2005 (sagração de Campos) e antes de 08/01/2006, quando já ordenava presbíteros
+    como bispo. Linha da Catholic Charismatic Church.
+affiliations:
+- jurisdiction: iaab
+  role: diocesan_bishop
+  diocese: diocese-anglicana-de-santo-agostinho-de-cantuaria
+  start: '2005'
+  status: probable
+  sources:
+  - source: rta-abulense-historia
+    quote: O Bispo Maia, ordenado e sagrado pela CCC
+  - source: rta-abulense-historia
+    quote: Tendo por meio dele chegado ao Brasil, governada no ano de 2005 pelo Bispo Maia
+  notes: >-
+    A página 'Bispo Diocesano' traz foto de 'Dom Alexandre Macedo Maia'; o texto histórico diz que ele foi ordenado
+    e sagrado pela Catholic Charismatic Church (CCC), sem data nem sagrante.
+- jurisdiction: iabra
+  role: bishop
+  start: '2006'
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: a Igreja Anglicana Brasileira (IABRA), pelo bispo Alexandre Macedo Maia
+    page: '119'
+- jurisdiction: iabra
+  role: other
+  role_description: arcebispo_primaz
+  status: confirmed
+  sources:
+  - source: drv-comunicado-imprensa-2006
+    quote: Dom Alexandre Macedo Maia, Arcebispo Primaz
+  notes: >-
+    Consta com esse cargo na lista de fundadores da Declaração da Boa Viagem (30/09/2006); início do cargo não informado.
+    Em Célio Spinelli, o texto acrescenta 'Bispo de Diocese Anglicana Thomas Becket e Vigário Geral da Arquidiocese
+    Thomas Cranmer'. Citado nesse cargo em documento de 30/09/2006.
+- jurisdiction: iabra
+  role: founder
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      A Igreja Anglicana Brasileira (IABRA) teve como fundador o bispo Alexandre Macedo Maia, intitulado como Arcebispo
+      Primaz do Brasil.
+    page: '156'
+- jurisdiction: iabra
+  role: primate
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      A Igreja Anglicana Brasileira (IABRA) teve como fundador o bispo Alexandre Macedo Maia, intitulado como Arcebispo
+      Primaz do Brasil.
+    page: '156'
+  - source: darl3-cc-boaviagem
+    quote: Dom Alexandre Macedo Maia, Arcebispo Primaz
+  notes: >-
+    Intitulado 'Arcebispo Primaz do Brasil'. Signatário/representante da jurisdição na Declaração da Boa Viagem
+    (30/09/2006), com o título indicado na notícia.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: oblato (leigo)
+  end_reason: left
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Alexandre Macedo Maia foi convidado pelo mesmo para ingressar na Igreja Anglicana – Diocese do Recife, porém,
+      abrindo mão das ordens episcopais (à semelhança do que aconteceu com o bispo Hermany Soares).
+    page: '156'
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Maia se tornou um oblato da Ordem de São Bento da denominação recifense, posteriormente deixando o Anglicanismo
+    page: '156'
+  notes: >-
+    Ingressou abrindo mão das ordens episcopais, durante o episcopado de Robinson Cavalcanti; tornou-se oblato da
+    Ordem de São Bento; depois deixou o Anglicanismo. Datas não informadas.
+events:
+- type: other
+  date: 2006-12
+  description: >-
+    No fim de 2006 o bispo Alexandre Macedo Maia foi aceito como cofundador do Movimento Anglicano Causa Comum,
+    fórum permanente de bispos de várias jurisdições anglicanas chamado Rede Anglicana Brasileira e chefiado por
+    Robinson Cavalcanti.
+  status: probable
+  sources:
+  - source: rta-abulense-historia
+    quote: >-
+      Em fins do ano de 2006 o Bispo Maia é aceito como co-fundador do Movimento Anglicano Causa Comum que reúne
+      bispos de diversas jurisdições anglicanas
+- type: other
+  date: null
+  description: >-
+    Alexandre Macedo Maia deixa o Anglicanismo e ingressa na Igreja Siríaca Ortodoxa de Antioquia, onde é iniciado
+    na vida monástica e ordenado sacerdote, exercendo até o início da década de 2020
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      ingressando na Igreja Sirian Ortodoxa de Antioquia, sendo iniciado na vida monástica e ordenado sacerdote,
+      exercendo o mesmo até o início da década de 2020
+    page: '156'

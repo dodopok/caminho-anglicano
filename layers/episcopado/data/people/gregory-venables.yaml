@@ -1,0 +1,649 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: gregory-venables
+name: Gregory Venables
+full_name: Gregory James Venables
+aliases:
+- Greg Venables
+- Gregorio J. Venables
+- Gregory James Venables
+- The Most Rev. Gregory J. Venables
+birth:
+  date: '1949-12-06'
+  sources:
+  - source: ink-venables-2016
+    quote: >-
+      He returned to South America in 1993 and was consecrated Assistant Bishop of Peru and Bolivia in November
+      of that year.
+wikidata: Q5607196
+biography: >-
+  Gregory Venables foi sagrado bispo em novembro de 1993, como bispo auxiliar do Peru e Bolívia; uma fonte o indica
+  também como primeiro bispo da Bolívia, em 1995. Foi primaz da Igreja Anglicana do Cone Sul da América, cargo registrado
+  até novembro de 2010, e consta como bispo da Diocese da Argentina, acumulando provisoriamente a do Norte da Argentina.
+  Em 23 de setembro de 2005 aceitou o pedido de supervisão primacial de Robinson Cavalcanti, reconhecendo as ordens
+  do bispo e do clero que haviam deixado a Diocese Anglicana do Recife e exercendo jurisdição extraprovincial sobre
+  eles; em 12 de outubro o primaz da IEAB, Orlando Santos de Oliveira, protestou por carta, enquanto 40 clérigos
+  do Recife lhe agradeceram e o encontro Sul-Sul, no Egito, apoiou sua ação. Em 2006 foi representado pelo bispo
+  Donald Harvey nos 30 anos da diocese e enviou mensagem ao XXVI Concílio. Em julho de 2007 o XXVII Sínodo do Recife
+  aprovou a filiação ao Cone Sul como diocese extraterritorial, e em novembro o Sínodo do Cone Sul recomendou a
+  recepção permanente. Visitou o Recife de 27 de março a 1º de abril de 2008, e a Câmara dos Bispos da IEAB repudiou
+  a visita. Em 2009, na fundação da ACNA, foi anunciada a passagem das comunidades sob sua autoridade à supervisão
+  da ACNA, e em abril de 2010 foi eleito presidente do Conselho dos Primazes do GAFCON/FCA. Sagrou um bispo, Enrique
+  Lago Zugadi, em 2018.
+sources:
+- source: ink-venables-2016
+  quote: >-
+    He returned to South America in 1993 and was consecrated Assistant Bishop of Peru and Bolivia in November of
+    that year.
+- source: wp-venables
+  quote: >-
+    He was ordained to the [[episcopate]] in 1993 and returned to South America as Assistant Bishop of Peru and
+    Bolivia, being consecrated the first Bishop of Bolivia in 1995.
+- source: costa2021
+  quote: >-
+    Todavia, em 23 de setembro de 2005, a Igreja Anglicana do Cone Sul, por meio do seu Primaz, o bispo Gregory
+    Venables, aceitou o pedido
+  page: '225'
+- source: costa2021
+  quote: >-
+    Todavia, em 23 de setembro de 2005, a Igreja Anglicana do Cone Sul, por meio do seu Primaz, o bispo Gregory
+    Venables, aceitou o pedido, criando uma estrutura canônica para acolher os clérigos excomungados, passando a
+    exercer jurisdição extra-provincial dentro de seu ministério.
+  page: '225'
+- source: orlando-venables-2005
+  quote: >-
+    Lamento profundamente vossa carta, reconhecendo e acolhendo para supervisão o bispo deposto e um grupo de clérigos
+    depostos que pertenceram à Diocese Anglicana do Recife.
+- source: drp-carta-venables-pt-2005
+  quote: >-
+    Nós, 40 clérigos da Diocese do Recife queremos manifestar a nossa gratidão a V.Revma., por sua decisão de nos
+    ter sob a sua autoridade.
+- source: drp2-noticias-diocesanas-sul-sul-2005
+  quote: >-
+    Expressamos a nossa satisfação com a recente ação do Primaz do Cone Sul, que agiu para estabilizar a volátil
+    situação no Recife, Brasil
+- source: drp2-breves-06-2006
+  quote: >-
+    O Sermão será proferido pelo Revmo. Bispo Donald Harvey, Moderador da Rede da Comunhão Anglicana, no Canadá,
+    sendo o representante pessoal do nosso Primaz, Revmo. Bispo Gregório J. Venables
+- source: drp-mensagem-primaz-2006
+  quote: XXVI Concílio da Diocese do Recife
+- source: darn2-sinodo-cone-sul-2007
+  quote: >-
+    we deliberate to join, officially, the Church of the Southern Cone, as an extra-territorial diocese, subject
+    to its Authority, Constitution and Canons
+- source: drv-comunicado-episcopal-2007
+  quote: >-
+    deliberou recomendar à Câmara dos Bispos e ao Conselho Executivo que sejam tomadas as medidas Constitucionais,
+    Canônicas e Administrativas cabíveis visando à recepção permanente da Diocese do Recife
+- source: acl-2008-04-07-venables-visit
+  quote: >-
+    Between March 27 and April 1, Archbishop of the Southern Cone, Greg Venables, visited the Diocese of Recife
+    in Brazil.
+- source: ta-2008-04-10-ieab-bishops
+  quote: >-
+    The House of Bishops of the Episcopal Anglican Church of Brazil gathered in Curitiba unanimously express their
+    strong repudiation of the recent visit by the Archbishop of the Southern Cone to the city of Recife
+- source: dard2-us-iii
+  quote: >-
+    O Primaz Gregory vai passar em bloco as comunidades sob sua Autoridade Primacial para a supervisão e jurisdição
+    da ACNA, designando o Primaz Robert Duncan como nosso Vigário Geral para os EUA
+- source: darn2-fca-venables-2010
+  quote: >-
+    O Conselho dos Primazes elegeu como seu novo Presidente o Primaz da Igreja do Cone Sul Gregory J. Venables
+- source: d2s20-cone-sul-primaz
+  quote: >-
+    continuará como Bispo da Diocese da Argentina, acumulando, provisoriamente, a Diocese do Norte da Argentina
+- source: gacl-stpaul-valpo-2018
+  quote: >-
+    The present Presiding bishop of the Province of the Southern Cone The Revmo. Gregory Venables will be with us
+    for the Service of celebration and thanksgiving
+ordinations:
+- order: episcopate
+  date: 1993-11
+  jurisdiction: iacs
+  office: auxiliary
+  status: probable
+  sources:
+  - source: ink-venables-2016
+    quote: >-
+      He returned to South America in 1993 and was consecrated Assistant Bishop of Peru and Bolivia in November
+      of that year.
+  - source: wp-venables
+    quote: >-
+      He was ordained to the [[episcopate]] in 1993 and returned to South America as Assistant Bishop of Peru and
+      Bolivia, being consecrated the first Bishop of Bolivia in 1995.
+  notes: >-
+    Pergunta da frente: "Venables, quem o sagrou?" — NÃO ENCONTRADO. Nenhuma fonte consultada (Wikipédia, Anglican
+    Ink, Wikidata) nomeia o sagrante. A Wikipédia diz "being consecrated the first Bishop of Bolivia in 1995", mas
+    trata-se de nova posse/eleição, não de nova sagração.
+affiliations:
+- jurisdiction: gafcon
+  role: other
+  role_description: presidente do Conselho dos Primazes do GAFCON/FCA
+  start: 2010-04
+  status: probable
+  sources:
+  - source: darn2-fca-venables-2010
+    quote: >-
+      O Conselho dos Primazes elegeu como seu novo Presidente o Primaz da Igreja do Cone Sul Gregory J. Venables
+  notes: >-
+    Eleição na reunião do Conselho dos Primazes do GAFCON/FCA nas Bermudas (05 a 09/04/2010); notícia de 10/04/2010
+    reproduzida de anglican-mainstream.net.
+- jurisdiction: iacs
+  role: primate
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: o bispo Gregory Venables, primaz anglicano do Cone Sul
+    page: '73'
+  - source: costa2021
+    quote: >-
+      Todavia, em 23 de setembro de 2005, a Igreja Anglicana do Cone Sul, por meio do seu Primaz, o bispo Gregory
+      Venables, aceitou o pedido
+    page: '225'
+  - source: darn2-sinodo-cone-sul-2007
+    quote: >-
+      In his message to Bishop Robinson Cavalcanti, the clergy and the people of the Diocese of Recife, the Primate
+      of the Southern Cone commended the diocese
+  - source: d2s14-dia-episcopado-2007
+    quote: por nosso Primaz Gregory J. Venables
+  - source: d2s20-cone-sul-primaz
+    quote: O ex-Primaz, Revmo. Gregory Venables
+  notes: >-
+    Primaz citado em referência a 2009. Primaz do Cone Sul em 2005. Primaz do Cone Sul em julho de 2007, em mensagem
+    à Diocese do Recife. Em mensagem de 30/03/2007, o bispo do Recife designa Gregory Venables como "nosso Primaz".
+    O Sínodo Provincial de 01 a 05/11/2010 elegeu Héctor (Tito) Zavala como novo primaz; a notícia chama Venables
+    de "ex-Primaz".
+  end: 2010-11
+  end_reason: term_end
+- jurisdiction: iacs
+  role: other
+  role_description: bispo diocesano da Diocese da Argentina (com a Diocese do Norte da Argentina provisoriamente)
+  diocese: diocese-da-argentina
+  status: confirmed
+  sources:
+  - source: d2s20-cone-sul-primaz
+    quote: >-
+      continuará como Bispo da Diocese da Argentina, acumulando, provisoriamente, a Diocese do Norte da Argentina
+  notes: Em exercício em novembro de 2010, após deixar o cargo de primaz.
+events:
+- type: other
+  date: '2008-04-03'
+  description: >-
+    Camara dos Bispos da IEAB (Curitiba, carta de 03/04/2008, divulgada 09/04/2008) repudia visita do arcebispo
+    Gregory Venables (Cone Sul) ao Recife.
+  status: confirmed
+  sources:
+  - source: ens-040908-04
+    quote: >-
+      The House of Bishops of the Episcopal Anglican Church of Brazil gathered in Curitiba unanimously express their
+      strong repudiation of the recent visit by the Archbishop of the Southern Cone to the city of Recife
+- type: other
+  date: '2005-10-12'
+  description: >-
+    O primaz Orlando Santos de Oliveira protesta junto ao primaz do Cone Sul, Gregory Venables, contra o acolhimento
+    do "bispo deposto" e de clerigos depostos da Diocese do Recife (carta de 12/10/2005).
+  status: confirmed
+  sources:
+  - source: orlando-venables-2005
+    quote: >-
+      Lamento profundamente vossa carta, reconhecendo e acolhendo para supervisão o bispo deposto e um grupo de
+      clérigos depostos que pertenceram à Diocese Anglicana do Recife.
+- type: other
+  date: '2005-10-12'
+  description: >-
+    Carta oficial do primaz da IEAB a Gregory Venables (Cone Sul) protestando contra a acolhida, sob supervisão
+    do Cone Sul, do bispo deposto Robinson Cavalcanti e de um grupo de clérigos depostos da Diocese do Recife; afirma
+    que a deposição se deu por processo canônico no Tribunal Superior Eclesiástico
+  status: confirmed
+  sources:
+  - source: ieab-2005-carta-venables
+    quote: Lamento profundamente vossa carta, reconhecendo e acolhendo para supervisão o bispo
+  - source: ieab-2005-carta-venables
+    quote: deposto e um grupo de clérigos depostos que pertenceram à Diocese Anglicana do Recife.
+  - source: ieab-2005-carta-venables
+    quote: foi condenado pelo Tribunal Superior Eclesiástico
+- type: other
+  date: '2005'
+  description: >-
+    A Câmara dos Bispos da IEAB declara que 32 clérigos da Diocese do Recife, solidários com Robinson Cavalcanti,
+    incorreram em abandono da comunhão da Igreja segundo os cânones provinciais, e protesta contra seu acolhimento
+    pelo arcebispo Gregory Venables (Cone Sul)
+  status: confirmed
+  sources:
+  - source: ieab-2005-cbispos-cantuaria
+    quote: >-
+      Quanto aos 32 clérigos que foram alegadamente condenados sem julgamento prévio, alertamos para o fato de que
+      nossos Cânones
+  - source: ieab-2005-cbispos-cantuaria
+    quote: Provinciais prevêem o abandono da comunhão da Igreja.
+  - source: ieab-2005-cbispos-cantuaria
+    quote: >-
+      Recebemos uma resposta coletiva de que todos estavam solidários com a atitude de Robinson Cavalcanti.
+  - source: ieab-2005-cbispos-cantuaria
+    quote: Brasil recebendo Robinson Cavalcanti e os 32 clérigos dissidentes, de forma unilateral.
+- type: other
+  date: '2005-09-24'
+  description: >-
+    Segundo o requerimento-modelo distribuído às paróquias e missões, a Diocese Anglicana do Recife vivia em outubro
+    de 2005 uma suspensão do Bispo Diocesano Robinson Cavalcanti pelo Primaz da IEAB, Orlando Santos de Oliveira
+    (processo canônico 001/2005); uma "excomunhão" dos clérigos da DAR pelo Bispo Sufragâneo Filadelfo Oliveira
+    Neto (Decreto Diocesano nº 001/2005); e o acolhimento de Robinson e de todo o clero pelo Primaz do Cone Sul,
+    Gregory J. Venables, a partir de 24/9/2005, em "status de acolhimento extraprovincial" até decisão do Painel
+    de Referência.
+  status: confirmed
+  sources:
+  - source: drp-requerimento-age-2005
+    quote: >-
+      em virtude da suspensão imposta ao Bispo Diocesano da DAR, Revmo. Dom Edward Robinson de Barros Cavalcanti
+      pelo Bispo Primaz da IEAB, Revmo. Orlando Santos de Oliveira, conforme processo canônico 001/2005
+  - source: drp-requerimento-age-2005
+    quote: >-
+      em virtude da excomunhão dos clérigos da DAR pelo Bispo Sufragâneo da DAR, Revmo. Filadelfo Oliveira Neto,
+      conforme Decreto Diocesano nº001/2005
+  - source: drp-requerimento-age-2005
+    quote: >-
+      recebendo o Bispo Robinson e todo o Clero da DAR sob seu ministério pastoral, a partir do dia 24 de setembro
+      de 2005, criando um status de acolhimento extraprovincial
+- type: other
+  date: '2005-10-17'
+  description: >-
+    Carta de 40 clérigos da Diocese do Recife ao Arcebispo Gregory Venables, Primaz do Cone Sul, agradecendo sua
+    decisão de tê-los sob sua autoridade; a notícia fora anunciada pelo Rev. Bill Atwood em culto na Catedral do
+    Bom Samaritano e a carta cita a conferência "Crescendo Juntos".
+  status: confirmed
+  sources:
+  - source: drp-carta-venables-pt-2005
+    quote: >-
+      Nós, 40 clérigos da Diocese do Recife queremos manifestar a nossa gratidão a V.Revma., por sua decisão de
+      nos ter sob a sua autoridade.
+  - source: drp-carta-venables-pt-2005
+    quote: Quando o Rev. Bill Attwood anunciou a notícia em um culto na Catedral do Bom Samaritano
+  - source: drp-carta-venables-en-2005
+    quote: >-
+      We, the 40 clergy from the diocese of Recife want to manifest our gratitude to you for the decision to have
+      us under your authority.
+- type: other
+  date: 2006-12
+  description: >-
+    Mensagem do Primaz do Cone Sul, Gregory J. Venables, ao XXVI Concílio da Diocese do Recife (dezembro de 2006),
+    no papel timbrado "Diocese do Recife – Comunhão Anglicana, sob Autoridade Primacial da Igreja Anglicana do Cone
+    Sul da América".
+  status: confirmed
+  sources:
+  - source: drp-mensagem-primaz-2006
+    quote: XXVI Concílio da Diocese do Recife
+  - source: drp-mensagem-primaz-2006
+    quote: Revmo. Gregory J. Venables
+  - source: drp-mensagem-primaz-2006
+    quote: Primaz do Cone Sul
+- type: other
+  date: 2006-10
+  description: >-
+    Boletim de oração (out/nov de 2006) pede orações pelo Primaz Gregory Venables, pela Província do Cone Sul e
+    pelo "fortalecimento dos vínculos com a Diocese do Recife", e pelo companheirismo com a "Diocese de Springfield".
+  status: confirmed
+  sources:
+  - source: drp-boletim-oracao-2006
+    quote: >-
+      Orar pelo Revmo. Bispo Primaz Gregory Venables; pela Província do Cone Sul da América; pela sua família e
+      ministério; pelo fortalecimento dos vínculos com a Diocese do Recife.
+  - source: drp-boletim-oracao-2006
+    quote: >-
+      Orar para que Deus possa firmar o companheirismo com a “Diocese de Springfield” de forma que este venha a
+      dar muitos frutos.
+- type: other
+  date: '2005-11-14'
+  description: >-
+    Em 2005 a Câmara dos Bispos da IEAB apresentou ao arcebispo de Cantuária (carta de 14/11/2005, assinada por
+    doze bispos) a versão de que a deposição de Robinson Cavalcanti decorreu de julgamento do Tribunal Superior
+    Eclesiástico, homologado unanimemente pela Câmara, e de que os 32 clérigos incorreram em abandono da comunhão;
+    criticou a recepção do bispo por Gregory Venables (Cone Sul).
+  status: confirmed
+  sources:
+  - source: drv-pronunciamento-ieab-2005
+    quote: acatou e homologou unanimemente a decisão do Tribunal
+  - source: drv-pronunciamento-ieab-2005
+    quote: nossos Cânones Provinciais prevêem o abandono da comunhão da Igreja
+  - source: drv-pronunciamento-ieab-2005
+    quote: É a primeira vez na história da IEAB que isso acontece.
+- type: other
+  date: null
+  description: >-
+    Festividades dos 30 anos da Diocese do Recife em 19-20 de maio de 2006, com jantar e culto de ação de graças
+    na Paróquia Anglicana do Espírito Santo; pregou o bispo Donald Harvey (Rede da Comunhão Anglicana, Canadá),
+    representante pessoal do primaz Gregory Venables.
+  status: confirmed
+  sources:
+  - source: drv-breves-episcopais-07
+    quote: Aconteceram nos dias 19 e 20 próximos passados, as festividades do aniversário da nossa Diocese.
+  - source: drv-breves-episcopais-07
+    quote: o representante pessoal do nosso Primaz, Revmo. Bispo Gregório J. Venables
+- type: other
+  date: '2007-07-14'
+  description: >-
+    Em 14/07/2007 o clero da Diocese do Recife, reunido em retiro, escreve ao primaz do Cone Sul, Gregory Venables,
+    agradecendo o 'gesto histórico' de colocá-los sob sua autoridade e proteção e de reconhecer suas ordens, queixando-se
+    da criação de uma 'diocese paralela' para o Nordeste e pedindo visita do primaz, status de observadores no Sínodo
+    e autorização para eleger bispos sufragâneos e depois um coadjutor.
+  status: confirmed
+  sources:
+  - source: drv-carta-clero-primaz
+    quote: >-
+      a nossa mais profunda gratidão por seu gesto histórico de nos colocar sob sua autoridade e proteção, reconhecendo
+      as nossas Ordens e Ministérios
+  - source: drv-carta-clero-primaz
+    quote: a mesma cria uma Diocese paralela para o Nordeste do Brasil, nomeando um Bispo concorrente
+  - source: drv-carta-clero-primaz
+    quote: >-
+      Autorização para que possamos proceder as eleições, dentro dos devidos procedimentos, de Bispos Sufragâneos,
+      e, posteriormente, de um Bispo Coadjutor
+- type: other
+  date: '2007-11-12'
+  description: >-
+    Comunicado de 12/11/2007: o Sínodo da Igreja Anglicana do Cone Sul, por seis delegações diocesanas (uma abstenção),
+    recomendou à Câmara dos Bispos e ao Conselho Executivo as medidas para a recepção permanente da Diocese do Recife;
+    o primaz pretendia visitar o Recife em fevereiro de 2008.
+  status: confirmed
+  sources:
+  - source: drv-comunicado-episcopal-2007
+    quote: >-
+      deliberou recomendar à Câmara dos Bispos e ao Conselho Executivo que sejam tomadas as medidas Constitucionais,
+      Canônicas e Administrativas cabíveis visando à recepção permanente da Diocese do Recife
+- type: other
+  date: '2008-09-09'
+  description: >-
+    Em 09/09/2008, após a conferência Crescendo Juntos (Buenos Aires), Robinson relata que o primaz Gregory Venables
+    reiterou apoio e admitiu vínculo a outra província do GAFCON caso houvesse dificuldade no Cone Sul, com provável
+    fórmula de diocese extraprovincial; relata também sugestão de um bispo de eliminar dos cânones diocesanos a
+    possibilidade de ordenar mulheres ao episcopado.
+  status: confirmed
+  sources:
+  - source: drv-informe-confidencial-2008
+    quote: O Primaz reiterou o seu apoio irrestrito à nossa Diocese
+  - source: drv-informe-confidencial-2008
+    quote: eliminássemos dos nossos Cânones a possibilidade de Ordenação de mulheres ao Episcopado
+- type: other
+  date: 2005-09
+  description: Venables estende sua supervisão arquiepiscopal à Diocese do Recife após a saída desta da IEAB
+  status: probable
+  sources:
+  - source: ink-venables-2016
+    quote: >-
+      in September 2005 extended his archiepiscopal oversight to the Diocese of Recife after it withdrew from the
+      Anglican Episcopal Church of Brazil.
+- type: other
+  date: '2008-03-27'
+  description: >-
+    Venables visita a Diocese do Recife (27/03–01/04/2008); a Câmara dos Bispos da IEAB, em Curitiba (declaração
+    de 09/04/2008), repudia a visita como violação da autonomia provincial e do Relatório de Windsor.
+  status: confirmed
+  sources:
+  - source: acl-2008-04-07-venables-visit
+    quote: >-
+      Between March 27 and April 1, Archbishop of the Southern Cone, Greg Venables, visited the Diocese of Recife
+      in Brazil.
+  - source: ta-2008-04-10-ieab-bishops
+    quote: >-
+      The House of Bishops of the Episcopal Anglican Church of Brazil gathered in Curitiba unanimously express their
+      strong repudiation of the recent visit by the Archbishop of the Southern Cone to the city of Recife
+- type: other
+  date: '2005-10-12'
+  description: >-
+    Carta do Primaz da IEAB, Orlando Santos de Oliveira, ao Primaz do Cone Sul, Gregory Venables, em nome da Câmara
+    dos Bispos e do clero e laicato da IEAB, protestando contra a carta em que Venables reconheceu e acolheu para
+    supervisão o bispo deposto Robinson Cavalcanti e um grupo de clérigos depostos da Diocese Anglicana do Recife.
+  status: probable
+  sources:
+  - source: costa2021
+    quote: Revmo. Bispo Gregory Venables DD. Primaz da Província Anglicana do Cone Sul
+    page: '563'
+  - source: costa2021
+    quote: >-
+      Lamento profundamente vossa carta, reconhecendo e acolhendo para supervisão o bispo deposto e um grupo de
+      clérigos depostos que pertenceram à Diocese Anglicana do Recife.
+    page: '563'
+  - source: costa2021
+    quote: Porto Alegre, 12 de outubro de 2005.
+    page: '563'
+  - source: costa2021
+    quote: oficialmente protestamos e repudiamos essa ação de ingerência em nossa jurisdição.
+    page: '565'
+- type: other
+  date: '2005-09-23'
+  description: >-
+    O Cone Sul (Primaz Gregory Venables) aceitou o pedido de supervisão primacial de Robinson, reconhecendo as ordens
+    do bispo e do clero desligados e exercendo jurisdição extra-provincial sobre eles; Rowan Williams não atendera
+    ao pedido.
+  status: probable
+  sources:
+  - source: costa2021
+    quote: >-
+      Todavia, em 23 de setembro de 2005, a Igreja Anglicana do Cone Sul, por meio do seu Primaz, o bispo Gregory
+      Venables, aceitou o pedido, criando uma estrutura canônica para acolher os clérigos excomungados, passando
+      a exercer jurisdição extra-provincial dentro de seu ministério.
+    page: '225'
+- type: other
+  date: 2005-09
+  description: >-
+    O Cônego Bill Atwood, secretário-geral da Ekklesia, representou o Primaz do Cone Sul na entrega dos credenciamentos
+    ao bispo e ao clero da Diocese Anglicana do Recife, em setembro de 2005, e recebeu da diocese a Medalha Bispo
+    Kinsolving.
+  status: confirmed
+  sources:
+  - source: drp2-carta-venables-2005
+    quote: >-
+      o Reverendo Cônego Bill Attwood, Secretário Geral da Ekklesia, representando o Primaz do Cone Sul, entregou
+      ao Revmo. Bispo Robinson Cavalcanti, e aos 40 clérigos dessa Diocese, cópia do documento de credenciamento
+- type: other
+  date: '2006-05-20'
+  description: >-
+    No culto de ação de graças pelos 30 anos da Diocese do Recife (20/05/2006, Paróquia Anglicana do Espírito Santo),
+    o sermão foi do bispo Donald Harvey, moderador da Rede da Comunhão Anglicana no Canadá, como representante pessoal
+    do Primaz do Cone Sul, Gregory Venables.
+  status: confirmed
+  sources:
+  - source: drp2-breves-06-2006
+    quote: >-
+      O Sermão será proferido pelo Revmo. Bispo Donald Harvey, Moderador da Rede da Comunhão Anglicana, no Canadá,
+      sendo o representante pessoal do nosso Primaz, Revmo. Bispo Gregório J. Venables
+- type: other
+  date: 2005-10
+  description: >-
+    O III Encontro Anglicano Global Sul-Sul (Ain El-Sukhna, Egito, 25-30/10/2005), presidido por Peter Akinola,
+    apoiou no documento final 'Uma Terceira Trombeta do Sul' a ação do Primaz do Cone Sul em relação à Diocese do
+    Recife; Dom Robinson Cavalcanti participou como delegado pleno na representação do Cone Sul, e inscrições da
+    IEAB não foram deferidas.
+  status: confirmed
+  sources:
+  - source: drp2-noticias-diocesanas-sul-sul-2005
+    quote: >-
+      Expressamos a nossa satisfação com a recente ação do Primaz do Cone Sul, que agiu para estabilizar a volátil
+      situação no Recife, Brasil
+  - source: drp2-noticias-diocesanas-sul-sul-2005
+    quote: >-
+      A Comissão Organizadora do Encontro havia deliberado não deferir pedidos de inscrição da Província do Brasil
+      (IEAB), e convidou Dom Robinson Cavalcanti como delegado pleno, integrando a representação da Igreja Anglicana
+      do Cone Sul da América.
+- type: other
+  date: null
+  description: >-
+    A Diocese do Recife declara alinhar-se aos bispos Gregory Venables (Cone Sul) e Peter Akinola (Nigéria) em artigo
+    do Rev. Fred Souto, secretário administrativo diocesano (período 2005).
+  status: confirmed
+  sources:
+  - source: darl1-2915
+    quote: 'Nos alinhamos aos Bispos: Revmo. Gregório Venables e Revmo. Peter Akinola'
+- type: other
+  date: '2005-11-10'
+  description: >-
+    Em 10 a 12/11/2005, em Pittsburgh (Pensilvânia), Dom Robinson Cavalcanti discursou, em nome da Diocese do Recife,
+    na conferência "Esperança e Fé" dos anglicanos norte-americanos ortodoxos. Disse que a diocese recebera clérigos
+    e congregações norte-americanos "agora sob a autoridade primacial da Igreja Anglicana do Cone Sul da América",
+    após decisão do arcebispo Gregory Venables com apoio dos bispos do Sul Global, e que o Conselho Diocesano apoiou
+    essa decisão; afirma vir de uma diocese que "teve o seu Bispo cassado" pela liderança provincial.
+  status: confirmed
+  sources:
+  - source: darb2-pittsburgh-2005
+    quote: PITTSBURGH, PA, 10 a 12 de novembro de 2005
+  - source: darb2-pittsburgh-2005
+    quote: Venho de uma Diocese que teve o seu Bispo cassado
+  - source: darb2-pittsburgh-2005
+    quote: >-
+      Nosso clero e nosso laicato têm convictamente apoiado o Bispo e o Conselho Diocesano em sua decisão de receber
+      clérigos e congregações discriminadas e perseguidas desse país
+  - source: darb2-pittsburgh-2005
+    quote: >-
+      agora sob a autoridade primacial da Igreja Anglicana do Cone Sul da América , após a decisão corajosa do Arcebispo
+      Gregory Venables
+- type: other
+  date: 2007-07
+  description: >-
+    XXVII Sínodo da Diocese do Recife (julho de 2007) aprova por unanimidade a moção de filiar-se oficialmente à
+    Igreja Anglicana do Cone Sul como diocese extraterritorial, sujeita à sua autoridade, constituição e cânones,
+    e pede a aceitação; vota emendas canônicas conformes ao Cone Sul; termina com Eucaristia e ordenação de três
+    diáconos, com o bispo Peter Beckwith (Diocese de Springfield) como pregador e co-celebrante. Em agosto de 2009
+    a diocese se descreve como sob autoridade primacial do Cone Sul
+  status: confirmed
+  sources:
+  - source: darn2-sinodo-cone-sul-2007
+    quote: >-
+      we deliberate to join, officially, the Church of the Southern Cone, as an extra-territorial diocese, subject
+      to its Authority, Constitution and Canons
+  - source: darn2-sinodo-cone-sul-2007
+    quote: >-
+      The house reflected favorable on the last two years in which the diocese has been under the supervision of
+      Primate Gregory J. Venables
+  - source: darn2-cone-sul-nota-2009
+    quote: A Diocese do Recife, hoje sob autoridade primacial da Igreja Anglicana no Cone Sul da Am
+  - source: darn2-sinodo-cone-sul-2007
+    quote: >-
+      The XXVII Synod of the Diocese of Recife voted canonical amendments consonant with the Constitution and Canons
+      of the Southern Cone, concluded with a Eucaristic Service, with the ordination of three deacons. Bishop Peter
+      Beckwith of the companion diocese of Springfield (TEC) preached and co-celebrated.
+- type: other
+  date: '2009-06-22'
+  description: >-
+    Assembleia de fundação da Igreja Anglicana na América do Norte (ACNA), em Bedford (Texas), de 22 a 25/06/2009:
+    o bispo Robinson Cavalcanti assinou os documentos dos bispos da Ata de Fundação e da transferência de supervisão
+    e delegação de jurisdição, saudou os delegados em nome da Diocese do Recife e anunciou a criação do Arcediagado
+    Sul-Sudeste; em 24/06/2009, Robert Duncan foi instalado primaz da nova Província. As paróquias norte-americanas
+    do Arcediagado do Recife passavam à jurisdição da ACNA, mantendo por um tempo dupla filiação.
+  status: confirmed
+  sources:
+  - source: dard2-us-viii
+    quote: >-
+      Assino os documentos dos Bispos da Ata de Fundação e da transferência de supervisão e delegação de jurisdição
+  - source: dard2-us-viii
+    quote: O irmão Alan me leva diretamente para a Assembleia da ACNA
+  - source: dard2-us-viii
+    quote: Culto de Instalação do novo Primaz, Bispo Robert Duncan
+  - source: dard2-us-iii
+    quote: >-
+      O Primaz Gregory vai passar em bloco as comunidades sob sua Autoridade Primacial para a supervisão e jurisdição
+      da ACNA, designando o Primaz Robert Duncan como nosso Vigário Geral para os EUA
+  - source: dard2-us-vii
+    quote: 'Por um tempo elas manterão dupla filiação: à nova Província e a nós'
+- type: other
+  date: '2008-03-27'
+  description: >-
+    Visita do Primaz da Igreja Anglicana do Cone Sul, Dom Gregory Venables, ao Recife, de 27/03 a 01/04/2008 (galeria
+    de fotos do site da Diocese).
+  status: confirmed
+  sources:
+  - source: dard1-galeria-2008
+    quote: Visita do Primaz Dom Gregory Venables ao Recife Recife(PE),De 27/Março a 01/Abril/2008
+- type: other
+  date: 2005-09
+  description: >-
+    Em setembro de 2005 o bispo e os clérigos da Diocese Anglicana do Recife receberam, em cerimônia com o Cônego
+    Bill Attwood (secretário-geral da Ekklesia), uma carta-documento do Primaz da Igreja Anglicana do Cone Sul,
+    Gregory J. Venables, reconhecendo suas ordens e ministérios e colocando-os sob sua proteção e autoridade primacial.
+  status: confirmed
+  sources:
+  - source: darl3-hist6
+    quote: >-
+      Carta-Documento do Primaz da Igreja Anglicana do Cone Sul, Revmo. Gregory J. Venables , reconhecendo as suas
+      Ordens e Ministérios, e os colocando sob a sua proteção e autoridade primacial
+- type: other
+  date: '2005'
+  description: >-
+    Em outubro de 2005 Robinson Cavalcanti esteve na Inglaterra como orador convidado do Conselho Evangélico da
+    Igreja da Inglaterra, reuniu-se por quatro horas com membros do staff do Arcebispo de Cantuária em St. Andrew's
+    House e foi recebido em audiência por Rowan Williams no Palácio de Lambeth; em novembro de 2005 compareceu ao
+    III Encontro Sul-Sul (Egito) como convidado oficial, integrando a representação do Cone Sul, enquanto a Comissão
+    Executiva do movimento Sul Global não aceitou representantes da IEAB.
+  status: confirmed
+  sources:
+  - source: darl3-hist6
+    quote: >-
+      tendo sido recebido, no dia seguinte, por Sua Graça Rowan Williams em audiência no Palácio de Lambeth
+  - source: darl3-hist6
+    quote: >-
+      enquanto que o Bispo Diocesano do Recife ali comparecia como convidado oficial, integrando a representação
+      do Cone Sul
+- type: other
+  date: '2006-05-20'
+  description: >-
+    Em 20/05/2006, em culto de ação de graças pelos 30 anos de organização eclesiástica da diocese, pregou o bispo
+    Donald Harvey, moderador da Rede Anglicana do Canadá e representante pessoal e oficial do Primaz do Cone Sul,
+    Gregory J. Venables.
+  status: confirmed
+  sources:
+  - source: darl3-hist6
+    quote: >-
+      No dia 20 de maio de 2006, a Diocese do Recife, em Culto de Ação de Graças, tendo como pregador o Revmo. Bispo
+      Donald Harvey , Moderador da Rede Anglicana do Canadá, e representante pessoal e oficial do nosso Primaz Revmo.
+      Gregory J. Venables , comemora os 30 anos de sua Organização Eclesiástica
+- type: other
+  date: 2008-04
+  description: >-
+    Em 30/04/2008 a Diocese do Recife noticiou que o teólogo J. I. Packer recebeu residência canônica e reconhecimento
+    de ordem e ministério do Primaz da Igreja Anglicana do Cone Sul, Gregory J. Venables (já noticiada em 16/12/2007
+    a transferência de sua residência canônica para o Cone Sul).
+  status: confirmed
+  sources:
+  - source: darl3-idx-p11
+    quote: Packer Agora é Clérigo da Igreja Anglicana do Cone Sul
+  - source: darl3-idx-p11
+    quote: >-
+      recebeu residência canônica e reconhecimento de ordem e ministério pelo Primaz da Igreja Anglicana do Cone
+      Sul da América, Revmo. Gregory J. Venables
+- type: other
+  date: '2005-09-24'
+  description: >-
+    Bill Attwood entrega à Diocese do Recife, em 24/09/2005, certificados assinados pelo primaz do Cone Sul, Gregory
+    Venables, reconhecendo as ordens e ministérios do bispo, dos presbíteros e dos diáconos da diocese.
+  status: confirmed
+  sources:
+  - source: d2s08-amaz-episc2
+    quote: >-
+      Na noite do dia 24 de Setembro de 2005, a Diocese do Recife recebia a visita do Rev. Côn. Dr. Bill Attwood
+      que trazia na sua pasta os Certificados assinados por Dom Gregório Venables
+- type: other
+  date: '2008-04-04'
+  description: >-
+    Culto do Dia do Episcopado na Paróquia Anglicana Jardim das Oliveiras (Recife), com a presença do bispo diocesano
+    Robinson Cavalcanti e do primaz do Cone Sul, Gregory Venables, segundo o pároco Maurício Amazonas.
+  status: probable
+  sources:
+  - source: d2s08-amaz-episc2
+    quote: >-
+      Nossa Paróquia tem hoje a honra de contar com as presenças do nosso Bispo Diocesano e do nosso Bispo Primaz.
+  - source: d2s08-amaz-episc2
+    quote: Vamos receber, com alegria, os nossos Bispos, nesta noite de festa.
+- type: other
+  date: 2010-10
+  description: >-
+    Em outubro de 2010, três clérigos da Diocese do Recife (Geison Vasconcellos, presidente do Conselho Diocesano;
+    Maurício Amazonas, vigário-geral; e Maurício Coelho, arcediago) participaram em Assunção, no Paraguai, da consulta
+    "Crescendo Juntos", com delegações de outras dioceses da Igreja Anglicana do Cone Sul, representantes da CMS/SAMS
+    e do SOMA e o primaz Gregory Venables.
+  status: confirmed
+  sources:
+  - source: d2s20-paraguai
+    quote: >-
+      estiveram, na semana passada, presentes em Assunção, no Paraguai, onde participaram da Consulta “Crescendo
+      Juntos” , ao lado de outras delegações de Dioceses da Igreja Anglicana do Cone Sul da América
+  - source: d2s20-paraguai
+    quote: Dentre os participantes estava o Primaz Revmo. Gregory Venables

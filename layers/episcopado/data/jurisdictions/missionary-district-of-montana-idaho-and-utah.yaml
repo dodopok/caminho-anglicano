@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../schemas/jurisdiction.json
+id: missionary-district-of-montana-idaho-and-utah
+name: Missionary District of Montana, Idaho and Utah
+type: diocese
+description: >-
+  Distrito missionário da Igreja Episcopal (TEC), que teve Daniel Tuttle como bispo a partir de 1º de maio de 1867.
+sources:
+- source: perry-1895
+  quote: missionary episcopate of Montana, Idaho, and Utah
+relations:
+- type: part_of
+  target: tec
+  status: confirmed
+  sources:
+  - source: perry-1895
+    quote: missionary episcopate of Montana, Idaho, and Utah

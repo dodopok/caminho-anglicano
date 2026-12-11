@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../schemas/jurisdiction.json
+id: ieab-dmo
+acronym: IEAB-DMO
+name: Distrito Missionario do Oeste (hoje Distrito Missionario Anglicano)
+aliases:
+- Distrito Missionario do Oeste / Distrito Missionario Anglicano
+- Distrito Missionário Anglicano
+- Distrito Missionário do Oeste
+type: diocese
+country: BR
+description: >-
+  O Distrito Missionário Anglicano, antes chamado Distrito Missionário do Oeste, é parte da Igreja Episcopal Anglicana
+  do Brasil (IEAB), 19ª Província da Comunhão Anglicana, e cobre os estados de Rondônia, Mato Grosso e Mato Grosso
+  do Sul. Almir dos Santos ficou encarregado dele por três anos. Em 2018, o primaz Naudal Alves Gomes nomeou Maurício
+  José Araújo de Andrade bispo visitador do distrito, e o bispo da Diocese Anglicana de Brasília é o responsável
+  por ele. Em 2026, o distrito aparece sob a bispa primaz Marinez Bassotto.
+sources:
+- source: ieab-dioceses
+  quote: Área coberta – os estados de Rondônia, Mato Grosso e Mato Grosso do Sul
+- source: ieab-serie-dmo
+  quote: >-
+    O Distrito Missionário é parte da Igreja Episcopal Anglicana do Brasil – 19ª Província da Comunhão Anglicana.
+- source: costa2021
+  quote: Distrito Missionário do Oeste, do qual Almir ficou encarregado durante três anos.
+- source: rtb-dma-sobre
+  quote: >-
+    Desde 2018 o Bispo Naudal Alves Gomes, Primaz da IEAB o nomeou Bispo Visitador para o Distrito Missionário.
+- source: costa2021
+  quote: Já o Distrito Missionário do Oeste atualmente é pastoreado pelo Bispo Maurício Andrade.
+- source: wp-pt-dioc-brasilia
+  quote: >-
+    Atualmente o bispo da Diocese Anglicana de Brasília também e o responsável pelo Distrito Missionário do Oeste.
+- source: ieab-dioceses
+  quote: Bispo Diocesano – Bispa Primaz Revma. Marinez Bassotto
+relations:
+- type: part_of
+  target: ieab
+  status: confirmed
+  sources:
+  - source: ieab-dioceses
+    quote: Bispo Diocesano – Bispa Primaz Revma. Marinez Bassotto
+  - source: costa2021
+    quote: Distrito Missionário do Oeste, do qual Almir ficou encarregado durante três anos.
+  - source: costa2021
+    quote: Já o Distrito Missionário do Oeste atualmente é pastoreado pelo Bispo Maurício Andrade.
+  - source: wp-pt-dioc-brasilia
+    quote: >-
+      Atualmente o bispo da Diocese Anglicana de Brasília também e o responsável pelo Distrito Missionário do Oeste.
+  - source: ieab-dioceses
+    quote: 'Atualmente, as Dioceses e o Distrito estão distribuídos nas chamadas áreas provinciais, a saber:'
+  - source: rtb-dma-sobre
+    quote: Ministro encarregado da Paróquia da Inclusão e responsável pela formação teológica no Distrito
+  - source: rtb-dma-sobre
+    quote: >-
+      Em maio de 2019, assumiu, como Ministro Encarregado, a Paroquia da Inclusão, da qual entrou em licença em
+      outubro de 2021.
+  - source: rtb-dma-sobre
+    quote: Ministra encarregada da Paróquia da Santíssima Trindade
+  - source: rtb-dma-sobre
+    quote: >-
+      Desde 2018 o Bispo Naudal Alves Gomes, Primaz da IEAB o nomeou Bispo Visitador para o Distrito Missionário.
+  - source: cabs-cgnews-2010
+    quote: >-
+      O reverendo da Igreja Anglicana, Carlos Calvani, se coloca a disposição para casamentos gays em Campo Grande.
+  - source: cabs-fronteiras-2022
+    quote: >-
+      em 2011 a missão denominada “Capela da Inclusão” em Campo Grande/MS, ter realizado a primeira celebração de
+      casamento homoafetivo
+  - source: cabs-gospelmais-2013
+    quote: em artigo publicado no site Campo Grande News.
+  - source: f8cal-incl-sobre
+    quote: >-
+      A Paróquia Anglicana da Inclusão teve seu início no ano de 2010, quando o Revndo. Carlos Eduardo Calvani,
+      então diretor do Centro de Estudos Anglicanos da IEAB, e sua família se mudaram para Campo Grande-MS
+  - source: f8cal-incl-sobre
+    quote: >-
+      Quatro anos mais tarde e ainda sem um templo fixo, o Revndo. Calvani e sua família se transferiram para Aracaju-SE
+  - source: f8cal-incl-paroco
+    quote: Seus quatro anos de pastorado e testemunho profético junto com sua família

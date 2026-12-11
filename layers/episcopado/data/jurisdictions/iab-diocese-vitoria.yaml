@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../schemas/jurisdiction.json
+id: iab-diocese-vitoria
+name: Diocese de Vitória de Santo Antão (IAB)
+aliases:
+- Diocese de Vitória
+- Diocese de Vitória (Igreja Anglicana no Brasil)
+- Diocese de Vitória de Santo Antão
+type: diocese
+tradition: anglican
+country: BR
+founded:
+  date: '2018-05-12'
+  sources:
+  - source: iab-church-planting-bishops
+    quote: Bishop Marcio Simoes – Diocese of Vittoria
+website: https://www.dv.anglicananobrasil.com/
+description: >-
+  Diocese da IAB no interior de Pernambuco, criada em 12 de maio de 2018, com sé na Catedral da Ressurreição, em
+  Vitória de Santo Antão (não confundir com Vitória, ES). Seu bispo diocesano é Márcio José de Sousa Simões desde
+  2018.
+sources:
+- source: dv-quem-somos-2026
+  quote: >-
+    A Igreja Anglicana no Brasil – Diocese de Vitória abrange a área geográfica do interior do Estado de Pernambuco
+- source: dv-quem-somos-2026
+  quote: >-
+    Sede da diocese Catedral da Ressurreição Rua Professor José Augusto Tibúrcio de Melo, 542, Bela Vista, Vitória
+    de Santo Antão/PE.
+- source: iab-church-planting-bishops
+  quote: Bishop Marcio Simoes – Diocese of Vittoria
+- source: dv-bispo
+  quote: Bispo diocesano Bispo Márcio Simões
+- source: iab-carta-nacao-2022
+  quote: Revmo. + Marcio Simões Bispo Diocesano de Vitória PE
+- source: cant-novas-igrejas-2024
+  quote: Diocese de Vitória de Santo Antão, a qual está sob a liderança do bispo Márcio José de Sousa Simões.
+  page: '33'
+relations:
+- type: part_of
+  target: iab
+  status: confirmed
+  sources:
+  - source: iab-church-planting-bishops
+    quote: Bishop Marcio Simoes – Diocese of Vittoria
+  - source: dv-pastores
+    quote: Revda. Jeane Simões
+  - source: dv-bispo
+    quote: O Bispo Márcio casou-se com Jeane Simões – atualmente Revda. na Catedral Ressurreição
+  - source: iab-carta-nacao-2022
+    quote: Revmo. + Marcio Simões Bispo Diocesano de Vitória PE
+  - source: dv-bispo
+    quote: Bispo diocesano Bispo Márcio Simões
+  - source: cant-novas-igrejas-2024
+    quote: Diocese de Vitória de Santo Antão, a qual está sob a liderança do bispo Márcio José de Sousa Simões.
+    page: '33'
+  - source: iab-comunicado-oficial-2018
+    quote: Márcio Simões Bispo da Diocese de Vitória PE
+  - source: dr-historia
+    quote: a Igreja Anglicana no Brasil, agora com três dioceses (Recife, João Pessoa e Vitória)
+  - source: iab-comunicado-oficial-2018
+    quote: tivemos o privilégio de formar a Província da Igreja Anglicana no Brasil, com 3 dioceses
+  - source: costa2021
+    quote: Márcio Simões, para a Diocese de Vitória de Santo Antão
+    page: '253'
+  - source: costa2021
+    quote: >-
+      Atualmente, o bispo Márcio é um dos maiores apoiadores do arcebispo Miguel Uchôa, juntamente com o bispo Márcio
+      Simões
+    page: '255'
+  date: '2018-05-12'

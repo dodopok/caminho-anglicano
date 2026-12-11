@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: herlon-alves-bezerra
+name: Herlon Alves Bezerra
+biography: >-
+  Herlon Alves Bezerra foi ordenado diácono em 10 de dezembro de 2022 e presbítero em 11 de novembro de 2023, ambas
+  as vezes em Petrolina (PE), por João Câncio Peixoto Filho, bispo diocesano da Diocese Anglicana do Recife (IEAB),
+  da qual integra o clero.
+sources:
+- source: dar-2022-herlon
+  quote: O Revmo. Bispo Diocesano, Dom João Câncio Peixoto Filho, esteve no dia 10/12 na cidade de Petrolina
+- source: dar-2022-herlon
+  quote: Nessa data, foi ordenado ao Diaconato, o Candidato às Sagradas Ordens, Herlon Bezerra.
+- source: dar-2023-herlon-presb
+  quote: >-
+    Nesse último sábado (11/11), o Bispo Diocesano Dom João C. Peixoto esteve em Petrolina, sertão de Pernambuco,
+    para uma intensa agenda que envolveu
+- source: dar-2023-herlon-presb
+  quote: além da ordenação presbiteral do Revdo. Herlon Alves Bezerra.
+- source: dar-clero-diocesano
+  quote: Revdo. Herlon Alves Bezerra
+ordinations:
+- order: diaconate
+  date: '2022-12-10'
+  place: Auditório da Gerência Regional de Educação do Sertão do Médio São Francisco, Petrolina (PE)
+  jurisdiction: ieab
+  ordained_by: joao-cancio-peixoto-filho
+  status: confirmed
+  sources:
+  - source: dar-2022-herlon
+    quote: O Revmo. Bispo Diocesano, Dom João Câncio Peixoto Filho, esteve no dia 10/12 na cidade de Petrolina
+  - source: dar-2022-herlon
+    quote: Nessa data, foi ordenado ao Diaconato, o Candidato às Sagradas Ordens, Herlon Bezerra.
+  notes: Diocese Anglicana do Recife; Missão Anglicana São Francisco (Petrolina).
+- order: presbyterate
+  date: '2023-11-11'
+  place: Auditório do Senac, Petrolina (PE)
+  jurisdiction: ieab
+  ordained_by: joao-cancio-peixoto-filho
+  status: confirmed
+  sources:
+  - source: dar-2023-herlon-presb
+    quote: >-
+      Nesse último sábado (11/11), o Bispo Diocesano Dom João C. Peixoto esteve em Petrolina, sertão de Pernambuco,
+      para uma intensa agenda que envolveu
+  - source: dar-2023-herlon-presb
+    quote: além da ordenação presbiteral do Revdo. Herlon Alves Bezerra.
+  - source: dar-2023-herlon-presb-conv
+    quote: >-
+      Ordenação Presbiteral do Revdo. Herlon Bezerra, confirmação e recebimento de novos membros e Instituições
+      ao Mistério Pastoral, no dia 11 de novembro de 2023, às 19h, no Auditório do Senac em Petrolina – PE.
+  notes: Diocese Anglicana do Recife. Local vem do convite.
+affiliations:
+- jurisdiction: ieab
+  role: clergy
+  diocese: ieab-dar
+  status: confirmed
+  sources:
+  - source: dar-clero-diocesano
+    quote: CLERO DIOCESANO
+  - source: dar-clero-diocesano
+    quote: Revdo. Herlon Alves Bezerra
+  notes: Listado no clero diocesano da DAR (página consultada em 2026-10).
+events:
+- type: other
+  date: '2004-09-01'
+  description: >-
+    Documento 'Não sairemos', assinado pelo bispo sufragâneo Filadelfo Oliveira e clérigos e leigos da Diocese Anglicana
+    do Recife, reafirmando o vínculo com a IEAB independentemente das decisões do diocesano.
+  status: probable
+  sources:
+  - source: costa2021
+    quote: >-
+      Em 1º de setembro de 2004, foi publicado o texto intitulado Não sairemos, o primeiro documento que enfrentou
+      Robinson quando este sinalizou que romperia com a Província, assinado pelo bispo sufragâneo, Filadelfo Oliveira,
+      e vários outros clérigos e leigos da Diocese
+    page: '217'
+  - source: costa2021
+    quote: >-
+      Assinaram este documento: Dom Filadelfo Oliveira Neto, ose (Bispo Sufragâneo da DAR); Revmo. Sérgio L. Andrade
+      (Deão da Catedral Anglicana da SS. Trindade)
+    page: '217'

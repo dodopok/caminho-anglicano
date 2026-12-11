@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: andre-novaes-de-albuquerque-cavalcanti
+name: André Novaes de Albuquerque Cavalcanti
+full_name: André Novaes de Albuquerque Cavalcanti
+aliases:
+- André Novaes
+- Dom André Cavalcanti
+- Dom André Novaes
+biography: >-
+  André Novaes de Albuquerque Cavalcanti foi sagrado bispo da IECB em 16/11/2009 por Paulo Garcia e atuou como bispo
+  auxiliar da Diocese do Recife, sendo descrito como primaz da América Latina. Em 24/03/2019 um comunicado informou
+  a separação da IECB da Comunhão Internacional da Igreja Episcopal Carismática (ICCEC), após o rompimento de Garcia
+  com o patriarca Craig Bates por problemas de sucessão. Participou de quatro sagrações episcopais, entre elas as
+  de Jean Clayton de Albuquerque do Nascimento (2020) e Sérgio Luiz Bezerra Presta (2022).
+sources:
+- source: ptwiki-iecb
+  quote: André Novaes de Albuquerque Cavalcanti (2009)
+- source: costa2021
+  quote: André Novaes de Albuquerque Cavalcanti (Auxiliar do Recife), em 16 de novembro de 2009
+- source: lie-betesda-paroquias
+  quote: 'Bispo Auxiliar: Dom  André Novaes'
+- source: ier-camara-recife-ximenes-2012
+  quote: Bispo André Novaes, primaz da América Latina, que representou o Arcebispo Dom Paulo Garcia
+- source: cant-novas-igrejas-2024
+  quote: Bispo André Novaes. Auxiliar da Diocese do Recife.
+  page: '61'
+- source: costa2021
+  quote: >-
+    No dia 24 de março de 2019 um comunicado foi publicado na página do Facebook e nos boletins das paróquias e
+    catedrais, informando que a denominação brasileira havia se separado da Comunhão Internacional da Igreja Episcopal
+    Carismática.
+  page: '263'
+- source: costa2021
+  quote: >-
+    Por conta de problemas com a sucessão da liderança de Paulo Garcia, em 2019 o arcebispo brasileiro rompeu com
+    o Patriarca Bates
+- source: ptwiki-iecb
+  quote: Jean Clayton de Albuquerque do Nascimento (2020)
+- source: costa2021
+  quote: >-
+    Jean Clayton de Albuquerque do Nascimento (Auxiliar da Diocese de Vitória de Santo Antão), em 06 de fevereiro
+    de 2020
+- source: ier-yt-jean
+  quote: Sagração ao Episcopado - Rev. Jean Clayton Albuquerque do Nascimento
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Jean Clayton de Albuquerque do Nascimento (Auxiliar da Diocese de Vitória de Santo Antão), em 06 de fevereiro
+    de 2020
+  page: '57'
+- source: testemunho-mantenedor-2026-10-08-videos
+  quote: >-
+    live dia 13/10/2022, sagrante foi paulo garcia, junto como cosagrante identifiquei fred, ximenes, andré novaes.
+    Mas tem vários outros atrás. Foi na catedral da trindade da iecb.
+- source: ier-yt-jorge-sergio-tony
+  quote: pai em Deus Dom Paulo Garcia na cebispo na igreja de Deus o clero e o povo da
+- source: ier-yt-jorge-sergio-tony
+  quote: Dom Paulo e os demais bispos farão em posição de mãos sobre os bispos eleitos
+- source: ier-yt-jorge-sergio-tony
+  quote: 'Cerimônia de Sagração ao Episcopado : Rev. Jorge Siqueira; Rev. Sérgio Presta; Rev. Tony Belo'
+ordinations:
+- order: episcopate
+  date: '2009-11-16'
+  jurisdiction: iecb
+  office: auxiliary
+  principal_consecrator: paulo-garcia
+  co_consecrators:
+  - adonias-ramos-de-souza
+  - alexandre-barbosa-monteiro-ximenes
+  - frederico-carneiro-rego-bastos
+  status: confirmed
+  sources:
+  - source: ptwiki-iecb
+    quote: André Novaes de Albuquerque Cavalcanti (2009)
+  - source: enwiki-iccec-bispos
+    quote: '|60||16 November 2009||42 54 55 57||Andre Novas||Aux. Bp. Recife, Brazil||'
+  - source: costa2021
+    quote: André Novaes de Albuquerque Cavalcanti (Auxiliar do Recife), em 16 de novembro de 2009
+  - source: cant-novas-igrejas-2024
+    quote: André Novaes de Albuquerque Cavalcanti (Auxiliar do Recife), em 16 de novembro de 2009
+    page: '57'
+  notes: >-
+    Lista da ICCEC (Wikipédia EN) grafa 'Andre Novas'; sagrantes nº 42, 54, 55, 57. Indica que em nov/2009 a IECB
+    ainda constava como parte da ICCEC. Sagrantes não nomeados. Igreja Episcopal Carismática do Brasil — Auxiliar
+    do Recife. A tese não informa local nem sagrantes.
+affiliations:
+- jurisdiction: iecb
+  role: bishop
+  diocese: iecb-diocese-recife
+  start: '2009'
+  status: probable
+  sources:
+  - source: ptwiki-iecb
+    quote: André Novaes de Albuquerque Cavalcanti (2009)
+  notes: bispo auxiliar (2009-)
+- jurisdiction: iecb
+  role: auxiliary_bishop
+  diocese: iecb-diocese-recife
+  start: '2009-11-16'
+  status: probable
+  sources:
+  - source: lie-betesda-paroquias
+    quote: 'Bispo Auxiliar: Dom  André Novaes'
+  - source: ier-camara-recife-ximenes-2012
+    quote: Bispo André Novaes, primaz da América Latina, que representou o Arcebispo Dom Paulo Garcia
+  - source: cant-novas-igrejas-2024
+    quote: Bispo André Novaes. Auxiliar da Diocese do Recife.
+    page: '61'
+  notes: >-
+    A Câmara do Recife (2012) o chama "primaz da América Latina" ao notar que representou Garcia (título conforme
+    a notícia).
+events:
+- type: other
+  date: '2019-03-24'
+  description: >-
+    Separação da IECB em relação à ICCEC (24/03/2019). Segundo Costa (2021), em agosto de 2018 o patriarca Craig
+    Bates reuniu-se no Recife com o clero e as lideranças da IECB, incluindo Garcia e o bispo Alexandre Ximenes,
+    para tratar da padronização do culto e da aposentadoria compulsória de Garcia, que pelos cânones da ICCEC deveria
+    ocorrer aos 80 anos (2019); Garcia teria resistido, culminando no rompimento. O comunicado de 24/03/2019, assinado
+    pelo bispo André Novaes, informou que os bispos da IECB entenderam ter Deus estabelecido "uma nova orientação
+    para a Igreja Brasileira", com cânones próprios, mantendo relação fraterna com a ICCEC. A separação foi mantida
+    em discrição e revelada após o Encontro Nacional do Clero.
+  status: probable
+  sources:
+  - source: costa2021
+    quote: >-
+      Segundo os cânones da instituição, o arcebispo ao completar 80 anos deveria se aposentar, o que ocorreria
+      no ano seguinte.
+  - source: costa2021
+    quote: Esse novo tempo implicará na elaboração de nossos próprios Cânones
+  - source: costa2021
+    quote: >-
+      Por conta de problemas com a sucessão da liderança de Paulo Garcia, em 2019 o arcebispo brasileiro rompeu
+      com o Patriarca Bates
+- type: other
+  date: '2019-03-24'
+  description: >-
+    A IECB separou-se da Comunhão Internacional da Igreja Episcopal Carismática (ICCEC); comunicado assinado pelo
+    bispo André Novaes.
+  status: probable
+  sources:
+  - source: costa2021
+    quote: >-
+      No dia 24 de março de 2019 um comunicado foi publicado na página do Facebook e nos boletins das paróquias
+      e catedrais, informando que a denominação brasileira havia se separado da Comunhão Internacional da Igreja
+      Episcopal Carismática.
+    page: '263'

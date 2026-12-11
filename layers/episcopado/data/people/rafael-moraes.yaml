@@ -1,0 +1,138 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: rafael-moraes
+name: Rafael Moraes
+aliases:
+- Dom Rafael
+- Moraes
+biography: >-
+  Rafael Moraes, formado em filosofia, teologia e história, foi sagrado bispo por Antônio Bessa na Igreja Católica
+  Apostólica de Confissão Anglicana e liderou a diocese de Nova Friburgo (RJ), depois chamada Arquidiocese Metropolitana
+  Anglo-Católica do Rio de Janeiro, após o fracasso da jurisdição por falta de consenso entre os bispos. Até 2021
+  havia dois bispos nessa jurisdição, Bessa e Moraes. Em 2021 é apresentado como bispo titular da Província Anglo-Católica
+  da Santíssima Trindade do Brasil e mantém canal próprio no YouTube, que o descreve como bispo anglo-católico,
+  não romano.
+sources:
+- source: lac-yt-rmoraes-canal
+  quote: É formado em Filosofia, Teologia e História
+- source: cant-novas-igrejas-2024
+  quote: Dom Antônio Bessa sagrou ao episcopado dom Rafael Moraes
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Em Nova Friburgo, no Rio de Janeiro, a Diocese sob a liderança de Moraes era chamada de Diocese Católica Apostólica
+    de Confissão Anglicana.
+  page: '161'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    A então Diocese Católica de Confissão Anglicana em Nova Friburgo passou a ser chamada de Arquidiocese Metropolitana
+    Anglo-Católica do Rio de Janeiro, continuando sob a liderança do bispo Rafael Moraes.
+  page: '162'
+- source: cant-novas-igrejas-2024
+  quote: falhou em pouco tempo, pois não houve consenso ou unidade entre seus bispos
+  page: '162'
+- source: cant-novas-igrejas-2024
+  quote: 'Até 2021 existiam dois bispos nesta jurisdição: Bessa e Moraes.'
+  page: '161'
+- source: lac-yt-bessa-nf
+  quote: Dom Rafael é Bispo titular da Província Anglo-católica da Santíssima Trindade do Brasil!
+- source: lac-yt-rmoraes-canal
+  quote: Dom Rafael Moraes é bispo anglo-católico, NÃOROMANO
+ordinations:
+- order: episcopate
+  date: null
+  jurisdiction: icaca
+  principal_consecrator: antonio-bessa
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: Dom Antônio Bessa sagrou ao episcopado dom Rafael Moraes
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Na mesma época, outro bispo, Rafael Moraes, havia sido eleito para o episcopado e sagrado por dom Antônio
+      Bessa.
+    page: '105'
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Dom Antônio Bessa sagrou ao episcopado dom Rafael Moraes, e pretendia conferir Ordens a novos bispos, para
+      organizar a nova denominação intitulada Igreja Católica Apostólica de Confissão Anglicana.
+    page: '161'
+  notes: Data não informada (entre 2019 e 2021).
+affiliations:
+- jurisdiction: pacst
+  role: bishop
+  start: '2021'
+  status: probable
+  sources:
+  - source: lac-yt-bessa-nf
+    quote: Dom Rafael é Bispo titular da Província Anglo-católica da Santíssima Trindade do Brasil!
+  - source: lac-yt-bessa-nf
+    quote: Dom Rafael, bispo anglo-católico da diocese de Nova Friburgo!
+  - source: cant-novas-igrejas-2024
+    quote: Dom Rafael Moraes, em Nova Friburgo (RJ)
+    page: '105'
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Esta segunda Província a ser organizada, foi intitulada Província Anglo-Católica da Santíssima Trindade, sendo
+      era formada pelos bispos dom Antônio Bessa (bispo do Ceará) e dom Rafael Moraes (hoje bispo da Província Anglo-Católica
+      da Santíssima Trindade, em Nova Friburgo), dom Cristiano Alves (hoje bispo da Diocese Anglo-Católica Cristo
+      Bom Pastor, no Rio de Janeiro, ligada à Igreja Anglicana Tradicional do Brasil - IATB) e dom Rafael Mendes
+      (hoje bispo da Diocese Anglo-Católica de Minas Gerais, como uma igreja autocéfala local).
+    page: '162'
+  - source: costa2021
+    quote: >-
+      atualmente formada por quatro bispos: Dom Antônio Bessa, em Fortaleza (CE), Primaz; Dom Rafael Moraes, em
+      Nova Friburgo (RJ); Dom Cristiano Alves, no Rio de Janeiro (RJ); e Dom Rafael Mendes Martins, em Paraisópolis
+      (MG).
+    page: '139'
+  notes: >-
+    Local: Nova Friburgo, RJ. Situação em 23/07/2021. O vídeo é um protesto de Rafael Moraes contra afirmação de
+    um padre católico romano de que 'todas as igrejas nacionais são falsas'. Local: Nova Friburgo. Local: Nova Friburgo
+    (RJ). Situação em 2021.
+- jurisdiction: icaca
+  role: bishop
+  diocese: dcaca
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: 'Até 2021 existiam dois bispos nesta jurisdição: Bessa e Moraes.'
+    page: '161'
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Em Nova Friburgo, no Rio de Janeiro, a Diocese sob a liderança de Moraes era chamada de Diocese Católica Apostólica
+      de Confissão Anglicana.
+    page: '161'
+  notes: 'Local: Nova Friburgo.'
+- jurisdiction: amacrj
+  role: bishop
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      A então Diocese Católica de Confissão Anglicana em Nova Friburgo passou a ser chamada de Arquidiocese Metropolitana
+      Anglo-Católica do Rio de Janeiro, continuando sob a liderança do bispo Rafael Moraes.
+    page: '162'
+events:
+- type: other
+  date: '2021-07-23'
+  description: >-
+    Vídeo de 23/07/2021 do canal de Antônio Bessa, em que Rafael Moraes protesta contra afirmação de um padre católico
+    romano de que todas as igrejas nacionais seriam falsas; o canal fala em 'igreja nacional Católica, apostólica
+    da Santíssima Trindade do Brasil, localizada no Ceará'.
+  status: confirmed
+  sources:
+  - source: lac-yt-bessa-nf
+    quote: nós da igreja nacional Católica, apostólica da Santíssima Trindade do Brasil, localizada no Ceará
+- type: other
+  date: null
+  description: >-
+    A Diocese Católica de Confissão Anglicana em Nova Friburgo muda de nome para Arquidiocese Metropolitana Anglo-Católica
+    do Rio de Janeiro, com o fracasso da ICACA
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      A então Diocese Católica de Confissão Anglicana em Nova Friburgo passou a ser chamada de Arquidiocese Metropolitana
+      Anglo-Católica do Rio de Janeiro, continuando sob a liderança do bispo Rafael Moraes.
+    page: '162'
+  - source: cant-novas-igrejas-2024
+    quote: falhou em pouco tempo, pois não houve consenso ou unidade entre seus bispos
+    page: '162'

@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: noilves-rosa-da-silva
+name: Noilves Rosa da Silva
+full_name: Noilves Rosa da Silva
+biography: Clérigo da IEAB, ordenado diácono em 12 de fevereiro de 1995 e presbítero em 2 de fevereiro de 1997.
+sources:
+- source: lic-livro35
+  quote: 'Diaconato: 12 de fevereiro de 1995. Presbiterado: 2 de fevereiro de 1997.'
+- source: lic-livro35
+  quote: 'Presbiterado: 2 de fevereiro de 1997.'
+- source: kickhofel-1995
+  quote: CLERO NACIONAL POR ORDEM DE ORDENAÇÃO AO DIACONATO … 1995 - … Noilves Rosa da Silva
+  page: '374'
+ordinations:
+- order: diaconate
+  date: '1995-02-12'
+  jurisdiction: ieab
+  status: confirmed
+  sources:
+  - source: lic-livro35
+    quote: 'Diaconato: 12 de fevereiro de 1995. Presbiterado: 2 de fevereiro de 1997.'
+  - source: kickhofel-1995
+    quote: CLERO NACIONAL POR ORDEM DE ORDENAÇÃO AO DIACONATO … 1995 - … Noilves Rosa da Silva
+    page: '374'
+  notes: >-
+    Ano tirado da lista do clero nacional por ordem de ordenação ao diaconato (Kickhöfel, 1995); ordenante não informado.
+- order: presbyterate
+  date: '1997-02-02'
+  jurisdiction: ieab
+  status: confirmed
+  sources:
+  - source: lic-livro35
+    quote: 'Presbiterado: 2 de fevereiro de 1997.'
+affiliations:
+- jurisdiction: ieab
+  role: clergy
+  start: '1995'
+  status: probable
+  sources:
+  - source: kickhofel-1995
+    quote: CLERO NACIONAL POR ORDEM DE ORDENAÇÃO AO DIACONATO … 1995 - … Noilves Rosa da Silva
+    page: '374'
+  notes: Consta da lista do clero nacional da IEAB (Kickhöfel, 1995); início = ano do diaconato.

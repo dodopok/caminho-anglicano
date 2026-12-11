@@ -1,0 +1,177 @@
+# yaml-language-server: $schema=../../schemas/jurisdiction.json
+id: iadb-lorite
+acronym: IAdB-Lorite
+name: Igreja Anglicana do Brasil (de Ricardo Lorite; não confundir com a IAB)
+aliases:
+- IADB-Lorite
+- Igreja Anglicana do Brasil (Lorite)
+- Igreja Anglicana do Brasil (de Ricardo Lorite)
+type: national_church
+country: BR
+founded:
+  date: '2005-03-27'
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: Neste dia, após as ordenações, foi oficialmente fundada a Igreja Anglicana do Brasil.
+    page: '118'
+  - source: cant-novas-igrejas-2024
+    quote: Em 30 de outubro de 2017, a Igreja Anglicana do Brasil encerrou suas atividades
+    page: '120'
+  - source: cant-novas-igrejas-2024
+    quote: retoma suas atividades a partir de 1º de Julho de 2023
+    page: '121'
+  - source: cant-novas-igrejas-2024
+    quote: Igreja Anglicana do Brasil [2005]
+    page: '172'
+  - source: cant-novas-igrejas-2024
+    quote: Reorganizada como Igreja Protestante Unida, e depois novamente recriada [2023]
+    page: '172'
+  - source: ig-josue-2025-03-28-presbiterato-2005
+    quote: >-
+      Na data de 27 de março de 2005, Domingo de Páscoa, os Rev. Diáconos Ricardo Lorite de Lima, Rui Costa Barbosa,
+      Luis Fernando Salgado e Josué Souza Torres foram elevados ao Ministério Presbiteral da Igreja de Cristo, Una,
+      Santa, Católica e Apostólica, através da imposição das mãos de Dom Iranildo Macieira das Silva (Dom Lucas).
+      A cerimônia de Ordenação ocorreu na Igreja Evangélica Congregacional de Ribeirão Preto. … Foi um momento de
+      muita alegria para todos, pois tal acontecimento iniciou as atividades da Igreja Anglicana do Brasil
+dissolved:
+  date: '2017-10-30'
+  sources:
+  - source: costa2021
+    quote: >-
+      Em 30 de outubro de 2017, a Igreja Anglicana do Brasil encerrou suas atividades, deixando uma mensagem em
+      seu site
+  - source: costa2021
+    quote: >-
+      originada a partir de um grupo formado por ex-membros da Diocese Anglicana de São Paulo (DASP), Ricardo Lorite
+      de Lima, Rui Costa Barbosa, Luis Fernando Salgado e Josué Sousa Torres.
+website: https://anglicanchurch.weebly.com/
+description: >-
+  Igreja independente fundada em 2005 a partir da saída de membros da Diocese Anglicana de São Paulo da IEAB, entre
+  eles Ricardo Lorite de Lima, Rui Costa Barbosa, Luis Fernando Salgado e Josué Sousa Torres. Teve Lorite como arcebispo
+  primaz, Rui Costa Barbosa como bispo coadjutor (2006) e Célio França Spinelli como bispo da Diocese Anglicana
+  Thomas Becket e vigário geral da Arquidiocese Thomas Cranmer; integrou-a também a Diocese Missionária Thomas Cranmer.
+  Subscreveu em 30 de setembro de 2006 a Declaração da Boa Viagem, que criou o Movimento Anglicano por uma Causa
+  Comum. Dela saíram Rui Costa Barbosa, que criou a Diocese Anglicana Católica do Brasil, depois Igreja Anglicana
+  Tradicional do Brasil, em Santo André, e Josué Torres, que fundou a Igreja Episcopal do Evangelho Pleno. Em 30
+  de outubro de 2017 encerrou as atividades, e Lorite reorganizou o grupo e fundou a Igreja Protestante Unida. A
+  igreja retomou as atividades em 1º de julho de 2023, após contato com a Igreja Católico Anglicana Latino Americana,
+  com Frei Eduardo Faria como bispo primaz e Lorite como primaz emérito.
+sources:
+- source: cant-novas-igrejas-2024
+  quote: >-
+    O atual quadro complexo tem origem a partir da saída de membros da Diocese Anglicana de São Paulo da Igreja
+    Episcopal Anglicana do Brasil (IEAB). Dentre eles estavam Ricardo Lorite de Lima, Rui Costa Barbosa, Luis Fernando
+    Salgado e Josué Sousa Torres.
+  page: '117'
+- source: cant-novas-igrejas-2024
+  quote: Neste dia, após as ordenações, foi oficialmente fundada a Igreja Anglicana do Brasil.
+  page: '118'
+- source: drv-comunicado-imprensa-2006
+  quote: Dom Ricardo Lorite de Lima, Arcebispo Primaz
+- source: cant-novas-igrejas-2024
+  quote: Rui Costa Barbosa, como bispo coadjutor
+  page: '119'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Célio França Spinelli, como bispo da Diocese Anglicana Thomas Becket e vigário geral da Arquidiocese Thomas
+    Cranmer
+  page: '119'
+- source: darl3-ialb
+  quote: >-
+    + Rui Costa Barbosa Bispo Coadjutor Eleito da Igreja Anglicana Latina do Brasil Diocese Missionária Thomas Cranmer
+- source: darl3-cc-boaviagem
+  quote: >-
+    assinaram ontem, 30.09.2006, a “Declaração da Boa Viagem” , criando o “Movimento Anglicano Por Uma Causa Comum”
+- source: costa2021
+  quote: >-
+    e o bispo Rui Costa Barbosa, em parceria com outros clérigos, criou a Diocese Anglicana Católica do Brasil,
+    que sequer saiu do papel e, posteriormente, foi renomeada Igreja Anglicana Tradicional do Brasil, em Santo André.
+  page: '145'
+- source: costa2021
+  quote: >-
+    Após certo tempo, cada um deles tomou um caminho próprio. Josué Torres fundou a Igreja Episcopal do Evangelho
+    Pleno
+  page: '145'
+- source: cant-novas-igrejas-2024
+  quote: Em 30 de outubro de 2017, a Igreja Anglicana do Brasil encerrou suas atividades
+  page: '120'
+- source: cant-novas-igrejas-2024
+  quote: Após isto, o bispo Ricardo Lorite reorganizou o grupo e fundou a Igreja Protestante Unida
+  page: '120'
+- source: cant-novas-igrejas-2024
+  quote: retoma suas atividades a partir de 1º de Julho de 2023
+  page: '121'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Este retorno das atividades da Igreja foi fomentado após contato com a Igreja Católico Anglicana Latino Americana.
+  page: '120'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    agora tendo como sua liderança principal o Reverendo Frei Eduardo Faria, sendo sagrado o seu atual Bispo Primaz
+  page: '120'
+- source: cant-novas-igrejas-2024
+  quote: sendo sagrado o seu atual Bispo Primaz, enquanto e Ricardo Lorite tornou-se um Primaz Emérito.
+  page: '120'
+relations:
+- type: part_of
+  target: icala
+  date: '2005'
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: a Paróquia Anglicana Thomas Cranmer
+    page: '117'
+  - source: cant-novas-igrejas-2024
+    quote: recebeu apoio institucional e foi elevada à condição de Diocese Missionária.
+    page: '118'
+  notes: >-
+    A Paróquia Anglicana Thomas Cranmer foi elevada a Diocese Missionária (Diocese Missionária Thomas Cranmer) pela
+    Província da América Latina da Comunhão Anglicana Independente (Leonardo Marin-Saavedra), antes da fundação
+    formal da IAdB em 27/03/2005.
+- type: in_communion_with
+  target: icala
+  date: '2023-07-01'
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Este retorno das atividades da Igreja foi fomentado após contato com a Igreja Católico Anglicana Latino Americana.
+    page: '120'
+  - source: cant-novas-igrejas-2024
+    quote: Grupo Anglicano que originou as Igrejas, agora fundidas em suas tradições, história e doutrinas.
+    page: '121'
+  notes: >-
+    O comunicado fala em igrejas 'agora fundidas em suas tradições, história e doutrinas'; a natureza jurídica da
+    ligação não é clara (comunhão ou fusão).
+- type: schism_from
+  target: ieab
+  date: null
+  end: '2017-10-30'
+  led_by:
+  - ricardo-lorite-de-lima
+  - rui-costa-barbosa
+  status: probable
+  sources:
+  - source: costa2021
+    quote: >-
+      Como exemplo de Igrejas Anglicanas Independentes que surgiram a partir de clérigos que saíram da IEAB, temos
+      a “Igreja Anglicana do Brasil”
+    page: '145'
+  notes: Formada por ex-membros da DASP; encerrada em 30/10/2017.
+- type: member_of
+  target: movimento-anglicano-por-uma-causa-comum
+  date: '2006-09-30'
+  status: confirmed
+  sources:
+  - source: darl3-cc-boaviagem
+    quote: >-
+      Igreja Anglicana do Brasil – IAB (Comunhão Anglicana Independente): Dom Ricardo Lorite de Lima, Arcebispo
+      Primaz; Dom Rui Costa Barbosa, Bispo Coadjutor; Dom Célio França Spinelli, Vigário Geral e Rev. Getúlio Gutemberg
+      Souza Azevedo
+  - source: darl3-cc-boaviagem
+    quote: >-
+      assinaram ontem, 30.09.2006, a “Declaração da Boa Viagem” , criando o “Movimento Anglicano Por Uma Causa Comum”
+  notes: >-
+    Signatária fundadora da Declaração da Boa Viagem (Catedral Anglicana do Bom Samaritano, Boa Viagem, Recife,
+    30/09/2006), que criou o Movimento Anglicano "Por Uma Causa Comum", durante o culto de ação de graças pelo nono
+    aniversário de sagração episcopal de Dom Robinson Cavalcanti.

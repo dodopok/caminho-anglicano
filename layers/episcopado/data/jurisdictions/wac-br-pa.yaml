@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../../schemas/jurisdiction.json
+id: wac-br-pa
+acronym: WAC-BR-PA
+name: Diocese Anglicana do Pará (WAC no Brasil)
+aliases:
+- Diocese do Pará
+type: diocese
+country: BR
+description: >-
+  A Diocese Anglicana do Pará, com sede em Belém, na Região Norte, foi vinculada à Igreja Anglicana Mundial (WAC)
+  no Brasil em 21 de novembro de 2023, com Antônio Jesualdo Bezerra de Moura como bispo diocesano e Raimundo Cesar
+  Oliveira Costa como bispo auxiliar. Tem paróquias como a de Santo Expedito, em Belém, e a de São Francisco de
+  Assis, em Bonito.
+sources:
+- source: lwac-wacbr-para
+  quote: Foi vinculada a Igreja Anglicana Mundial WAC no Brasil em 21 de Novembro de 2023.
+- source: lwac-wacbr-para
+  quote: >-
+    A Diocese Anglicana do Pará está situada na Região Norte do Brasil, sua sede fica na cidade de Belém - Pará.
+    Seu governo está sob a administração do Reverendo Vanderli Martins Lopes.
+- source: cant-novas-igrejas-2024
+  quote: Dom Antônio Jesualdo Bezerra de Moura, bispo diocesano do Pará
+  page: '129'
+- source: cant-novas-igrejas-2024
+  quote: Dom Raimundo Cesar Oliveira Costa, bispo auxiliar da Diocese do Pará
+  page: '129'
+- source: lwac-wacbr-para
+  quote: '1- Paróquia Anglicana Santo Expedito. Local: Bairro Pratinha - Belém, Pará'
+- source: lwac-wacbr-para
+  quote: 'Paróquia Anglicana São Francisco de Assis Local: Bonito- Pará.'
+relations:
+- type: part_of
+  target: wac-br
+  date: '2023-11-21'
+  status: confirmed
+  sources:
+  - source: lwac-wacbr-para
+    quote: Foi vinculada a Igreja Anglicana Mundial WAC no Brasil em 21 de Novembro de 2023.
+  - source: cant-novas-igrejas-2024
+    quote: Dom Antônio Jesualdo Bezerra de Moura, bispo diocesano do Pará
+    page: '129'
+  - source: cant-novas-igrejas-2024
+    quote: Dom Raimundo Cesar Oliveira Costa, bispo auxiliar da Diocese do Pará
+    page: '129'

@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../schemas/jurisdiction.json
+id: iesa
+acronym: IESA
+name: Igreja Episcopal Sul-Americana
+type: national_church
+country: BR
+founded:
+  date: '2019'
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      A origem da Igreja Episcopal Sul Americana está na figura do então bispo Igreja Episcopal do Brasil, Gleydson
+      Oliveira. Em 2019, o mesmo rompeu com o bispo Rosimael Losasi, fundador da Igreja Episcopal do Brasil.
+    page: '169'
+  - source: cant-novas-igrejas-2024
+    quote: Concentrada na cidade de Caruaru, Pernambuco
+    page: '169'
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Em junho de 2022, já era possível ver a fachada do templo da Igreja Episcopal Sul Americana sem atividades
+    page: '169'
+  - source: cant-novas-igrejas-2024
+    quote: Igreja Episcopal Sul-Americana [2019] (Extinta em 2022)
+    page: '172'
+dissolved:
+  date: '2022'
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      A origem da Igreja Episcopal Sul Americana está na figura do então bispo Igreja Episcopal do Brasil, Gleydson
+      Oliveira. Em 2019, o mesmo rompeu com o bispo Rosimael Losasi, fundador da Igreja Episcopal do Brasil.
+    page: '169'
+  - source: cant-novas-igrejas-2024
+    quote: Concentrada na cidade de Caruaru, Pernambuco
+    page: '169'
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Em junho de 2022, já era possível ver a fachada do templo da Igreja Episcopal Sul Americana sem atividades
+    page: '169'
+  - source: cant-novas-igrejas-2024
+    quote: Igreja Episcopal Sul-Americana [2019] (Extinta em 2022)
+    page: '172'
+description: >-
+  A Igreja Episcopal Sul-Americana foi fundada em 2019 por Gleydson Oliveira, então bispo da Igreja Episcopal do
+  Brasil, ao romper com o bispo Rosimael Losasi, fundador daquela igreja; manteve as características da denominação
+  anterior e se concentrava em Caruaru (PE), onde a Paróquia da Redenção foi inaugurada em 3 de agosto de 2020 e
+  se tornou a sede. Em 2020 foi lançado o projeto de um Templo Nacional em Camaragibe e, em junho de 2022, a fachada
+  do templo já aparecia sem atividades; consta como extinta em 2022.
+sources:
+- source: cant-novas-igrejas-2024
+  quote: >-
+    A origem da Igreja Episcopal Sul Americana está na figura do então bispo Igreja Episcopal do Brasil, Gleydson
+    Oliveira. Em 2019, o mesmo rompeu com o bispo Rosimael Losasi, fundador da Igreja Episcopal do Brasil.
+  page: '169'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    A nova denominação não mudou as características da antiga, apenas foi nomeada como Igreja Episcopal Sul Americana.
+  page: '169'
+- source: cant-novas-igrejas-2024
+  quote: Concentrada na cidade de Caruaru, Pernambuco
+  page: '169'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Em 03 de agosto de 2020 ocorreu a inauguração da Paróquia da Redenção, no bairro nossa Senhora das Dores em
+    Caruaru, com a presença de dom Gleydson e de outros clérigos locais
+  page: '169'
+- source: cant-novas-igrejas-2024
+  quote: Esse templo se tornou a sede da nova denominação.
+  page: '169'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Em 2020, foi lançado um projeto e campanha de construção do Templo Nacional da Igreja Episcopal Sul Americana,
+    idealizado por Gleydson para a cidade de Camaragibe (PE)
+  page: '169'
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Em junho de 2022, já era possível ver a fachada do templo da Igreja Episcopal Sul Americana sem atividades
+  page: '169'
+- source: cant-novas-igrejas-2024
+  quote: Igreja Episcopal Sul-Americana [2019] (Extinta em 2022)
+  page: '172'
+relations:
+- type: schism_from
+  target: ieb-losasi
+  date: '2019'
+  led_by:
+  - gleidson-oliveira
+  status: probable
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      A origem da Igreja Episcopal Sul Americana está na figura do então bispo Igreja Episcopal do Brasil, Gleydson
+      Oliveira. Em 2019, o mesmo rompeu com o bispo Rosimael Losasi, fundador da Igreja Episcopal do Brasil.
+    page: '169'
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      A nova denominação não mudou as características da antiga, apenas foi nomeada como Igreja Episcopal Sul Americana.
+    page: '169'

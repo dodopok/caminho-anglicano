@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: jader-pires-lopes
+name: Jader Pires Lopes
+biography: >-
+  Jader Pires Lopes foi ministro leigo na IAB até dezembro de 2024 e passou à Rede Episcopal Brasileira (REB), como
+  postulante, atuando na Estação Casa até junho de 2026. Desde 1º de agosto de 2026 planta, na REB, a Igreja Anglicana
+  Caminho, em Belo Horizonte.
+sources:
+- source: testemunho-mantenedor-2026-10-08-jader
+  quote: Jader era ministro leigo na IAB, não postulante
+- source: testemunho-mantenedor-2026-10-08-jader
+  quote: >-
+    Ele era postulante da Trindade sob o Pedro Muniz, saiu pra REB e estava na Estação Casa como postulante do Jaime
+    Sepulcro
+- source: reb-estrutura
+  quote: Postulantes
+- source: ecs-yt-canal
+  quote: Sermão do Natal - Post. Jader Lopes
+- source: testemunho-mantenedor-2026-10-08-jader
+  quote: >-
+    27 de junho de 2026 a Estação Casa e Jaime sairam da REB, Jader continuou na REB e está agora (desde 1 de agosto
+    de 2026) plantando a Igreja Anglicana Caminho em BH (site da REB tem ela)
+- source: reb-igrejas
+  quote: Igreja Anglicana Caminho
+affiliations:
+- jurisdiction: estacao-casa
+  role: other
+  role_description: postulante
+  start: '2025'
+  end: 2026-06
+  end_reason: left
+  status: probable
+  sources:
+  - source: ecs-yt-canal
+    quote: Sermão do Natal - Post. Jader Lopes
+  - source: ecs-yt-canal
+    quote: Sermão do 12º Domingo do Tempo Comum - Post. Jader Lopes
+  - source: reb-estrutura
+    quote: Jader Lopes
+  notes: >-
+    Pregou nos cultos da Estação Casa como "Post. Jader Lopes" (Natal de 2025; 12º Domingo do Tempo Comum, 21/06/2026,
+    uma semana antes da saída de 27/06/2026). Na lista de postulantes da REB (out/2026) segue como Jader Lopes.
+    Este vínculo confirma o testemunho do mantenedor com fonte pública.
+- jurisdiction: reb
+  role: other
+  role_description: plantador de igreja
+  start: '2026-08-01'
+  status: confirmed
+  sources:
+  - source: testemunho-mantenedor-2026-10-08-jader
+    quote: >-
+      27 de junho de 2026 a Estação Casa e Jaime sairam da REB, Jader continuou na REB e está agora (desde 1 de
+      agosto de 2026) plantando a Igreja Anglicana Caminho em BH (site da REB tem ela)
+  - source: reb-igrejas
+    quote: Igreja Anglicana Caminho
+  notes: >-
+    Local: Igreja Anglicana Caminho, Belo Horizonte (MG), Rua Dom Cabral, 156, Ipiranga; listada no site da REB.
+- jurisdiction: reb
+  role: other
+  role_description: postulante
+  status: confirmed
+  sources:
+  - source: reb-estrutura
+    quote: Postulantes
+  - source: reb-estrutura
+    quote: Jader Lopes
+  - source: testemunho-mantenedor-2026-10-08-jader
+    quote: >-
+      Ele era postulante da Trindade sob o Pedro Muniz, saiu pra REB e estava na Estação Casa como postulante do
+      Jaime Sepulcro
+  - source: testemunho-mantenedor-2026-10-08-jader
+    quote: >-
+      27 de junho de 2026 a Estação Casa e Jaime sairam da REB, Jader continuou na REB e está agora (desde 1 de
+      agosto de 2026) plantando a Igreja Anglicana Caminho em BH (site da REB tem ela)
+  notes: >-
+    Listado(a) como postulante(a) na página "Estrutura" da REB (atualizada em 29/06/2026). Postulante na Estação
+    Casa, sob o Rev. Jaime Sepulcro Jr.; continuou na REB quando Jaime e a Estação Casa saíram (27/06/2026).
+- jurisdiction: reb
+  role: other
+  role_description: outro
+  status: confirmed
+  sources:
+  - source: reb-calendario-2026
+    quote: "Postulante \nMarcela Freitas Coelho\nJader Pires Lopes\nleonardo Morais"
+  notes: Consta na lista do clero do Calendário REB 2026.
+- jurisdiction: iab
+  role: other
+  role_description: ministro leigo
+  end: 2024-12
+  end_reason: left
+  status: confirmed
+  sources:
+  - source: testemunho-mantenedor-2026-10-08-jader
+    quote: Jader era ministro leigo na IAB, não postulante
+  - source: testemunho-mantenedor-2026-10-08-jader
+    quote: Ele era postulante da Trindade sob o Pedro Muniz, saiu pra REB
+  notes: >-
+    Ministro leigo na Igreja Anglicana Trindade, sob o Rev. Pedro Muniz; saiu para a REB (fim aproximado: formação
+    da REB, dez/2024).

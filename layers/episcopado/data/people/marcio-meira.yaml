@@ -1,0 +1,865 @@
+# yaml-language-server: $schema=../../schemas/person.json
+id: marcio-meira
+name: Márcio Meira
+full_name: Márcio Medeiros Meira
+aliases:
+- '@bispomarciomeira'
+- Bp. Marcio
+- Márcio Medeiros Meira
+- Rev. Márcio Medeiros Meira
+- Rev. Márcio Medeiros Meira, OSE
+biography: >-
+  Márcio Medeiros Meira, natural de Fortaleza (CE) e ligado à Ordem Evangélica de Santo Estevão Mártir (OSE), foi
+  ordenado diácono por Robinson Cavalcanti em outubro de 2000, em João Pessoa, e já constava como presbítero da
+  Diocese Anglicana do Recife (DAR) em 2002. Nela foi pároco da Paróquia Anglicana Comunhão, em João Pessoa, reitor
+  do Seminário Anglicano Teológico da Paraíba (SAT-PB), secretário diocesano de Missão e Evangelismo, arcediago
+  adjunto e depois arcediago do Arcediagado Paraíba/Rio Grande do Norte e coordenador administrativo do IAT. Em
+  23/08/2005 consta entre os clérigos excluídos da comunhão da IEAB. Em 06/05/2017 um sínodo extraordinário da Diocese
+  de Recife, em Olinda, o elegeu bispo auxiliar, com Márcio Simões; as fontes divergem sobre a sagração, datada
+  de 10/06/2017 e atribuída a Miguel Uchôa, para liderar a nova Diocese de João Pessoa. Em 27/04/2018 passou a bispo
+  diocesano de João Pessoa, na Igreja Anglicana no Brasil (IAB), e é pastor da Catedral Anglicana Comunhão, cujo
+  novo templo foi inaugurado em 27/11/2023; aparece também ligado à Diocese Anglicana Família. Conduziu o primeiro
+  Sínodo Extraordinário Online da IAB, em 13/03/2023, que elegeu Miguel Neto e Eric Rodrigues bispos auxiliares.
+  Participou de 11 ordenações de diáconos ou presbíteros e de três sagrações episcopais, entre elas a de Eric Rodrigues,
+  em 08/05/2023, que presidiu, e a de Ivan Rocha, na IECB, em janeiro de 2024.
+sources:
+- source: djp-meira
+  quote: >-
+    O Bispo Márcio Meira é o primeiro bispo da Diocese de João Pessoa da Igreja Anglicana no Brasil. Natural de
+    Fortaleza (CE)
+- source: rcor-drv-ord-marcio-claudio-lilian
+  quote: Paróquia da Ressurreição – João Pessoa, PB 29 de Outubro de 2000.
+- source: rcor-drv-ord-marcio-claudio-lilian
+  quote: (Márcio, Cláudio e Lílian)
+- source: ieabrecife-clero-2002
+  quote: Márcio Medeiros Meira, OSE (28/03)
+- source: dard2-com-pb
+  quote: >-
+    PARÓQUIA ANGLICANA COMUNHÃO Pároco: Rev. Márcio Medeiros Meira Ministro Auxiliar : Rev. Edílson Augusto Pereira
+    dos Santos
+- source: drp-carta-venables-pt-2005
+  quote: Rev. Márcio Medeiros Meira – Reitor do SAT-PB
+- source: drp2-noticia-alpha-2011
+  quote: O Secretário Diocesano de Missão e Evangelismo, Rev. Márcio Meira
+- source: dard2-com-home-2012
+  quote: >-
+    Arcediagado PB/RN Arcediago : Ven. Arc. Revmo. Deão Raimundo Francisco de Figueiredo Adjunto : Rev. Márcio Medeiros
+    Meira
+- source: d2s17-com-2015
+  quote: 'Arcediagado PB/RN Arcediago : Ven. Arc. Rev. Márcio Medeiros Meira'
+- source: d2s31-sec
+  quote: 'Coordenador Administrativo: Rev. Márcio Meira'
+- source: costa2021
+  quote: >-
+    Art. 1º – Ficam excluídos da Comunhão da Igreja Episcopal Anglicana do Brasil e, conseqüentemente, das Sagradas
+    Ordens, os clérigos a seguir mencionados: … Rev. Márcio Medeiros Meira … Recife, 23 de agosto de 2005.
+  page: 560-561
+- source: iab-dois-novos-bispos
+  quote: >-
+    Sábado,  06/05/2017, na Paróquia Anglicana Emanuel, em Olinda-PE, nossa Igreja, liderada pelo Bispo Miguel Uchoa
+    no Sínodo extraordinário, elegeu dois novos Bispos auxiliares: Rev. Márcio Simões e Rev. Márcio Meira.
+- source: cant-novas-igrejas-2024
+  quote: >-
+    Em 10 de junho de 2017, o clérigo foi sagrado ao episcopado para liderar uma nova unidade diocesana da denominação:
+    a Diocese de João Pessoa.
+  page: '32'
+- source: iab-carta-nacao-2022
+  quote: Revmo. + Marcio Meira Bispo Diocesano de João Pessoa PB
+- source: catedral-comunhao-lideranca
+  quote: >-
+    Márcio Meira é o Bispo da Diocese de João Pessoa na Igreja Anglicana no Brasil e pastor da Catedral Anglicana
+    Comunhão
+- source: catedral-comunhao-lideranca
+  quote: Igreja Anglicana no Brasil | Diocese Família
+- source: cc-sobre
+  quote: >-
+    Em 2023, a Catedral Anglicana Comunhão alcançou um de seus marcos mais significativos com a inauguração do novo
+    templo.
+- source: anglicanismo-eleicao-2023
+  quote: >-
+    O evento foi conduzido pelo Bispo Marcio Meira, contando com a participação especial do Bispo Primaz, Miguel
+    Uchoa, que abriu e fechou a cerimônia.
+- source: anglicanismo-visita-2023
+  quote: >-
+    A sagração foi conduzida pelo Bispo Márcio Meira, em conjunto com o Bispo Primaz Miguel Uchoa e os bispos Márcio
+    Simões e Claudio Adair.
+- source: jc-2024-ivan-rocha
+  quote: >-
+    Mais de 15 Bispos estiveram presentes, inclusive dois da Igreja Anglicana (Dom Miguel Uchôa e Dom Márcio Meira).
+ordinations:
+- order: diaconate
+  date: '2000-10-28'
+  place: Paróquia da Ressurreição, João Pessoa-PB
+  jurisdiction: ieab
+  ordained_by: robinson-cavalcanti
+  status: confirmed
+  sources:
+  - source: rcor-drv-ord-marcio-claudio-lilian
+    quote: (Márcio, Cláudio e Lílian)
+  - source: rcor-drv-ord-marcio-claudio-lilian
+    quote: Paróquia da Ressurreição – João Pessoa, PB 29 de Outubro de 2000.
+  - source: rcor-drv-ord-marcio-claudio-lilian
+    quote: >-
+      Pela primeira vez estamos ordenando um grupo de diáconos em que todos são integrantes de Ordens Religiosas.
+      Filhos espirituais anglicanos de Santo Estevão e de Francisco de Assis.
+  - source: rcor-drv-ord-marcio-claudio-lilian
+    quote: Recebereis esta noite a ordem de diáconos para sempre
+  - source: testemunho-mantenedor-2026-10-09-sermoes
+    quote: Márcio é o Meira sim
+  - source: testemunho-mantenedor-2026-10-09-sermoes
+    quote: Pode passar os dois pra 28/10 também
+  discrepancies:
+  - field: date
+    value: '2000-10-29'
+    sources:
+    - source: rcor-drv-ord-marcio-claudio-lilian
+      quote: Paróquia da Ressurreição – João Pessoa, PB 29 de Outubro de 2000.
+  notes: >-
+    Sermão do bispo diocesano (Robinson Cavalcanti) na ordenação diaconal de Márcio, Cláudio e Lílian, todos membros
+    de ordens religiosas (OSE ou franciscana). O sermão diz só 'Márcio'; a identificação com Márcio Medeiros Meira,
+    OSE (depois bispo de João Pessoa), foi confirmada pelo mantenedor. A data do cabeçalho do sermão é 29/10/2000,
+    mas o texto cita a festa de São Simão e São Judas (28/10), a data que Lílian Linhares, ordenada na mesma cerimônia,
+    dá para o seu diaconato; o mantenedor adotou 28/10/2000.
+- order: episcopate
+  date: '2017-06-10'
+  place: Catedral PAES, Recife
+  jurisdiction: diocese-anglicana-recife
+  office: missionary
+  principal_consecrator: miguel-uchoa
+  co_consecrators:
+  - bill-atwood
+  - evilasio-tenorio
+  - flavio-soares
+  - leonides-de-menezes-ferreira
+  status: contested
+  sources:
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Em 10 de junho de 2017, o clérigo foi sagrado ao episcopado para liderar uma nova unidade diocesana da denominação:
+      a Diocese de João Pessoa.
+    page: '32'
+  - source: iab-dois-novos-bispos
+    quote: 'elegeu dois novos Bispos auxiliares: Rev. Márcio Simões e Rev. Márcio Meira.'
+  - source: iab-dois-novos-bispos
+    quote: Em Junho acontecerá a  Sagração Episcopal
+  - source: gafcon-2017-two-bishops
+    quote: >-
+      The Anglican Church in Brazil and the Diocese of Recife have announced that Revd. Márcio Simões and Revd.
+      Márcio Medeiros Meira are to be ordained and consecrated as missionary bishops.
+  - source: gafcon-2017-two-bishops
+    quote: >-
+      The ceremony will be conducted by The Right Revd. Miguel Uchôa Cavalcanti, Bishop of Recife, with proceedings
+      due to begin at 10am, Saturday June 10th 2017.
+  - source: djp-meira
+    quote: Foi consagrado bispo em 2021
+  - source: iab-poster-linhagem-meira
+    quote: >-
+      Em 11 de junho de 2017, na Catedral PAES, em Recife, o arcebispo Miguel Uchoa, juntamente com os bispos Bill
+      Atwood, Flávio Soares, Evilásio Tenório e Leônides Menezes, sagraram: Márcio Medeiros Meira como o primeiro
+      bispo da Diocese de João Pessoa, da Igreja Anglicana no Brasil.
+  - source: costa2021
+    quote: >-
+      Em 2017, foram sagrados dois bispos para liderar novas dioceses: Márcio Simões, para a Diocese de Vitória
+      de Santo Antão e Márcio Meira, para a Diocese de João Pessoa.
+    page: '253'
+  - source: costa2021
+    quote: liderada pelo bispo Márcio Meira, eleito em maio de 2017.
+    page: '255'
+  discrepancies:
+  - field: date
+    value: '2021'
+    sources:
+    - source: djp-meira
+      quote: Foi consagrado bispo em 2021
+  - field: date
+    value: '2017-06-11'
+    sources:
+    - source: iab-poster-linhagem-meira
+      quote: >-
+        Em 11 de junho de 2017, na Catedral PAES, em Recife, o arcebispo Miguel Uchoa, juntamente com os bispos
+        Bill Atwood, Flávio Soares, Evilásio Tenório e Leônides Menezes, sagraram: Márcio Medeiros Meira como o
+        primeiro bispo da Diocese de João Pessoa, da Igreja Anglicana no Brasil.
+  notes: >-
+    Sagrantes não nomeados. Eleito bispo auxiliar em 06/05/2017. O anúncio do GAFCON marca a sagração conjunta com
+    Márcio Simões para 10/06/2017, conduzida por Miguel Uchoa (anúncio prévio; nenhum relato posterior encontrado).
+    O pôster da IAB dá 11/06/2017 e co-sagrantes Bill Atwood, Flávio Adair, Evilásio Tenório e Leônides Menezes
+    (não confirmados). O site da Diocese de João Pessoa diz 'consagrado bispo em 2021' (ver afirmação contestada).
+    Diverge de todas as demais fontes (eleição em 2017, presença como bispo na GAFCON 2018, ordenação em Guiné-Bissau
+    em set/2021 já como bispo diocesano). Provável erro do site ou confusão com outra data; mantido como contestado.
+    O pôster chama Uchoa de 'arcebispo' em 2017; a IAB como província é de 2018 — verificar a jurisdição exata na
+    data (Diocese do Recife / Cone Sul?). Fonte é anúncio PRÉVIO do GAFCON (cerimônia conjunta com Márcio Simões,
+    sábado 10/06/2017); o site da Diocese de Vitória confirma que a de Simões ocorreu em 10/06/2017. O pôster da
+    IAB dá 11/06/2017 (domingo) na PAES, sagrante Uchoa com Atwood, Soares, Tenório e Leônides Menezes — data e
+    co-sagrantes do pôster não confirmados; 10/06/2017 é mais provável. Diocese de João Pessoa (catedral 'Anglicana
+    Comunhão'); eleito em maio de 2017. Data exata, local e sagrantes não informados.
+affiliations:
+- jurisdiction: diocese-anglicana-recife
+  role: clergy
+  start: '2005'
+  end: 2017-06
+  status: confirmed
+  sources:
+  - source: dar-clero-presbiteros-2007
+    quote: Rev. Márcio Medeiros Meira
+  - source: dar-2011-meira-sobre-flavio
+    quote: >-
+      Rev. Márcio Medeiros Meira ; é Presbítero da Diocese do Recife; Reitor no SAT-PB; Reitor da Paróquia Anglicana
+      Comunhão , no Arcediagado Paraíba/Rio Grande Norte; Secretário Diocesano de Evangelismo.
+  - source: dar-2013-diaconos-mogi
+    quote: o rev. Marcio Meira continuou a reflexão
+  - source: dar-2013-assembleia-pbrn
+    quote: Após a abertura oficial da Assembleia Arcediagal com as boas vindas do Arcediago rev. Marcio Meira
+  - source: drp-boletim-oracao-2006
+    quote: Orar pela Paróquia Anglicana da Comunhão; pelo Rev. Márcio Meira; pelo Rev. Henrique Lacerda
+  - source: drv-declaracao-32
+    quote: Rev. Márcio Medeiros Meira
+  - source: drv-nota-esclarecimento-2006
+    quote: Márcio Medeiros Meira
+  - source: costa2021
+    quote: >-
+      Art. 1º – Ficam excluídos da Comunhão da Igreja Episcopal Anglicana do Brasil e, conseqüentemente, das Sagradas
+      Ordens, os clérigos a seguir mencionados: … Rev. Márcio Medeiros Meira … Os clérigos não atenderam à convocação
+      e declararam, via carta (anexo III), resposta que: continuamos a honrar os nossos votos de ordenação, mantendo
+      plena comunhão com o bispo diocesano Revmo. Dom Edward Robinson Cavalcanti
+    page: 560-562
+  notes: >-
+    Local: Paróquia Anglicana Comunhão, João Pessoa-PB. Presbítero da Diocese do Recife sob o Cone Sul até a sagração
+    episcopal (2017). No artigo de 2011 diz ter sido 'o primeiro paraibano a concluir o Curso Bacharel em Teologia,
+    e, consequentemente, a ser Ordenado na Igreja Anglicana aqui na Paraíba' (data não informada). Arcediago da
+    Paraíba/Rio Grande do Norte em 2013. Local: Paróquia Anglicana da Comunhão. Atendido pelo Rev. Márcio Meira
+    e pelo Rev. Henrique Lacerda em out/nov de 2006; o boletim não diz o cargo na paróquia (usa "Reitor" apenas
+    para o SAT-PB). Consta como clérigo da Diocese Anglicana do Recife em 29/08/2005 (Declaração dos 32) e/ou 09/11/2006
+    (Nota de Esclarecimento); início e fim do vínculo não informados. Anexo R: o(a) clérigo(a) declarou, em resposta
+    à convocação de 04/07/2005, manter 'plena comunhão' com Robinson Cavalcanti, ou seja, estava na DAR dissidente
+    em 2005. Início dado só como ano (2005): a data de 23/08/2005 é a da exclusão pela IEAB, e a adesão à DAR é
+    anterior, sem data exata.
+- jurisdiction: iab
+  role: diocesan_bishop
+  diocese: iab-diocese-joao-pessoa
+  start: '2018-04-27'
+  status: confirmed
+  sources:
+  - source: iab-church-planting-bishops
+    quote: Bishop Marcio Meira – Diocese of Joao Pessoa
+  - source: iab-carta-nacao-2022
+    quote: Revmo. + Marcio Meira Bispo Diocesano de João Pessoa PB
+  - source: iab-jornada-pbce-2025
+    quote: Márcio Meira (Diocesano da DJP)
+  - source: catedral-comunhao-lideranca
+    quote: >-
+      Márcio Meira é o Bispo da Diocese de João Pessoa na Igreja Anglicana no Brasil e pastor da Catedral Anglicana
+      Comunhão
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      sob a liderança do então pastor Márcio Meira. Em 10 de junho de 2017, o clérigo foi sagrado ao episcopado
+      para liderar uma nova unidade diocesana da denominação: a Diocese de João Pessoa.
+    page: '32'
+  - source: cant-novas-igrejas-2024
+    quote: >-
+      Após discordâncias com a política eclesiástica e de identidade do seu diocesano, o bispo Márcio Meira
+    page: '151'
+  - source: iab-poster-linhagem-meira
+    quote: como o primeiro bispo da Diocese de João Pessoa, da Igreja Anglicana no Brasil.
+  - source: iab-comunicado-oficial-2018
+    quote: Márcio Meira Bispo da Diocese de João Pessoa PB
+  - source: costa2021
+    quote: >-
+      Fundada em 1999, a “Anglicana Comunhão” é a Catedral da Diocese de João Pessoa, liderada pelo bispo Márcio
+      Meira, eleito em maio de 2017.
+    page: '255'
+  notes: >-
+    Início = criação da diocese (27/04/2018). Se a mudança de nome para Diocese Anglicana Família for confirmada,
+    o mesmo vínculo continua sob o novo nome (ver relação sucessora_de).
+  discrepancies:
+  - field: start
+    value: '2017-06-10'
+    sources:
+    - source: cant-novas-igrejas-2024
+      quote: >-
+        sob a liderança do então pastor Márcio Meira. Em 10 de junho de 2017, o clérigo foi sagrado ao episcopado
+        para liderar uma nova unidade diocesana da denominação: a Diocese de João Pessoa.
+      page: '32'
+  - field: start
+    value: '2017-06-11'
+    sources:
+    - source: iab-poster-linhagem-meira
+      quote: como o primeiro bispo da Diocese de João Pessoa, da Igreja Anglicana no Brasil.
+  - field: start
+    value: '2017'
+    sources:
+    - source: costa2021
+      quote: >-
+        Fundada em 1999, a “Anglicana Comunhão” é a Catedral da Diocese de João Pessoa, liderada pelo bispo Márcio
+        Meira, eleito em maio de 2017.
+      page: '255'
+- jurisdiction: ieab
+  role: clergy
+  diocese: ieab-dar
+  end: '2005-08-23'
+  end_reason: deposition
+  status: confirmed
+  sources:
+  - source: ieabrecife-clero-2002
+    quote: Márcio Medeiros Meira, OSE (28/03)
+  - source: costa2021
+    quote: >-
+      Art. 1º – Ficam excluídos da Comunhão da Igreja Episcopal Anglicana do Brasil e, conseqüentemente, das Sagradas
+      Ordens, os clérigos a seguir mencionados: … Rev. Márcio Medeiros Meira … Recife, 23 de agosto de 2005.
+    page: 560-561
+  notes: >-
+    Listado como "Rev." no clero da Diocese do Recife (IEAB) em jan/2002, endereço no Bessa (João Pessoa). Data/ordenante
+    de diaconato e presbiterato não encontrados. Anexo R: Decreto Diocesano nº 01/2005 (Recife, 23/08/2005) de Dom
+    Filadelfo Oliveira Neto, Autoridade Eclesiástica da Diocese Anglicana do Recife (IEAB), exclui o(a) clérigo(a)
+    'da Comunhão da Igreja Episcopal Anglicana do Brasil e, conseqüentemente, das Sagradas Ordens' por abandono
+    de comunhão. motivo_fim 'deposicao' porque o efeito é a perda das ordens na IEAB e a carta do Anexo S chama
+    o grupo de 'clérigos depostos'; o fato de fundo é a adesão ao cisma de Robinson Cavalcanti. Início do vínculo
+    com a IEAB não informado.
+- jurisdiction: iab
+  role: diocesan_bishop
+  diocese: iab-diocese-familia
+  status: probable
+  sources:
+  - source: ig-daf-perfil
+    quote: '"coauthor_producers":[{"id":"181853493","username":"bispomarciomeira"'
+  - source: catedral-comunhao-lideranca
+    quote: Igreja Anglicana no Brasil | Diocese Família
+  notes: >-
+    Listado(a) em 2026. Nenhuma fonte diz literalmente "Márcio Meira, bispo da Diocese Anglicana Família"; inferido
+    da continuidade DJP→Família (mesma catedral, mesmo site, posts conjuntos @daf.anglicananobrasil/@bispomarciomeira).
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: reitor_seminario
+  status: confirmed
+  sources:
+  - source: drp-carta-venables-pt-2005
+    quote: Rev. Márcio Medeiros Meira – Reitor do SAT-PB
+  notes: >-
+    Local: SAT-PB, João Pessoa. Assina a carta a Venables (17/10/2005) como reitor do Seminário Anglicano Teológico
+    da Paraíba (SAT-PB); o boletim de oração de out/nov de 2006 o mantém como reitor.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: secretário diocesano de missão e evangelismo
+  status: confirmed
+  sources:
+  - source: drp2-noticia-alpha-2011
+    quote: O Secretário Diocesano de Missão e Evangelismo, Rev. Márcio Meira
+  - source: d2s20-cargos2011
+    quote: 'Secretaria Diocesana Anglicana de Missão e Evangelismo : Rev. Márcio Medeiros Meira'
+  notes: >-
+    Local: Paróquia Anglicana Comunhão (João Pessoa). Em junho de 2011. Consta da 'Relação dos Cargos Diocesanos
+    2011' (publicada em 10/12/2010), seção "Cargos Diocesanos designados pelo Bispo, com ciência pelo Concílio Diocesano",
+    Secretários; cargo designado para o ano de 2011. Designado para o ano de 2011.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: reitor
+  status: confirmed
+  sources:
+  - source: darl1-5533
+    quote: >-
+      Rev. Márcio Medeiros Meira ; é Presbítero da Diocese do Recife; Reitor no SAT-PB; Reitor da Paróquia Anglicana
+      Comunhão , no Arcediagado Paraíba/Rio Grande Norte; Secretário Diocesano de Evangelismo.
+  notes: >-
+    Local: Paróquia Anglicana Comunhão, Arcediagado Paraíba/Rio Grande do Norte. Em 2011-04-12; também reitor do
+    SAT-PB.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: secretário diocesano de evangelismo
+  status: confirmed
+  sources:
+  - source: darl1-5533
+    quote: >-
+      Rev. Márcio Medeiros Meira ; é Presbítero da Diocese do Recife; Reitor no SAT-PB; Reitor da Paróquia Anglicana
+      Comunhão , no Arcediagado Paraíba/Rio Grande Norte; Secretário Diocesano de Evangelismo.
+  notes: Em 2011-04-12.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: arcediago adjunto
+  status: confirmed
+  sources:
+  - source: darn1-feed12
+    quote: nos informou o Rev. Márcio Meira (Arcediago Adjunto PB/RN e Reitor do SAT-PB)
+  - source: darn1-natal11
+    quote: afirma o nosso Arcediago Adjunto PB/RN
+  - source: dard2-com-home-2012
+    quote: >-
+      Arcediagado PB/RN Arcediago : Ven. Arc. Revmo. Deão Raimundo Francisco de Figueiredo Adjunto : Rev. Márcio
+      Medeiros Meira
+  notes: >-
+    Local: Arcediagado Paraíba/Rio Grande do Norte. Cargo atestado em dezembro de 2011; no mesmo período era pároco
+    da Paróquia Anglicana Comunhão (João Pessoa-PB). Local: Arcediagado PB/RN. Lista da página "Comunidades" capturada
+    em 02/03/2012. Início e fim não informados.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: reitor do Seminário Anglicano Teológico da Paraíba (SAT-PB)
+  status: confirmed
+  sources:
+  - source: darn1-feed12
+    quote: Rev. Márcio Meira (Arcediago Adjunto PB/RN e Reitor do SAT-PB)
+  - source: d2s08-meira-dizimo
+    quote: é Reitor do Seminário Anglicano Teológico (SAT-PB)
+  - source: d2s20-cargos2011
+    quote: '1. Reitor: Rev. Márcio Medeiros Meira'
+  notes: >-
+    Local: SAT-PB. Cargo atestado em 27/12/2011 (formatura do SAT-PB na Paróquia Cristo Libertador). Nota biográfica
+    do artigo de 25/07/2008. Consta da 'Relação dos Cargos Diocesanos 2011' (publicada em 10/12/2010), seção "Cargos
+    Diocesanos designados pelo Bispo, com ciência pelo Concílio Diocesano", Seminários (SAT-PB); cargo designado
+    para o ano de 2011. Designado para o ano de 2011. Local: SAT-PB. Cargo para 2011 constante da relação de cargos
+    diocesanos publicada em 10/12/2010 (captura de dez/2010), após o XXX Concílio Diocesano.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: arcediago adjunto do PB/RN
+  status: confirmed
+  sources:
+  - source: darn2-edilson-2011
+    quote: o Rito de Posse foi presidido pelo Arcediago Adjunto PB/RN, Rev. Márcio Meira
+  notes: Arcediago Adjunto do Arcediagado Paraíba/Rio Grande do Norte em 30/10/2011.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: secretário diocesano de Missão e Evangelismo
+  status: confirmed
+  sources:
+  - source: darn2-secretarios-2012
+    quote: 'Secretaria Diocesana Anglicana de Missão e Evangelismo: Rev. Márcio Medeiros Meira'
+  - source: d2s22-cargos2011
+    quote: 'h) Secretaria Diocesana Anglicana de Missão e Evangelismo : Rev. Márcio Medeiros Meira'
+  notes: >-
+    Secretário diocesano em abril de 2012. Cargo constante da Relação dos Cargos Diocesanos 2011, publicada em 10/12/2010
+    (captura de 28/12/2010); designação para o exercício de 2011.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: pároco
+  status: confirmed
+  sources:
+  - source: dard2-com-pb
+    quote: >-
+      PARÓQUIA ANGLICANA COMUNHÃO Pároco: Rev. Márcio Medeiros Meira Ministro Auxiliar : Rev. Edílson Augusto Pereira
+      dos Santos
+  - source: d2s01-pj-pb
+    quote: 'PARÓQUIA ANGLICANA COMUNHÃO Pároco: Rev. Márcio Medeiros Meira'
+  - source: d2s05-meira-dizimos
+    quote: >-
+      Rev. Márcio Medeiros Meira é clérigo da Diocese do Recife, Pároco da Paróquia Anglicana Comunhão, em João
+      Pessoa, e faz parte da Equipe Pastoral das comunidades em Cabedelo, Cristo, Mangabeira e Campina Grande (PB)
+  notes: >-
+    Local: Paróquia Anglicana Comunhão (Bessa, João Pessoa-PB; Arcediagado PB/RN/CE). Página "Comunidades" do arcediagado,
+    criada em 20/08/2009 e capturada em 29/11/2010; cargo atestado nesse intervalo, sem data de posse. Local: Paróquia
+    Anglicana Comunhão (Bessa, João Pessoa-PB). Em exercício em ago/2010, segundo a página "Um Projeto Missionário
+    Anglicano Ortodoxo para o Brasil III – Estado da Paraíba" (publicada em 26/08/2010). Local: Paróquia Anglicana
+    Comunhão (Bessa, João Pessoa-PB). Local: Paróquia Anglicana Comunhão, João Pessoa. Assinatura de texto de 08/08/2008,
+    republicado no site em agosto de 2009; integra também a equipe pastoral de comunidades em Cabedelo, Cristo,
+    Mangabeira e Campina Grande (PB).
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: reitor do seminário
+  status: probable
+  sources:
+  - source: dard2-sat-2009
+    quote: Rev. Marcio Meira
+  - source: d2s05-meira-dizimos
+    quote: >-
+      é Reitor do Seminário Anglicano Teológico (SAT-PB); e também responsável pelo programa "Em Comunhão na TV",
+      na Band, canal 10, todos os sábados, às 8h.
+  - source: d2s03-hom-satpb
+    quote: Rev. Márcio Meira+ Reitor do SAT-PB
+  notes: >-
+    Local: SAT (Seminário Anglicano Teológico), SAT-PB. Na página do SAT (13/08/2009, atualizada em 31/08/2009),
+    o nome de Márcio Meira aparece com telefone de João Pessoa logo depois do reitor do SAT-PE, o que o indica como
+    responsável pelo SAT-PB; o texto convertido não traz o título. Local: Seminário Anglicano Teológico, SAT-PB.
+    Mesma assinatura (2008, republicada em 2009). Local: Seminário Anglicano Teológico da Paraíba (SAT-PB). Assinatura
+    de 08/10/2010.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: presbítero
+  status: confirmed
+  sources:
+  - source: dard2-clero-presb2
+    quote: Rev. Márcio Medeiros Meira
+  notes: >-
+    Lista "Clérigos(as) Presbíteros(as) Continuação", publicada em 31/08/2009 e atualizada em 14/01/2010 (captura
+    de 17/02/2010); o vínculo vale para esse período, sem datas de início e fim.
+- jurisdiction: ieab
+  role: priest
+  diocese: ieab-dar
+  status: confirmed
+  sources:
+  - source: dard1-carta-bispos-2004
+    quote: Rev. Márcio Medeiros Meira Paróquia Anglicana do Salvador Paróquia Anglicana Comunhão
+  - source: d2s28-clero04
+    quote: Presbíteros (as) - (26) ... Márcio Medeiros Meira (28/03)
+  notes: >-
+    Local: Paróquia Anglicana do Salvador; Paróquia Anglicana Comunhão. Consta na carta aberta de 17/09/2004, assinada
+    pela Diocese do Recife (então ainda da IEAB); a carta indica a paróquia ou missão de cada signatário. Listado
+    entre os presbíteros. Nome na carta: Márcio Medeiros Meira. Em exercício em outubro de 2004 (página capturada
+    em 24/10/2004). Listado entre os presbíteros e presbíteras.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: reitor_do_seminario
+  status: confirmed
+  sources:
+  - source: dard1-cargos-2009a
+    quote: SAT-PB Reitor Rev. Márcio Medeiros Meira
+  - source: dard1-cargos-2010
+    quote: SAT-PB Reitor Rev. Márcio Medeiros Meira
+  - source: dard1-seminario-2009
+    quote: Rev. Marcio Meira
+  - source: dard1-sat-contato-2009a
+    quote: Rev. Marcio Meira
+  notes: >-
+    Local: SAT-PB (Seminário Anglicano Teológico da Paraíba). Consta na lista de "Cargos Diocesanos" capturada em
+    jan/2009 e na de jul/2009 (atualizada em 28/09/2010); a página não informa a data de início.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: ministro_encarregado
+  status: confirmed
+  sources:
+  - source: dard1-com-pbrnce-2009a
+    quote: 'Ministro Encarregado: Rev. Márcio Medeiros Meira'
+  notes: >-
+    Local: Paróquia Anglicana Comunhão (João Pessoa). Consta na página de comunidades do Arcediagado PB/RN/CE capturada
+    em 03/01/2009 (sem data de publicação visível).
+- jurisdiction: ieab-dar
+  role: priest
+  status: confirmed
+  sources:
+  - source: darl3-carta-0904
+    quote: Rev. Márcio Medeiros Meira Paróquia Anglicana do Salvador Paróquia Anglicana Comunhão
+  notes: >-
+    Local: Diocese Anglicana do Recife, Paróquia Anglicana do Salvador e Paróquia Anglicana Comunhão. Consta como
+    signatário da carta aberta de 17/09/2004 da Diocese Anglicana do Recife ao Bispo Primaz, na lista de Presbíteros,
+    com a comunidade indicada.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: reitor do SAT-PB
+  status: confirmed
+  sources:
+  - source: darl3-setubal
+    quote: Rev. Márcio Medeiros Meira – Reitor do SAT-PB
+  - source: d2s22-cargos2011
+    quote: 'a) Seminário Anglicano Teológico da Paraíba (SAT-PB) 1. Reitor: Rev. Márcio Medeiros Meira'
+  notes: >-
+    Local: Seminário Anglicano Teológico da Paraíba (SAT-PB). Delegado clerical ao Concílio Diocesano Extraordinário
+    de 26/02/2005 (Carta de Setúbal), com o cargo indicado na lista de delegados. Local: Seminário Anglicano Teológico
+    da Paraíba (SAT-PB). Cargo constante da Relação dos Cargos Diocesanos 2011, publicada em 10/12/2010 (captura
+    de 28/12/2010); designação para o exercício de 2011.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: reitor
+  status: confirmed
+  sources:
+  - source: d2s03-hom-satpb
+    quote: Rev. Márcio Meira+ Reitor do SAT-PB
+  notes: >-
+    Local: SAT-PB (Seminário Anglicano Teológico da Paraíba). Em exercício em outubro de 2010, conforme a mensagem
+    do SAT-PB de 08/10/2010; o texto diz que o SAT-PB funciona desde 2003 sob a supervisão do bispo diocesano.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: reitor
+  status: confirmed
+  sources:
+  - source: d2s03-hom-satpb
+    quote: Reitor da Paróquia Anglicana Comunhão
+  - source: d2s20-vida-confirma
+    quote: Paróquia Anglicana Comunhão ( Rev. Márcio Meira – Reitor) de João Pessoa
+  - source: d2s21-educacao-2011
+    quote: nas instalações da Paróquia Anglicana Comunhão ( Rev. Márcio Meira ), em João Pessoa
+  notes: >-
+    Local: Paróquia Anglicana Comunhão (João Pessoa). Em exercício em outubro de 2010, conforme a mensagem do SAT-PB
+    de 08/10/2010 Local: Paróquia Anglicana Comunhão (João Pessoa, PB). Assinatura de 08/10/2010. Local: Paróquia
+    Anglicana Comunhão (João Pessoa-PB). Em exercício em março de 2010. Local: Paróquia Anglicana Comunhão (João
+    Pessoa-PB). Em exercício em 21/05/2011 (indicado entre parênteses como responsável pela paróquia).
+- jurisdiction: diocese-anglicana-recife
+  role: clergy
+  status: confirmed
+  sources:
+  - source: d2s03-hom-pbcern
+    quote: Rev. Márcio Medeiros Meira
+  - source: d2s03-hom-pbcern
+    quote: (Mensagem do Arcediagado PB/CE/RN)
+  - source: d2s03-hom-pbcern
+    quote: Ven. Arc. Rev. Côn. Luiz Souza de França (Arcediagado PB/CE/RN) … Rev. Márcio Medeiros Meira
+  notes: >-
+    Local: Arcediagado PB/CE/RN. Em exercício em outubro de 2010, conforme a mensagem publicada em 05/10/2010 no
+    site da Diocese do Recife; listado entre os signatários da mensagem do Arcediagado PB/CE/RN Local: Arcediagado
+    PB/CE/RN. Consta entre os clérigos que assinam a mensagem do Arcediagado PB/CE/RN de 05/10/2010 (grafia do site:
+    "Rev. Márcio Medeiros Meira"); em exercício em outubro/2010.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: paroco
+  status: confirmed
+  sources:
+  - source: d2s08-meira-dizimo
+    quote: >-
+      Pároco da Paróquia Anglicana Comunhão, em João Pessoa, e faz parte da Equipe Pastoral das comunidades em Cabedelo,
+      Cristo, Mangabeira e Campina Grande (PB)
+  notes: >-
+    Local: Paróquia Anglicana Comunhão (João Pessoa-PB). Pároco da Paróquia Anglicana Comunhão e integrante da equipe
+    pastoral das comunidades de Cabedelo, Cristo, Mangabeira e Campina Grande, segundo a nota biográfica do artigo
+    de 25/07/2008.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: arcediago
+  status: confirmed
+  sources:
+  - source: d2s17-com-2015
+    quote: 'Arcediagado PB/RN Arcediago : Ven. Arc. Rev. Márcio Medeiros Meira'
+  notes: >-
+    Local: Arcediagado PB/RN. Consta como arcediago (titular) do Arcediagado PB/RN na página "Comunidades" capturada
+    em 08/04/2015. Nas listas de 2011 e 2012 constava como arcediago adjunto do mesmo arcediagado.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: pároco da Paróquia Anglicana Comunhão (João Pessoa-PB)
+  status: confirmed
+  sources:
+  - source: d2s20-paraiba09
+    quote: Paróquia Anglicana Comunhão , bairro do Bessa, onde o Rev. Márcio Meira é Pároco
+  notes: 'Local: Paróquia Anglicana Comunhão (João Pessoa-PB). Em exercício em novembro de 2009.'
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: secretário diocesano de missão e evangelismo
+  status: confirmed
+  sources:
+  - source: d2s20-cargos2011
+    quote: 'h) Secretaria Diocesana Anglicana de Missão e Evangelismo : Rev. Márcio Medeiros Meira'
+  notes: >-
+    Local: Secretaria Diocesana Anglicana de Missão e Evangelismo. Cargo para 2011 constante da relação de cargos
+    diocesanos publicada em 10/12/2010 (captura de dez/2010), após o XXX Concílio Diocesano.
+- jurisdiction: diocese-anglicana-recife
+  role: other
+  role_description: pároco da Paróquia Anglicana Comunhão
+  status: confirmed
+  sources:
+  - source: d2s20-elton
+    quote: Comunhão (Rev. Márcio Meira)
+  - source: d2s22-pac-2013
+    quote: Rev. Márcio Meira, pastor da Paróquia Anglicana Comunhão de João Pessoa - PB
+  notes: >-
+    Local: Paróquia Anglicana Comunhão (João Pessoa). Em exercício em dez/2010 (reverendo indicado entre parênteses
+    após o nome da paróquia) e em abr/2013 (descrito como "pastor da Paróquia Anglicana Comunhão de João Pessoa
+    - PB").
+- jurisdiction: ieab
+  role: other
+  role_description: pároco
+  diocese: ieab-dar
+  status: probable
+  sources:
+  - source: d2s28-comun04
+    quote: 'PARÓQUIA ANGLICANA DO SALVADOR Márcio Medeiros Meira Auxiliar: ML. Cláudio Luiz Figueiredo de Brito'
+  notes: >-
+    Local: Paróquia Anglicana do Salvador (João Pessoa-PB). Em exercício em outubro de 2004 (página capturada em
+    24/10/2004). Paróquia subvencionada; a lista o põe à frente da paróquia, sem o título expresso.
+- jurisdiction: ieab
+  role: other
+  role_description: pároco
+  diocese: ieab-dar
+  status: probable
+  sources:
+  - source: d2s28-comun04
+    quote: PARÓQUIA ANGLICANA COMUNHÃO Márcio Medeiros Meira
+  notes: >-
+    Local: Paróquia Anglicana Comunhão (João Pessoa-PB). Em exercício em outubro de 2004 (página capturada em 24/10/2004).
+    Paróquia subvencionada; a lista o põe à frente da paróquia, sem o título expresso.
+- jurisdiction: ieab-dar
+  role: other
+  role_description: coordenador administrativo do IAT
+  status: confirmed
+  sources:
+  - source: d2s31-sec
+    quote: 'Coordenador Administrativo: Rev. Márcio Meira'
+  notes: >-
+    Local: Diocese Anglicana do Recife. Em exercício em outubro de 2004, segundo a lista de cargos diocesanos publicada
+    pela Diocese Anglicana do Recife quando integrava a IEAB.
+- jurisdiction: ieab-dar
+  role: clergy
+  status: confirmed
+  sources:
+  - source: d2s31-ress-par
+    quote: Relação de clérigos anglicanos que pregaram na Paróquia da Ressurreição nos últimos DOIS ANOS
+  - source: d2s31-ress-par
+    quote: Rev Márcio Meira, OSE (Missão Comunhão)
+  notes: >-
+    Local: Diocese Anglicana do Recife, Missão Comunhão. Listado como clérigo da comunidade indicada entre os clérigos
+    anglicanos que pregaram na Paróquia da Ressurreição nos "últimos dois anos" (página com estatísticas do ano
+    de 2002).
+events:
+- type: other
+  date: '2017-05-06'
+  description: >-
+    Sínodo extraordinário da Diocese de Recife em Olinda elege Márcio Simões e Márcio Meira bispos auxiliares
+  status: confirmed
+  sources:
+  - source: iab-dois-novos-bispos
+    quote: >-
+      Sábado,  06/05/2017, na Paróquia Anglicana Emanuel, em Olinda-PE, nossa Igreja, liderada pelo Bispo Miguel
+      Uchoa no Sínodo extraordinário, elegeu dois novos Bispos auxiliares: Rev. Márcio Simões e Rev. Márcio Meira.
+- type: other
+  date: '2023-03-13'
+  description: Sínodo Extraordinário Online da IAB elege Miguel Neto e Eric Rodrigues bispos auxiliares
+  status: confirmed
+  sources:
+  - source: anglicanismo-eleicao-2023
+    quote: >-
+      Na última terça-feira, 13 de março, a Igreja Anglicana no Brasil elegeu dois novos bispos auxiliares, Bp.
+      Miguel Neto e Bp. Eric Rodrigues.
+  - source: eshoje-eric-2023
+    quote: >-
+      No dia 13 de março deste ano, a Igreja Anglicana no Brasil (IAB) elegeu, em seu primeiro Sínodo Extraordinário
+      Online, dois novos bispos auxiliares
+- type: other
+  date: '2023-11-27'
+  description: >-
+    Inauguração do novo templo da Catedral Anglicana Comunhão, catedral da Diocese de João Pessoa, em 27/11/2023.
+  status: confirmed
+  sources:
+  - source: gafcon-2024-01-23-catedral
+    quote: >-
+      The Anglican Church in Brazil inaugurated a new cathedral in the diocese of João Pessoa on November 27.
+  - source: cc-sobre
+    quote: >-
+      Em 2023, a Catedral Anglicana Comunhão alcançou um de seus marcos mais significativos com a inauguração do
+      novo templo.
+- type: other
+  date: '2023-03-13'
+  description: >-
+    Primeiro Sínodo Extraordinário Online da IAB (Diocese de João Pessoa) elege dois bispos auxiliares: Miguel Neto
+    e Eric Rodrigues.
+  status: confirmed
+  sources:
+  - source: anglicanismo-eleicao-2023
+    quote: >-
+      Na última terça-feira, 13 de março, a Igreja Anglicana no Brasil elegeu dois novos bispos auxiliares, Bp.
+      Miguel Neto e Bp. Eric Rodrigues. A eleição aconteceu em um evento histórico, O Primeiro Sínodo Extraordinário
+      Online da IAB.
+  - source: eshoje-eric-2023
+    quote: >-
+      No dia 13 de março deste ano, a Igreja Anglicana no Brasil (IAB) elegeu, em seu primeiro Sínodo Extraordinário
+      Online, dois novos bispos auxiliares
+- type: other
+  date: 2024-01
+  description: >-
+    Bispos da IAB (Miguel Uchôa e Márcio Meira) presentes à sagração de Ivan Rocha na IECB (jan. 2024) — indício
+    de relações cordiais IAB-IECB
+  status: probable
+  sources:
+  - source: jc-2024-ivan-rocha
+    quote: >-
+      Mais de 15 Bispos estiveram presentes, inclusive dois da Igreja Anglicana (Dom Miguel Uchôa e Dom Márcio Meira).
+- type: other
+  date: 2020-07
+  description: Ordenação diaconal do Rev. Alisson no canal de Márcio Meira (vídeo de 27:54).
+  status: probable
+  sources:
+  - source: iabord-yt-sf2erucptu0
+    quote: Ordenação Diaconal do Rev. Alisson | Bispo Marcio Meira
+- type: other
+  date: '2023-03-13'
+  description: >-
+    Eleição de Eric Rodrigues e Miguel Neto como bispos auxiliares da IAB no Primeiro Sínodo Extraordinário Online,
+    conduzido pelo bispo Márcio Meira.
+  status: confirmed
+  sources:
+  - source: anglicanismo-eleicao-2023
+    quote: >-
+      Na última terça-feira, 13 de março, a Igreja Anglicana no Brasil elegeu dois novos bispos auxiliares, Bp.
+      Miguel Neto e Bp. Eric Rodrigues.
+  - source: eshoje-eric-2023
+    quote: >-
+      No dia 13 de março deste ano, a Igreja Anglicana no Brasil (IAB) elegeu, em seu primeiro Sínodo Extraordinário
+      Online, dois novos bispos auxiliares
+- type: other
+  date: '2017-05-06'
+  description: >-
+    Sínodo extraordinário da Diocese de Recife, na Paróquia Anglicana Emanuel (Olinda), elege dois bispos auxiliares:
+    Márcio Simões e Márcio Meira.
+  status: confirmed
+  sources:
+  - source: iab-dois-novos-bispos
+    quote: >-
+      Sábado,  06/05/2017, na Paróquia Anglicana Emanuel, em Olinda-PE, nossa Igreja, liderada pelo Bispo Miguel
+      Uchoa no Sínodo extraordinário, elegeu dois novos Bispos auxiliares: Rev. Márcio Simões e Rev. Márcio Meira.
+- type: other
+  date: '2023-03-13'
+  description: >-
+    1º Sínodo Extraordinário Online da IAB, conduzido pelo bispo Márcio Meira com abertura e encerramento do primaz
+    Miguel Uchôa, elege dois bispos auxiliares: Miguel Neto e Eric Rodrigues.
+  status: probable
+  sources:
+  - source: anglicanismo-eleicao-2023
+    quote: >-
+      Na última terça-feira, 13 de março, a Igreja Anglicana no Brasil elegeu dois novos bispos auxiliares, Bp.
+      Miguel Neto e Bp. Eric Rodrigues.
+  - source: anglicanismo-eleicao-2023
+    quote: >-
+      O evento foi conduzido pelo Bispo Marcio Meira, contando com a participação especial do Bispo Primaz, Miguel
+      Uchoa, que abriu e fechou a cerimônia.
+- type: other
+  date: '2022-09-11'
+  description: >-
+    Douglas de Araujo Silva foi confirmado na Igreja Anglicana pelo bispo Márcio Meira, na Âncora, como membro da
+    Igreja Anglicana Trindade.
+  status: confirmed
+  sources:
+  - source: testemunho-mantenedor-2026-10-08-porto
+    quote: >-
+      confirmados pelo bispo Marcio Meira na Âncora, como membros da Trindade https://www.instagram.com/p/CiY5LS4DIWH/
+      no dia 11 de setembro de 2022, voltaram pra São Paulo em maio de 2023
+  - source: ig-douglas-confirmacao-2022
+    quote: fomos confirmados na igreja Anglicana pelo nosso bispo diocesano
+- type: other
+  date: 2007-08
+  description: >-
+    Em agosto de 2007 nasceu o Ponto Missionário Anglicano Adoração, em Mangabeira (João Pessoa, PB), da fusão de
+    duas células da Paróquia Anglicana Comunhão com o Ponto Missionário Anglicano local, formando uma única missão
+    anglicana; o Rev. Márcio Meira é cumprimentado no texto.
+  status: confirmed
+  sources:
+  - source: darb2-breves-18
+    quote: nasceu mais um Ponto Missionário Anglicano. Ele já nasceu com jeito de Missão
+  - source: darb2-breves-18
+    quote: >-
+      A fusão de duas células da Paróquia Anglicana Comunhão e o Ponto Missionário Anglicano em Mangabeira, João
+      Pessoa, PB, formou a uma
+- type: other
+  date: '2002-02-22'
+  description: >-
+    Origem do Seminário Anglicano Teológico da Paraíba (SAT-PB): um curso de férias promovido pelo então SAET na
+    Paróquia Anglicana Comunhão (22 a 24/02/2002) deu início ao projeto, que, segundo o reitor, desde 2003 prepara
+    obreiros sob a supervisão do bispo diocesano, com pelo menos 13 bacharéis em Teologia e 7 teólogos ministeriais
+    até 2010.
+  status: confirmed
+  sources:
+  - source: d2s03-hom-satpb
+    quote: >-
+      através de um “Curso de férias” promovido pelo, até então, SAET, na Paróquia Anglicana Comunhão , cuja duração
+      se dava em um final de semana (22-24 de fevereiro de 2002)
+  - source: d2s03-hom-satpb
+    quote: pelo menos 13 novos Bacharéis em Teologia e 7 teólogos ministeriais
+- type: other
+  date: '2002-02-22'
+  description: >-
+    Origem do Seminário Anglicano Teológico da Paraíba (SAT-PB): segundo o reitor Márcio Meira, começou com um "curso
+    de férias" do então SAET, na Paróquia Anglicana Comunhão (22 a 24/02/2002), e funciona como seminário desde
+    2003 sob a supervisão de Robinson Cavalcanti.
+  status: confirmed
+  sources:
+  - source: d2s03-hom-satpb
+    quote: Curso de férias” promovido pelo, até então, SAET, na Paróquia Anglicana Comunhão
+  - source: d2s03-hom-satpb
+    quote: 22-24 de fevereiro de 2002
+  - source: d2s03-hom-satpb
+    quote: Falo hoje como Reitor do SAT-PB, ao qual, desde 2003
+- type: other
+  date: 2010-08
+  description: >-
+    Em agosto de 2010 foi inaugurado o novo espaço de cultos do Ponto Missionário Anglicano Vida, em Campina Grande-PB
+    (Rua Vicente Gomes de Almeida, 278, Ramadinha I), com cerca de 90 presentes; pregou o Rev. Márcio Meira (Paróquia
+    Anglicana Comunhão), com a presença da Revda. Verônica de Lourdes Pereira (Ponto Missionário Anglicano Compaixão).
+  status: confirmed
+  sources:
+  - source: d2s20-vida-espaco
+    quote: >-
+      Em um culto bem festivo, foi inaugurado o novo espaço de cultos do Ponto Missionário Anglicano Vida , em Campina
+      Grande (PB).
+  - source: d2s20-vida-espaco
+    quote: >-
+      Foi o pregador do culto inaugural o Rev. Márcio Meira (Paróquia Anglicana Comunhão), contando, ainda, com
+      a presença da Revda. Verônica de Lourdes Pereira (Ponto Missionário Anglicano Compaixão).
