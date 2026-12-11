@@ -195,8 +195,104 @@ const budget = scenario => ({
       balance: { tier: 'creator', status: 'active', credits_used: 84_300, credits_limit: 121_167, credits_remaining: 36_867, characters_remaining: 83_788, resets_at: '2026-12-05T00:00:00Z' }, balance_error: null },
     { provider: 'fish', provider_name: 'Fish Audio', languages: ['en', 'es'], billing: 'free', month: { characters: 2_430_000, clips: 18_900, regenerations: 4, usd: null }, free_until: '2026-12-31', free_days_left: 35 }
   ],
-  caps: [{ language: 'pt', provider: 'elevenlabs', provider_name: 'ElevenLabs', monthly_characters: 250_000, operation_characters: 40_000, spent_characters: 186_400, remaining_characters: 63_600, used_share: 0.7456, enforced: false }]
+  caps: [{ language: 'pt', provider: 'elevenlabs', provider_name: 'ElevenLabs', monthly_characters: 250_000, operation_characters: 40_000, spent_characters: 186_400, remaining_characters: 63_600, used_share: 0.7456, enforced: true, reserve_ratio: 0.1, committed_characters: 23_540 }]
 })
+
+// --- Proposals and "Gerando agora" (example data) ------------------------------
+const WEEK = '2026-11-23'
+const proposalItem = (code, name, bible, start, end, days, bucket, characters, readers, score, fits, extra = {}) => ({
+  key: `${code}:${bible}:${start}:${days}`, prayer_book_code: code, prayer_book_name: name, bible_version: bible,
+  start_date: start, end_date: end, days, bucket, characters, readers, score,
+  character_budget: Math.ceil(characters * 1.1), fits, too_big: false, included: true, offices: days * 4, missing_offices: days * 3, ...extra
+})
+const PROPOSAL_ITEMS = {
+  pt: [
+    proposalItem('loc_2027', 'LOC 2027', 'nvi', '2026-11-26', '2026-12-02', 7, 'near', 21_400, 38, 3.55, true),
+    proposalItem('loc_2027', 'LOC 2027', 'nvi', '2026-12-03', '2026-12-09', 7, 'near', 19_800, 38, 3.55, true),
+    proposalItem('loc_2015', 'LOC 2015', 'naa', '2026-11-26', '2026-12-09', 14, 'near', 14_200, 9, 1.27, true),
+    proposalItem('loc_2027', 'LOC 2027', 'nvi', '2026-12-10', '2026-12-23', 14, 'later', 34_100, 38, 1.11, false)
+  ],
+  en: [
+    proposalItem('loc_2019_en', 'BCP 2019', 'kjv', '2026-11-26', '2026-12-09', 14, 'near', 82_300, 21, 0.51, true),
+    proposalItem('bas_1985_en', 'BAS 1985', 'nrsvue', '2026-11-26', '2026-12-09', 14, 'near', 64_100, 12, 0.37, true)
+  ]
+}
+const proposalState = { pt: { status: 'pending', margin: 0.1, excluded: [] }, en: { status: 'pending', margin: 0.1, excluded: [] } }
+const proposalOf = (language, scenario) => {
+  const state = proposalState[language]
+  const items = PROPOSAL_ITEMS[language].map(item => {
+    const included = !state.excluded.includes(item.key)
+    return { ...item, included, character_budget: Math.ceil(item.characters * (1 + state.margin)), fits: included && item.fits }
+  })
+  const approvable = items.filter(item => item.included && item.fits)
+  const waiting = items.filter(item => item.included && !item.fits)
+  const characters = approvable.reduce((sum, item) => sum + item.characters, 0)
+  const paid = language === 'pt'
+  const credits = paid ? Math.round(characters * 0.44) : null
+  return {
+    id: language === 'pt' ? 31 : 32, kind: 'generate_office', status: state.status, language,
+    provider: paid ? 'elevenlabs' : 'fish', provider_name: paid ? 'ElevenLabs' : 'Fish Audio',
+    week_start: WEEK, margin: state.margin, reason: null, computed_at: at(TODAY, '01:30'),
+    approved_by: state.status === 'approved' ? '42' : null, approved_at: state.status === 'approved' ? NOW[scenario] : null,
+    dismissed_by: state.status === 'dismissed' ? '42' : null, dismissed_at: state.status === 'dismissed' ? NOW[scenario] : null,
+    operation_ids: state.status === 'approved' ? approvable.map((_, index) => 1880 + index) : [],
+    totals: {
+      items: approvable.length, characters, character_budget: approvable.reduce((sum, item) => sum + item.character_budget, 0),
+      credits, usd: paid ? null : 0, balance_share: paid ? Math.round(credits / 36_867 * 10000) / 10000 : null,
+      estimated_seconds: Math.ceil(characters / (paid ? 100 : 120)),
+      readers: [...new Set(approvable.map(item => `${item.prayer_book_code}|${item.bible_version}`))]
+        .reduce((sum, pair) => sum + approvable.find(item => `${item.prayer_book_code}|${item.bible_version}` === pair).readers, 0)
+    },
+    waiting: { items: waiting.length, characters: waiting.reduce((sum, item) => sum + item.characters, 0) },
+    items
+  }
+}
+const proposals = scenario => ({
+  proposals: ['pt', 'en'].map(language => proposalOf(language, scenario))
+    .sort((left, right) => Number(right.status === 'pending' || right.status === 'waiting_credit') - Number(left.status === 'pending' || left.status === 'waiting_credit')),
+  budgets: [{ provider: 'elevenlabs', provider_name: 'ElevenLabs', monthly_character_cap: 250_000, plannable_characters: 225_000, operation_character_cap: 40_000, available_characters: 38_600 }],
+  needs_code: [
+    { prayer_book_code: 'loc_2015', bible_version: 'nvi', cause: 'texto_sem_contexto', openings: 212, characters: 2900 },
+    { prayer_book_code: 'bas_1985_en', bible_version: 'nrsvue', cause: 'variante_fora_da_matriz', openings: 31, characters: 4100 }
+  ]
+})
+const proposalAction = (id, action, body, scenario) => {
+  const language = id === 31 ? 'pt' : id === 32 ? 'en' : null
+  if (!language) return { status: 404, json: { error: 'Não encontrada', code: 'NOT_FOUND' } }
+  const state = proposalState[language]
+  if (!['pending', 'waiting_credit'].includes(state.status)) return { status: 409, json: { error: `proposal ${id} is ${state.status}`, code: 'AUDIO_PROPOSAL_CLOSED' } }
+  if (action === 'approve') {
+    const created = proposalOf(language, scenario).items.filter(item => item.included && item.fits)
+    state.status = 'approved'
+    return { status: 202, json: { proposal: proposalOf(language, scenario), operations: created.map((item, index) => ({ key: item.key, status: 'created', operation: { id: 1880 + index } })) } }
+  }
+  if (action === 'dismiss') {
+    state.status = 'dismissed'
+    return ok({ proposal: proposalOf(language, scenario) })
+  }
+  if (Array.isArray(body?.included_keys)) state.excluded = PROPOSAL_ITEMS[language].map(item => item.key).filter(key => !body.included_keys.includes(key))
+  if (typeof body?.margin === 'number') state.margin = body.margin
+  return ok({ proposal: proposalOf(language, scenario) })
+}
+
+const generating = scenario => {
+  const down = scenario === 'provedor-fora'
+  return {
+    checked_at: NOW[scenario],
+    providers: [
+      { provider: 'elevenlabs', provider_name: 'ElevenLabs', slots: { size: 5, in_use: 3 }, waiting: { today: 0, week: 2, month: 0, catalog: 0 },
+        breaker: { state: 'closed', failures: 0, resumes_in: null, paused_seconds: null }, updated_at: NOW[scenario], stale: false, queued: 0,
+        operations: [{ id: 1871, kind: 'generate_office', status: 'running', prayer_book_code: 'loc_2027', started_at: at(TODAY, '15:02'), processed_items: 9, total_items: 28, generated_characters: 6_900, character_budget: 23_540, characters_per_minute: 860, eta_at: at(TODAY, '15:27') }] },
+      { provider: 'fish', provider_name: 'Fish Audio', slots: { size: 5, in_use: down ? 0 : 5 }, waiting: down ? { today: 0, week: 0, month: 0, catalog: 5 } : { today: 1, week: 0, month: 0, catalog: 4 },
+        breaker: down ? { state: 'open', failures: 5, resumes_in: 90, paused_seconds: 240 } : { state: 'closed', failures: 0, resumes_in: null, paused_seconds: null },
+        updated_at: NOW[scenario], stale: false, queued: 1,
+        operations: [
+          { id: 1858, kind: 'generate_catalog', status: 'running', prayer_book_code: 'loc_1662_en', started_at: at(TODAY, '13:38'), processed_items: 20_540, total_items: 48_900, generated_characters: 812_000, character_budget: null, characters_per_minute: down ? 0 : 6_900, eta_at: down ? null : at(TODAY, '17:45') },
+          { id: 1863, kind: 'generate_catalog', status: 'queued', prayer_book_code: 'bas_1985_en', started_at: null, processed_items: 0, total_items: 0, generated_characters: 0, character_budget: null, characters_per_minute: null, eta_at: null }
+        ] }
+    ]
+  }
+}
 
 const readiness = (days, scenario) => {
   const books = Object.entries(BIBLES).map(([code, bibles]) => ({
@@ -796,6 +892,12 @@ export function handle ({ method = 'GET', pathname, query, body, scenario = 'nor
 
   if (method === 'GET' && path === '/summary') return ok(summaryFor(scenario))
   if (method === 'GET' && (path === '/health' || path === '/budget') && scenario === 'sem-saude') return { status: 404, json: { error: 'Not found', code: 'NOT_FOUND' } }
+  if (scenario === 'sem-saude' && (path.startsWith('/proposals') || path === '/generating')) return { status: 404, json: { error: 'Not found', code: 'NOT_FOUND' } }
+  if (method === 'GET' && path === '/proposals') return ok(proposals(scenario))
+  if (method === 'POST' && path === '/proposals/refresh') return ok(proposals(scenario))
+  const proposal = path.match(/^\/proposals\/(\d+)(?:\/(approve|dismiss))?$/)
+  if (proposal && (method === 'POST' || method === 'PATCH')) return proposalAction(Number(proposal[1]), proposal[2] || 'adjust', body, scenario)
+  if (method === 'GET' && path === '/generating') return ok(generating(scenario))
   if (method === 'GET' && path === '/health') return ok(health())
   if (method === 'GET' && path === '/budget') return ok(budget(scenario))
   if (method === 'GET' && path === '/provider') return ok(providerFor(scenario))

@@ -99,6 +99,9 @@ export interface AudioBudgetCap {
   remaining_characters: number
   used_share: number
   enforced: boolean
+  /** What the generations queued or running may still buy (API with the spending guard). */
+  committed_characters?: number
+  reserve_ratio?: number
 }
 
 export interface AudioBudgetResponse {

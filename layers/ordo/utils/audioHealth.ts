@@ -216,7 +216,8 @@ const providerCard = (row: AudioBudgetProvider, caps: AudioBudgetResponse['caps'
     cap: cap
       ? {
           share: Math.min(cap.used_share, 1),
-          text: `Teto do português: ${compact(cap.spent_characters)} de ${compact(cap.monthly_characters)} caracteres no mês · até ${compact(cap.operation_characters)} por geração`
+          text: `Teto do português: ${compact(cap.spent_characters)} de ${compact(cap.monthly_characters)} caracteres no mês · até ${compact(cap.operation_characters)} por geração` +
+            (cap.committed_characters ? ` · ${compact(cap.committed_characters)} reservados para gerações na fila` : '')
         }
       : null,
     tone

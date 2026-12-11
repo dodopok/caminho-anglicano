@@ -17,6 +17,7 @@ import type {
   AudioRunsPage
 } from '../types/audio'
 import type { AudioBudgetResponse, AudioHealthResponse } from '../types/audioHealth'
+import type { AudioGeneratingResponse, AudioProposal, AudioProposalApproval, AudioProposalsResponse } from '../types/audioProposals'
 
 /**
  * The Áudio tab's newer endpoints (API-audio.md): the stored coverage, the
@@ -43,6 +44,16 @@ export const useAudioApi = () => {
   // language, gaps in at most 10 groups) and what narration spends.
   const fetchHealth = (days: 7 | 14 | 28 = 14) => request<AudioHealthResponse>(`${base}/health?days=${days}`)
   const fetchBudget = () => request<AudioBudgetResponse>(`${base}/budget`)
+
+  // Proposals: nothing generates until one is approved here. And what the
+  // audio worker is generating now, per provider.
+  const fetchProposals = () => request<AudioProposalsResponse>(`${base}/proposals`)
+  const refreshProposals = () => request<AudioProposalsResponse>(`${base}/proposals/refresh`, { method: 'POST' })
+  const approveProposal = (id: number) => request<AudioProposalApproval>(`${base}/proposals/${id}/approve`, { method: 'POST' })
+  const adjustProposal = (id: number, body: { included_keys?: string[]; margin?: number }) =>
+    request<{ proposal: AudioProposal }>(`${base}/proposals/${id}`, { method: 'PATCH', body })
+  const dismissProposal = (id: number) => request<{ proposal: AudioProposal }>(`${base}/proposals/${id}/dismiss`, { method: 'POST' })
+  const fetchGenerating = () => request<AudioGeneratingResponse>(`${base}/generating`)
 
   // An API from before the filters ignores them and answers { operations }:
   // the page then has no `pagination` and no `counts`, and the list filters
@@ -99,6 +110,12 @@ export const useAudioApi = () => {
     fetchProvider,
     fetchHealth,
     fetchBudget,
+    fetchProposals,
+    refreshProposals,
+    approveProposal,
+    adjustProposal,
+    dismissProposal,
+    fetchGenerating,
     fetchRuns,
     fetchRun,
     retryRun,
