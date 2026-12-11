@@ -16,6 +16,7 @@ import type {
   AudioRunFilters,
   AudioRunsPage
 } from '../types/audio'
+import type { AudioBudgetResponse, AudioHealthResponse } from '../types/audioHealth'
 
 /**
  * The Áudio tab's newer endpoints (API-audio.md): the stored coverage, the
@@ -37,6 +38,11 @@ export const useAudioApi = () => {
   }
 
   const fetchProvider = () => request<AudioProviderHealth>(`${base}/provider`)
+
+  // "Saúde do áudio": what readers met when opening offices (aggregates by
+  // language, gaps in at most 10 groups) and what narration spends.
+  const fetchHealth = (days: 7 | 14 | 28 = 14) => request<AudioHealthResponse>(`${base}/health?days=${days}`)
+  const fetchBudget = () => request<AudioBudgetResponse>(`${base}/budget`)
 
   // An API from before the filters ignores them and answers { operations }:
   // the page then has no `pagination` and no `counts`, and the list filters
@@ -91,6 +97,8 @@ export const useAudioApi = () => {
     fetchReadiness,
     fetchReadinessBook,
     fetchProvider,
+    fetchHealth,
+    fetchBudget,
     fetchRuns,
     fetchRun,
     retryRun,

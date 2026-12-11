@@ -7,7 +7,7 @@
 //
 // Scenarios (switch with GET /__mock/scenario?audio=provedor-fora&usage=normal):
 //   dashboard  normal | vazio                       main tabs and Operação (dashboard.mjs)
-//   audio      normal | provedor-fora               Áudio (audio.mjs)
+//   audio      normal | provedor-fora | sem-saude   Áudio (audio.mjs)
 //   usage      normal | antes-do-resumo | dias-faltando | status-nulo   Uso (usage.mjs)
 //   books      normal | sem-api                    Livros (books.mjs; sem-api: /admin/prayer_books 404)
 //   flags      normal | agendadas | porcentagem | sem-api              Feature flags (flags.mjs)
@@ -28,7 +28,7 @@ import { handle as usage } from './usage.mjs'
 
 export const SCENARIOS = {
   dashboard: ['normal', 'vazio'],
-  audio: ['normal', 'provedor-fora'],
+  audio: ['normal', 'provedor-fora', 'sem-saude'],
   usage: ['normal', 'antes-do-resumo', 'dias-faltando', 'status-nulo', 'santo-sem-dados', 'api-anterior', 'api-sem-rosario'],
   books: ['normal', 'sem-api'],
   flags: ['normal', 'agendadas', 'porcentagem', 'sem-api'],

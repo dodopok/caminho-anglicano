@@ -705,6 +705,24 @@ select.op-field { padding-right: 40px; appearance: none; background-image: url("
   .op-audio-form, .op-audio-filters, .op-audio-filters--more { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* ---------- Áudio: Saúde do áudio ---------- */
+.op-audio-health__opened { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--op-hair-soft); }
+.op-audio-health__line { color: var(--op-ink-soft); font-size: 13.5px; line-height: 1.45; }
+.op-audio-health__line strong { color: var(--op-ink); }
+.op-audio-health__stack { display: flex; height: 8px; overflow: hidden; border-radius: 4px; background: rgba(13, 39, 68, .07); }
+.op-audio-health__stack .is-complete { background: var(--op-ok); }
+.op-audio-health__stack .is-partial { background: var(--op-gold); }
+.op-audio-health__stack .is-unavailable { background: var(--op-danger); }
+.op-audio-health__provider { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid var(--op-hair-soft); }
+.op-audio-health__provider .op-display { font-size: 24px; }
+.op-audio-health__provider .op-progress { margin-top: 4px; }
+.op-audio-health__gaps .op-table th .op-pill { margin-left: 6px; padding: 1px 8px; font-size: 11px; }
+.op-audio-health__gaps .op-table small { display: block; margin-top: 2px; color: var(--op-ink-faint); font-size: 12px; font-weight: 400; }
+.op-audio-health__gaps .op-table td.is-num { white-space: nowrap; }
+@media (max-width: 900px) {
+  .op-audio-health__budget { order: -1; }
+}
+
 /* ---------- Uso: peças só desta aba ---------- */
 .op-usage { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
 .op-usage__resource { width: 240px; min-height: 38px; }
