@@ -6,7 +6,7 @@ import OrdoSparkline from './Sparkline.vue'
 import { useAudioApi } from '../../composables/useAudioApi'
 import { useAudioStore } from '../../composables/useAudioStore'
 import { createReport, errorText } from '../../composables/useReport'
-import { budgetCards, gapRows, languageHealth, sharePercent, type HealthTone, type LanguageHealth } from '../../utils/audioHealth'
+import { budgetCards, gapRows, languageHealth, healthPercent, type HealthTone, type LanguageHealth } from '../../utils/audioHealth'
 import { number } from '../../utils/audio'
 import type { AudioReadinessResponse } from '../../types/audio'
 import type { AudioBudgetResponse, AudioHealthResponse } from '../../types/audioHealth'
@@ -43,11 +43,11 @@ const budgetError = computed(() => errorText(budget.state.error))
 const DOT: Record<HealthTone, string> = { ok: '', warn: 'op-dot--warn', danger: 'op-dot--danger', quiet: 'op-dot--quiet' }
 const TONE_WORD: Record<HealthTone, string> = { ok: 'no ponto', warn: 'atenção', danger: 'abaixo do esperado', quiet: 'sem medida' }
 
-const playableValue = (row: LanguageHealth) => row.playable7 === null ? '—' : sharePercent(row.playable7).replace('%', '')
+const playableValue = (row: LanguageHealth) => row.playable7 === null ? '—' : healthPercent(row.playable7).replace('%', '')
 const playableLine = (row: LanguageHealth) => {
   if (row.playable7 === null) return readinessSoon.value ? 'Ofícios tocáveis: em breve' : 'Ainda sem a conta da noite'
   const parts = [`dos ofícios dos próximos 7 dias tocam inteiros`]
-  if (row.playable28 !== null) parts.push(`28 dias: ${sharePercent(row.playable28)}`)
+  if (row.playable28 !== null) parts.push(`28 dias: ${healthPercent(row.playable28)}`)
   return parts.join(' · ')
 }
 const stack = (row: LanguageHealth) => {
@@ -89,7 +89,7 @@ const worstPairs = computed(() => languages.value
         <div class="op-audio-health__opened">
           <template v-if="row.openings">
             <span class="op-audio-health__line">
-              <strong>{{ sharePercent(row.complete) }}</strong> das {{ number(row.openings) }} aberturas com áudio completo
+              <strong>{{ healthPercent(row.complete) }}</strong> das {{ number(row.openings) }} aberturas com áudio completo
             </span>
             <OrdoDeltaChip v-if="row.delta" :delta="row.delta" label="14 dias anteriores" />
             <div class="op-audio-health__stack" role="img" :aria-label="stack(row).map(part => part.label).join(', ')">

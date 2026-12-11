@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { budgetCards, causeLabel, gapRows, languageHealth, languageName, sharePercent, shareTone, sourceLabel } from './audioHealth'
+import { budgetCards, gapCauseLabel, gapRows, languageHealth, audioLanguageName, healthPercent, shareTone, gapSourceLabel } from './audioHealth'
 import type { AudioReadinessResponse } from '../types/audio'
 import type { AudioBudgetResponse, AudioHealthResponse } from '../types/audioHealth'
 
@@ -36,12 +36,12 @@ describe('audioHealth · tones and labels', () => {
   })
 
   it('writes shares, languages, causes and sources in Portuguese', () => {
-    expect(sharePercent(0.781)).toBe('78%')
-    expect(sharePercent(0.996)).toBe('99,6%')
-    expect(sharePercent(null)).toBe('—')
-    expect([languageName('pt-BR'), languageName('en-AU'), languageName('es')]).toEqual(['Português', 'Inglês', 'Espanhol'])
-    expect(causeLabel('variante_fora_da_matriz')).toBe('Variante fora da matriz (provável)')
-    expect([sourceLabel('scripture:nvt'), sourceLabel('psalms:ieab_2015'), sourceLabel('office_lines')])
+    expect(healthPercent(0.781)).toBe('78%')
+    expect(healthPercent(0.996)).toBe('99,6%')
+    expect(healthPercent(null)).toBe('—')
+    expect([audioLanguageName('pt-BR'), audioLanguageName('en-AU'), audioLanguageName('es')]).toEqual(['Português', 'Inglês', 'Espanhol'])
+    expect(gapCauseLabel('variante_fora_da_matriz')).toBe('Variante fora da matriz (provável)')
+    expect([gapSourceLabel('scripture:nvt'), gapSourceLabel('psalms:ieab_2015'), gapSourceLabel('office_lines')])
       .toEqual(['Bíblia NVT', 'Salmos · IEAB_2015', 'Falas compostas (anúncios, aleluias)'])
   })
 })

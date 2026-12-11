@@ -23,7 +23,7 @@ const LANGUAGE_NAMES: Record<string, string> = {
   pt: 'Português', 'pt-BR': 'Português', 'pt-PT': 'Português (Portugal)', en: 'Inglês', es: 'Espanhol', cy: 'Galês'
 }
 
-export const languageName = (code?: string | null) => {
+export const audioLanguageName = (code?: string | null) => {
   if (!code) return 'Outro idioma'
   return LANGUAGE_NAMES[code] || LANGUAGE_NAMES[code.split('-')[0]] || code
 }
@@ -36,7 +36,7 @@ export const shareTone = (share?: number | null): HealthTone => {
   return 'danger'
 }
 
-export const sharePercent = (share?: number | null) => {
+export const healthPercent = (share?: number | null) => {
   if (share === null || share === undefined || !Number.isFinite(share)) return '—'
   const value = share * 100
   return `${value.toLocaleString('pt-BR', { maximumFractionDigits: value >= 99.5 || value < 10 ? 1 : 0 })}%`
@@ -49,7 +49,7 @@ const CAUSES: Record<string, string> = {
   texto_sem_contexto: 'Texto que pede contexto'
 }
 
-export const causeLabel = (cause: string) => CAUSES[cause] || cause
+export const gapCauseLabel = (cause: string) => CAUSES[cause] || cause
 
 const SOURCES: Record<string, string> = {
   collects: 'Coletas',
@@ -57,7 +57,7 @@ const SOURCES: Record<string, string> = {
   office_lines: 'Falas compostas (anúncios, aleluias)'
 }
 
-export const sourceLabel = (source: string) => {
+export const gapSourceLabel = (source: string) => {
   const [kind, corpus] = source.split(':', 2)
   if (kind === 'scripture' && corpus) return `Bíblia ${corpus.toUpperCase()}`
   if (kind === 'psalms' && corpus) return `Salmos · ${corpus.toUpperCase()}`
@@ -120,7 +120,7 @@ export const languageHealth = (
     const previous = opened?.previous?.complete_share ?? null
     return {
       language: code,
-      label: languageName(code),
+      label: audioLanguageName(code),
       playable7,
       playable28: playableShare(month),
       offices7: week?.offices ?? null,
@@ -154,9 +154,9 @@ export interface GapRow {
 /** The API's groups (at most 10), written out. */
 export const gapRows = (groups: AudioGapGroup[] = []): GapRow[] => groups.map(group => ({
   key: `${group.language}|${group.cause}|${group.source}`,
-  cause: causeLabel(group.cause),
-  where: sourceLabel(group.source),
-  language: languageName(group.language),
+  cause: gapCauseLabel(group.cause),
+  where: gapSourceLabel(group.source),
+  language: audioLanguageName(group.language),
   needsCode: group.needs_code,
   openings: number(group.openings),
   characters: compact(group.characters),
@@ -209,7 +209,7 @@ const providerCard = (row: AudioBudgetProvider, caps: AudioBudgetResponse['caps'
   return {
     key: row.provider,
     name: row.provider_name || row.provider,
-    languages: row.languages.map(languageName).filter((item, index, all) => all.indexOf(item) === index).join(', '),
+    languages: row.languages.map(audioLanguageName).filter((item, index, all) => all.indexOf(item) === index).join(', '),
     value,
     unit,
     lines,
