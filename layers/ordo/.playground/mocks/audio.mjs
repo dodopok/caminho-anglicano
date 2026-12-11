@@ -5,14 +5,17 @@
 //   import { handle, NOW } from './audio.mjs'
 //   handle({ method, pathname, query, body, scenario }) -> { status, json } | null
 //
-// Scenarios: `normal` (audio-01..04, 06) and `provedor-fora` (audio-05).
+// Scenarios: `normal` (audio-01..04, 06), `provedor-fora` (audio-05) and
+// `sem-saude` (an API from before "Saúde do áudio": /health and /budget answer
+// 404 and the readiness has no `languages`).
 // Times are fixed: freeze the browser clock at NOW[scenario] (Playwright:
 // page.clock.install({ time: new Date(NOW[scenario]) })) and run with
 // TZ=America/Sao_Paulo so "Hoje", "termina ~15:40" read like the mockups.
 
 export const NOW = {
   normal: '2026-11-26T15:10:00-03:00',
-  'provedor-fora': '2026-11-26T14:05:00-03:00'
+  'provedor-fora': '2026-11-26T14:05:00-03:00',
+  'sem-saude': '2026-11-26T15:10:00-03:00'
 }
 
 const TODAY = '2026-11-26'
@@ -114,7 +117,88 @@ const bibleEntry = (code, item, days, readers) => {
 
 const READERS = { loc_2015: 4120, loc_2027: 1890, loc_2019_en: 2210, loc_1662_en: 640, bas_1985_en: 980, loc_1979_es: 310 }
 
-const readiness = days => {
+// --- Saúde do áudio (example data) ---------------------------------------------
+// Per language, the offices of the window that play whole (readiness
+// `languages`), weighted by the readers of each book and Bible.
+const READINESS_LANGUAGES = {
+  7: [
+    { language: 'pt-BR', books: 2, offices: 84, playable_offices: 61, playable_percentage: 72.6, weighted_playable_share: 0.781, readers: 6010, readers_not_measured: 240 },
+    { language: 'en', books: 3, offices: 98, playable_offices: 97, playable_percentage: 99.0, weighted_playable_share: 0.992, readers: 3830, readers_not_measured: 0 },
+    { language: 'es', books: 1, offices: 28, playable_offices: 26, playable_percentage: 92.9, weighted_playable_share: 0.929, readers: 310, readers_not_measured: 0 }
+  ],
+  28: [
+    { language: 'pt-BR', books: 2, offices: 336, playable_offices: 188, playable_percentage: 56.0, weighted_playable_share: 0.604, readers: 6010, readers_not_measured: 240 },
+    { language: 'en', books: 3, offices: 392, playable_offices: 384, playable_percentage: 98.0, weighted_playable_share: 0.981, readers: 3830, readers_not_measured: 0 },
+    { language: 'es', books: 1, offices: 112, playable_offices: 101, playable_percentage: 90.2, weighted_playable_share: 0.902, readers: 310, readers_not_measured: 0 }
+  ]
+}
+
+// Openings with narration, a point per day for 14 days, by language.
+const openingSeries = (base, complete, partial, days = 14, end = TODAY) => Array.from({ length: days }, (_, index) => {
+  const wobble = [0, 3, -2, 5, 1, -4, 2, 6, -1, 0, 4, -3, 2, 1][index % 14]
+  const openings = base + wobble * 3
+  const done = Math.round(openings * (complete + wobble / 400))
+  const part = Math.round(openings * partial)
+  return { date: addDays(end, index - days + 1), openings, complete: done, partial: part, unavailable: Math.max(openings - done - part, 0) }
+})
+
+const totalsOf = series => {
+  const sum = key => series.reduce((total, day) => total + day[key], 0)
+  const openings = sum('openings')
+  const complete = sum('complete')
+  const partial = sum('partial')
+  return { openings, complete, partial, unavailable: sum('unavailable'), complete_share: openings ? Math.round(complete / openings * 10000) / 10000 : null, with_audio_share: openings ? Math.round((complete + partial) / openings * 10000) / 10000 : null }
+}
+
+const healthLanguage = (language, base, complete, partial, previousComplete, pairs) => {
+  const series = openingSeries(base, complete, partial)
+  const previous = openingSeries(base, previousComplete, partial, 14, addDays(TODAY, -14))
+  return { language, ...totalsOf(series), previous: totalsOf(previous), series, pairs }
+}
+
+const health = () => ({
+  start_date: addDays(TODAY, -13),
+  end_date: TODAY,
+  days: 14,
+  languages: [
+    healthLanguage('pt-BR', 420, 0.71, 0.17, 0.64, [
+      { prayer_book_code: 'loc_2027', name: 'LOC 2027', bible_version: 'nvt', openings: 2210, complete: 1302, partial: 520, unavailable: 388 },
+      { prayer_book_code: 'loc_2015', name: 'LOC 2015 (IEAB)', bible_version: 'nvi', openings: 3010, complete: 2380, partial: 380, unavailable: 250 },
+      { prayer_book_code: 'loc_2015', name: 'LOC 2015 (IEAB)', bible_version: 'naa', openings: 640, complete: 470, partial: 110, unavailable: 60 }
+    ]),
+    healthLanguage('en', 260, 0.985, 0.01, 0.98, [
+      { prayer_book_code: 'bas_1985_en', name: 'BAS 1985', bible_version: 'nrsv', openings: 980, complete: 930, partial: 50, unavailable: 0 }
+    ]),
+    healthLanguage('es', 24, 0.9, 0.06, 0.93, [
+      { prayer_book_code: 'loc_1979_es', name: 'LOC 1979 (español)', bible_version: 'rv1909', openings: 336, complete: 302, partial: 20, unavailable: 14 }
+    ])
+  ],
+  gaps: {
+    groups: [
+      { language: 'pt-BR', cause: 'escritura_nao_narrada', source: 'scripture:nvt', needs_code: false, openings: 1460, lines: 9120, characters: 104_000, books: [{ prayer_book_code: 'loc_2027', name: 'LOC 2027', openings: 1460 }], offices: ['evening', 'morning'], bible_versions: ['nvt'], first_day: addDays(TODAY, -13), last_day: TODAY },
+      { language: 'pt-BR', cause: 'texto_nao_narrado', source: 'office_lines', needs_code: false, openings: 610, lines: 1830, characters: 21_400, books: [{ prayer_book_code: 'loc_2027', name: 'LOC 2027', openings: 410 }, { prayer_book_code: 'loc_2015', name: 'LOC 2015 (IEAB)', openings: 200 }], offices: ['compline', 'evening', 'morning'], bible_versions: ['naa', 'nvi', 'nvt'], first_day: addDays(TODAY, -13), last_day: TODAY },
+      { language: 'pt-BR', cause: 'escritura_nao_narrada', source: 'scripture:bjrd', needs_code: false, openings: 340, lines: 680, characters: 18_200, books: [{ prayer_book_code: 'loc_2015', name: 'LOC 2015 (IEAB)', openings: 220 }, { prayer_book_code: 'loc_2027', name: 'LOC 2027', openings: 120 }], offices: ['morning'], bible_versions: ['nvi', 'nvt'], first_day: addDays(TODAY, -6), last_day: TODAY },
+      { language: 'pt-BR', cause: 'texto_sem_contexto', source: 'collects', needs_code: true, openings: 212, lines: 212, characters: 2_900, books: [{ prayer_book_code: 'loc_2015', name: 'LOC 2015 (IEAB)', openings: 212 }], offices: ['evening', 'morning'], bible_versions: ['nvi'], first_day: addDays(TODAY, -9), last_day: addDays(TODAY, -2) },
+      { language: 'en', cause: 'variante_fora_da_matriz', source: 'office_texts', needs_code: true, openings: 48, lines: 96, characters: 1_300, books: [{ prayer_book_code: 'bas_1985_en', name: 'BAS 1985', openings: 48 }], offices: ['evening'], bible_versions: ['nrsv'], first_day: addDays(TODAY, -12), last_day: TODAY },
+      { language: 'es', cause: 'escritura_nao_narrada', source: 'scripture:blm', needs_code: false, openings: 34, lines: 34, characters: 4_100, books: [{ prayer_book_code: 'loc_1979_es', name: 'LOC 1979 (español)', openings: 34 }], offices: ['morning'], bible_versions: ['rv1909'], first_day: addDays(TODAY, -4), last_day: TODAY }
+    ],
+    total_groups: 8,
+    rest: { openings: 9, lines: 12, characters: 300 }
+  }
+})
+
+const budget = scenario => ({
+  month: '2026-11',
+  checked_at: NOW[scenario],
+  providers: [
+    { provider: 'elevenlabs', provider_name: 'ElevenLabs', languages: ['pt-BR'], billing: 'paid', month: { characters: 186_400, clips: 1310, regenerations: 22, usd: null }, credits_spent: 82_016,
+      balance: { tier: 'creator', status: 'active', credits_used: 84_300, credits_limit: 121_167, credits_remaining: 36_867, characters_remaining: 83_788, resets_at: '2026-12-05T00:00:00Z' }, balance_error: null },
+    { provider: 'fish', provider_name: 'Fish Audio', languages: ['en', 'es'], billing: 'free', month: { characters: 2_430_000, clips: 18_900, regenerations: 4, usd: null }, free_until: '2026-12-31', free_days_left: 35 }
+  ],
+  caps: [{ language: 'pt', provider: 'elevenlabs', provider_name: 'ElevenLabs', monthly_characters: 250_000, operation_characters: 40_000, spent_characters: 186_400, remaining_characters: 63_600, used_share: 0.7456, enforced: false }]
+})
+
+const readiness = (days, scenario) => {
   const books = Object.entries(BIBLES).map(([code, bibles]) => ({
     prayer_book_code: code,
     name: READINESS_NAMES[code],
@@ -135,6 +219,7 @@ const readiness = days => {
     summary: days === 28
       ? { ready_clips: 4888, missing_clips: 312, missing_characters: 44_100, percentage: 94.0, books: 6, books_complete: 3 }
       : { ready_clips: 1222, missing_clips: 78, missing_characters: 11_000, percentage: 94.0, books: 6, books_complete: 3 },
+    ...(scenario === 'sem-saude' ? {} : { languages: READINESS_LANGUAGES[days] }),
     books
   }
 }
@@ -710,11 +795,14 @@ export function handle ({ method = 'GET', pathname, query, body, scenario = 'nor
   const path = pathname.slice(base.length)
 
   if (method === 'GET' && path === '/summary') return ok(summaryFor(scenario))
+  if (method === 'GET' && (path === '/health' || path === '/budget') && scenario === 'sem-saude') return { status: 404, json: { error: 'Not found', code: 'NOT_FOUND' } }
+  if (method === 'GET' && path === '/health') return ok(health())
+  if (method === 'GET' && path === '/budget') return ok(budget(scenario))
   if (method === 'GET' && path === '/provider') return ok(providerFor(scenario))
   if (method === 'GET' && path === '/readiness') {
     const days = Number(params.get('days') || 28)
     if (![7, 28].includes(days)) return { status: 422, json: { error: 'days deve ser 7 ou 28', code: 'INVALID_AUDIO_READINESS' } }
-    return ok(readiness(days))
+    return ok(readiness(days, scenario))
   }
   const detail = path.match(/^\/readiness\/([^/]+)$/)
   if (method === 'GET' && detail) return readinessDetail(decodeURIComponent(detail[1]), params.get('bible_version'), Number(params.get('days') || 28))

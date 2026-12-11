@@ -30,6 +30,8 @@ const audio = {
   fetchReadiness: vi.fn(),
   fetchReadinessBook: vi.fn(),
   fetchProvider: vi.fn(),
+  fetchHealth: vi.fn(),
+  fetchBudget: vi.fn(),
   fetchRuns: vi.fn(),
   fetchRun: vi.fn(),
   retryRun: vi.fn(),
@@ -160,6 +162,9 @@ beforeEach(() => {
   audio.fetchRuns.mockResolvedValue({ operations: [failedRun], pagination: { limit: 20, count: 1, has_more: false, next_before: null }, counts: { all: 1, failed: 1, running: 0, waiting: 0 } })
   audio.fetchRun.mockResolvedValue({ operation: failedRun })
   audio.fetchReadinessBook.mockRejectedValue(missing())
+  // An API from before "Saúde do áudio", unless a test says otherwise.
+  audio.fetchHealth.mockRejectedValue(missing())
+  audio.fetchBudget.mockRejectedValue(missing())
   audio.estimate.mockResolvedValue({
     estimate: {
       ready_clips: 1904,
@@ -265,6 +270,83 @@ describe('AudioPanel · Visão geral', () => {
     await flushPromises()
     expect(ordo.purgeAudioWorkerQueue).toHaveBeenCalledWith('dead')
     expect(wrapper.text()).toContain('3 tarefas removidas')
+  })
+})
+
+describe('AudioPanel · Saúde do áudio', () => {
+  const health = {
+    start_date: '2026-11-13', end_date: '2026-11-26', days: 14,
+    languages: [{
+      language: 'pt-BR', openings: 100, complete: 70, partial: 20, unavailable: 10, complete_share: 0.7, with_audio_share: 0.9,
+      previous: { openings: 80, complete: 64, partial: 8, unavailable: 8, complete_share: 0.8, with_audio_share: 0.9 },
+      series: [{ date: '2026-11-25', openings: 50, complete: 30, partial: 10, unavailable: 10 }, { date: '2026-11-26', openings: 50, complete: 40, partial: 10, unavailable: 0 }],
+      pairs: [{ prayer_book_code: 'loc_2027', name: 'LOC 2027', bible_version: 'nvt', openings: 60, complete: 30, partial: 20, unavailable: 10 }]
+    }],
+    gaps: {
+      groups: [{ language: 'pt-BR', cause: 'texto_sem_contexto', source: 'collects', needs_code: true, openings: 212, lines: 212, characters: 2900,
+        books: [{ prayer_book_code: 'loc_2015', name: 'LOC 2015', openings: 212 }], offices: ['morning'], bible_versions: ['nvi'], first_day: '2026-11-20', last_day: '2026-11-26' }],
+      total_groups: 1, rest: { openings: 0, lines: 0, characters: 0 }
+    }
+  }
+  const budget = {
+    month: '2026-11', checked_at: '2026-11-26T15:10:00-03:00',
+    providers: [{ provider: 'fish', provider_name: 'Fish Audio', languages: ['en'], billing: 'free', month: { characters: 2_430_000, clips: 10, regenerations: 0, usd: null }, free_until: '2026-12-31', free_days_left: 35 }],
+    caps: []
+  }
+
+  it('shows, per language, the offices that play whole, what readers met, the gaps by cause and the budget', async () => {
+    audio.fetchHealth.mockResolvedValue(health)
+    audio.fetchBudget.mockResolvedValue(budget)
+    audio.fetchReadiness.mockImplementation((days: number) => Promise.resolve({
+      ...readiness, days,
+      languages: [{ language: 'pt-BR', books: 1, offices: 14, playable_offices: 11, playable_percentage: 78.6, weighted_playable_share: 0.786, readers: 20, readers_not_measured: 0 }]
+    }))
+
+    const wrapper = await mountPanel()
+    const text = wrapper.text()
+
+    expect(audio.fetchReadiness).toHaveBeenCalledWith(7)
+    expect(audio.fetchHealth).toHaveBeenCalledWith(14)
+    expect(text).toContain('Saúde do áudio')
+    expect(text).toContain('dos ofícios dos próximos 7 dias tocam inteiros · 28 dias: 79%')
+    expect(text).toContain('70% das 100 aberturas com áudio completo')
+    expect(text).toContain('Texto que pede contexto')
+    expect(text).toContain('precisa de código')
+    expect(text).toContain('30 de 60 sem áudio completo')
+    expect(text).toContain('Grátis até 31/12')
+    expect(text).toContain('dias grátis')
+  })
+
+  it('says "em breve" on an API from before it, without an error', async () => {
+    const wrapper = await mountPanel()
+    const text = wrapper.text()
+
+    expect(text).toContain('As faltas agrupadas chegam com a próxima versão da API.')
+    expect(text).toContain('O saldo e o gasto do mês chegam com a próxima versão da API.')
+    expect(wrapper.find('.op-audio-health [role="alert"]').exists()).toBe(false)
+  })
+
+  it('reads once on opening and again with the refresh button', async () => {
+    const reloadKey = ref(0)
+    query = createPortalQuery()
+    query.set({ aba: 'audio' })
+    head = createPortalHead()
+    const Page = defineComponent({
+      setup () {
+        providePortalQuery(query)
+        providePortalHead(head)
+        return () => h('main', [h(AudioPanel, { reloadKey: reloadKey.value })])
+      }
+    })
+    const wrapper = mount(Page, { attachTo: document.body })
+    await flushPromises()
+    expect(audio.fetchHealth).toHaveBeenCalledTimes(1)
+    expect(audio.fetchBudget).toHaveBeenCalledTimes(1)
+
+    reloadKey.value += 1
+    await flushPromises()
+    expect(audio.fetchHealth).toHaveBeenCalledTimes(2)
+    wrapper.unmount()
   })
 })
 

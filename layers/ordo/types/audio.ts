@@ -1,4 +1,5 @@
 import type { AudioEstimate, AudioEstimateRow, AudioGenerationRequest, AudioCatalogRequest, AudioOperation, AudioProfile } from './dashboard'
+import type { AudioReadinessLanguage } from './audioHealth'
 
 /**
  * The Áudio tab's new contract (notes/painel-redesign/API-audio.md in the
@@ -74,6 +75,8 @@ export interface AudioReadinessResponse {
   featured_share?: number
   run?: AudioReadinessRun | null
   summary?: AudioCoverageCount & { books?: number; books_complete?: number }
+  /** Per language, the playable offices (API with "ofícios tocáveis"; absent before). */
+  languages?: AudioReadinessLanguage[]
   books: AudioReadinessBook[]
 }
 

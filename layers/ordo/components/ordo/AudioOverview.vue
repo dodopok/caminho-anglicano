@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import OrdoAudioCoverageList from './AudioCoverageList.vue'
 import OrdoAudioCoverageMatrix from './AudioCoverageMatrix.vue'
+import OrdoAudioHealth from './AudioHealth.vue'
 import OrdoAudioIncident from './AudioIncident.vue'
 import OrdoAudioNarrationUsage from './AudioNarrationUsage.vue'
 import OrdoAudioQueueCard from './AudioQueueCard.vue'
@@ -91,9 +92,14 @@ const openRun = (run: AudioRun) => store.go('execucoes', { execucao: run.id })
 </script>
 
 <template>
+  <!-- "Saúde do áudio" opens the tab; only an incident (the provider down
+       with runs waiting) comes before it. One instance either way, so it is
+       not read again when the incident comes or goes. -->
   <OrdoAudioIncident v-if="summary.incident" :summary="summary" />
+  <OrdoAudioHealth />
 
-  <template v-else>
+  <template v-if="!summary.incident">
+
     <OrdoSummaryBand :title="summary.title" :tone="summary.tone" icon="audio">
       <template v-for="(part, index) in summary.parts" :key="index"><b v-if="part.strong">{{ part.text }}</b><template v-else>{{ part.text }}</template></template>
       <template #actions>

@@ -185,8 +185,13 @@ export const createAudioStore = () => {
     }
   }
 
+  // Counts the full reads (the first load and the refresh button), not the
+  // live poll: what reads on its own beside the store (Saúde do áudio) rereads
+  // when it moves.
+  const refreshes = ref(0)
   const refresh = async () => {
     now.value = new Date()
+    refreshes.value += 1
     await Promise.all([summary.load(), provider.load(), readiness.load(), loadRuns()])
     tick.value += 1
   }
@@ -365,7 +370,7 @@ export const createAudioStore = () => {
     section, book, bible, runId, batchId, go, setParams, sectionParam,
     // data
     summary: summary.state, provider: provider.state, readiness: readiness.state, readinessDays,
-    books, runs, runsError, loading, tick, now,
+    books, runs, runsError, loading, tick, refreshes, now,
     // derived
     recentFailures, failures, pendingCandidates, queueJobs, deadJobs, runningRuns, waitingRuns, activeRuns,
     providerLabel, providerDown, incident, price, bookOf, bookName, bookFullName, runningFor, hasLiveWork, pollMode, poller,

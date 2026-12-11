@@ -37,6 +37,7 @@ export default [
   { name: 'audio-clips', path: '/portal-do-ordo?aba=audio&secao=clips', widths: [1440] },
   { name: 'audio-manutencao', path: '/portal-do-ordo?aba=audio&secao=manutencao', widths: [1440] },
   { name: 'audio-provedor-fora', path: '/portal-do-ordo?aba=audio', scenario: { audio: 'provedor-fora' } },
+  { name: 'audio-saude-sem-api', path: '/portal-do-ordo?aba=audio', scenario: { audio: 'sem-saude' } },
 
   { name: 'uso-resumo', path: '/portal-do-ordo?aba=uso' },
   { name: 'uso-recurso-oficio', path: '/portal-do-ordo?aba=uso&secao=recursos&recurso=office' },
