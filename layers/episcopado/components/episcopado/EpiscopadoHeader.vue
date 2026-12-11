@@ -20,8 +20,8 @@
         >{{ item.label }}</NuxtLink>
       </nav>
 
-      <div v-if="nodes" class="relative mx-auto hidden max-w-[520px] flex-1 min-[700px]:block">
-        <EpiscopadoSearch :nodes="nodes" shortcut :hints="explorer" :placeholder="placeholder" @select="onSelect" @open="onOpen" />
+      <div v-if="hasSearch" class="relative mx-auto hidden max-w-[520px] flex-1 min-[700px]:block" @focusin="loadSearch">
+        <EpiscopadoSearch :nodes="searchNodes" :loading="searchLoading" :load-error="searchFailed" shortcut :hints="explorer" :placeholder="placeholder" @select="onSelect" @open="onOpen" />
       </div>
       <span v-else class="hidden flex-1 min-[700px]:block" />
 
@@ -29,8 +29,8 @@
     </div>
 
     <!-- Celular: a busca ganha uma linha própria. -->
-    <div v-if="nodes" class="h-11 border-t border-ep-line px-3 py-1 min-[700px]:hidden">
-      <EpiscopadoSearch :nodes="nodes" :placeholder="placeholder" @select="onSelect" @open="onOpen" />
+    <div v-if="hasSearch" class="h-11 border-t border-ep-line px-3 py-1 min-[700px]:hidden" @focusin="loadSearch">
+      <EpiscopadoSearch :nodes="searchNodes" :loading="searchLoading" :load-error="searchFailed" :placeholder="placeholder" @select="onSelect" @open="onOpen" />
     </div>
   </header>
 </template>
@@ -44,8 +44,24 @@ import { nodeRoute } from '../../lib/style'
  * (Enter) ou abre a ficha (Shift+Enter) e a marca recomeça a exploração;
  * nas outras páginas, a busca leva à ficha.
  */
-const props = withDefaults(defineProps<{ nodes?: GraphNode[]; explorer?: boolean; sticky?: boolean }>(), { nodes: undefined, explorer: false, sticky: true })
+const props = withDefaults(defineProps<{ nodes?: GraphNode[]; deferredSearch?: boolean; explorer?: boolean; sticky?: boolean }>(), { nodes: undefined, explorer: false, sticky: true })
 const emit = defineEmits<{ select: [node: GraphNode]; open: [node: GraphNode]; home: [] }>()
+
+// Fichas que só usam os nós para a busca não precisam serializar o grafo no HTML.
+const { data: searchIndex, status, execute } = useFetch<GraphNode[]>('/api/episcopado/indice-busca', {
+  key: 'episcopado-indice-busca',
+  server: false,
+  immediate: false,
+  deep: false
+})
+const hasSearch = computed(() => !!props.nodes || props.deferredSearch)
+const searchNodes = computed(() => props.nodes ?? searchIndex.value ?? [])
+const searchLoading = computed(() => props.deferredSearch && status.value === 'pending')
+const searchFailed = computed(() => props.deferredSearch && status.value === 'error')
+
+function loadSearch() {
+  if (props.deferredSearch && !searchIndex.value && status.value !== 'pending') void execute()
+}
 
 const NAV = [
   { to: '/episcopado', label: 'Explorar' },

@@ -37,7 +37,9 @@
       role="listbox"
       class="absolute z-30 mt-1 max-h-[360px] w-full overflow-auto rounded-ep border border-ep-line bg-ep-card p-1.5 shadow-[0_6px_20px_rgba(21,19,15,.16)]"
     >
-      <li v-if="results.length === 0" class="px-3 py-2.5 text-sm text-ep-muted">
+      <li v-if="loading" class="px-3 py-2.5 text-sm text-ep-muted" role="status">Carregando a busca…</li>
+      <li v-else-if="loadError" class="px-3 py-2.5 text-sm text-ep-muted" role="status">Não foi possível carregar a busca. Saia e volte ao campo para tentar novamente.</li>
+      <li v-else-if="results.length === 0" class="px-3 py-2.5 text-sm text-ep-muted">
         Nada encontrado para “{{ query }}”.
       </li>
       <li
@@ -70,6 +72,8 @@ import { nodeColor } from '../../lib/style'
 
 const props = withDefaults(defineProps<{
   nodes: GraphNode[]
+  loading?: boolean
+  loadError?: boolean
   placeholder?: string
   size?: 'lg' | 'sm'
   /** Atalho "/" foca a busca. */

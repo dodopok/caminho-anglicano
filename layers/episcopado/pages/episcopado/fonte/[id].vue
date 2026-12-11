@@ -1,6 +1,6 @@
 <template>
   <div class="episcopado flex min-h-screen flex-col bg-ep-paper">
-    <EpiscopadoHeader :nodes="graph.nodes" />
+    <EpiscopadoHeader deferred-search />
 
     <main v-if="notFound" class="mx-auto w-full max-w-2xl flex-1 px-4 py-16 text-center">
       <p class="text-[11px] font-semibold uppercase tracking-[.08em] text-ep-muted">Fonte</p>
@@ -112,7 +112,6 @@ useEpiscopadoFonts()
 
 const route = useRoute()
 const id = computed(() => String(route.params.id))
-const { data: graph } = await useEpiscopadoGraph()
 const { data: view, error, refresh } = await useFetch<SourceView>(() => `/api/episcopado/fonte/${id.value}`)
 
 const notFound = computed(() => error.value?.statusCode === 404)
