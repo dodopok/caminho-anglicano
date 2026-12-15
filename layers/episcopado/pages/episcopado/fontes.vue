@@ -1,6 +1,6 @@
 <template>
   <div class="episcopado flex min-h-screen flex-col bg-ep-paper">
-    <EpiscopadoHeader :nodes="graph.nodes" />
+    <EpiscopadoHeader deferred-search />
 
     <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6 min-[700px]:py-8">
       <div class="overflow-hidden rounded-ep border border-ep-line bg-ep-card">
@@ -93,7 +93,6 @@ useSeoMeta({
 
 const route = useRoute()
 const router = useRouter()
-const { data: graph } = await useEpiscopadoGraph()
 const { data: sources, error, refresh } = await useFetch<SourceListItem[]>('/api/episcopado/fontes', { key: 'episcopado-fontes', default: () => [] })
 
 const LEVELS = ['primary', 'secondary', 'tertiary'] as const

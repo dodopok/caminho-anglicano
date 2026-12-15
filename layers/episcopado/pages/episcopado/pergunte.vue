@@ -1,6 +1,6 @@
 <template>
   <div class="episcopado flex min-h-screen flex-col bg-ep-paper">
-    <EpiscopadoHeader :nodes="graph.nodes" />
+    <EpiscopadoHeader deferred-search />
 
     <main class="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pb-40 pt-6 min-[700px]:pt-10">
       <header class="mb-6">
@@ -94,10 +94,10 @@ useEpiscopadoFonts()
 
 const route = useRoute()
 const router = useRouter()
-const { data: graph } = await useEpiscopadoGraph()
+const { data: searchIndex, load: loadSearchIndex } = useEpiscopadoSearchIndex()
 
 const contexto = ref<string | null>(typeof route.query.p === 'string' && /^[pj]:[a-z0-9-]+$/.test(route.query.p) ? route.query.p : null)
-const contextoNode = computed(() => (contexto.value ? (graph.value.nodes.find((n) => n.id === contexto.value) ?? null) : null))
+const contextoNode = computed(() => (contexto.value ? (searchIndex.value?.find((n) => n.id === contexto.value) ?? null) : null))
 
 const { turnos, busy, perguntar, cancelar, limpar } = useEpiscopadoPergunta(contexto)
 const entrada = ref(typeof route.query.q === 'string' ? route.query.q : '')
@@ -155,6 +155,7 @@ function removerContexto() {
 }
 
 onMounted(async () => {
+  if (contexto.value) void loadSearchIndex()
   try {
     const r = await $fetch<{ ok: boolean; motivo?: string }>('/api/episcopado/pergunta/aquecer')
     if (!r.ok) indisponivel.value = 'O Pergunte à Rede está desativado neste ambiente.'
