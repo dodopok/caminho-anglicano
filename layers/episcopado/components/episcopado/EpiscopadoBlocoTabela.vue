@@ -43,8 +43,9 @@ const PERSON_COLS = /^(person|pessoa|principal_consecrator|ordained_by|consecrat
 const JURISDICTION_COLS = /^(jurisdiction|jurisdicao|diocese|source_jurisdiction|target|ancestor|igreja|church|origem|alvo|onde)$/
 const HIDDEN = new Set(['claim_id'])
 
-const { data: graph } = useEpiscopadoGraph()
-const nodes = computed(() => new Map((graph.value?.nodes ?? []).map((n) => [n.id, n])))
+const { data: searchIndex, load: loadSearchIndex } = useEpiscopadoSearchIndex()
+onMounted(() => { void loadSearchIndex() })
+const nodes = computed(() => new Map((searchIndex.value ?? []).map((n) => [n.id, n])))
 
 interface Col { name: string; i: number; linkFrom?: number; linkCol?: string }
 

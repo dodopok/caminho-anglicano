@@ -1,8 +1,8 @@
 <template>
   <div class="episcopado flex min-h-screen flex-col bg-ep-card">
-    <EpiscopadoHeader :nodes="graph.nodes" />
+    <EpiscopadoHeader deferred-search />
 
-    <EpiscopadoNotFound v-if="notFound" :id="id" kind="Jurisdição" :nodes="graph.nodes" only="jurisdiction" />
+    <EpiscopadoNotFound v-if="notFound" :id="id" kind="Jurisdição" only="jurisdiction" />
 
     <main v-else-if="loadError" class="mx-auto max-w-2xl flex-1 px-4 py-16 text-center" role="alert">
       <h1 class="font-ep-serif text-3xl font-semibold text-ep-ink">Não foi possível carregar esta ficha</h1>
@@ -25,7 +25,6 @@ useEpiscopadoFonts()
 
 const route = useRoute()
 const id = computed(() => String(route.params.id))
-const { data: graph } = await useEpiscopadoGraph()
 const { data, error, refresh } = await useFetch<JurisdictionView | { redirect: string }>(() => `/api/episcopado/jurisdicao/${id.value}`)
 
 if (data.value && 'redirect' in data.value) await navigateTo(`/episcopado/jurisdicao/${data.value.redirect}`, { redirectCode: 301 })

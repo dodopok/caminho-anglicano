@@ -48,19 +48,14 @@ const props = withDefaults(defineProps<{ nodes?: GraphNode[]; deferredSearch?: b
 const emit = defineEmits<{ select: [node: GraphNode]; open: [node: GraphNode]; home: [] }>()
 
 // Fichas que só usam os nós para a busca não precisam serializar o grafo no HTML.
-const { data: searchIndex, status, execute } = useFetch<GraphNode[]>('/api/episcopado/indice-busca', {
-  key: 'episcopado-indice-busca',
-  server: false,
-  immediate: false,
-  deep: false
-})
+const { data: searchIndex, status, load } = useEpiscopadoSearchIndex()
 const hasSearch = computed(() => !!props.nodes || props.deferredSearch)
 const searchNodes = computed(() => props.nodes ?? searchIndex.value ?? [])
 const searchLoading = computed(() => props.deferredSearch && status.value === 'pending')
 const searchFailed = computed(() => props.deferredSearch && status.value === 'error')
 
 function loadSearch() {
-  if (props.deferredSearch && !searchIndex.value && status.value !== 'pending') void execute()
+  if (props.deferredSearch) void load()
 }
 
 const NAV = [
