@@ -2,6 +2,7 @@
 import OrdoIcon from './Icon.vue'
 import type { ModerationOrder, ModerationStatus, RosaryModeration } from '../../composables/useRosaryModeration'
 import type { CustomRosaryPrayer, CustomRosaryStep, RosaryCategory } from '../../types/dashboard'
+import { cordSummary, drawCord, isDecadeRosary, rosaryCord, stepSections } from '../../utils/rosaryCord'
 
 const props = defineProps<{ moderation: RosaryModeration }>()
 const m = props.moderation
@@ -53,30 +54,36 @@ const rangeText = computed(() => {
 const selected = computed(() => m.selected.value)
 const steps = computed<CustomRosaryStep[]>(() => selected.value?.expanded_steps || [])
 
-interface StepGroup { key: string; label: string; count: number; texts: Array<{ text: string; n: number }> }
-const groups = computed<StepGroup[]>(() => {
-  const out: StepGroup[] = []
-  steps.value.forEach((step, index) => {
-    const label = step.display_title || step.title || 'Conta'
-    const text = (step.text || '').trim()
-    const last = out[out.length - 1]
-    if (last && last.label === label) {
-      last.count += 1
-      const lastText = last.texts[last.texts.length - 1]
-      if (lastText && lastText.text === text) lastText.n += 1
-      else last.texts.push({ text, n: 1 })
-    } else {
-      out.push({ key: `${index}-${label}`, label, count: 1, texts: [{ text, n: 1 }] })
-    }
-  })
-  return out
+const cord = computed(() => rosaryCord(steps.value))
+const sections = computed(() => stepSections(steps.value, cord.value))
+const drawing = computed(() => drawCord(cord.value))
+const mysteries = computed(() => cord.value.placeOfStep.filter(place => place === 'reflection').length)
+
+// The shape in words, beside the drawing.
+const cordLegend = computed(() => {
+  const shape = cord.value
+  const rows: Array<{ key: string; term: string; text: string }> = []
+  const opener = shape.isDecades ? 'uma conta grande' : 'uma cruciforme'
+  rows.push({ key: 'ring', term: 'Anel', text: `${shape.ring.length} contas: ${cordSummary(shape)}, cada uma aberta por ${opener}.` })
+  const pendant = [
+    shape.hasCross ? 'cruz' : '',
+    shape.hasInvitatory ? 'conta grande' : '',
+    shape.pendantCount ? `${shape.pendantCount} ${shape.pendantCount === 1 ? 'conta pequena' : 'contas pequenas'}` : ''
+  ].filter(Boolean)
+  if (pendant.length) {
+    const last = pendant.pop()
+    rows.push({ key: 'pendant', term: 'Pingente', text: `${pendant.length ? `${pendant.join(', ')} e ${last}` : last}.` })
+  }
+  if (mysteries.value) rows.push({ key: 'mysteries', term: 'Mistérios', text: `${mysteries.value}, ${mysteries.value === shape.lapCount ? 'um antes de cada dezena' : 'lidos entre as contas'}. Não são contas.` })
+  return rows
 })
 
+// Beads for a rosary that does not close a ring: one per step, the first of each run larger.
 const beads = computed(() => {
   const list: boolean[] = []
-  groups.value.forEach(group => {
+  sections.value.forEach(section => section.groups.forEach(group => {
     for (let index = 0; index < group.count; index += 1) list.push(index === 0)
-  })
+  }))
   return list.slice(0, 160)
 })
 
@@ -107,6 +114,14 @@ const checks = computed<Check[]>(() => {
   }
   if (rosary.moderation_reentry_count) {
     list.push({ key: 'reentry', tone: 'info', title: `Reenviado ${rosary.moderation_reentry_count === 1 ? 'uma vez' : `${rosary.moderation_reentry_count} vezes`} depois de rejeitado.`, detail: rosary.moderation_note ? `Última nota: “${rosary.moderation_note}”` : undefined })
+  }
+  if (cord.value.isDecades) {
+    list.push({
+      key: 'reach',
+      tone: 'info',
+      title: cord.value.lapCount === 5 ? 'Terço de cinco dezenas.' : 'Usa contas no pingente.',
+      detail: 'Depois de aprovado, aparece no app a partir da versão 1.67 e no site. Versões anteriores do app não o mostram.'
+    })
   }
   if (m.suggestion.value) list.push({ key: 'category', tone: 'info', title: `Categoria sugerida: ${m.suggestion.value.category.name}.`, detail: `Porque ${m.suggestion.value.reason}.` })
   return list
@@ -246,6 +261,7 @@ const onKeydown = (event: KeyboardEvent) => {
               <span class="op-qitem__meta">
                 <span>{{ item.author?.name || 'Autor sem nome' }}</span>
                 <span v-if="item.expanded_steps_count">· {{ item.expanded_steps_count }} contas</span>
+                <span v-if="isDecadeRosary(item)" class="op-pill op-pill--quiet" style="padding: 0 7px; font-size: 11px">terço</span>
                 <span v-if="item.similar_titles?.length" class="op-pill op-pill--warn" style="padding: 0 7px; font-size: 11px">parecido</span>
                 <span v-if="item.moderation_reentry_count" class="op-pill op-pill--info" style="padding: 0 7px; font-size: 11px">reenvio</span>
               </span>
@@ -275,6 +291,7 @@ const onKeydown = (event: KeyboardEvent) => {
             <span style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap">
               <span class="op-eyebrow">{{ m.position.value ?? '–' }} de {{ m.total.value.toLocaleString('pt-BR') }}</span>
               <span class="op-pill" :class="`op-pill--${pillFor(selected).tone}`">{{ pillFor(selected).text }}</span>
+              <span v-if="isDecadeRosary(selected)" class="op-pill op-pill--quiet">Terço de 5 dezenas</span>
             </span>
             <span style="display: flex; gap: 6px">
               <button type="button" class="op-icon-btn" aria-label="Anterior (seta para cima)" @click="m.step(-1)"><OrdoIcon name="chevron-up" :size="16" /></button>
@@ -304,21 +321,48 @@ const onKeydown = (event: KeyboardEvent) => {
                   <span><strong>{{ check.title }}</strong> <span class="op-muted">{{ check.detail }}</span></span>
                 </li>
               </ul>
-              <div v-if="beads.length" class="op-beads" aria-hidden="true">
+              <figure v-if="drawing" class="op-cord">
+                <svg :viewBox="`0 0 ${drawing.width} ${drawing.height}`" :width="drawing.width" :height="drawing.height" role="img" :aria-label="`Desenho do cordão: ${cordLegend.map(row => `${row.term}, ${row.text}`).join(' ')}`">
+                  <circle :cx="drawing.thread.cx" :cy="drawing.thread.cy" :r="drawing.thread.r" class="op-cord__thread" />
+                  <line :x1="drawing.thread.tail.x" :x2="drawing.thread.tail.x" :y1="drawing.thread.tail.y1" :y2="drawing.thread.tail.y2" class="op-cord__thread" />
+                  <circle v-for="(bead, index) in drawing.beads" :key="index" :cx="bead.x" :cy="bead.y" :r="bead.r" :class="`op-cord__bead op-cord__bead--${bead.kind}`" />
+                  <g v-if="drawing.cross" class="op-cord__cross">
+                    <rect :x="drawing.cross.x - 1.6" :y="drawing.cross.y - drawing.cross.size / 2" width="3.2" :height="drawing.cross.size" rx="1" />
+                    <rect :x="drawing.cross.x - drawing.cross.size * 0.32" :y="drawing.cross.y - drawing.cross.size * 0.22" :width="drawing.cross.size * 0.64" height="3.2" rx="1" />
+                  </g>
+                  <g v-if="drawing.pendantSpan" class="op-cord__mark">
+                    <path :d="`M ${drawing.thread.cx + 14} ${drawing.pendantSpan.top} h 5 V ${drawing.pendantSpan.bottom} h -5`" />
+                    <text :x="drawing.thread.cx + 25" :y="(drawing.pendantSpan.top + drawing.pendantSpan.bottom) / 2 + 4">pingente</text>
+                  </g>
+                </svg>
+                <figcaption>
+                  <dl>
+                    <div v-for="row in cordLegend" :key="row.key">
+                      <dt>{{ row.term }}</dt>
+                      <dd>{{ row.text }}</dd>
+                    </div>
+                  </dl>
+                </figcaption>
+              </figure>
+              <div v-else-if="beads.length" class="op-beads" aria-hidden="true">
                 <span v-for="(major, index) in beads" :key="index" :class="{ 'is-major': major }" />
               </div>
             </section>
             <p v-if="m.detailLoading.value && !steps.length" class="op-faint">Carregando as contas…</p>
-            <ol v-else-if="groups.length" class="op-steps">
-              <li v-for="group in groups" :key="group.key">
-                <div class="op-steps__label">
-                  <strong>{{ group.label }}</strong>
-                  <span>{{ group.count > 1 ? (group.texts.length === 1 ? `${group.count} contas, mesmo texto` : `${group.count} contas`) : '1 conta' }}</span>
-                </div>
-                <div class="op-steps__texts">
-                  <p v-for="(text, index) in group.texts" :key="index">{{ text.text || '(sem texto)' }}<em v-if="text.n > 1">× {{ text.n }}</em></p>
-                </div>
-              </li>
+            <ol v-else-if="sections.length" class="op-steps">
+              <template v-for="section in sections" :key="section.key">
+                <li v-if="section.heading" class="op-steps__section">{{ section.heading }}</li>
+                <li v-for="group in section.groups" :key="group.key">
+                  <div class="op-steps__label">
+                    <strong>{{ group.label }}</strong>
+                    <span>{{ group.count > 1 ? (group.texts.length === 1 ? `${group.count} contas, mesmo texto` : `${group.count} contas`) : '1 conta' }}</span>
+                    <span v-if="group.place" class="op-steps__place">{{ group.place }}</span>
+                  </div>
+                  <div class="op-steps__texts">
+                    <p v-for="(text, index) in group.texts" :key="index">{{ text.text || '(sem texto)' }}<em v-if="text.n > 1">× {{ text.n }}</em></p>
+                  </div>
+                </li>
+              </template>
             </ol>
             <p v-else class="op-faint">Este rosário não tem contas.</p>
           </div>

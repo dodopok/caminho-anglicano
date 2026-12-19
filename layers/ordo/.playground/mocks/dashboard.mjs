@@ -1142,6 +1142,24 @@ const anglican = ({ cruciform, week, weekTitle = 'Conta de semana', cruciformTit
   { name: labels.closing || 'Encerramento', repeat_count: 1, in_cycle: false, steps: [{ step_type: 'cruciform', title: labels.lordsPrayer || 'Pai Nosso', text: labels.lordsPrayerText || TEXT.paiNosso, repeat_count: 1 }, { step_type: 'dismissal', title: labels.dismissal || 'Despedida', text: dismissal, repeat_count: 1 }] }
 ]
 
+// The five-decade rosary as the app's template builds it: the cross, the
+// pendant's large bead and its three small beads, a mystery before each decade
+// of a large bead and ten, and the dismissal.
+const MYSTERIES = ['A Anunciação', 'A Visitação', 'O Nascimento de Jesus', 'A Apresentação no Templo', 'O Encontro no Templo']
+const fiveDecades = ({ large, bead, pendant }) => [
+  { name: 'Abertura', repeat_count: 1, in_cycle: false, steps: [
+    { step_type: 'cross', title: 'A Cruz', text: TEXT.cruz, repeat_count: 1 },
+    { step_type: 'invitatory', title: 'Conta grande', text: TEXT.paiNosso, repeat_count: 1 },
+    { step_type: 'pendant', title: 'Conta inicial', text: pendant, repeat_count: 3 }
+  ] },
+  ...MYSTERIES.map((mystery, index) => ({ name: `${index + 1}ª dezena (10 contas)`, repeat_count: 1, in_cycle: false, steps: [
+    { step_type: 'reflection', title: `${index + 1}º mistério`, text: mystery, repeat_count: 1 },
+    { step_type: 'cruciform', title: 'Conta grande', text: large, repeat_count: 1 },
+    { step_type: 'week', title: 'Conta da dezena', text: bead, repeat_count: 10 }
+  ] })),
+  { name: 'Encerramento', repeat_count: 1, in_cycle: false, steps: [{ step_type: 'dismissal', title: 'Despedida', text: TEXT.bendigamos, repeat_count: 1 }] }
+]
+
 const AUTHORS = {
   lucia: { id: 2741, name: 'Lúcia Ferraz', email: 'lucia.f@example.com', extra: [2, 0] }, // [earlier approved, earlier rejected] not in these fixtures
   gabriel: { id: 5108, name: 'Gabriel Antunes', email: 'gabriel.a@example.com', extra: [0, 0] },
@@ -1208,6 +1226,8 @@ const ROSARIES = [
     blocks: anglican({ cruciform: TEXT.paiNosso, week: 'Cura-me, Senhor, e serei curado; salva-me, e serei salvo.' }), similar: [] },
   { id: 111, title: 'Rosário de Santo Agostinho', description: 'Com a frase das Confissões.', locale: 'pt-BR', status: 'pending_review', author: 'felipe', created: ago(0, 3),
     blocks: anglican({ cruciform: TEXT.gloria, week: 'Tu nos fizeste para ti, Senhor, e inquieto está o nosso coração enquanto não repousa em ti.' }), similar: [] },
+  { id: 112, title: 'Terço da Encarnação', description: 'Os mistérios da infância de Jesus, uma dezena para cada um.', locale: 'pt-BR', status: 'pending_review', author: 'mariana', created: ago(0, 2), cycleRepeat: 1,
+    blocks: fiveDecades({ large: TEXT.paiNosso, bead: 'Ave, Maria, cheia de graça, o Senhor é contigo; bendita és tu entre as mulheres, e bendito é o fruto do teu ventre, Jesus.', pendant: 'Ave, Maria, cheia de graça, o Senhor é contigo.' }), similar: [] },
   // Approved
   { id: 88, title: 'Salmo 23 — O Bom Pastor', description: 'O salmo do pastor, uma semana por estrofe.', locale: 'pt-BR', status: 'approved', author: 'clara', created: ago(44, 2), reviewed: ago(40, 1),
     slug: 'salmo-23-o-bom-pastor', category: 'salmos', publication: 'published',
@@ -1259,12 +1279,34 @@ const expand = (blocks, cycleRepeat) => {
       index += 1
     }
   }
-  return sequence.slice(0, 500).map((item, i) => ({ position: i + 1, step_type: item.step_type, title: item.title, display_title: item.title, text: item.text }))
+  const steps = sequence.slice(0, 500)
+  const numbers = numberSteps(steps)
+  return steps.map((item, i) => ({ position: i + 1, step_type: item.step_type, title: item.title, display_title: numbers[i] ? `${item.title} ${numbers[i]}` : item.title, text: item.text }))
+}
+
+// Numbers repeated beads as CustomRosaryPrayers::StepNumbering does: week beads
+// count 1..n inside their lap, and the cruciform wraps round on the way out.
+const numberSteps = steps => {
+  const totals = steps.reduce((acc, item) => ({ ...acc, [item.step_type]: (acc[item.step_type] || 0) + 1 }), {})
+  const laps = steps.filter((item, i) => item.step_type === 'week' && steps[i - 1]?.step_type !== 'week').length
+  let bead = 0
+  let cruciforms = 0
+  return steps.map(item => {
+    if (item.step_type === 'week') {
+      bead += 1
+      return totals.week > 1 ? bead : null
+    }
+    bead = 0
+    if (item.step_type !== 'cruciform') return null
+    cruciforms += 1
+    if (!(totals.cruciform > 1)) return null
+    return laps ? ((cruciforms - 1) % laps) + 1 : cruciforms
+  })
 }
 
 const rosaryFixtures = world => world.empty ? [] : ROSARIES.map(fixture => {
   const decision = decisions.get(fixture.id) || {}
-  const cycleRepeat = 4
+  const cycleRepeat = fixture.cycleRepeat || 4
   const blocks = fixture.blocks.map((block, b) => ({
     id: fixture.id * 100 + b + 1,
     client_id: `blk-${hex(`${fixture.id}-${b}`, 8)}`,
