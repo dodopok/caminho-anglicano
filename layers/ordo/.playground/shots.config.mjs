@@ -21,6 +21,8 @@ export default [
   { name: 'pratica-rosarios-sem-api', path: '/portal-do-ordo?aba=pratica&secao=rosarios', scenario: { prayed: 'sem-api' } },
   { name: 'negocio', path: '/portal-do-ordo?aba=negocio' },
   { name: 'operacao', path: '/portal-do-ordo?aba=operacao' },
+  { name: 'operacao-revisao-terco', path: '/portal-do-ordo?aba=operacao&rosario=112' },
+  { name: 'operacao-revisao-anglicano', path: '/portal-do-ordo?aba=operacao&rosario=101' },
   { name: 'operacao-regras', path: '/portal-do-ordo?aba=operacao&vista=regras', widths: [1440] },
   { name: 'operacao-semana', path: '/portal-do-ordo?aba=operacao&vista=semana' },
   { name: 'operacao-semana-trocar', path: '/portal-do-ordo?aba=operacao&vista=semana&semana=2026-12-06', widths: [1440] },

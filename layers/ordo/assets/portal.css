@@ -442,11 +442,30 @@ select.op-field { padding-right: 40px; appearance: none; background-image: url("
 .op-beads { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .op-beads span { width: 8px; height: 8px; border-radius: 999px; background: var(--op-seq-2); }
 .op-beads span.is-major { width: 12px; height: 12px; background: var(--op-action); }
+/* The cord as the app draws it: ring on top, pendant below. Beads stay in the
+   portal's blues; the pendant is the one part named on the drawing. */
+.op-cord { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 4px 0 0; }
+.op-cord svg { flex: 0 0 auto; max-width: 100%; height: auto; overflow: visible; }
+.op-cord__thread { fill: none; stroke: var(--op-hair); stroke-width: 1.2; }
+.op-cord__bead { fill: var(--op-seq-3); }
+.op-cord__bead--cruciform, .op-cord__bead--invitatory { fill: var(--op-action); }
+.op-cord__bead--pendant { fill: var(--op-seq-4); }
+.op-cord__cross { fill: var(--op-ink); }
+.op-cord__mark path { fill: none; stroke: var(--op-ink-faint); stroke-width: 1; }
+.op-cord__mark text { fill: var(--op-ink-faint); font-family: var(--op-font-ui); font-size: 11px; font-weight: 600; }
+.op-cord figcaption { flex: 1 1 200px; min-width: 0; }
+.op-cord dl { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.op-cord dl > div { display: flex; gap: 8px; font-size: 13px; line-height: 1.45; }
+.op-cord dt { flex: 0 0 74px; color: var(--op-ink-faint); font-size: 11.5px; font-weight: 700; letter-spacing: .06em; line-height: 1.7; text-transform: uppercase; }
+.op-cord dd { margin: 0; color: var(--op-ink-soft); }
 .op-steps { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .op-steps > li { display: flex; gap: 14px; padding: 12px 0; border-top: 1px solid var(--op-hair-soft); }
 .op-steps__label { display: flex; flex: 0 0 112px; flex-direction: column; gap: 2px; padding-top: 3px; }
 .op-steps__label strong { color: var(--op-rubric); font-family: var(--op-font-office); font-size: 15px; font-variant: small-caps; font-weight: 500; letter-spacing: .05em; }
 .op-steps__label span { color: var(--op-ink-faint); font-size: 11.5px; font-weight: 600; }
+.op-steps__label .op-steps__place { color: var(--op-gold-ink); }
+.op-steps > li.op-steps__section { display: block; padding: 18px 0 4px; color: var(--op-ink-faint); font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.op-steps > li.op-steps__section + li { border-top: 0; }
 .op-steps__texts { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; }
 .op-steps__texts p { margin: 0; color: #1c2733; font-family: var(--op-font-office); font-size: 18px; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-line; }
 .op-steps__texts p em { margin-left: 8px; color: var(--op-ink-faint); font-family: var(--op-font-ui); font-size: 11.5px; font-style: normal; font-weight: 700; }
@@ -982,7 +1001,7 @@ select.op-field { padding-right: 40px; appearance: none; background-image: url("
 
 @media (max-width: 520px) {
   .op-steps > li { flex-direction: column; gap: 4px; }
-  .op-steps__label { flex-direction: row; gap: 8px; flex-basis: auto; }
+  .op-steps__label { flex-direction: row; flex-wrap: wrap; gap: 2px 8px; flex-basis: auto; }
   .op-kv { --op-kv-cols: 2; }
 }
 
