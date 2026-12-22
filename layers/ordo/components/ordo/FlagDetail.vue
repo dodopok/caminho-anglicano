@@ -207,8 +207,28 @@ watch(() => flag.value.key, () => { check.value = null; checkError.value = null 
       <span><OrdoFlagText :line="summaryLine" /></span>
     </div>
     <div class="op-summary__actions">
-      <span v-if="flag.requires_premium" class="op-pill op-pill--gold">Exige Ordo+</span>
-      <span v-if="flag.targeted" class="op-pill op-pill--quiet">Exige login</span>
+      <button
+        type="button"
+        class="op-chip"
+        :class="{ 'is-on': flag.targeted }"
+        :aria-pressed="flag.targeted"
+        :disabled="actions.busy.value"
+        :title="flag.targeted ? 'Deixar de exigir login' : 'Passar a exigir login'"
+        @click="actions.saveDetails(flag, { targeted: !flag.targeted })"
+      >
+        Exige login
+      </button>
+      <button
+        type="button"
+        class="op-chip"
+        :class="{ 'is-on': flag.requires_premium }"
+        :aria-pressed="flag.requires_premium"
+        :disabled="actions.busy.value"
+        :title="flag.requires_premium ? 'Deixar de exigir Ordo+' : 'Passar a exigir Ordo+'"
+        @click="actions.saveDetails(flag, { requires_premium: !flag.requires_premium })"
+      >
+        Exige Ordo+
+      </button>
       <span class="op-pill" :class="flag.kind === 'prayer_book' ? 'op-pill--warn' : 'op-pill--quiet'">{{ KIND_LABEL[flag.kind] }}</span>
       <button v-if="isPrerelease(flag) && state !== 'on'" type="button" class="op-btn op-btn--small op-btn--primary" :disabled="actions.busy.value" @click="actions.askLaunch(flag)">Lançar…</button>
     </div>
