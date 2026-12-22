@@ -321,6 +321,30 @@ describe('FlagsPanel · regra geral e porcentagem', () => {
   })
 })
 
+describe('FlagsPanel · login e Ordo+', () => {
+  it('turns "Exige login" off on an existing flag', async () => {
+    const { wrapper } = await mountPanel({ aba: 'flags', flag: 'prayer_groups' })
+    const login = button(wrapper, 'Exige login')
+    expect(login.attributes('aria-pressed')).toBe('true')
+
+    await login.trigger('click')
+    await settle()
+    const sent = calls('PATCH', `${BASE}/prayer_groups`)
+    expect(sent).toHaveLength(1)
+    expect(sent[0][1]?.body).toEqual({ targeted: false })
+  })
+
+  it('turns "Exige Ordo+" off on an existing flag', async () => {
+    const { wrapper } = await mountPanel({ aba: 'flags', flag: 'prayer_groups' })
+    const premium = button(wrapper, 'Exige Ordo+')
+    expect(premium.attributes('aria-pressed')).toBe('true')
+
+    await premium.trigger('click')
+    await settle()
+    expect(calls('PATCH', `${BASE}/prayer_groups`)[0][1]?.body).toEqual({ requires_premium: false })
+  })
+})
+
 describe('FlagsPanel · agendamento em Brasília', () => {
   it('shows and edits the schedule in Brasília time and sends it with the offset', async () => {
     const { wrapper } = await mountPanel({ aba: 'flags', flag: 'prayer_groups' })
