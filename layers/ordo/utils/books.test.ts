@@ -5,6 +5,7 @@ import {
   buildBookRows,
   chartLines,
   coverSrc,
+  languageLabel,
   documentRows,
   filterBooks,
   groupBooks,
@@ -119,6 +120,10 @@ describe('as linhas de cada livro', () => {
   it('diz o idioma quando dois livros têm o mesmo nome', () => {
     const rows = buildBookRows({ admin: admin([adminBook('a', { name: 'ACNA - 2019', language: 'pt-BR' }), adminBook('b', { name: 'ACNA - 2019', language: 'en' }), adminBook('c', { name: 'BCP 1662' })]) })
     expect(rows.map(item => item.label)).toEqual(['ACNA - 2019 (pt-BR)', 'ACNA - 2019 (en)', 'BCP 1662'])
+  })
+
+  it('mostra o chinês pelo próprio nome', () => {
+    expect(languageLabel('zh-Hant')).toBe('繁體中文')
   })
 
   it('lê as capas do próprio site em WebP e recusa endereços estranhos', () => {
