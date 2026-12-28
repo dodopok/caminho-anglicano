@@ -41,6 +41,7 @@ describe('audioHealth · tones and labels', () => {
     expect(healthPercent(null)).toBe('—')
     expect([audioLanguageName('pt-BR'), audioLanguageName('en-AU'), audioLanguageName('es')]).toEqual(['Português', 'Inglês', 'Espanhol'])
     expect(gapCauseLabel('variante_fora_da_matriz')).toBe('Variante fora da matriz (provável)')
+    expect(audioLanguageName('zh-Hant')).toBe('Chinês')
     expect([gapSourceLabel('scripture:nvt'), gapSourceLabel('psalms:ieab_2015'), gapSourceLabel('office_lines')])
       .toEqual(['Bíblia NVT', 'Salmos · IEAB_2015', 'Falas compostas (anúncios, aleluias)'])
   })
