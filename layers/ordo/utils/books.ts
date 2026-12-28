@@ -111,7 +111,8 @@ export const LANGUAGE_LABELS: Record<string, string> = {
   cy: 'Cymraeg',
   fr: 'Français',
   sw: 'Kiswahili',
-  la: 'Latim'
+  la: 'Latim',
+  'zh-Hant': '繁體中文'
 }
 
 export const languageLabel = (language?: string | null) => language ? LANGUAGE_LABELS[language] || language : 'Sem idioma'

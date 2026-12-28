@@ -20,7 +20,7 @@ import { compact, number } from './audio'
 export type HealthTone = 'ok' | 'warn' | 'danger' | 'quiet'
 
 const LANGUAGE_NAMES: Record<string, string> = {
-  pt: 'Português', 'pt-BR': 'Português', 'pt-PT': 'Português (Portugal)', en: 'Inglês', es: 'Espanhol', cy: 'Galês', sw: 'Suaíli'
+  pt: 'Português', 'pt-BR': 'Português', 'pt-PT': 'Português (Portugal)', en: 'Inglês', es: 'Espanhol', cy: 'Galês', zh: 'Chinês', sw: 'Suaíli'
 }
 
 export const audioLanguageName = (code?: string | null) => {
