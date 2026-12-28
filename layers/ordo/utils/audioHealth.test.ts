@@ -39,7 +39,7 @@ describe('audioHealth · tones and labels', () => {
     expect(healthPercent(0.781)).toBe('78%')
     expect(healthPercent(0.996)).toBe('99,6%')
     expect(healthPercent(null)).toBe('—')
-    expect([audioLanguageName('pt-BR'), audioLanguageName('en-AU'), audioLanguageName('es')]).toEqual(['Português', 'Inglês', 'Espanhol'])
+    expect([audioLanguageName('pt-BR'), audioLanguageName('en-AU'), audioLanguageName('es'), audioLanguageName('sw')]).toEqual(['Português', 'Inglês', 'Espanhol', 'Suaíli'])
     expect(gapCauseLabel('variante_fora_da_matriz')).toBe('Variante fora da matriz (provável)')
     expect(audioLanguageName('zh-Hant')).toBe('Chinês')
     expect([gapSourceLabel('scripture:nvt'), gapSourceLabel('psalms:ieab_2015'), gapSourceLabel('office_lines')])
