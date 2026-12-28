@@ -110,6 +110,7 @@ export const LANGUAGE_LABELS: Record<string, string> = {
   es: 'Español',
   cy: 'Cymraeg',
   fr: 'Français',
+  sw: 'Kiswahili',
   la: 'Latim'
 }
 
