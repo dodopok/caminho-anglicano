@@ -1,6 +1,11 @@
 import type { Counts, FaqItem, Pair, Question } from './index'
 
 const thousands = (n: number) => n.toLocaleString('pt-BR')
+const joinAnd = (parts: string[]) => (parts.length > 1 ? `${parts.slice(0, -1).join(', ')} e ${parts.at(-1)}` : (parts[0] ?? ''))
+
+/** De segunda a sexta os dias são femininos: "1ª quarta", "1º domingo"; -1 é o último do mês. */
+const isFeminine = (day: number) => day > 0 && day < 6
+const ordinal = (week: number, day: number) => (week < 0 ? (isFeminine(day) ? 'última' : 'último') : `${week}${isFeminine(day) ? 'ª' : 'º'}`)
 
 export const pt = {
   lang: 'pt-BR',
@@ -323,6 +328,8 @@ export const pt = {
   },
   common: {
     clock: (time: string) => time,
+    /** "17 de janeiro". */
+    date: (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
     churches: (n: number) => (n === 1 ? '1 igreja' : `${thousands(n)} igrejas`),
     dioceses: (n: number) => (n === 1 ? '1 diocese' : `${n} dioceses`),
     diocesesTitle: 'Dioceses',
@@ -353,13 +360,21 @@ export const pt = {
       'Igrejas: cadastro próprio, sites das igrejas e Overture Maps Foundation (CDLA Permissive 2.0). Mapas: @svg-maps/brazil (CC BY 4.0), Natural Earth. Cidades: GeoNames (CC BY 4.0).',
     skip: 'Ir para o conteúdo',
   },
-  days: { long: ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'], short: ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'] },
+  days: {
+    long: ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'],
+    short: ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'],
+    /** "1º e 3º", do domingo; "1ª e última", da sexta. */
+    nth: (weeks: number[], day: number) => joinAnd(weeks.map((week) => ordinal(week, day))),
+    /** "menos o 1º": todos os domingos, menos um. */
+    except: (week: number, day: number) => `menos ${isFeminine(day) ? 'a' : 'o'} ${ordinal(week, day)}`,
+  },
   periods: { morning: 'de manhã', afternoon: 'à tarde', evening: 'à noite' },
   church: {
     next: 'Próximo culto',
     noTimes: 'Horário não informado',
     fromMap: 'Este horário é do mapa da Igreja Episcopal e pode ter mudado. Confirme com a igreja antes de ir.',
     moreDays: (n: number) => `e mais ${n} ${n === 1 ? 'dia' : 'dias'}`,
+    moreTimes: 'e outros horários',
     officeHours: 'Este horário se repete em dias úteis e pode ser da secretaria. Confirme antes de ir.',
     times: 'Horários',
     address: 'Endereço',

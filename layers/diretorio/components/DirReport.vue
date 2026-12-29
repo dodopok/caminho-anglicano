@@ -146,7 +146,7 @@ async function choose(value: string) {
 /* ---------- o detalhe, opcional ---------- */
 
 const pt = textFor('pt')
-const days = computed(() => (about.value?.item ? byDay(about.value.item).map((entry) => entry.day) : []))
+const days = computed(() => (about.value?.item ? [...new Set(byDay(about.value.item).map((entry) => entry.day))] : []))
 const detail = computed(() => {
   const kind = about.value && reason.value ? detailFor(reason.value, about.value.field) : null
   return kind === 'day' && days.value.length < 2 ? null : kind
@@ -247,8 +247,7 @@ async function finish() {
         <ul class="eop">
           <li v-for="option in reasons" :key="option.value">
             <button type="button" :disabled="sending" @click="choose(option.value)">
-              <span>{{ option.label }}</span
-              ><DirIcon name="next" />
+              <span>{{ option.label }}</span><DirIcon name="next" />
             </button>
           </li>
         </ul>

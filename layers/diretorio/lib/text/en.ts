@@ -8,6 +8,10 @@ const twelveHours = (time: string) => {
   return `${hour % 12 || 12}${minute ? `:${String(minute).padStart(2, '0')}` : ''} ${hour < 12 ? 'am' : 'pm'}`
 }
 
+const joinAnd = (parts: string[]) => (parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : (parts[0] ?? ''))
+/** Semana do mês; -1 é a última. */
+const ordinal = (week: number) => (week < 0 ? 'last' : ['1st', '2nd', '3rd', '4th', '5th'][week - 1]!)
+
 export const en: Text = {
   lang: 'en',
   nav: { search: 'Search', quiz: 'Which one fits me?', organizations: 'Church bodies', add: 'Add a church' },
@@ -325,6 +329,7 @@ export const en: Text = {
   },
   common: {
     clock: twelveHours,
+    date: (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
     churches: (n) => (n === 1 ? '1 church' : `${thousands(n)} churches`),
     dioceses: (n) => (n === 1 ? '1 diocese' : `${n} dioceses`),
     diocesesTitle: 'Dioceses',
@@ -355,13 +360,19 @@ export const en: Text = {
       'Churches: our own listings, church websites and Overture Maps Foundation (CDLA Permissive 2.0). Maps: @svg-maps/brazil (CC BY 4.0), Natural Earth. Cities: GeoNames (CC BY 4.0).',
     skip: 'Skip to content',
   },
-  days: { long: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], short: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] },
+  days: {
+    long: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    short: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    nth: (weeks) => joinAnd(weeks.map(ordinal)),
+    except: (week) => `except the ${ordinal(week)}`,
+  },
   periods: { morning: 'morning', afternoon: 'afternoon', evening: 'evening' },
   church: {
     next: 'Next service',
     noTimes: 'Times not listed',
     fromMap: 'These times come from the Episcopal Church’s map and may have changed. Please check with the church before you go.',
     moreDays: (n) => `and ${n} more ${n === 1 ? 'day' : 'days'}`,
+    moreTimes: 'and other times',
     officeHours: 'This time repeats on weekdays, so it may be office hours. Check before you go.',
     times: 'Times',
     address: 'Address',

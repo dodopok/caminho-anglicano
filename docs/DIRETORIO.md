@@ -210,7 +210,15 @@ País com mais de 1.500 igrejas vai resumido ao navegador (`lib/brief.ts`): nome
 o que o quiz usa. Endereço, contatos e fontes chegam quando a ficha abre
 (`/api/diretorio/igreja/<país>/<igreja>`), e o mapa do início leva só os pontos somados. O que se
 repete (cidade, diocese, horário) viaja uma vez só (`packCountry`). A Vercel não entrega resposta com
-mais de 4,5 MB; assim os Estados Unidos dão 1,4 MB e cabem umas vinte mil igrejas por país.
+mais de 4,5 MB; assim os Estados Unidos dão 1 MB, a Inglaterra (15 mil igrejas) dá 1,9 MB, e cabem umas
+trinta mil igrejas por país.
+
+### Culto que não é toda semana
+
+Metade das igrejas inglesas com horário se reveza com as vizinhas: "1º e 3º domingo". O campo `weeks`
+do culto diz as semanas do mês (1 a 5, e -1 para a última). `byDay` e `dayTimes` (`lib/schedule.ts`)
+escrevem isso no cartão, `nextService` acha a data certa do próximo, e o mesmo horário em todas as
+semanas, com nomes diferentes, conta como de toda semana.
 
 ## Perfis de jurisdições e dioceses
 

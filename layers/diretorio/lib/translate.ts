@@ -171,6 +171,8 @@ const ROLES: Record<string, string> = {
   'parish priest': 'pároco(a)',
   'parish vicar': 'vigário(a)',
   'associate minister': 'ministro(a) associado(a)',
+  'assistant minister': 'ministro(a) auxiliar',
+  'senior minister': 'ministro(a) principal',
   'associate vicar': 'vigário(a) associado(a)',
   'assistant curate': 'coadjutor(a)',
   'benefice rector': 'reitor(a)',

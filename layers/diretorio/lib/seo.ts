@@ -2,7 +2,7 @@ import { aboutDiocese, aboutOrganization, aboutPlace, churchesKind, churchKind, 
 import { churchItem, cityLabel, dioceseFullName, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
 import { CONTACT } from './info/contact'
 import { LOGOS } from './logos'
-import { hourOf, nextDate, worshipServices } from './schedule'
+import { byDay, dayTimes, nextDate, worshipServices } from './schedule'
 import { countryIn } from './search'
 import { globalPaths, pathFor, type DirectoryRoute } from './routes'
 import type { PageData } from './page'
@@ -162,7 +162,7 @@ export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext):
     postalCode: church.postalCode,
     addressCountry: isoCountry(directory),
   }
-  const events = worshipServices(item).filter((service) => !service.weeks?.length)
+  const events = worshipServices(item)
   const sameAs = churchLinks(item, t.common.website).map((link) => link.url)
   const { phone } = church.links ?? {}
   const timezone = timezoneOf(item, directory.country)
@@ -186,7 +186,9 @@ export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext):
           location: { '@type': 'Place', name: item.name, address },
           eventSchedule: {
             '@type': 'Schedule',
-            repeatFrequency: 'P1W',
+            repeatFrequency: service.weeks?.length ? 'P1M' : 'P1W',
+            // O vocabulário não tem "o último domingo do mês".
+            ...(service.weeks?.some((week) => week > 0) && { byMonthWeek: service.weeks.filter((week) => week > 0) }),
             byDay: `https://schema.org/${DAY_NAMES[service.day]}`,
             startTime: service.time,
             scheduleTimezone: timezone,
@@ -433,10 +435,7 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
     case 'church': {
       const item = focusItem(page, directory)!
       const where = cityLabel(item, directory, '')
-      const services = worshipServices(item)
-        .filter((service) => !service.weeks?.length)
-        .sort((a, b) => a.day - b.day || hourOf(a.time) - hourOf(b.time))
-        .map((service) => `${t.days.long[service.day]} ${t.common.clock(service.time)}`)
+      const services = byDay(item).flatMap((entry) => (entry.weeks ? dayTimes(entry, t) : entry.times.map((time) => dayTimes({ ...entry, times: [time] }, t))))
       const clear = /anglican|episcopal/i.test(item.name)
       const kind = churchKind(item, directory, lang)
       return seo(

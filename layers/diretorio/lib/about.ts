@@ -2,7 +2,7 @@ import { answersOf, cityLabel, dioceseFullName, organizationName, organizationSh
 import { distanceKm, distanceLabel } from './geo'
 import { bookFor, bookName } from './ordo'
 import type { PageData } from './page'
-import { hourOf, joinTimes, worshipServices } from './schedule'
+import { byDay, dayTimes, hourOf, joinTimes, worshipServices } from './schedule'
 import { countryIn } from './search'
 import { textFor, type Pair } from './text'
 import type { Answers, Lang, Organization } from './types'
@@ -150,20 +150,19 @@ const nameInList = (slug: string, directory: Directory, lang: Lang) => {
   return isLoose(slug, directory) ? lowerFirst(name) : name
 }
 
-const weekly = (item: Item) => (item.closed ? [] : worshipServices(item).filter((service) => !service.weeks?.length))
-const sundayTimes = (item: Item) =>
-  [
-    ...new Set(
-      weekly(item)
-        .filter((service) => service.day === 0)
-        .map((service) => service.time),
-    ),
-  ].sort()
+const isTimed = (item: Item) => !item.closed && worshipServices(item).length > 0
+/** Os horários de domingo: os de toda semana e, nas igrejas que se revezam com as vizinhas, os de alguns domingos. */
+const sundays = (item: Item) => (item.closed ? [] : byDay(item).filter((entry) => entry.day === 0))
 
 /** Os horários de domingo: igreja por igreja numa cidade, e os mais comuns num estado. */
 function sundayQuestion(items: Item[], where: string, kind: string, directory: Directory, lang: Lang, listed: boolean): Pair[] {
   const t = textFor(lang)
-  const timed = items.map((item) => ({ item, times: sundayTimes(item) })).filter((entry) => entry.times.length)
+  const timed = items
+    .map((item) => {
+      const entries = sundays(item)
+      return { item, entries, times: [...new Set(entries.flatMap((entry) => entry.times))].sort() }
+    })
+    .filter((entry) => entry.times.length)
   if (!timed.length) return []
   const question = lang === 'pt' ? `Que horas são os cultos de domingo nas ${lowerFirst(kind)} ${where}?` : `What time are Sunday services at ${kind} ${where}?`
   const advice =
@@ -174,7 +173,7 @@ function sundayQuestion(items: Item[], where: string, kind: string, directory: D
     const lines = [...timed]
       .sort((a, b) => hourOf(a.times[0]!) - hourOf(b.times[0]!) || a.item.name.localeCompare(b.item.name))
       .slice(0, MANY_CHURCHES)
-      .map(({ item, times }) => `${item.name}: ${joinTimes(times, t)}`)
+      .map(({ item, entries }) => `${item.name}: ${entries.map((entry) => (entry.weeks ? dayTimes(entry, t) : joinTimes(entry.times, t))).join('; ')}`)
     const rest = timed.length - lines.length
     if (rest) lines.push(lang === 'pt' ? `E mais ${rest} nesta página.` : `And ${rest} more on this page.`)
     return [[question, [...lines, advice].join('\n')]]
@@ -214,7 +213,7 @@ export function aboutPlace(place: Place, directory: Directory, lang: Lang): Abou
   const kind = churchesKind(items, directory, lang)
   const count = countChurches(items, directory, lang)
   const organizations = byOrganization(items, directory, lang)
-  const timed = items.filter((item) => weekly(item).length).length
+  const timed = items.filter(isTimed).length
   const cities = tally(items.flatMap((item) => item.city ?? []))
   const one = items.length === 1
 
