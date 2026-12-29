@@ -117,6 +117,7 @@ const TO_ENGLISH: Record<string, string> = {
   'celebrações no 2º e no 4º domingo do mês': 'Services on the 2nd and 4th Sundays of the month',
   'celebrações a cada quinze dias, presenciais e on-line; confirme data e local antes de ir.':
     'Services every two weeks, in person and online. Check the date and place before you go.',
+  'sem horário definido por enquanto': 'No set time for now',
   'entrar em contato.': 'Get in touch.',
   'entrar em contato via whatsapp': 'Get in touch on WhatsApp',
   misa: 'Mass',
