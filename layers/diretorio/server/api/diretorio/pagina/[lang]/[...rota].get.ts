@@ -1,5 +1,5 @@
 import { buildPage, type PageData } from '../../../../../lib/page'
-import { parseRest, pathFor, splitCountry, type DirectoryRoute } from '../../../../../lib/routes'
+import { parseRest, pathFor, placeAbove, splitCountry, type DirectoryRoute } from '../../../../../lib/routes'
 import type { PageResponse } from '../../../../../lib/response'
 import type { CountryPayload, Lang } from '../../../../../lib/types'
 import { findChurch, getCountries, getCountry } from '../../../../utils/directory'
@@ -32,6 +32,9 @@ export default defineEventHandler(async (event): Promise<PageResponse> => {
       return { redirect: pathFor({ view: 'church', organization: church.organization, slug: church.slug }, other.country, lang, other.regions) }
     }
   }
+
+  const above = placeAbove(rest, lang, countryCode, payload.regions)
+  if (above) return { redirect: pathFor(above, payload.country, lang, payload.regions) }
 
   const missing = buildPage({ view: 'add' }, { payload, countries, lang })!
   return respond({ ...missing, route: { view: 'missing' } }, { view: 'home' }, payload)

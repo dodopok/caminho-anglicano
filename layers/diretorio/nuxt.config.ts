@@ -37,11 +37,12 @@ export default defineNuxtConfig({
       if (assets.some((asset) => asset.baseName === 'diretorio')) return
       assets.push({ baseName: 'diretorio', dir: fileURLToPath(new URL('./server/snapshots', import.meta.url)) })
     },
-    // As páginas antigas de /igrejas ficam no repositório, mas quem responde por esses
-    // endereços agora é a página do diretório. Para voltar atrás, basta tirar esta
-    // camada do `extends` em nuxt.config.ts.
+    // As páginas antigas de /igrejas e o /localizador ficam no repositório, mas quem
+    // responde agora é o diretório; `/localizador` redireciona em
+    // server/routes/localizador.get.ts. Para voltar atrás, basta tirar esta camada do
+    // `extends` em nuxt.config.ts.
     'pages:extend'(pages: NuxtPage[]) {
-      const old = pages.filter((page) => page.file?.includes('/layers/localizador/pages/igrejas/'))
+      const old = pages.filter((page) => /\/layers\/localizador\/pages\/(igrejas\/|localizador\.vue$)/.test(page.file ?? ''))
       for (const page of old) pages.splice(pages.indexOf(page), 1)
     },
   },

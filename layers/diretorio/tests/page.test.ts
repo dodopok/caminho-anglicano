@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { briefPayload } from '../lib/brief'
-import { createDirectory } from '../lib/directory'
+import { createDirectory, dioceseFullName } from '../lib/directory'
 import { buildPage } from '../lib/page'
 import type { DirectoryRoute } from '../lib/routes'
 import { seoFor } from '../lib/seo'
@@ -23,6 +23,15 @@ describe('páginas do diretório', () => {
     expect(seo.title).toContain('Recife')
     expect(JSON.stringify(seo.jsonLd)).toContain('"startTime":"10:00"')
     expect(seo.noindex).toBe(false)
+  })
+
+  it('o nome da diocese diz que é uma diocese, sem repetir', () => {
+    expect(dioceseFullName('Diocese Anglicana do Recife', 'pt')).toBe('Diocese Anglicana do Recife')
+    expect(dioceseFullName('Bath and Wells', 'pt')).toBe('Diocese de Bath e Wells')
+    expect(dioceseFullName('Flórida', 'pt')).toBe('Diocese da Flórida')
+    expect(dioceseFullName('Oeste do Texas', 'pt')).toBe('Diocese do Oeste do Texas')
+    expect(dioceseFullName('Oxford', 'en')).toBe('Diocese of Oxford')
+    expect(dioceseFullName('Rio Grande', 'en')).toBe('Diocese of the Rio Grande')
   })
 
   it('o título em inglês escreve "Anglican" com maiúscula', () => {

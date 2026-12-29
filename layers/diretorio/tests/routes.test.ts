@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { globalPaths, INFO_VIEWS, parseRest, pathFor, splitCountry, type DirectoryRoute } from '../lib/routes'
+import { globalPaths, INFO_VIEWS, oldFinderPath, parseRest, pathFor, placeAbove, splitCountry, type DirectoryRoute } from '../lib/routes'
 import type { CountryPayload, Lang } from '../lib/types'
 import { brazil, countries, unitedStates } from './fixtures'
 
@@ -49,5 +49,20 @@ describe('endereços do diretório', () => {
   it('não aceita pedaços a mais', () => {
     expect(parse('/igrejas/iab/recife/outra', 'pt', brazil)).toBeNull()
     expect(parse('/igrejas/localidade', 'pt', brazil)).toBeNull()
+  })
+
+  it('uma cidade que não existe leva ao estado, e um estado que não existe, ao país', () => {
+    const above = (path: string) => placeAbove(path.split('/').slice(2), 'pt', 'BR', brazil.regions)
+    expect(above('/igrejas/localidade/pe/pe')).toEqual({ view: 'place', region: 'PE' })
+    expect(above('/igrejas/localidade/centro-oeste/brasilia')).toEqual({ view: 'home' })
+    expect(above('/igrejas/localidade')).toBeNull()
+    expect(above('/igrejas/iab/recife')).toBeNull()
+  })
+
+  it('o antigo /localizador leva ao diretório, com a jurisdição pedida', () => {
+    expect(oldFinderPath({})).toBe('/igrejas')
+    expect(oldFinderPath({ jurisdicao: 'IEAB' })).toBe('/igrejas/ieab')
+    expect(oldFinderPath({ jurisdicao: '//outro.site' })).toBe('/igrejas')
+    expect(oldFinderPath({ cadastrar: '', utm_source: 'x' })).toBe('/igrejas?cadastrar')
   })
 })

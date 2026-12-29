@@ -2,7 +2,12 @@
 
 `layers/diretorio` é a busca mundial de igrejas anglicanas: `/igrejas` em português e
 `/churches` em inglês. As duas têm textos e endereços próprios, e a mesma busca, o mesmo
-quiz e os mesmos dados. `/localizador`, `/widget/**`, a home e o painel não mudaram.
+quiz e os mesmos dados. `/widget/**` e o painel não mudaram.
+
+O antigo `/localizador` redireciona para cá (`server/routes/localizador.get.ts`), com a
+jurisdição de `?jurisdicao=`. Os endereços antigos de `/igrejas` são os mesmos; uma cidade que
+não existe leva ao estado (`placeAbove`, em `lib/routes.ts`). As páginas antigas continuam em
+`layers/localizador`: sem `./layers/diretorio` no `extends`, voltam a responder.
 
 ## Onde fica cada coisa
 

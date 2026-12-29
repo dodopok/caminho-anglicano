@@ -68,8 +68,7 @@ export default defineNuxtConfig({
       // Rotas principais com maior prioridade
       const mainRoutes = [
         { loc: '/', lastmod: new Date(), changefreq: 'weekly' as const, priority: 1 as const },
-        { loc: '/glossario', lastmod: new Date(), changefreq: 'weekly' as const, priority: 0.9 as const },
-        { loc: '/localizador', lastmod: new Date(), changefreq: 'daily' as const, priority: 0.9 as const }
+        { loc: '/glossario', lastmod: new Date(), changefreq: 'weekly' as const, priority: 0.9 as const }
       ]
 
       return [...mainRoutes, ...glossaryRoutes]

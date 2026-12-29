@@ -15,12 +15,12 @@ test.describe('Home Page', () => {
     await expect(cards).toHaveCount(6)
   })
 
-  test('should navigate to localizador', async ({ page }) => {
+  test('should navigate to the church directory', async ({ page }) => {
     await page.goto('/')
 
-    await page.click('text=Localizador de Igrejas')
+    await page.click('text=Encontre sua Igreja')
 
-    await expect(page).toHaveURL(/\/localizador/)
+    await expect(page).toHaveURL(/\/igrejas$/)
   })
 
   test('should navigate to glossário', async ({ page }) => {

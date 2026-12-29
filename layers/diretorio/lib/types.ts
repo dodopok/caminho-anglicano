@@ -44,7 +44,7 @@ export interface Service {
   label?: string
   /** Código do idioma, quando não é o do país. */
   language?: string
-  /** Semanas do mês (1 a 5); ausente = toda semana. */
+  /** Semanas do mês (1 a 5, ou -1 para a última); ausente = toda semana. */
   weeks?: number[]
   /**
    * `office` = repete em dias úteis e pode ser da secretaria; `activity` = estudo, célula;

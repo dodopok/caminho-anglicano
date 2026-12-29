@@ -175,6 +175,19 @@ export function fullDirectory(payload: CountryPayload, lang: Lang): Directory {
 
 export const organizationName = (organization: Organization | undefined, lang: Lang) => organization?.names[lang] ?? ''
 
+const WITH_THE =
+  /^(arctic|carolinas|central gulf|central states|great lakes|free state|living word|mid-atlantic|northern territory|rio grande|rocky|south$|southeast \(|southwest$|upper midwest|western gulf)/i
+const MASCULINE =
+  /^(alabama|alasca|arizona|arkansas|ártico|centro|colorado|estado|havaí|kansas|kentucky|leste|maine|mississippi|missouri|noroeste|norte|oeste|rio|sudeste|sudoeste|sul|tennessee|texas|yukon)/i
+const FEMININE = /^(califórnia|carolina|colúmbia|flórida|geórgia|luisiana|pensilvânia|tasmânia|virgínia)/i
+
+/** "Diocese do Recife" já diz tudo; de "Oxford" sozinho ninguém saberia que é uma diocese. */
+export function dioceseFullName(name: string, lang: Lang): string {
+  if (/dioces|distrito|região|churches|territory of/i.test(name)) return name
+  if (lang === 'en') return `Diocese of ${WITH_THE.test(name) ? 'the ' : ''}${name}`
+  return `Diocese ${MASCULINE.test(name) ? 'do' : FEMININE.test(name) ? 'da' : 'de'} ${name.replaceAll(' and ', ' e ')}`
+}
+
 /** Nome curto: "IEAB", "Church of England". */
 export const organizationShort = (organization: Organization | undefined, lang: Lang) =>
   organization?.short?.[lang] ?? organization?.acronym ?? organizationName(organization, lang)

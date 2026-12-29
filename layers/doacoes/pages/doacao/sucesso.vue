@@ -38,7 +38,7 @@
             Voltar para a página inicial
           </NuxtLink>
           <NuxtLink
-            to="/localizador"
+            to="/igrejas"
             class="inline-flex items-center justify-center px-6 py-3 border border-gray-300 dark:border-gray-600 text-base font-medium rounded-lg text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors duration-200"
           >
             Explorar igrejas

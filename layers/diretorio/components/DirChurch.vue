@@ -39,8 +39,9 @@ const week = computed(() =>
     .map((name, day) => ({ name: capitalize(name), day, services: props.item.services.filter((service) => service.day === day && service.kind !== 'office') }))
     .filter((entry) => entry.services.length),
 )
-const weeksLabel = (weeks?: number[]) =>
-  weeks?.length ? weeks.map((week) => (lang === 'en' ? ['1st', '2nd', '3rd', '4th', '5th'][week - 1] : `${week}º`)).join(', ') : ''
+/** "1º, 3º": as semanas do mês; -1 é a última. */
+const weekName = (week: number) => (week < 0 ? (lang === 'en' ? 'last' : 'último') : lang === 'en' ? ['1st', '2nd', '3rd', '4th', '5th'][week - 1] : `${week}º`)
+const weeksLabel = (weeks: number[] = []) => weeks.map(weekName).join(', ')
 /** "em japonês", quando o culto não é no idioma de costume. */
 const serviceNotes = ({ weeks, label, language }: { weeks?: number[]; label?: string; language?: string }) =>
   [weeksLabel(weeks), serviceName(label, lang), language && languageName(language, lang)].filter(Boolean).join(' · ')
@@ -77,7 +78,7 @@ function shareChurch() {
 
 <template>
   <DirSheetHeader :page="page" @close="emit('close')">
-    <template #label>{{ organizationName(organization, lang) }}</template>
+    <template #label><DirBelongsTo v-if="organization" :organization="organization" :diocese="diocese" /></template>
     <template #actions><DirHeart :item="item" /></template>
     <template #title>{{ item.name }}</template>
     <p>

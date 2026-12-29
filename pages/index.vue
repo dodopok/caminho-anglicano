@@ -37,7 +37,7 @@ useHead({
             hasPart: { '@id': `${ordoUrl}/#application` },
             potentialAction: {
               '@type': 'SearchAction',
-              target: `${siteUrl}/localizador?q={search_term_string}`,
+              target: `${siteUrl}/igrejas/busca?q={search_term_string}`,
               'query-input': 'required name=search_term_string'
             }
           },
@@ -133,18 +133,18 @@ useHead({
         
         <!-- Linha 1: Foco em Localização e Liturgia -->
         <BaseNavigationCard
-          to="/localizador"
+          to="/igrejas"
           icon="location"
-          title="Mapa das Igrejas"
-          description="Localizador interativo em todo o Brasil."
+          title="Encontre sua Igreja"
+          description="Busca, mapa e horários de culto, no Brasil e no mundo."
           size="wide"
         />
 
         <BaseNavigationCard
-          to="/igrejas"
-          icon="book"
-          title="Por Localidade"
-          description="Navegue por estados e cidades."
+          to="/igrejas/questionario"
+          icon="clipboard"
+          title="Qual Igreja Combina?"
+          description="Responda e veja igrejas perto de você."
         />
 
         <BaseNavigationCard

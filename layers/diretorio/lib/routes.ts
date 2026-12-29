@@ -107,6 +107,9 @@ export function splitCountry(segments: string[], lang: Lang, countries: CountryS
   return { countryCode: DEFAULT_COUNTRY[lang], rest: first ? [first, ...rest] : [] }
 }
 
+const findRegion = (text: string, lang: Lang, countryCode: string, regions: Region[]) =>
+  regions.find((entry) => entry.code.toLowerCase() === text || regionSlug(entry, countryCode, lang) === text)
+
 /** O que o resto do caminho quer mostrar. Quem confere se existe é o servidor. */
 export function parseRest(rest: string[], lang: Lang, countryCode: string, regions: Region[]): DirectoryRoute | null {
   const words = WORDS[lang]
@@ -119,11 +122,32 @@ export function parseRest(rest: string[], lang: Lang, countryCode: string, regio
   }
   if (first === words.dioceses) return rest.length === 2 ? { view: 'diocese', slug: second! } : null
   if (first === words.place) {
-    const region = regions.find((entry) => entry.code.toLowerCase() === second || regionSlug(entry, countryCode, lang) === second)
+    const region = findRegion(second!, lang, countryCode, regions)
     if (region) return rest.length <= 3 ? { view: 'place', region: region.code, city: third } : null
     return rest.length === 2 ? { view: 'place', city: second } : null
   }
   return rest.length === 2 ? { view: 'church', organization: first, slug: second! } : null
+}
+
+/**
+ * O lugar de cima de uma localidade que não existe: a cidade leva ao estado, e o estado ao
+ * país. Endereços antigos traziam cidade escrita errada ("PE" em Pernambuco), e alguns
+ * ainda estão no Google.
+ */
+export function placeAbove(rest: string[], lang: Lang, countryCode: string, regions: Region[]): DirectoryRoute | null {
+  const [first, second, third] = rest
+  if (first !== WORDS[lang].place || !second) return null
+  const region = findRegion(second, lang, countryCode, regions)
+  return region && third ? { view: 'place', region: region.code } : { view: 'home' }
+}
+
+/** Para onde vai o antigo `/localizador`, que aceitava `?jurisdicao=<sigla>`. */
+export function oldFinderPath(query: Record<string, unknown>): string {
+  const { jurisdicao, ...others } = query
+  const slug = typeof jurisdicao === 'string' && /^[a-z0-9-]+$/i.test(jurisdicao) ? `/${jurisdicao.toLowerCase()}` : ''
+  // `cadastrar` e `avisar` abrem a janela em qualquer página do site.
+  const kept = ['cadastrar', 'avisar'].filter((name) => name in others)
+  return `${BASE.pt}${slug}${kept.length ? `?${kept.join('&')}` : ''}`
 }
 
 export { citySlug }

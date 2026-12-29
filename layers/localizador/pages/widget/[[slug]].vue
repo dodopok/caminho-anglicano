@@ -107,7 +107,7 @@ useSeoMeta({
           </span>
         </div>
         <a
-          href="https://caminhoanglicano.com.br/localizador"
+          href="https://caminhoanglicano.com.br/igrejas"
           target="_blank"
           rel="noopener noreferrer"
           class="text-xs text-indigo-600 hover:text-indigo-700 font-medium flex items-center gap-1 transition-colors"
