@@ -26,6 +26,7 @@ export const LOGOS: ReadonlySet<string> = new Set([
   'church-of-uganda',
   'ciw',
   'cofe',
+  'dab',
   'diocese-in-europe-church-of-england',
   'diocese-of-taiwan-the-episcopal-church',
   'episcopal-anglican-province-of-alexandria',

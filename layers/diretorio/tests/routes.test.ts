@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseRest, pathFor, splitCountry, type DirectoryRoute } from '../lib/routes'
+import { globalPaths, INFO_VIEWS, parseRest, pathFor, splitCountry, type DirectoryRoute } from '../lib/routes'
 import type { CountryPayload, Lang } from '../lib/types'
 import { brazil, countries, unitedStates } from './fixtures'
 
@@ -29,6 +29,7 @@ describe('endereços do diretório', () => {
     { view: 'organizations' },
     { view: 'add' },
     { view: 'brand' },
+    ...INFO_VIEWS.map((view) => ({ view })),
     { view: 'organization', slug: 'tec' },
     { view: 'diocese', slug: 'tec-new-york' },
     { view: 'church', organization: 'tec', slug: 'x' },
@@ -37,6 +38,12 @@ describe('endereços do diretório', () => {
     for (const lang of ['pt', 'en'] as const) {
       for (const payload of [brazil, unitedStates]) expect(parse(pathFor(route, payload.country, lang, payload.regions), lang, payload)).toEqual(route)
     }
+  })
+
+  it('uma página do site todo tem um endereço só para o Google, sem país', () => {
+    expect(globalPaths('data')).toEqual({ pt: '/igrejas/sobre-os-dados', en: '/churches/about-the-data' })
+    expect(globalPaths('policy').pt).toBe(pathFor({ view: 'policy' }, brazil.country, 'pt'))
+    expect(globalPaths('policy').en).toBe(pathFor({ view: 'policy' }, unitedStates.country, 'en'))
   })
 
   it('não aceita pedaços a mais', () => {

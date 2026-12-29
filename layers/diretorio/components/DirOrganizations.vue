@@ -32,8 +32,8 @@ interface Bar {
   title: string
   parts: Array<{ id: string; tone: number; label: string; count: number; filters: Filters | null }>
 }
-const ORDINATIONS: Array<Ordination | 'unknown'> = ['all', 'priests', 'deacons', 'men', 'unknown']
-const MARRIAGES: Array<Marriage | 'unknown'> = ['inclusive', 'blessings', 'two-teachings', 'discerning', 'man-woman', 'unknown']
+const ORDINATIONS: Array<Ordination | 'unknown'> = ['men', 'deacons', 'priests', 'all', 'unknown']
+const MARRIAGES: Array<Marriage | 'unknown'> = ['man-woman', 'blessings', 'two-teachings', 'discerning', 'inclusive', 'unknown']
 
 function bar<T extends string>(
   title: string,
@@ -158,6 +158,7 @@ onMounted(() => directory.value.dioceseItems.length && directory.value.partial &
           </li>
         </ul>
         <p class="mut peq" style="margin-top: 24px">{{ t.organizations.disclaimer }}</p>
+        <DirDataNotice />
       </div>
     </section>
 

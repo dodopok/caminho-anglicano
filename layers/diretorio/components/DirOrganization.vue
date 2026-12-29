@@ -118,6 +118,7 @@ const dioceses = computed(() =>
     </section>
 
     <p class="mut peq">{{ t.organizations.disclaimer }}</p>
+    <DirDataNotice />
   </div>
   <div class="pef">
     <DirReportAction class="bt p3" :target="{ field: 'page', organization }">{{ t.report.title }}</DirReportAction>

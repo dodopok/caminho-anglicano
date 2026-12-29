@@ -327,6 +327,11 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       return seo(t.add.title, `${t.home.addText} ${t.add.text}`)
     case 'brand':
       return seo(t.brand.title, t.brand.text)
+    case 'data':
+    case 'policy':
+    case 'corrections':
+    case 'terms':
+      return seo(t.info.pages[route.view].title, t.info.pages[route.view].text)
     case 'organization': {
       const organization = directory.organizations.get(route.slug)
       const name = organizationName(organization, lang)

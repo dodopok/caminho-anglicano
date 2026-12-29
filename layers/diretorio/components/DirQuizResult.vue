@@ -275,6 +275,7 @@ const fitOf = (marks: OrganizationResult['marks']) => fitCount({ marks })
             </details>
           </div>
           <p class="mut peq" style="margin-top: 16px">{{ t.organizations.disclaimer }}</p>
+          <DirDataNotice />
         </template>
       </div>
     </section>

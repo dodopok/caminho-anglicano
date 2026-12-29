@@ -156,3 +156,35 @@ export function reportBody(draft: ReportDraft, page: string, lang: Lang) {
 
 /** Identifica o aviso no aparelho, para o botão mostrar "Avisado". */
 export const reportId = ({ field, item, organization }: ReportTarget) => `${item?.key ?? `organization:${organization?.slug ?? ''}`}/${field}`
+
+/* ---------- pedido livre, na página de correções ---------- */
+
+export type RequestKind = keyof Text['info']['form']['kinds']
+
+export interface RequestDraft {
+  kind: RequestKind
+  about: string
+  message: string
+  source: string
+  contact: string
+}
+
+/** Vai pelo mesmo caminho dos avisos, sem igreja marcada: quem lê a encontra pelo texto. */
+export function requestBody(draft: RequestDraft, page: string, lang: Lang) {
+  return {
+    churchId: null,
+    field: null,
+    message: [
+      `Pedido: ${textFor('pt').info.form.kinds[draft.kind]}`,
+      draft.about.trim() && `Sobre: ${draft.about.trim()}`,
+      draft.message.trim(),
+      draft.source.trim() && `Fonte: ${draft.source.trim()}`,
+      lang === 'en' && '(pedido feito na versão em inglês)',
+    ]
+      .filter(Boolean)
+      .join('\n'),
+    contact: draft.contact.trim(),
+    page,
+    website: '',
+  }
+}

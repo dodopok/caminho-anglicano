@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { seoFor } from '../lib/seo'
-import { languageOf } from '../lib/routes'
+import { globalPaths, INFO_VIEWS, isGlobal, languageOf, type InfoView } from '../lib/routes'
 import type { PageResponse } from '../lib/response'
 import type { Lang } from '../lib/types'
 import '../assets/diretorio.css'
@@ -30,6 +30,7 @@ if (directory?.page.value.route.view === 'missing') {
 /** Endereço da tela mostrada: cada um é uma tela nova. */
 const screen = ref(route.path)
 const view = computed(() => directory?.page.value.route.view)
+const info = computed(() => INFO_VIEWS.find((name): name is InfoView => name === view.value))
 
 async function change(path: string) {
   if (!directory || languageOf(path) !== props.lang || path === screen.value) return
@@ -54,7 +55,7 @@ if (directory) {
   const { directorySites } = useRuntimeConfig().public
   const sites = directorySites as Record<Lang, string>
   const head = computed(() => {
-    const paths = directory.paths.value
+    const paths = view.value && isGlobal(view.value) ? globalPaths(view.value) : directory.paths.value
     const seo = seoFor(directory.page.value, { directory: directory.directory.value, lang: props.lang, origin: sites[props.lang] })
     const canonical = sites[props.lang] + paths[props.lang]
     return {
@@ -105,6 +106,7 @@ if (directory) {
     <DirOrganizations v-else-if="view === 'organizations'" :key="screen" />
     <DirAddChurch v-else-if="view === 'add'" :key="screen" />
     <DirBrand v-else-if="view === 'brand'" :key="screen" />
+    <LazyDirInfo v-else-if="info" :key="screen" :view="info" />
     <DirPlace v-else-if="view === 'place'" :key="screen" />
     <DirMissing v-else-if="view === 'missing'" :key="screen" />
     <DirDetail v-else :key="screen" />

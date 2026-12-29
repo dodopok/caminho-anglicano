@@ -1,5 +1,6 @@
 import { createDirectory, type Directory } from './directory'
-import { citySlug, DEFAULT_COUNTRY, pathFor, type DirectoryRoute } from './routes'
+import { INFO_UPDATED } from './info'
+import { citySlug, DEFAULT_COUNTRY, globalPaths, INFO_VIEWS, pathFor, type DirectoryRoute } from './routes'
 import { itemRoute } from './seo'
 import type { CountryPayload, CountrySummary, Lang } from './types'
 
@@ -46,6 +47,7 @@ export function sitemapUrls(countries: CountrySummary[], payloads: CountryPayloa
   return [
     ...payloads.sort((a, b) => Number(b.country.code === DEFAULT_COUNTRY.pt) - Number(a.country.code === DEFAULT_COUNTRY.pt)).flatMap(countryUrls),
     ...provinces,
+    ...INFO_VIEWS.map((view): SitemapUrl => ({ paths: globalPaths(view), lastmod: INFO_UPDATED })),
   ]
 }
 

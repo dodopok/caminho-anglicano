@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { SITE_NAMES } from '../lib/seo'
 import type { IconName } from '../lib/icons'
-import type { ToolView } from '../lib/routes'
+import { INFO_VIEWS, type ToolView } from '../lib/routes'
 import type { Lang } from '../lib/types'
 
 /** Cabeçalho, abas do celular, rodapé, folhas e o aviso rápido. */
@@ -102,10 +102,13 @@ const languageLink = (code: Lang) => {
     <main id="app" tabindex="-1"><slot /></main>
     <footer id="rodape">
       <div class="in">
-        <p class="peq">{{ t.footer.about }}</p>
+        <p class="peq">{{ t.footer.about }} {{ t.info.notice }}</p>
         <div class="l">
           <NuxtLink :to="link({ view: 'add' })">{{ t.home.addButton }}</NuxtLink>
           <button type="button" @click="report = 'find'">{{ t.report.title }}</button>
+          <NuxtLink v-for="info in INFO_VIEWS" :key="info" :to="link({ view: info })" :aria-current="view === info ? 'page' : undefined">{{
+            t.info.pages[info].title
+          }}</NuxtLink>
           <NuxtLink :to="link({ view: 'brand' })">{{ t.footer.brand }}</NuxtLink>
           <NuxtLink v-if="lang === 'pt'" to="/">{{ t.footer.portal }}</NuxtLink>
         </div>

@@ -198,6 +198,16 @@ Todo dado tem um "Está errado?" ao lado. Avisos e cadastros usam os mesmos endp
 localizador (`/api/submissions/report` e `/api/submissions/church`), e chegam ao painel e ao
 Telegram como antes.
 
+## Páginas sobre o site
+
+Sobre os dados, política editorial, correções e termos valem para qualquer país: o endereço que
+vai para o Google é um só, sem o país (`globalPaths` em `lib/routes.ts`). Os textos ficam em
+`lib/info/pt.ts` e `lib/info/en.ts`, com a mesma forma; ao mudar algum, troque também a data em
+`INFO_UPDATED`. O que está ali são promessas: mudou o que o site coleta ou publica, mude o texto.
+
+O formulário de correções usa o mesmo caminho dos avisos de erro e chega ao painel como
+"Pedido: ...". O aviso curto (`DirDataNotice`) aparece nas igrejas, jurisdições e no quiz.
+
 ## Voltar atrás
 
 Tirar `./layers/diretorio` do `extends` em `nuxt.config.ts` e `buildCommand` do

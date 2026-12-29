@@ -506,7 +506,8 @@ export function filtersToQuery(filters: Filters, lang: Lang): Record<string, str
   const label = place ? (place.postalCode ? place.name.replace(/^\D+ /, '') : placeLabel(place, lang)) : ''
   const typed = [filters.text, label].filter(Boolean).join(' ')
   if (typed) query.q = typed
-  if (place && !place.postalCode) query.at = `${place.lat.toFixed(3)},${place.lng.toFixed(3)}`
+  // Duas casas dão cerca de 1 km: em "Perto de mim", o endereço da página não diz onde a pessoa está.
+  if (place && !place.postalCode) query.at = `${place.lat.toFixed(2)},${place.lng.toFixed(2)}`
   if (filters.region) query.region = filters.region
   if (filters.days.length) query.day = [...filters.days].sort().join(',')
   if (filters.period) query.time = filters.period

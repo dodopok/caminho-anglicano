@@ -181,6 +181,7 @@ function shareChurch() {
         <button v-if="!isConfirmed" type="button" class="bt p3" @click="confirm(item)"><DirIcon name="check" />{{ t.church.confirmYes }}</button>
         <DirReportAction class="bt p3" :target="target('church')">{{ t.church.confirmNo }}</DirReportAction>
       </div>
+      <DirDataNotice />
     </section>
   </div>
 

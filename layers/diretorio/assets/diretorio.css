@@ -1951,6 +1951,7 @@
   margin-inline-start: 4px;
 }
 .dir .cp input,
+.dir .cp textarea,
 .dir .cp select,
 .dir .selb {
   width: 100%;
@@ -1975,7 +1976,8 @@
 .dir .selb span {
   flex: 1;
 }
-.dir .cp input[aria-invalid] {
+.dir .cp input[aria-invalid],
+.dir .cp textarea[aria-invalid] {
   border-color: var(--rub);
 }
 .dir .er {
@@ -6479,7 +6481,8 @@ body.dir-locked {
   gap: 4px;
   margin-top: 12px;
 }
-.dir .pra button {
+.dir .pra button,
+.dir .pra a {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -6500,10 +6503,12 @@ body.dir-locked {
   color: var(--mut);
   font-variant-numeric: tabular-nums;
 }
-.dir .pra button:hover {
+.dir .pra button:hover,
+.dir .pra a:hover {
   background: light-dark(#eadccb, #3a2719);
 }
-.dir .pra button[aria-selected='true'] {
+.dir .pra button[aria-selected='true'],
+.dir .pra a[aria-current] {
   background: var(--cob);
   color: #fff;
 }
@@ -6567,7 +6572,8 @@ body.dir-locked {
   .dir .pra::-webkit-scrollbar {
     display: none;
   }
-  .dir .pra button {
+  .dir .pra button,
+  .dir .pra a {
     flex: none;
     min-height: 46px;
     background: var(--card);
@@ -6598,4 +6604,121 @@ body.dir-locked {
 }
 .dir .ordo:not(.cu) :focus-visible {
   outline-color: #ffd3a3;
+}
+
+/* Sobre os dados, política editorial, correções, termos e privacidade. */
+.dir .inf1 {
+  padding-block: clamp(28px, 4.5vw, 54px);
+}
+.dir .inf1 p.peq {
+  font-size: 15.5px;
+  color: #d9bfa3;
+}
+.dir .pra a {
+  color: inherit;
+  text-decoration: none;
+}
+.dir .pra a[aria-current] {
+  color: #fff;
+}
+.dir nav.prt .pra {
+  margin-top: 0;
+}
+.dir .inf {
+  display: grid;
+  gap: clamp(30px, 4vw, 44px);
+  max-width: 44em;
+}
+.dir .inf section,
+.dir .infr {
+  display: grid;
+  gap: 12px;
+}
+.dir .inf h2 {
+  font-size: clamp(23px, 2.4vw, 28px);
+}
+.dir .inf section p,
+.dir .inf section li {
+  max-width: none;
+  line-height: 1.6;
+  font-size: 18px;
+}
+.dir .inf section ul {
+  display: grid;
+  gap: 8px;
+  padding-inline-start: 22px;
+  list-style: disc;
+}
+.dir .inf section li::marker {
+  color: var(--link);
+}
+.dir .inf section a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dir .infr {
+  background: var(--soft);
+  border-radius: 20px;
+  padding: clamp(20px, 3vw, 30px);
+}
+.dir .infr ul {
+  display: grid;
+  gap: 12px;
+}
+.dir .infr li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  font-size: 18.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.dir .infr li svg {
+  color: var(--link);
+  margin-top: 1px;
+}
+.dir .infp {
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  padding: clamp(20px, 3vw, 30px);
+}
+.dir .infp form {
+  display: grid;
+  gap: 20px;
+}
+.dir .infp > :is(p, button) {
+  margin-top: 12px;
+}
+.dir .infp h2 svg {
+  color: var(--link);
+  margin-inline-end: 10px;
+  vertical-align: -3px;
+}
+.dir .infp .bt {
+  justify-self: start;
+}
+.dir .cp textarea {
+  padding-block: 12px;
+  line-height: 1.5;
+  resize: vertical;
+  font-family: inherit;
+}
+.dir .avd {
+  color: var(--mut);
+  margin-top: 14px;
+}
+.dir .avd a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .dir nav.prt {
+    min-width: 0;
+  }
+  .dir .infp .bt[type='submit'] {
+    justify-self: stretch;
+  }
 }

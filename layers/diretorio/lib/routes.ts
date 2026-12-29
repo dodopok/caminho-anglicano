@@ -8,7 +8,14 @@ import type { Country, CountrySummary, Lang, Region } from './types'
  * no caminho; o inglês sempre diz o país, menos no início.
  */
 
-export type ToolView = 'home' | 'search' | 'quiz' | 'organizations' | 'add' | 'brand'
+/** Sobre os dados, política editorial, correções, termos e privacidade: iguais em qualquer país. */
+export const INFO_VIEWS = ['data', 'policy', 'corrections', 'terms'] as const
+export type InfoView = (typeof INFO_VIEWS)[number]
+
+export type ToolView = 'home' | 'search' | 'quiz' | 'organizations' | 'add' | 'brand' | InfoView
+
+/** Páginas que valem para o site todo: o endereço que conta para o Google é um só, sem país. */
+export const isGlobal = (view: string): view is InfoView | 'brand' => view === 'brand' || (INFO_VIEWS as readonly string[]).includes(view)
 
 export type DirectoryRoute =
   | { view: ToolView }
@@ -33,6 +40,10 @@ const WORDS: Record<Lang, Record<Exclude<ToolView, 'home'> | 'place' | 'dioceses
     organizations: 'jurisdicoes',
     add: 'cadastrar',
     brand: 'identidade',
+    data: 'sobre-os-dados',
+    policy: 'politica-editorial',
+    corrections: 'correcoes',
+    terms: 'termos-e-privacidade',
     place: 'localidade',
     dioceses: 'dioceses',
   },
@@ -42,10 +53,17 @@ const WORDS: Record<Lang, Record<Exclude<ToolView, 'home'> | 'place' | 'dioceses
     organizations: 'churches-compared',
     add: 'add-a-church',
     brand: 'brand',
+    data: 'about-the-data',
+    policy: 'editorial-policy',
+    corrections: 'corrections',
+    terms: 'terms-and-privacy',
     place: 'in',
     dioceses: 'dioceses',
   },
 }
+
+/** O endereço que conta para o Google, em cada idioma, de uma página que vale para o site todo. */
+export const globalPaths = (view: InfoView | 'brand'): Record<Lang, string> => ({ pt: `${BASE.pt}/${WORDS.pt[view]}`, en: `${BASE.en}/${WORDS.en[view]}` })
 
 export const countrySlug = (country: RouteCountry, lang: Lang) => (lang === 'en' ? country.slugEn : country.slug)
 
@@ -95,7 +113,7 @@ export function parseRest(rest: string[], lang: Lang, countryCode: string, regio
   if (!rest.length) return { view: 'home' }
   const [first, second, third] = rest as [string, string?, string?]
   if (rest.length === 1) {
-    const tool = (['search', 'quiz', 'organizations', 'add', 'brand'] as const).find((view) => words[view] === first)
+    const tool = (['search', 'quiz', 'organizations', 'add', 'brand', ...INFO_VIEWS] as const).find((view) => words[view] === first)
     if (tool) return { view: tool }
     return first === words.place || first === words.dioceses ? null : { view: 'organization', slug: first }
   }

@@ -98,6 +98,10 @@ export function buildPage(route: DirectoryRoute, { payload, countries, lang }: P
     case 'quiz':
     case 'add':
     case 'brand':
+    case 'data':
+    case 'policy':
+    case 'corrections':
+    case 'terms':
       return page({ organizations: payload.organizations })
 
     case 'organization': {
