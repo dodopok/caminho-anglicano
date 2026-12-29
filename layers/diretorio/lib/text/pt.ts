@@ -226,6 +226,8 @@ export const pt = {
     clergy: 'Clero',
     nothing: 'Nada informado',
     waiting: 'Carregando…',
+    translated: 'Traduzido do que a igreja escreveu.',
+    untranslated: 'Em inglês, como a igreja escreveu.',
     unchecked: 'Estes dados vieram de uma base pública e ainda não foram conferidos com a igreja. Confirme antes de ir.',
     directions: 'Como chegar',
     firstVisit: 'Antes da primeira visita',

@@ -6,6 +6,7 @@ import type { PageData } from './page'
 import type { Lang, Names } from './types'
 import { textFor, type FaqItem } from './text'
 import { timezoneOf } from './timezones'
+import { descriptionIn, serviceName, writtenLanguage } from './translate'
 
 export interface Seo {
   title: string
@@ -73,6 +74,9 @@ interface SeoContext {
 /** O Reino Unido é um país só para o Google, e quatro na nossa lista. */
 const isoCountry = (directory: Directory) => (['ENG', 'SCT', 'WLS'].includes(directory.country.code) ? 'GB' : directory.country.code)
 
+/** A apresentação que a igreja escreveu, na língua da página quando temos a tradução. */
+const describe = (text: string, directory: Directory, lang: Lang) => descriptionIn(text, lang, writtenLanguage(directory.country.code)).text
+
 export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext): Record<string, unknown> {
   const t = textFor(lang)
   const url = origin + pathFor(itemRoute(item), directory.country, lang, directory.regions)
@@ -116,7 +120,7 @@ export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext):
     '@id': `${url}#igreja`,
     name: item.name,
     url,
-    ...(church.description && { description: church.description }),
+    ...(church.description && { description: describe(church.description, directory, lang) }),
     address,
     geo: { '@type': 'GeoCoordinates', latitude: item.lat, longitude: item.lng },
     ...(sameAs.length && { sameAs }),
@@ -126,7 +130,7 @@ export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext):
       !item.closed && {
         event: events.map((service) => ({
           '@type': 'Event',
-          name: service.label || (lang === 'en' ? 'Service' : 'Culto'),
+          name: serviceName(service.label, lang) || (lang === 'en' ? 'Service' : 'Culto'),
           startDate: nextDate(service, timezone),
           location: { '@type': 'Place', name: item.name, address },
           eventSchedule: {
@@ -339,7 +343,8 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
           `${kind}${where ? ` ${en ? 'in' : 'em'} ${where}` : ''} (${organizationShort(directory.organizations.get(item.organization), lang)})`,
           item.church?.address,
           services.length ? `${en ? 'Services' : 'Cultos'}: ${services.slice(0, 4).join(', ')}` : '',
-          item.church?.description,
+          // O ponto final já é posto abaixo.
+          item.church?.description && describe(item.church.description, directory, lang).replace(/\.$/, ''),
         ]
           .filter(Boolean)
           .join('. ') + '.',

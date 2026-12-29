@@ -227,6 +227,8 @@ export const en: Text = {
     clergy: 'Clergy',
     nothing: 'Nothing listed',
     waiting: 'Loading…',
+    translated: 'Translated from the church’s own words.',
+    untranslated: 'In Portuguese, as the church wrote it.',
     unchecked: 'These details come from a public database and nobody has checked them with the church yet. Please confirm before you go.',
     directions: 'Directions',
     firstVisit: 'Before your first visit',

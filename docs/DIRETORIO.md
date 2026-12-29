@@ -136,6 +136,22 @@ Cada resposta (tradição, culto, ordenação, casamento) tem `status`, fontes e
 Enquanto os perfis estiverem em `proposed`, o quiz em produção indica igrejas só por
 distância e horário. Conferir os perfis é um passo antes do lançamento.
 
+## Português e inglês
+
+| O quê | Onde fica a tradução |
+| --- | --- |
+| Textos do site, quiz e formulários | `lib/text/pt.ts` e `lib/text/en.ts` |
+| Países, estados, jurisdições, dioceses e perfis | no banco, na mesma linha: `pt` e `en` |
+| Respostas da ficha (estilo de culto, casamento, livro, língua) | no banco como código; o nome sai dos textos do site |
+| Nome do culto e função do clero ("Holy Eucharist", "Rector", "Estudo bíblico") | no banco como a igreja escreve; `lib/translate.ts` traduz ao mostrar |
+| Apresentação que a igreja escreveu | no banco como ela escreveu; `lib/translate.ts` tem a tradução das que já conferimos |
+
+Nome da igreja, endereço e nome das pessoas ficam sempre no original.
+
+O teste `tests/translate.test.ts` falha quando uma ficha nova traz um nome de culto ou uma
+função do clero sem tradução. A apresentação nova, sem tradução, aparece no original com o
+aviso da língua em que está.
+
 ## Endereços
 
 Os brasileiros são os mesmos de antes, para não perder o que o Google já indexou. Quem monta

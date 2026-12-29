@@ -7,6 +7,7 @@ import type { Place } from '../lib/search'
 import { languageName } from '../lib/quiz'
 import { churchLinks, churchPhones, directionsTo } from '../lib/seo'
 import { timezoneOf } from '../lib/timezones'
+import { clergyLine, descriptionIn, serviceName, writtenLanguage } from '../lib/translate'
 
 /** Tudo sobre uma igreja: na folha, por cima da busca, ou na página própria. */
 const props = defineProps<{
@@ -29,7 +30,7 @@ const clock = computed(() => nowIn(timezoneOf(props.item, directory.value.countr
 const next = computed(() => nextService(props.item, clock.value))
 const links = computed(() => churchLinks(props.item, t.common.website))
 const phones = computed(() => churchPhones(props.item))
-const notes = computed(() => (church.value.services ?? []).filter((service) => service.kind === 'note').map((service) => service.label))
+const notes = computed(() => (church.value.services ?? []).filter((service) => service.kind === 'note').map((service) => serviceName(service.label, lang)))
 const officeTimes = computed(() => [...new Set(props.item.services.filter((service) => service.kind === 'office').map((service) => service.time))])
 
 /** A semana inteira, com o nome de cada horário; os de dias úteis repetidos vão na nota. */
@@ -42,10 +43,11 @@ const weeksLabel = (weeks?: number[]) =>
   weeks?.length ? weeks.map((week) => (lang === 'en' ? ['1st', '2nd', '3rd', '4th', '5th'][week - 1] : `${week}º`)).join(', ') : ''
 /** "em japonês", quando o culto não é no idioma de costume. */
 const serviceNotes = ({ weeks, label, language }: { weeks?: number[]; label?: string; language?: string }) =>
-  [weeksLabel(weeks), label, language && languageName(language, lang)].filter(Boolean).join(' · ')
+  [weeksLabel(weeks), serviceName(label, lang), language && languageName(language, lang)].filter(Boolean).join(' · ')
 
 /** Lugares de culto em português; nos outros, o aviso da primeira visita fala da língua. */
-const sameLanguage = computed(() => (['BR', 'PT'].includes(directory.value.country.code) ? lang === 'pt' : lang === 'en'))
+const sameLanguage = computed(() => writtenLanguage(directory.value.country.code) === lang)
+const description = computed(() => church.value.description && descriptionIn(church.value.description, lang, writtenLanguage(directory.value.country.code)))
 
 const isConfirmed = computed(() => confirmed.value.includes(props.item.key))
 const checkedAt = computed(() => {
@@ -139,15 +141,16 @@ function shareChurch() {
           <a :href="entry.url" :rel="entry.kind === 'whatsapp' ? 'noopener' : undefined">{{ entry.label }}</a></template
         >
       </p>
-      <p v-if="church.clergy?.length" class="mut">{{ t.church.clergy }}: {{ church.clergy.join(', ') }}</p>
+      <p v-if="church.clergy?.length" class="mut">{{ t.church.clergy }}: {{ clergyLine(church.clergy, lang) }}</p>
       <p v-if="waiting" class="mut">{{ t.church.waiting }}</p>
       <p v-else-if="!links.length && !phones.length && !church.clergy?.length" class="mut">{{ t.church.nothing }}</p>
     </section>
 
     <DirChurchProfile v-if="!item.closed" :item="item" />
 
-    <section v-if="church.description">
-      <p>“{{ church.description }}”</p>
+    <section v-if="description">
+      <p>“{{ description.text }}”</p>
+      <p v-if="description.translated || description.original" class="mut peq">{{ description.translated ? t.church.translated : t.church.untranslated }}</p>
     </section>
 
     <section v-if="!item.closed">

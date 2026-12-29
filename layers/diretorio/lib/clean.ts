@@ -38,7 +38,9 @@ export function cleanPayload(payload: CountryPayload, cities: CityRow[] = []): C
     const isCapital = payload.country.code === 'BR' && normalize(church.city) === 'brasilia'
     const region = church.region ?? (isCapital ? 'DF' : undefined)
     const city = cleanCity(church.city, region)
-    const cleaned: Church = { ...church, name: softenCaps(church.name), region, city, services: cleanServices(church.services) }
+    // O cadastro antigo guardava o texto de exemplo do campo quando ninguém o preenchia.
+    const description = /^descrição opcional$/i.test(church.description?.trim() ?? '') ? undefined : church.description
+    const cleaned: Church = { ...church, description, name: softenCaps(church.name.replace(/\s+/g, ' ').trim()), region, city, services: cleanServices(church.services) }
     const centre = city ? centres.get(normalize(city) + (region ?? '')) : undefined
     if (centre && distanceKm(centre, church) > 60) Object.assign(cleaned, centre, { approximate: true })
     return cleaned

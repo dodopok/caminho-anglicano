@@ -6,6 +6,7 @@ import { byDay, joinTimes } from './schedule'
 import { churchLinks } from './seo'
 import { textFor, type Text } from './text'
 import type { Answers, Lang, Organization } from './types'
+import { clergyLine } from './translate'
 
 /** Campo da página em que a pessoa tocou em "Está errado?". */
 export type ReportField =
@@ -88,7 +89,9 @@ export function currentText({ field, item, organization }: ReportTarget, directo
     case 'address':
       return item ? [item.church?.address, cityLabel(item, directory, t.church.cityUnknown)].filter(Boolean).join('\n') : ''
     case 'contact':
-      return item ? [...churchLinks(item, t.common.website).map((link) => link.name), ...(item.church?.clergy ?? [])].join(', ') : ''
+      return item
+        ? [...churchLinks(item, t.common.website).map((link) => link.name), clergyLine(item.church?.clergy ?? [], lang)].filter(Boolean).join(', ')
+        : ''
     case 'organization':
       return item ? organizationName(directory.organizations.get(item.organization), lang) : ''
     case 'book': {
