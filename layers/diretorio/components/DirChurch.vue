@@ -37,6 +37,8 @@ const next = computed(() => nextService(props.item, clock.value))
 const links = computed(() => churchLinks(props.item, t.common.website))
 const phones = computed(() => churchPhones(props.item))
 const notes = computed(() => (church.value.services ?? []).filter((service) => service.kind === 'note').map((service) => serviceName(service.label, lang)))
+// o mapa da Igreja Episcopal nem sempre está em dia: em um a cada oito casos ele diz outro horário que o site da igreja
+const fromMap = computed(() => /^https:\/\/www\.episcopalassetmap\.org\//.test(church.value.origins?.services ?? ''))
 const officeTimes = computed(() => [...new Set(props.item.services.filter((service) => service.kind === 'office').map((service) => service.time))])
 
 /** A semana inteira, com o nome de cada horário; os de dias úteis repetidos vão na nota. */
@@ -124,6 +126,7 @@ function shareChurch() {
       </ul>
       <p v-if="officeTimes.length" class="mut peq">{{ officeTimes.map(t.common.clock).join(', ') }}: {{ t.church.officeHours }}</p>
       <p v-for="note in notes" :key="note" class="mut peq">{{ note }}</p>
+      <p v-if="fromMap" class="mut peq">{{ t.church.fromMap }}</p>
       <DirOrigin :url="church.origins?.services" />
     </section>
 

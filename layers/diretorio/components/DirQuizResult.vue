@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { answersOf, cityLabel, organizationName, underReview } from '../lib/directory'
+import { answersOf, cityLabel, cityName, organizationName, underReview } from '../lib/directory'
 import { distanceKm, distanceLabel } from '../lib/geo'
 import { directionsTo } from '../lib/seo'
 import { isCompact } from '../lib/motion'
 import { CRITERIA, fitCount, newQuiz, questionsFor, recommend, spokesOf, type Mark, type OrganizationResult } from '../lib/quiz'
-import { cityName, emptyFilters, localWords, placeLabel } from '../lib/search'
+import { emptyFilters, localWords, placeLabel } from '../lib/search'
 import type { Organization } from '../lib/types'
 
 /** Três igrejas para começar, o porquê de cada uma e como as jurisdições se comparam. */
@@ -37,7 +37,7 @@ onBeforeUnmount(() => (origin.value = null))
 const coverage = computed(() => directory.value.country.coverage)
 const result = computed(() => recommend(directory.value, quiz.value))
 const suggestions = computed(() => result.value.suggestions)
-const where = computed(() => (place.value ? cityName(place.value.name, lang) : ''))
+const where = computed(() => (place.value ? cityName(place.value.name, lang, place.value.region) : ''))
 const spokes = computed(() => spokesOf(directory.value, quiz.value, t, directory.value.country.names[lang], (value) => placeLabel(value, lang)))
 const offset = computed(() => (coverage.value === 3 ? 0 : 1))
 /** Marcou alguma preferência de doutrina ou culto? */

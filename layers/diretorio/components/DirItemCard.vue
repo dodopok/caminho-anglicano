@@ -5,7 +5,7 @@ import type { Place } from '../lib/search'
 
 /** Cartão de uma igreja ou diocese. É um link de verdade: o clique abre a folha. */
 const props = withDefaults(
-  defineProps<{ item: Item; distance?: number | null; from?: Place | null; order?: number; days?: number[]; active?: boolean; heading?: 'h2' | 'h3' }>(),
+  defineProps<{ item: Item; distance?: number | null; from?: Place | null; order?: number; days?: number[]; active?: boolean; heading?: 'h2' | 'h3' | 'h4' }>(),
   {
     distance: null,
     from: null,

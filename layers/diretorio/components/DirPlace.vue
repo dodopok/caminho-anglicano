@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { aboutPlace, churchesKind, itemsIn, placeIn, placeName } from '../lib/about'
+import { aboutPlace, boroughWords, churchesKind, itemsIn, placeIn, placeName } from '../lib/about'
 import { organizationName, type Item } from '../lib/directory'
 import { distanceKm } from '../lib/geo'
 import { breadcrumbs } from '../lib/seo'
@@ -40,6 +40,19 @@ const groups = computed(() => {
     .map(([name, items]) => ({ city: name, items }))
     .sort((a, b) => Number(!a.city) - Number(!b.city) || b.items.length - a.items.length || a.city.localeCompare(b.city))
 })
+
+/** Estado grande (o Texas tem 538 igrejas): primeiro as cidades, depois umas poucas igrejas das maiores. O resto está na página de cada cidade. */
+const CITIES_SHOWN = 15
+const CHURCHES_SHOWN = 5
+const long = computed(() => here.value.length > 60 && groups.value.length > CITIES_SHOWN)
+const cities = computed(() => (long.value ? groups.value.filter((group) => group.city) : []))
+const shown = computed(() => (long.value ? groups.value.filter((group, index) => index < CITIES_SHOWN || !group.city) : groups.value))
+const itemsShown = (group: { city: string; items: Item[] }) =>
+  // Mostrar 5 de 6 não poupa nada: só corta quando sobram pelo menos duas.
+  long.value && group.city && group.items.length > CHURCHES_SHOWN + 1 ? group.items.slice(0, CHURCHES_SHOWN) : group.items
+const allCities = ref(false)
+const cityLink = (name: string) => link({ view: 'place', region: place.value.region, city: name })
+
 const organizations = computed(() => [...new Set(here.value.map((item) => item.organization))].flatMap((slug) => directory.value.organizations.get(slug) ?? []))
 const onMap = computed(() => {
   const first = here.value[0]
@@ -59,14 +72,29 @@ const onMap = computed(() => {
         <NuxtLink class="bt p1" :to="onMap" :prefetch="false"><DirIcon name="map" />{{ t.place.onMap }}</NuxtLink>
         <NuxtLink class="bt p3" :to="link({ view: 'quiz' })"><DirIcon name="compass" />{{ t.home.quizTitle }}</NuxtLink>
       </div>
+      <div v-if="cities.length" class="dir-cities">
+        <h2>{{ boroughWords(t.place.cities, at) }}</h2>
+        <ul class="ests" :class="{ cur: !allCities }">
+          <li v-for="group in cities" :key="group.city">
+            <NuxtLink :to="cityLink(group.city)" :prefetch="false"
+              >{{ group.city }} <span>{{ group.items.length }}</span></NuxtLink
+            >
+          </li>
+        </ul>
+        <button v-if="!allCities" type="button" class="bt p3 mt" @click="allCities = true">{{ boroughWords(t.place.allCities(cities.length), at) }}</button>
+        <h2>{{ boroughWords(t.place.churchesInRegion, at) }}</h2>
+      </div>
       <div class="res dir-place">
-        <template v-for="group in groups" :key="group.city">
-          <h2 v-if="groups.length > 1 || group.city" class="gh">
-            <NuxtLink v-if="group.city" :to="link({ view: 'place', region: place.region, city: group.city })" :prefetch="false">{{ group.city }}</NuxtLink>
+        <template v-for="group in shown" :key="group.city">
+          <component :is="long ? 'h3' : 'h2'" v-if="groups.length > 1 || group.city" class="gh">
+            <NuxtLink v-if="group.city" :to="cityLink(group.city)" :prefetch="false">{{ group.city }}</NuxtLink>
             <template v-else>{{ t.church.cityUnknown }}</template>
             <span>{{ group.items.length }}</span>
-          </h2>
-          <DirItemCard v-for="item in group.items" :key="item.key" :item="item" :heading="groups.length > 1 || group.city ? 'h3' : 'h2'" />
+          </component>
+          <DirItemCard v-for="item in itemsShown(group)" :key="item.key" :item="item" :heading="long ? 'h4' : groups.length > 1 || group.city ? 'h3' : 'h2'" />
+          <NuxtLink v-if="itemsShown(group).length < group.items.length" class="bt p3 dir-more" :to="cityLink(group.city)" :prefetch="false">
+            {{ t.place.allInCity(group.items.length, group.city) }}
+          </NuxtLink>
         </template>
       </div>
     </div>

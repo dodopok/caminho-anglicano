@@ -103,6 +103,17 @@ um país tiverem horário, os filtros de dia e hora ficam desligados (`ENOUGH_TI
 eles esconderiam quase todas. Os Estados Unidos já passaram disso. O horário aparece na página de cada igreja que já tem. Com o filtro ligado, a lista conta quantas
 igrejas ficaram de fora por não termos o horário delas, e um toque mostra todas (`countWithoutTimes`).
 
+O mapa oficial da Igreja Episcopal (episcopalassetmap.org, com autorização confirmada em 29/12/2026)
+entra depois de tudo isso, só para completar: o horário de quem não tinha nenhum, o site que faltava
+e as igrejas que a base aberta não trazia. Ele nem sempre está em dia (comparado com o site da igreja,
+o domingo não bate em 13% dos casos), por isso:
+
+- o que o site da igreja diz vale sempre mais, e o horário que só está no mapa aparece com o aviso
+  `t.church.fromMap`;
+- igreja nova só entra com horário no mapa ou com site próprio que abre e confere; o mapa ainda lista
+  igreja que já fechou;
+- o clero do mapa não entra: um em cada cinco nomes já mudou.
+
 Os programas e as listas lidas ficam fora do repositório, na pasta da pesquisa do projeto.
 
 ### Canadá
@@ -125,6 +136,27 @@ A base é o mapa da Igreja Episcopal (episcopalassetmap.org, com autorização c
 colégio e escritórios ficaram de fora. Em Porto Rico as igrejas cultuam em espanhol
 (`writtenLanguage`), e o livro da jurisdição aparece na edição em espanhol. As Ilhas Virgens
 Britânicas são da mesma diocese que as Americanas. Os mapas vêm do Censo dos EUA e do Natural Earth.
+
+### Inglaterra
+
+A base é o A Church Near You (achurchnearyou.com), o buscador oficial da Igreja da Inglaterra, com
+autorização confirmada em 29/12/2026. Cada paróquia cuida da própria página lá, e o número dela fica
+em `ids.acny`. As fichas ficam num arquivo por condado cerimonial (`eng-<condado>.json`), que é a região
+da Inglaterra no site: o código do condado é o nome dele em inglês.
+
+- **Horário:** os cultos que se repetem. Quando a página só diz que os horários mudam e manda ver o
+  calendário, a ficha leva um recado (`kind: "note"`) em vez de um horário.
+- **Cidade:** a que a igreja escreve no endereço, ou a do código postal, pelo GeoNames. Nome de bairro
+  eleitoral ("… Ward") nunca é cidade.
+- **Telefone celular não entra:** quase sempre é o pessoal do pároco.
+- **Tradição:** só quando a própria igreja usa a palavra para falar de si. Quem se diz da Society, ou sob os
+  cuidados dos bispos de Fulham, Richborough, Beverley ou Oswestry, leva `ordination: "deacons"`, com a
+  página como fonte.
+- **Código postal:** a busca aceita "SW1A", "SW1A 1AA" e põe as igrejas mais perto na frente
+  (`POSTAL_CODES.ENG` em `lib/search.ts`).
+
+Condados e códigos postais têm dados da Ordnance Survey e do Royal Mail (Open Government Licence v3.0),
+com o crédito na página "Sobre os dados".
 
 ### De onde veio cada dado
 
@@ -154,8 +186,8 @@ diz de onde veio cada uma. Resposta herdada pesa menos que a da própria igreja.
 
 | Nível | O que aparece | Hoje |
 | --- | --- | --- |
-| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos e Canadá (nos dois últimos, cerca de metade com horário) |
-| 2 | Dioceses, comparadas entre si | Inglaterra, Irlanda, Austrália e outros |
+| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá e Inglaterra |
+| 2 | Dioceses, comparadas entre si | Irlanda, Austrália e outros |
 | 1 | A província e o site dela | Os demais |
 
 Para abrir um país no nível 3 basta carregar as igrejas dele e mudar `coverage`.

@@ -1,9 +1,14 @@
-import type { Church, CountryPayload } from './types'
+import { slugify } from './normalize'
+import type { Answers, Church, CountryPayload } from './types'
 
 /** Acima disto o país vai ao aparelho só com o que a busca, o mapa e o quiz usam. */
 const MANY_CHURCHES = 1500
 
 export const hasManyChurches = (payload: Pick<CountryPayload, 'churches'>) => payload.churches.length > MANY_CHURCHES
+
+/** A resposta sem as páginas de onde veio, que quase nunca se repetem. */
+const briefAnswers = (answers?: Answers) =>
+  answers && (Object.fromEntries(Object.entries(answers).map(([topic, answer]) => [topic, answer && { ...answer, sources: undefined }])) as Answers)
 
 /** O que falta aqui (endereço, contatos, clero, fontes) chega quando a ficha abre. */
 const briefChurch = ({
@@ -37,7 +42,7 @@ const briefChurch = ({
   services,
   languages,
   features,
-  answers,
+  answers: briefAnswers(answers),
   closed,
 })
 
@@ -49,6 +54,18 @@ const OWN = ['slug', 'name', 'number', 'postalCode', 'lat', 'lng'] as const
 const SHARED = ['city', 'region', 'organization', 'diocese', 'languages', 'features', 'answers', 'closed'] as const
 
 type OwnValue = string | number | null
+
+/** O endereço da página quase sempre sai do nome; aí vai só o número da forma que ele tem. */
+const slugOf = (...parts: Array<string | undefined>) => slugify(parts.join(' ').replace(/['’`´]/g, ''))
+const SLUGS = [
+  ({ name }: Church) => slugOf(name),
+  ({ name, city }: Church) => slugOf(name, city),
+  ({ name, city, region }: Church) => slugOf(name, city, region),
+]
+const slugForm = (church: Church) => {
+  const at = SLUGS.findIndex((form) => form(church) === church.slug)
+  return at < 0 ? church.slug : at
+}
 type PackedChurch = [own: OwnValue[], shared: Array<number | null>, services: number[]]
 
 /** País grande como viaja pela rede: com milhares de igrejas, nomes de campo e valores repetidos seriam quase tudo. */
@@ -72,7 +89,7 @@ export function packCountry({ churches, ...payload }: CountryPayload): PackedCou
     ...payload,
     packed: {
       churches: churches.map((church) => [
-        trim(OWN.map((field) => church[field] ?? null)),
+        trim(OWN.map((field) => (field === 'slug' ? slugForm(church) : (church[field] ?? null)))),
         trim(SHARED.map((field) => (church[field] === undefined || church[field] === null ? null : place(church[field])))),
         (church.services ?? []).map(place),
       ]),
@@ -89,6 +106,7 @@ export function unpackCountry(country: CountryPayload | PackedCountry): CountryP
     own.forEach((value, at) => value !== null && (church[OWN[at]!] = value))
     shared.forEach((at, field) => at !== null && (church[SHARED[field]!] = packed.pool[at]))
     if (services.length) church.services = services.map((at) => packed.pool[at])
+    if (typeof church.slug === 'number') church.slug = SLUGS[church.slug]!(church as unknown as Church)
     return church as unknown as Church
   })
   return { ...payload, churches }

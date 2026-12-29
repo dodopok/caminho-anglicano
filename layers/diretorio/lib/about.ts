@@ -26,8 +26,9 @@ const MANY_PLACES = 15
 
 /** Artigos dos estados em português; quem não está aqui leva "em". */
 const WITH_O =
-  /^(acre|amapá|amazonas|ceará|distrito|espírito santo|maranhão|pará|paraná|piauí|rio|tocantins|alasca|alabama|arizona|arkansas|colorado|havaí|kansas|kentucky|maine|mississippi|missouri|novo méxico|tennessee|texas|yukon|quebeque|novo brunswick|território)/i
-const WITH_A = /^(bahia|paraíba|califórnia|carolina|colúmbia|dakota|flórida|geórgia|luisiana|pensilvânia|virgínia|nova escócia|ilha|austrália|tasmânia)/i
+  /^(acre|amapá|amazonas|ceará|distrito|espírito santo|maranhão|pará|paraná|piauí|rio|tocantins|alasca|alabama|arizona|arkansas|colorado|havaí|kansas|kentucky|maine|mississippi|missouri|novo méxico|tennessee|texas|yukon|quebeque|novo brunswick|território|condado)/i
+const WITH_A =
+  /^(bahia|paraíba|califórnia|carolina|colúmbia|dakota|flórida|geórgia|luisiana|pensilvânia|virgínia|nova escócia|ilha|austrália|tasmânia|cornualha|grande)/i
 const CITY_WITH_O = /^(rio de janeiro|porto|funchal|cairo)$/i
 const REGION_WITH_THE = /^(district|northwest territories|northern territory|australian capital|(eastern|western|northern) cape|free state)/i
 
@@ -43,6 +44,20 @@ export interface Place {
   region?: string
   city?: string
 }
+
+/** Na Grande Londres, onde se diz "cidade" são os distritos: Camden, Croydon. */
+export const boroughWords = (text: string, { region }: Place) =>
+  region === 'London'
+    ? text
+        .replace(/\bas (\d+) cidades/, 'os $1 distritos')
+        .replace('Quais cidades', 'Quais distritos')
+        .replace(/cidades/, 'distritos')
+        .replace(/Cidades/, 'Distritos')
+        .replace('por cidade', 'por distrito')
+        .replace(/towns and cities/, 'boroughs')
+        .replace(/Towns and cities/, 'Boroughs')
+        .replace('by city', 'by borough')
+    : text
 
 /** "Recife, PE" ou "Bahia". */
 export const placeName = ({ region, city }: Place, directory: Directory, lang: Lang) =>
@@ -198,7 +213,9 @@ export function aboutPlace(place: Place, directory: Directory, lang: Lang): Abou
 
   const lead = [
     pt ? `Há ${count} ${where}` : `There ${one ? 'is' : 'are'} ${count} ${where}`,
-    !place.city && cities.length > 1 ? (pt ? `, em ${number(cities.length, lang)} cidades` : `, across ${number(cities.length, lang)} towns and cities`) : '',
+    !place.city && cities.length > 1
+      ? boroughWords(pt ? `, em ${number(cities.length, lang)} cidades` : `, across ${number(cities.length, lang)} towns and cities`, place)
+      : '',
     one ? `: ${first.name} (${organizations[0]![0]}).` : `: ${listCounts(organizations, lang, 6)}.`,
     timed && !one
       ? pt
@@ -211,7 +228,7 @@ export function aboutPlace(place: Place, directory: Directory, lang: Lang): Abou
 
   if (!place.city && cities.length > 1) {
     questions.push([
-      pt ? `Quais cidades têm igrejas anglicanas ${where}?` : `Which towns and cities ${where} have ${kind}?`,
+      boroughWords(pt ? `Quais cidades têm igrejas anglicanas ${where}?` : `Which towns and cities ${where} have ${kind}?`, place),
       `${listCounts(cities, lang, MANY_PLACES, false)}.`,
     ])
   }

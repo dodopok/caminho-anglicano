@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createDirectory } from '../lib/directory'
+import { cityLabel, createDirectory } from '../lib/directory'
+import type { City } from '../lib/types'
 import {
   countWithoutTimes,
   emptyFilters,
@@ -32,6 +33,7 @@ describe('busca em uma frase só', () => {
   it('entende jurisdição, idioma e tradição', () => {
     expect(understand('IEAB', context).organization).toBe('ieab')
     expect(understand('igreja em inglês', context).english).toBe(true)
+    expect(understand('church in english', { ...context, directory: { ...context.directory, items: [] } }).english).toBe(false)
     expect(understand('anglocatólica', context).tradition).toBe('anglo-catholic')
   })
 
@@ -62,6 +64,36 @@ describe('busca em uma frase só', () => {
     expect(understand('k1n 6n5', there).place).toMatchObject({ name: 'K1N 6N5', postalCode: true, region: 'ON' })
     expect(understand('V6B', there).place).toMatchObject({ name: 'V6B', region: 'BC' })
     expect(localWords('City, postcode or church name', there.directory, 'en')).toBe('City, postal code or church name')
+  })
+
+  it('entende o código postal da Inglaterra e o condado depois da cidade', () => {
+    const churches = [
+      church({ id: 'e1', slug: 'brighton', postalCode: 'BN2 9ZB', city: 'Brighton', region: 'East Sussex' }),
+      church({ id: 'e2', slug: 'alfriston', postalCode: 'BN26 5TL', city: 'Alfriston', region: 'East Sussex' }),
+      church({ id: 'e3', slug: 'reigate', postalCode: 'RH2 7RN', city: 'Reigate', region: 'Surrey' }),
+      church({ id: 'e4', slug: 'londres', postalCode: 'SW1P 3PA', city: 'London', region: 'London', lat: 51.499, lng: -0.127 }),
+    ]
+    const country = { ...unitedStates.country, code: 'ENG', names: { pt: 'Inglaterra', en: 'England' }, coverage: 3 as const }
+    const regions = ['East Sussex', 'Surrey', 'London'].map((code) => ({ code, names: { pt: code, en: code === 'London' ? 'Greater London' : code } }))
+    const places: City[] = [
+      { name: 'Reigate', region: 'Surrey', lat: 51.24, lng: -0.2, key: 'reigate', churches: 1 },
+      { name: 'London', region: 'London', lat: 51.51, lng: -0.13, key: 'london', churches: 1 },
+    ]
+    const there = { directory: createDirectory({ ...unitedStates, country, regions, churches }, 'en'), cities: places, lang: 'en' as const }
+    expect(understand('SW1A 1AA', there).place).toMatchObject({ name: 'SW1A 1AA', postalCode: true, lat: 51.499 })
+    expect(understand('BN2', there).place).toMatchObject({ region: 'East Sussex' })
+    expect(understand('rh1', there).place).toMatchObject({ name: 'RH1', region: 'Surrey' })
+    expect(understand('Reigate, Surrey', there).place).toMatchObject({ name: 'Reigate' })
+    expect(understand('surrey', there).region).toBe('Surrey')
+    expect(
+      cityLabel(
+        there.directory.items.find(({ city }) => city === 'London')!,
+        there.directory,
+        '',
+      ),
+    ).toBe('London')
+    expect(regionWord('Churches by state', there.directory, 'en')).toBe('Churches by county')
+    expect(regionWord('Toque num estado para abrir', there.directory, 'pt')).toBe('Toque num condado para abrir')
   })
 
   it('chama de ilha o que nas Ilhas Virgens não é estado', () => {

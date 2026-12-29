@@ -350,6 +350,7 @@ export const pt = {
   church: {
     next: 'Próximo culto',
     noTimes: 'Horário não informado',
+    fromMap: 'Este horário é do mapa da Igreja Episcopal e pode ter mudado. Confirme com a igreja antes de ir.',
     moreDays: (n: number) => `e mais ${n} ${n === 1 ? 'dia' : 'dias'}`,
     officeHours: 'Este horário se repete em dias úteis e pode ser da secretaria. Confirme antes de ir.',
     times: 'Horários',
@@ -945,6 +946,8 @@ export const pt = {
     churchesInRegion: 'Igrejas por cidade',
     organizations: 'Jurisdições presentes',
     cities: 'Cidades',
+    allCities: (n: number) => `Mostrar as ${n} cidades`,
+    allInCity: (n: number, city: string) => `Ver as ${n} igrejas de ${city}`,
     around: 'Perto daqui',
     others: 'Outras igrejas do estado',
     dioceseTitle: (where: string) => `Dioceses anglicanas ${where}`,

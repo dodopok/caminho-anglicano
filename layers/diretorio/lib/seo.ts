@@ -99,7 +99,7 @@ export function directionsTo(item: Item, countryName = ''): string {
   const code = /\b\d{5}-\d{3}\b/.test(address) ? '' : postalCode?.replace(/^0+-?0*$/, '')
   const parts = [plusCode ? '' : item.name, address, item.city, item.region, code, countryName]
   // O que o endereço já diz não se repete.
-  const destination = parts.filter((part, index) => part && (index < 2 || !address.includes(part))).join(', ')
+  const destination = parts.filter((part, index) => part && (index < 2 || !address.includes(part)) && parts.indexOf(part) === index).join(', ')
   return `https://www.google.com/maps/dir/?api=1&destination=${written ? encodeURIComponent(destination) : `${item.lat},${item.lng}`}`
 }
 
@@ -285,15 +285,16 @@ export function homeFaq(directory: Directory, lang: Lang): FaqGroup[] {
 }
 
 export function homeSummary(directory: Directory, lang: Lang): string {
-  const { items, organizations } = directory.totals
+  const { items, organizations, byOrganization } = directory.totals
   const independents = [...directory.organizations.values()].some((organization) => organization.independent && !organization.unconfirmed)
   const t = textFor(lang)
-  const only = organizations === 1 ? [...directory.organizations.values()][0] : undefined
+  // Só uma tem igrejas aqui, mesmo que o país mostre outras.
+  const only = organizations === 1 ? directory.organizations.get(Object.keys(byOrganization)[0] ?? '') : undefined
   if (directory.country.coverage === 3 && only) {
     const place = countryIn(directory, lang)
     return lang === 'en'
-      ? `${items} churches ${place}, of the ${only.short?.en ?? only.names.en}.`
-      : `${items} igrejas ${place}, da ${only.short?.pt ?? only.names.pt}.`
+      ? `${t.common.churches(items)} ${place}, of the ${only.short?.en ?? only.names.en}.`
+      : `${t.common.churches(items)} ${place}, da ${only.short?.pt ?? only.names.pt}.`
   }
   return t.home.summary[3 - directory.country.coverage]!({ i: items, j: organizations, independents }, countryIn(directory, lang))
 }

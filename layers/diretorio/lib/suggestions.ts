@@ -1,10 +1,9 @@
-import { cityLabel, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
+import { cityLabel, cityName, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
 import { distanceKm, distanceLabel } from './geo'
 import type { IconName } from './icons'
 import { capitalize, hasWords, normalize } from './normalize'
 import { scheduleLine } from './schedule'
 import {
-  cityName,
   emptyFilters,
   matchingCities,
   phraseOf,
@@ -149,13 +148,13 @@ function elsewhere(typed: string, known: City[], { countries, mainCities }: Worl
   const byCity = others.flatMap((country) =>
     (mainCities[country.code] ?? [])
       .filter(
-        ([name]) =>
-          (normalize(name).startsWith(translated) || normalize(cityName(name, lang)).startsWith(key)) &&
+        ([name, region]) =>
+          (normalize(name).startsWith(translated) || normalize(cityName(name, lang, region)).startsWith(key)) &&
           !known.some((city) => city.key === normalize(name) && city.churches),
       )
       .map(([name, region, lat, lng]): Suggestion => ({
         icon: 'pin',
-        label: cityName(name, lang),
+        label: cityName(name, lang, region),
         typed,
         hint: country.names[lang],
         action: { type: 'country', country, place: { name, region, lat, lng } },

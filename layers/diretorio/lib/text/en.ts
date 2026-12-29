@@ -352,6 +352,7 @@ export const en: Text = {
   church: {
     next: 'Next service',
     noTimes: 'Times not listed',
+    fromMap: 'These times come from the Episcopal Church’s map and may have changed. Please check with the church before you go.',
     moreDays: (n) => `and ${n} more ${n === 1 ? 'day' : 'days'}`,
     officeHours: 'This time repeats on weekdays, so it may be office hours. Check before you go.',
     times: 'Times',
@@ -949,7 +950,9 @@ export const en: Text = {
     onMap: 'See on the map and filter',
     churchesInRegion: 'Churches by city',
     organizations: 'Church bodies here',
-    cities: 'Cities',
+    cities: 'Towns and cities',
+    allCities: (n) => `Show all ${n} towns and cities`,
+    allInCity: (n, city) => `See all ${n} churches in ${city}`,
     around: 'Nearby',
     others: 'Other churches in the state',
     dioceseTitle: (where) => `Anglican dioceses ${where}`,

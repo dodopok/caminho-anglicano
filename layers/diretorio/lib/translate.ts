@@ -18,6 +18,8 @@ const BASES: Array<[string, string, 'a' | 'o']> = [
   ['high mass', 'Missa solene', 'a'],
   ['low mass', 'Missa sem música', 'a'],
   ['mass', 'Missa', 'a'],
+  ['evensong', 'Oração da Tarde cantada', 'a'],
+  ['matins', 'Matinas', 'a'],
   ['morning prayer', 'Oração da Manhã', 'a'],
   ['evening prayer', 'Oração da Tarde', 'a'],
   ['prayer', 'Oração', 'a'],
@@ -55,6 +57,12 @@ const TO_PORTUGUESE: Record<string, string> = {
   vespers: 'Vésperas',
   evensong: 'Oração da Tarde cantada',
   'choral evensong': 'Oração da Tarde com coro',
+  'choral matins': 'Matinas com coro',
+  'morning worship': 'Culto da manhã',
+  'evening worship': 'Culto da noite',
+  'service of the word': 'Culto da Palavra',
+  'café church': 'Culto em clima de café',
+  'service times vary: see the calendar': 'O horário muda de semana para semana: veja a agenda da igreja',
   taizé: 'Taizé',
   "lord's supper": 'Ceia do Senhor',
   'online worship': 'Culto on-line',
@@ -73,8 +81,9 @@ const TO_PORTUGUESE: Record<string, string> = {
 }
 
 function toPortuguese(label: string): string | undefined {
-  const [, name = '', rite] = /^(.*?)(?:, rite (i{1,2}))?$/.exec(key(label)) ?? []
-  const withRite = (text: string) => (rite ? `${text}, Rito ${rite.toUpperCase()}` : text)
+  // "BCP", na Inglaterra, é o Livro de Oração Comum de 1662.
+  const [, name = '', rite, bcp] = /^(.*?)(?:, rite (i{1,2})|, (bcp))?$/.exec(key(label)) ?? []
+  const withRite = (text: string) => (rite ? `${text}, Rito ${rite.toUpperCase()}` : bcp ? `${text}, LOC de 1662` : text)
   if (TO_PORTUGUESE[name]) return withRite(TO_PORTUGUESE[name])
   const base = BASES.find(([english]) => name === english || name.endsWith(` ${english}`))
   if (!base) return undefined
@@ -153,6 +162,23 @@ const ROLES: Record<string, string> = {
   'lead pastor': 'pastor(a) titular',
   // Canadá
   incumbent: 'responsável pela paróquia',
+  // Inglaterra
+  'team rector': 'reitor(a) da equipe',
+  'team vicar': 'vigário(a) da equipe',
+  'team minister': 'ministro(a) da equipe',
+  'team priest': 'presbítero(a) da equipe',
+  'team curate': 'coadjutor(a) da equipe',
+  'parish priest': 'pároco(a)',
+  'parish vicar': 'vigário(a)',
+  'associate minister': 'ministro(a) associado(a)',
+  'associate vicar': 'vigário(a) associado(a)',
+  'assistant curate': 'coadjutor(a)',
+  'benefice rector': 'reitor(a)',
+  'area rector': 'reitor(a)',
+  'resident minister': 'ministro(a) residente',
+  'benefice priest': 'presbítero(a)',
+  'parish minister': 'ministro(a) da paróquia',
+  'area dean': 'deão ou deã da área',
   priest: 'presbítero(a)',
   deacon: 'diácono(a)',
   'deacon-in-charge': 'diácono(a) responsável',

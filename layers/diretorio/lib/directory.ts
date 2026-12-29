@@ -61,6 +61,11 @@ export interface Directory {
   partial: boolean
 }
 
+/** Onde o culto em inglês é o comum: dizer isso em algumas igrejas faria parecer que as outras não têm. */
+const ENGLISH_SPEAKING = new Set(
+  'US CA ENG SCT WLS NIR IE GI AU NZ VI VG AG AI BB BM BS BZ DM FK GD GY JM KN KY LC MS TC TT VC GH GM LR NG SL KE UG ZA ZM ZW BW MW NA SH FJ SB'.split(' '),
+)
+
 export function churchItem(church: Church): Item {
   return {
     kind: 'church',
@@ -147,6 +152,7 @@ export function createDirectory(payload: CountryPayload, lang: Lang, totals?: To
     ...payload.regions.map((region): [string, string] => [`region:${region.code}`, normalize([region.names.pt, region.names.en, region.code].join(' '))]),
   ])
   const total = totals ?? countTotals(items, organizations)
+  if (ENGLISH_SPEAKING.has(payload.country.code)) for (const item of items) item.english = false
   for (const item of items) item.haystack = [item.haystack, extra.get(item.organization), extra.get(`region:${item.region}`)].filter(Boolean).join(' ')
   return {
     payload,
@@ -198,10 +204,25 @@ export function regionName(directory: Directory, code: string | undefined, lang:
   return directory.regions.find((region) => region.code === code)?.names[lang] ?? code ?? ''
 }
 
+/** Nomes que em português se escrevem de outro jeito. */
+const PORTUGUESE_CITY_NAMES: Record<string, string> = {
+  London: 'Londres',
+  Edinburgh: 'Edimburgo',
+  'New York': 'Nova York',
+  'Cape Town': 'Cidade do Cabo',
+  Johannesburg: 'Joanesburgo',
+}
+
+/** London de Ontário e a do Kentucky continuam "London": só a da Inglaterra é "Londres". */
+export const cityName = (name: string, lang: Lang, region?: string) =>
+  (lang === 'pt' && !(name === 'London' && region && region !== name) && PORTUGUESE_CITY_NAMES[name]) || name
+
 export function cityLabel(item: Pick<Item, 'city' | 'region'>, directory: Directory, unknown: string): string {
-  const region = item.region && item.region !== directory.country.code ? item.region : ''
+  // "London" é cidade e condado: o nome não se repete.
+  const region = item.region && item.region !== directory.country.code && item.region !== item.city ? item.region : ''
   if (!item.city) return [region, unknown].filter(Boolean).join(' · ')
-  return region ? `${item.city}, ${region}` : item.city
+  const city = cityName(item.city, directory.lang, item.region)
+  return region ? `${city}, ${cityName(region, directory.lang)}` : city
 }
 
 /**
