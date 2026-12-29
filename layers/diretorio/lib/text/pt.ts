@@ -34,7 +34,7 @@ export const pt = {
     elsewhereText: 'Escolha um país e a busca, o quiz e as jurisdições mudam junto.',
     allCountries: 'Ver todos os países',
     faqTitle: 'Perguntas de quem está chegando',
-    faqText: 'O que mais nos perguntam, em poucas linhas.',
+    faqText: 'Respostas curtas para as dúvidas mais comuns.',
     faqGroups: { visit: 'Primeira visita', faith: 'Fé e costumes', churches: 'As igrejas', site: 'Usar o site' },
     faqVisit: [
       [

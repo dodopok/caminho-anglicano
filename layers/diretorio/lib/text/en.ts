@@ -40,7 +40,7 @@ export const en: Text = {
     elsewhereText: 'Pick a country and the search, quiz and church bodies change with it.',
     allCountries: 'See all countries',
     faqTitle: 'Questions visitors and newcomers ask',
-    faqText: 'What people ask us most, in a few lines.',
+    faqText: 'Short answers to the most common questions.',
     faqGroups: { visit: 'First visit', faith: 'Faith and practice', churches: 'The churches', site: 'Using this site' },
     faqVisit: [
       [
