@@ -108,7 +108,8 @@ const othersCount = (entry: CountrySummary) =>
             >
           </li>
         </ul>
-        <button v-if="regions.length > 6 && !allRegions" type="button" class="bt p3 mt" @click="allRegions = true">
+        <!-- Na tela larga cabem 16: até aí não há o que mostrar a mais. -->
+        <button v-if="regions.length > 6 && !allRegions" type="button" class="bt p3 mt" :class="{ cabe: regions.length <= 16 }" @click="allRegions = true">
           {{ t.home.showAll }} ({{ regions.length }})
         </button>
       </div>

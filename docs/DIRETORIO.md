@@ -96,6 +96,19 @@ igrejas ficaram de fora por não termos o horário delas, e um toque mostra toda
 
 Os programas e as listas lidas ficam fora do repositório, na pasta da pesquisa do projeto.
 
+### Canadá
+
+A base é a lista nacional da Igreja Anglicana do Canadá (findachurch.ca, com autorização confirmada
+em 29/12/2026), mais as listas que cada diocese publica. O Overture Maps completa telefone, site e
+redes, e o que só existe nele foi conferido à mão: ou é de outra igreja, ou já fechou, ou fica em
+`unconfirmed-ca`. As da ACNA (`anic`) e das continuantes vêm das listas delas. O número da igreja na
+lista nacional fica em `ids.findachurch`.
+
+O horário vem, nesta ordem, do site da igreja, da lista da diocese e da lista nacional. Muitas
+paróquias têm um site só para várias igrejas: aí o horário só entra quando a página diz de qual delas
+é. Do clero entra quem está à frente; honorários e visitantes ficam de fora. "BCP" numa igreja
+canadense é o livro de 1962 e "BAS", o de 1985.
+
 ### Como responder por uma igreja
 
 | Campo | O que vale como prova |
@@ -113,8 +126,8 @@ diz de onde veio cada uma. Resposta herdada pesa menos que a da própria igreja.
 
 | Nível | O que aparece | Hoje |
 | --- | --- | --- |
-| 3 | Igrejas, com endereço e horários | Brasil, Portugal e Estados Unidos (metade com horário) |
-| 2 | Dioceses, comparadas entre si | Inglaterra, Canadá e outros |
+| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos e Canadá (nos dois últimos, cerca de metade com horário) |
+| 2 | Dioceses, comparadas entre si | Inglaterra, Irlanda, Austrália e outros |
 | 1 | A província e o site dela | Os demais |
 
 Para abrir um país no nível 3 basta carregar as igrejas dele e mudar `coverage`.

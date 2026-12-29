@@ -303,9 +303,11 @@ export interface SearchContext {
 }
 
 /** Código postal que a busca entende, por país. A distância parte da igreja com o número mais próximo. */
-const POSTAL_CODES: Record<string, { name: string; pattern: RegExp; digits: number }> = {
+const POSTAL_CODES: Record<string, { name: string; pattern: RegExp; digits: number; base?: number }> = {
   BR: { name: 'CEP', pattern: /^\d{5}-?\d{3}$/, digits: 8 },
   US: { name: 'ZIP', pattern: /^\d{5}(-\d{4})?$/, digits: 5 },
+  // Letras e números; a primeira metade basta.
+  CA: { name: '', pattern: /^[a-z]\d[a-z]( ?\d[a-z]\d)?$/i, digits: 6, base: 36 },
 }
 
 /** "culto em inglês domingo de manhã no Recife" → filtros. */
@@ -314,12 +316,26 @@ export function understand(typed: string, { directory, cities }: SearchContext, 
 
   const postal = POSTAL_CODES[directory.country.code]
   if (postal?.pattern.test(typed.trim())) {
-    const digits = (code: string) => Number(code.replace(/\D/g, '').slice(0, postal.digits))
+    const digits = (code: string) =>
+      parseInt(
+        code
+          .replace(/[^a-z\d]/gi, '')
+          .slice(0, postal.digits)
+          .padEnd(postal.digits, '0'),
+        postal.base ?? 10,
+      )
     const target = digits(typed)
     const nearest = directory.items
       .filter((item) => item.church?.postalCode)
       .sort((a, b) => Math.abs(digits(a.church!.postalCode!) - target) - Math.abs(digits(b.church!.postalCode!) - target))[0]
-    if (nearest) filters.place = { name: `${postal.name} ${typed.trim()}`, region: nearest.region ?? '', lat: nearest.lat, lng: nearest.lng, postalCode: true }
+    if (nearest)
+      filters.place = {
+        name: `${postal.name} ${typed.trim().toUpperCase()}`.trim(),
+        region: nearest.region ?? '',
+        lat: nearest.lat,
+        lng: nearest.lng,
+        postalCode: true,
+      }
     return filters
   }
 
@@ -465,11 +481,9 @@ export const countryIn = (directory: Pick<Directory, 'country'>, lang: Lang) => 
 /** Cada país com o seu código postal e a sua medida; onde não buscamos por código, ele sai da frase. */
 export function localWords(text: string, { country }: Pick<Directory, 'country'>, lang: Lang): string {
   const postal = POSTAL_CODES[country.code]
-  const named = !postal
-    ? text.replace(/, (CEP|postcode) (ou|or) /, ' $2 ')
-    : country.code === 'US'
-      ? text.replace('postcode', 'ZIP code').replace('CEP', 'ZIP')
-      : text
+  const words: Record<string, [string, string]> = { US: ['ZIP code', 'ZIP'], CA: ['postal code', 'código postal'] }
+  const local = words[country.code]
+  const named = !postal ? text.replace(/, (CEP|postcode) (ou|or) /, ' $2 ') : local ? text.replace('postcode', local[0]).replace('CEP', local[1]) : text
   if (!country.miles || lang !== 'en') return named
   return named.replace('50 km', '30 miles').replace('100 km', '60 miles').replace('200 km', '125 miles')
 }

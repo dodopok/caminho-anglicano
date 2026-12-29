@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDirectory } from '../lib/directory'
-import { countWithoutTimes, emptyFilters, exactName, filtersFromQuery, filtersToQuery, search, similarCities, understand } from '../lib/search'
+import { countWithoutTimes, emptyFilters, exactName, filtersFromQuery, filtersToQuery, localWords, search, similarCities, understand } from '../lib/search'
 import { brazil, church, cities, directory, unitedStates } from './fixtures'
 
 const context = { directory, cities, lang: 'pt' as const }
@@ -39,6 +39,18 @@ describe('busca em uma frase só', () => {
       lang: 'en' as const,
     }
     expect(understand('10027', there).place).toMatchObject({ name: 'ZIP 10027', postalCode: true, region: 'NY' })
+  })
+
+  it('entende o código postal do Canadá, inteiro ou só a primeira metade', () => {
+    const churches = [
+      church({ id: 'c1', slug: 'longe', postalCode: 'V6C 2B6', region: 'BC' }),
+      church({ id: 'c2', slug: 'perto', postalCode: 'K1P 5Z7', region: 'ON' }),
+    ]
+    const country = { ...unitedStates.country, code: 'CA', names: { pt: 'Canadá', en: 'Canada' }, coverage: 3 as const }
+    const there = { directory: createDirectory({ ...unitedStates, country, churches }, 'en'), cities: [], lang: 'en' as const }
+    expect(understand('k1n 6n5', there).place).toMatchObject({ name: 'K1N 6N5', postalCode: true, region: 'ON' })
+    expect(understand('V6B', there).place).toMatchObject({ name: 'V6B', region: 'BC' })
+    expect(localWords('City, postcode or church name', there.directory, 'en')).toBe('City, postal code or church name')
   })
 
   it('acha "St. Mark\'s" por "saint marks", e a cidade pela metade', () => {

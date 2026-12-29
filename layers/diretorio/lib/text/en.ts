@@ -146,6 +146,24 @@ export const en: Text = {
           'No. To visit, choose the closest church. The diocese helps when ordination, marriage or worship style matter to you.',
         ],
       ],
+      CA: [
+        [
+          'What is the difference between the Anglican Church of Canada and the ACNA?',
+          'The Anglican Church of Canada is the Anglican Communion’s province in the country, with about 30 dioceses. The Anglican Diocese of Canada belongs to the ACNA, formed in 2009, largely by people who had left the Communion’s churches in the United States and Canada. The main difference today is marriage.',
+        ],
+        [
+          'Do Canadian dioceses agree on marriage?',
+          'No. Since 2019 each diocese of the Anglican Church of Canada decides whether to celebrate same-sex marriages. Most do. When we know a diocese’s position, it is on its page.',
+        ],
+        [
+          'Which prayer book will I find?',
+          'Nearly always the Book of Alternative Services of 1985, in contemporary English, or the Canadian Book of Common Prayer of 1962, in traditional language. Many parishes use both, at different times.',
+        ],
+        [
+          'Are there services in French?',
+          'Yes, in some parishes, mostly in Quebec. Look for the language of the service on the church’s page, or ask the diocese.',
+        ],
+      ],
       PT: [
         [
           'What is the Anglican church in Portugal?',

@@ -141,6 +141,21 @@ export const pt = {
           'Não. Para visitar, escolha a igreja mais próxima. A diocese ajuda quando ordenação, casamento ou estilo de culto pesam para você.',
         ],
       ],
+      CA: [
+        [
+          'Qual a diferença entre a Igreja Anglicana do Canadá e a ACNA?',
+          'A Igreja Anglicana do Canadá é a província da Comunhão Anglicana no país, com cerca de 30 dioceses. A Diocese Anglicana do Canadá é da ACNA, formada em 2009, em boa parte por quem saiu das igrejas da Comunhão nos Estados Unidos e no Canadá. A maior diferença hoje está no casamento.',
+        ],
+        [
+          'As dioceses canadenses pensam igual sobre casamento?',
+          'Não. Desde 2019 cada diocese da Igreja Anglicana do Canadá decide se celebra casamento entre pessoas do mesmo sexo. A maioria celebra. Quando conhecemos a posição, ela aparece na página da diocese.',
+        ],
+        [
+          'Que livro de oração vou encontrar?',
+          'Quase sempre o Book of Alternative Services, de 1985, em inglês contemporâneo, ou o Book of Common Prayer canadense, de 1962, em linguagem tradicional. Muitas paróquias usam os dois, em horários diferentes.',
+        ],
+        ['Há culto em francês?', 'Há, em algumas paróquias, principalmente no Quebeque. Procure a língua do culto na página da igreja ou pergunte à diocese.'],
+      ],
       PT: [
         [
           'Qual é a igreja anglicana de Portugal?',

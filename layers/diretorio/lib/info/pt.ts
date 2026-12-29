@@ -51,10 +51,11 @@ export const infoPt: InfoPages = {
         ],
       },
       {
-        title: 'Créditos das bases abertas',
+        title: 'Créditos das fontes',
         blocks: [
           [
             'Lugares: [Overture Maps Foundation](https://overturemaps.org), com dados da Meta, da Microsoft e de outros participantes, licença [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/). A base inclui lugares da Foursquare (Copyright 2024 Foursquare Labs, Inc.), licença [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).',
+            'Canadá: [Find a Church](https://findachurch.ca), a lista nacional da Igreja Anglicana do Canadá, e as listas das dioceses.',
             'Cidades e códigos postais: [GeoNames](https://www.geonames.org), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br).',
             'Mapas: [@svg-maps/brazil](https://github.com/VictorCazanave/svg-maps), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br), e [Natural Earth](https://www.naturalearthdata.com), em domínio público.',
           ],

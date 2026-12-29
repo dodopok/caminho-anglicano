@@ -39,7 +39,7 @@ describe('horários do cadastro', () => {
     expect(nextDate({ day: 0, time: '23:30' }, 'America/Sao_Paulo', date)).toBe('2026-12-27T23:30')
   })
 
-  it('nos Estados Unidos o fuso é o do lugar, também nos estados cortados em dois', () => {
+  it('nos Estados Unidos e no Canadá o fuso é o do lugar, também nos estados cortados em dois', () => {
     const us = { code: 'US', timezone: 'America/New_York' }
     expect(timezoneOf({ region: 'NY', lat: 40.7, lng: -74 }, us)).toBe('America/New_York')
     expect(timezoneOf({ region: 'CA', lat: 34, lng: -118 }, us)).toBe('America/Los_Angeles')
@@ -47,6 +47,10 @@ describe('horários do cadastro', () => {
     expect(timezoneOf({ region: 'FL', lat: 25.8, lng: -80.2 }, us)).toBe('America/New_York') // Miami
     expect(timezoneOf({ region: 'TN', lat: 35.96, lng: -83.9 }, us)).toBe('America/New_York') // Knoxville
     expect(timezoneOf({ region: 'PE', lat: -8, lng: -34.9 }, brazil.country)).toBe('America/Sao_Paulo')
+    const ca = { code: 'CA', timezone: 'America/Toronto' }
+    expect(timezoneOf({ region: 'BC', lat: 49.3, lng: -123.1 }, ca)).toBe('America/Vancouver')
+    expect(timezoneOf({ region: 'ON', lat: 49.8, lng: -94.5 }, ca)).toBe('America/Winnipeg') // Kenora
+    expect(timezoneOf({ region: 'PE', lat: 46.2, lng: -63.1 }, ca)).toBe('America/Halifax') // Charlottetown
   })
 
   it('só liga os filtros de dia e hora quando boa parte das igrejas tem horário', () => {

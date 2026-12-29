@@ -3709,6 +3709,9 @@
   .dir .mpa .ests.cur li:nth-child(n + 7) {
     display: block;
   }
+  .dir .mpa .cabe {
+    display: none;
+  }
   .dir .mpa .ests.cur li:nth-child(n + 17) {
     display: none;
   }

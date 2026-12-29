@@ -41,6 +41,13 @@ export const TIMEZONE_COUNTRIES: Record<string, string> = {
   'America/St_Johns': 'CA',
   'America/Regina': 'CA',
   'America/Montreal': 'CA',
+  'America/Moncton': 'CA',
+  'America/Glace_Bay': 'CA',
+  'America/Goose_Bay': 'CA',
+  'America/Thunder_Bay': 'CA',
+  'America/Whitehorse': 'CA',
+  'America/Yellowknife': 'CA',
+  'America/Iqaluit': 'CA',
   'America/Sao_Paulo': 'BR',
   'America/Recife': 'BR',
   'America/Fortaleza': 'BR',
@@ -81,6 +88,30 @@ function usZone(region: string, lat: number, lng: number): string {
   return US_ZONES[region] ?? 'America/New_York'
 }
 
+const CA_ZONES: Record<string, string> = {
+  BC: 'America/Vancouver',
+  YT: 'America/Whitehorse',
+  AB: 'America/Edmonton',
+  NT: 'America/Edmonton',
+  SK: 'America/Regina',
+  MB: 'America/Winnipeg',
+  NB: 'America/Halifax',
+  NS: 'America/Halifax',
+  PE: 'America/Halifax',
+  NL: 'America/St_Johns',
+}
+
+function caZone(region: string, lat: number, lng: number): string {
+  if (region === 'ON' && lng < -90) return 'America/Winnipeg'
+  if (region === 'NU' && lng < -102) return 'America/Edmonton'
+  if (region === 'NU' && lng < -85) return 'America/Winnipeg'
+  if (region === 'BC' && (lng > -117 || (lat > 55 && lng > -122))) return 'America/Edmonton'
+  if (region === 'NL' && lat > 52.6) return 'America/Halifax' // Labrador, menos a costa sul
+  return CA_ZONES[region] ?? 'America/Toronto'
+}
+
+const ZONES: Record<string, typeof usZone> = { US: usZone, CA: caZone }
+
 /** Fuso do lugar. Nos demais países vale o do país. */
 export const timezoneOf = (place: { region?: string; lat: number; lng: number }, country: { code: string; timezone?: string }) =>
-  country.code === 'US' && place.region ? usZone(place.region, place.lat, place.lng) : country.timezone
+  (place.region && ZONES[country.code]?.(place.region, place.lat, place.lng)) || country.timezone

@@ -41,6 +41,9 @@ const STYLES: Record<string, (gender: 'a' | 'o') => string> = {
   celtic: () => 'celta',
   festival: (g) => `festiv${g}`,
   parish: () => 'da paróquia',
+  intimate: (g) => `íntim${g}`,
+  reflective: (g) => `meditativ${g}`,
+  and: () => 'e',
 }
 const TO_PORTUGUESE: Record<string, string> = {
   liturgy: 'Liturgia',
@@ -77,7 +80,7 @@ function toPortuguese(label: string): string | undefined {
   if (!base) return undefined
   const [english, portuguese, gender] = base
   const styles = name.slice(0, -english.length).trim().split(' ').filter(Boolean)
-  if (styles.some((style) => !STYLES[style])) return undefined
+  if (styles.some((style) => !STYLES[style]) || styles.at(-1) === 'and') return undefined
   return withRite([portuguese, ...styles.map((style) => STYLES[style]!(gender))].join(' '))
 }
 
@@ -148,6 +151,23 @@ const ROLES: Record<string, string> = {
   'priest in-charge': 'responsável pela paróquia',
   'senior pastor': 'pastor(a) titular',
   'lead pastor': 'pastor(a) titular',
+  // Canadá
+  incumbent: 'responsável pela paróquia',
+  priest: 'presbítero(a)',
+  deacon: 'diácono(a)',
+  'deacon-in-charge': 'diácono(a) responsável',
+  'bishop-in-charge': 'bispo(a) responsável',
+  'associate priest': 'presbítero(a) associado(a)',
+  'assistant priest': 'presbítero(a) auxiliar',
+  'associate rector': 'reitor(a) associado(a)',
+  curate: 'coadjutor(a)',
+  chaplain: 'capelão ou capelã',
+  missioner: 'missionário(a)',
+  minister: 'ministro(a)',
+  'team leader': 'líder da equipe',
+  'rector and dean': 'reitor(a) e deão ou deã',
+  'incumbent and dean': 'responsável pela paróquia e deão ou deã',
+  'rector and pastor': 'reitor(a) e pastor(a)',
 }
 const ROLE_STYLES: Array<[RegExp, string]> = [
   [/^(interim|acting) /, ' (interino/a)'],
