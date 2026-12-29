@@ -4,8 +4,9 @@ import { getCountry } from '../../../../utils/directory'
 export default defineEventHandler(async (event) => {
   const code = getRouterParam(event, 'code')?.toUpperCase() ?? ''
   const slug = getRouterParam(event, 'slug') ?? ''
-  const payload = /^[A-Z]{2,3}$/.test(code) ? await getCountry(code) : null
-  const church = payload?.churches.find((entry) => entry.slug === slug)
-  if (!church) throw createError({ statusCode: 404, message: 'Igreja não encontrada' })
+  const country = /^[A-Z]{2,3}$/.test(code) ? await getCountry(code) : null
+  const listed = country?.payload.churches.find((entry) => entry.slug === slug)
+  if (!country || !listed) throw createError({ statusCode: 404, message: 'Igreja não encontrada' })
+  const [church] = await country.complete([listed])
   return church
 })

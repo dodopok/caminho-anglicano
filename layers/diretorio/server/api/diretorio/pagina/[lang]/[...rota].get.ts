@@ -1,4 +1,4 @@
-import { buildPage, type PageData } from '../../../../../lib/page'
+import { buildPage, completePage, type PageData } from '../../../../../lib/page'
 import { parseRest, pathFor, placeAbove, splitCountry, type DirectoryRoute } from '../../../../../lib/routes'
 import type { PageResponse } from '../../../../../lib/response'
 import type { CountryPayload, Lang } from '../../../../../lib/types'
@@ -16,17 +16,18 @@ export default defineEventHandler(async (event): Promise<PageResponse> => {
 
   const countries = await getCountries()
   const { countryCode, rest } = splitCountry(segments, lang, countries)
-  const payload = await getCountry(countryCode)
-  if (!payload) throw createError({ statusCode: 503, message: 'Diretório indisponível' })
+  const country = await getCountry(countryCode)
+  if (!country) throw createError({ statusCode: 503, message: 'Diretório indisponível' })
+  const { payload } = country
 
   const route = parseRest(rest, lang, countryCode, payload.regions)
   const page = route && buildPage(route, { payload, countries, lang })
-  if (page) return respond(page, page.route as DirectoryRoute, payload)
+  if (page) return respond(await completePage(page, country.complete), page.route as DirectoryRoute, payload)
 
   // A igreja existe com outra jurisdição ou em outro país: leva para a página certa.
   if (route?.view === 'church') {
     const found = await findChurch(route.slug)
-    const other = found && (await getCountry(found.country))
+    const other = found && (await getCountry(found.country))?.payload
     const church = other?.churches.find((entry) => entry.slug === found!.slug)
     if (other && church) {
       return { redirect: pathFor({ view: 'church', organization: church.organization, slug: church.slug }, other.country, lang, other.regions) }

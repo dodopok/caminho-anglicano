@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyChanges, copyWhenSlow, pack, unpack, type Snapshot } from '../lib/snapshot'
+import { copyWhenSlow, pack, unpack, type Snapshot } from '../lib/snapshot'
 import type { Church, CountryPayload } from '../lib/types'
 
 const church = (id: string, name: string): Church => ({ id, slug: id, name, lat: 1, lng: 2, organization: 'tec' })
@@ -17,19 +17,6 @@ describe('cópia de um país', () => {
   it('volta igual depois de comprimida', () => {
     const snapshot: Snapshot = { version: 'abc', at: '2026-12-29T12:00:00.000Z', payload: country([church('sao-joao', 'São João')]) }
     expect(unpack(pack(snapshot))).toEqual(snapshot)
-  })
-
-  it('recebe só o que mudou no banco: igreja nova, corrigida e retirada', () => {
-    const copy = country([church('a', 'Ana'), church('b', 'Bento'), church('c', 'Cristo')])
-    const now = {
-      ...country([church('b', 'São Bento'), church('d', 'Davi')]),
-      regions: [{ code: 'NY', names: { pt: 'Nova York', en: 'New York' } }],
-      gone: ['c'],
-    }
-    const result = applyChanges(copy, now)
-    expect(result.churches.map(({ name }) => name)).toEqual(['Ana', 'São Bento', 'Davi'])
-    expect(result.regions).toHaveLength(1)
-    expect(result).not.toHaveProperty('gone')
   })
 })
 

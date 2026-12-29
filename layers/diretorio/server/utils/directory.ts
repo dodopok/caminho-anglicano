@@ -1,10 +1,10 @@
 import { createClient } from '@supabase/supabase-js'
 import brazilianCities from '../../public/diretorio/cidades/BR.json'
-import { hasManyChurches } from '../../lib/brief'
 import { cleanPayload } from '../../lib/clean'
+import { openCountry, patchCountry, storeCountry, type CountryChanges, type StoredCountry } from '../../lib/dataset'
 import { sitemapUrls } from '../../lib/sitemap'
-import { applyChanges, copyWhenSlow, COUNTRIES_FILE, snapshotFile, unpack, type CountryChanges, type Snapshot } from '../../lib/snapshot'
-import type { CityRow, CountryPayload, CountrySummary } from '../../lib/types'
+import { copyWhenSlow, COUNTRIES_FILE, idsFile, shardFile, snapshotFile, unpack, type Snapshot } from '../../lib/snapshot'
+import type { Church, CityRow, CountryPayload, CountrySummary } from '../../lib/types'
 
 /**
  * Leitura do banco mundial. As tabelas ficam no schema `directory`, que a API do
@@ -35,8 +35,7 @@ const orCopy = copyWhenSlow()
 
 /**
  * Guarda na memória da função por dez minutos; depois disso responde com o que tem e
- * busca o novo em seguida. O cache do Nitro refaria a leitura dos 14 MB da Inglaterra a
- * cada página, e o diretório montado (`fullDirectory`) se perderia junto.
+ * busca o novo em seguida.
  *
  * Na primeira leitura, `copy` dá o que mostrar se `load` demorar ou falhar; o que chegar
  * depois entra na memória.
@@ -96,17 +95,26 @@ function refreshDirectory() {
   )
 }
 
-/** Arquivo gravado no build por `scripts/sincronizar.ts`; na prévia e no teste local ele pode faltar. */
-const readFile = remember(
-  async (file): Promise<unknown> => {
-    const packed = await useStorage('assets:diretorio')
-      .getItemRaw<Uint8Array>(file)
-      .catch(() => null)
-    return packed ? unpack(packed) : null
+/** Arquivo gravado no build por `scripts/sincronizar.ts`; no teste local ele pode faltar. */
+const readFile = async <T>(file: string): Promise<T | null> => {
+  const packed = await useStorage('assets:diretorio')
+    .getItemRaw<Uint8Array>(file)
+    .catch(() => null)
+  return packed ? unpack<T>(packed) : null
+}
+/** O que toda página usa fica aberto enquanto a função viver: lido e montado uma vez só. */
+const keepFile = remember(readFile, { forever: true })
+
+/** O país do build: o índice na memória, e cada parte das fichas lida quando uma página pede. */
+const readSnapshot = remember(
+  async (code): Promise<(Omit<Snapshot, 'payload'> & { country: StoredCountry }) | null> => {
+    const copy = await readFile<Snapshot>(snapshotFile(code))
+    if (!copy) return null
+    const { payload, ...made } = copy
+    return { ...made, country: openCountry(payload, async (shard) => (await readFile<Church[]>(shardFile(code, shard))) ?? []) }
   },
   { forever: true },
 )
-const readSnapshot = (code: string) => readFile(snapshotFile(code)) as Promise<Snapshot | null>
 
 /** A lista de países como está agora no banco; os pedidos do mesmo minuto dividem uma leitura. */
 let latest: { at: number; value: Promise<CountrySummary[]> } | null = null
@@ -117,26 +125,30 @@ function countriesNow() {
   latest = entry
   return entry.value
 }
-export const getCountries = remember(countriesNow, { copy: () => readFile(COUNTRIES_FILE) as Promise<CountrySummary[] | null> })
+export const getCountries = remember(countriesNow, { copy: () => keepFile(COUNTRIES_FILE) as Promise<CountrySummary[] | null> })
 
 const cleaned = <T extends CountryPayload>(payload: T) => cleanPayload(payload, payload.country.code === 'BR' ? (brazilianCities as CityRow[]) : []) as T
 
 /** O país como está agora no banco, lendo dele o mínimo. */
-async function countryNow(code: string): Promise<CountryPayload | null> {
+async function countryNow(code: string): Promise<StoredCountry | null> {
   const start = Date.now()
   const log = (from: string) => console.info(`Diretório ${code}: ${from} em ${Date.now() - start} ms`)
   const countries = countriesNow()
   const copy = await readSnapshot(code)
   if (copy) {
-    if ((await countries).find((country) => country.code === code)?.version === copy.version) return copy.payload
-    const changes = await callDirectory<CountryChanges>('directory_country_changes', { p_code: code, p_since: copy.at })
+    if ((await countries).find((country) => country.code === code)?.version === copy.version) return copy.country
+    const [changes, ids] = await Promise.all([
+      callDirectory<CountryChanges>('directory_country_changes', { p_code: code, p_since: copy.at }),
+      copy.country.payload.brief ? readFile<string[]>(idsFile(code)) : null,
+    ])
     log(`cópia do build e ${changes.churches.length + changes.gone.length} igrejas do banco`)
-    return applyChanges(copy.payload, cleaned(changes))
+    return patchCountry(copy.country, ids, cleaned(changes))
   }
   // `p_drafts` traz também os perfis ainda não conferidos, que saem com o aviso "em revisão".
   const payload = await callDirectory<CountryPayload | null>('directory_country', { p_code: code, p_drafts: true })
-  if (payload && hasManyChurches(payload)) log('banco, sem cópia,')
-  return payload?.country ? cleaned(payload) : null
+  if (!payload?.country) return null
+  log('banco, sem cópia,')
+  return storeCountry(cleaned(payload))
 }
 
 export const getCountry = remember(
@@ -144,7 +156,7 @@ export const getCountry = remember(
     refreshDirectory()
     return countryNow(code)
   },
-  { copy: async (code) => (await readSnapshot(code))?.payload ?? null },
+  { copy: async (code) => (await readSnapshot(code))?.country ?? null },
 )
 
 /** Todas as páginas do diretório, para o sitemap. */
@@ -153,7 +165,7 @@ export async function allSitemapUrls() {
   const payloads = await Promise.all(countries.filter((country) => country.coverage > 1).map((country) => getCountry(country.code)))
   return sitemapUrls(
     countries,
-    payloads.filter((payload) => payload !== null),
+    payloads.flatMap((country) => country?.payload ?? []),
   )
 }
 

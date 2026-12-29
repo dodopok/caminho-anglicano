@@ -1,4 +1,5 @@
 import { gunzipSync, gzipSync } from 'node:zlib'
+import type { PackedCountry } from './brief'
 import type { CountryPayload } from './types'
 
 /**
@@ -7,26 +8,23 @@ import type { CountryPayload } from './types'
  * (`directory_country_changes`), e nada disso faz a página esperar um banco lento.
  */
 export interface Snapshot {
-  /** `directory.country_version` no momento da cópia: igual à do banco, nada mudou. */
-  version: string
+  /** `directory.country_version` no momento da cópia: igual à do banco, nada mudou. País sem igrejas não tem. */
+  version?: string
   /** Momento da cópia, com folga: o que mudou no banco depois dele não está aqui. */
   at: string
-  payload: CountryPayload
+  /** O país pequeno inteiro, ou o índice do grande. */
+  payload: CountryPayload | PackedCountry
 }
-
-/** O país lido do banco com só as igrejas que mudaram; `gone` traz o `id` das que saíram do ar. */
-export type CountryChanges = CountryPayload & { gone: string[] }
 
 /** A lista de países, que toda página usa, também tem cópia. */
 export const COUNTRIES_FILE = 'paises.json.gz'
 export const snapshotFile = (code: string) => `${code}.json.gz`
+/** Uma parte das fichas completas de um país grande (`lib/dataset.ts`). */
+export const shardFile = (code: string, shard: string) => `${code}/${shard}.json.gz`
+/** O `id` de cada igreja do índice de um país grande, na mesma ordem. */
+export const idsFile = (code: string) => `${code}/ids.json.gz`
 export const pack = (value: unknown) => gzipSync(JSON.stringify(value))
 export const unpack = <T>(file: Uint8Array) => JSON.parse(gunzipSync(file).toString('utf8')) as T
-
-export function applyChanges(copy: CountryPayload, { gone, ...now }: CountryChanges): CountryPayload {
-  const replaced = new Set([...gone, ...now.churches.map(({ id }) => id)])
-  return { ...now, churches: [...copy.churches.filter(({ id }) => !replaced.has(id!)), ...now.churches] }
-}
 
 /** Quanto uma página espera pelo banco quando já tem uma cópia para mostrar. */
 const PATIENCE = 700

@@ -66,6 +66,17 @@ const nearest = (item: Item, directory: Directory, limit: number) =>
     .slice(0, limit)
     .map((entry) => entry.other)
 
+/**
+ * No país grande a página é montada com as igrejas resumidas; aqui cada uma recebe a ficha
+ * completa (`complete`, de `lib/dataset.ts`): a da página inteira, e as outras só com o que o cartão mostra.
+ */
+export async function completePage(page: PageData, complete: (churches: Church[]) => Promise<Church[]>): Promise<PageData> {
+  if (!page.payload.churches.length) return page
+  const churches = await complete(page.payload.churches)
+  const whole = page.route.view === 'church' ? 1 : 0
+  return { ...page, payload: { ...page.payload, churches: churches.map((church, at) => (at < whole ? church : cardChurch(church))) } }
+}
+
 export interface PageSource {
   payload: CountryPayload
   countries: CountrySummary[]

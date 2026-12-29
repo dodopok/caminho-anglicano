@@ -24,6 +24,8 @@ function buildLocally(lang: Lang, segments: string[]): PageResponse | null {
   const payload = loadedCountry(countryCode)
   if (!payload) return null
   const route = parseRest(rest, lang, countryCode, payload.regions)
+  // Do país grande o aparelho só tem o resumo de cada igreja: a página dela vem do servidor, com tudo.
+  if (payload.brief && route?.view === 'church') return null
   const page = route && buildPage(route, { payload, countries, lang })
   if (!page) return null
   const target = page.route as DirectoryRoute
