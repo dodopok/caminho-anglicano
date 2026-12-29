@@ -1,21 +1,28 @@
-import { createClient } from '@supabase/supabase-js'
-import type { User } from '@supabase/supabase-js'
+import type { SupabaseClient, User } from '@supabase/supabase-js'
+
+/**
+ * One client for the whole visit, loaded on first use. The global admin middleware
+ * references this composable from every page, so a static import would put the
+ * Supabase SDK in the bundle that every visitor downloads.
+ */
+let client: Promise<SupabaseClient> | undefined
+function adminClient(url: string, anonKey: string) {
+  return (client ??= import('@supabase/supabase-js').then(({ createClient }) => createClient(url, anonKey)))
+}
 
 export function useAdminAuth() {
   const config = useRuntimeConfig()
   const user = useState<User | null>('admin-user', () => null)
   const loading = useState<boolean>('admin-auth-loading', () => true)
 
-  const supabase = createClient(
-    config.public.supabaseUrl,
-    config.public.supabaseAnonKey,
-  )
+  const connect = () => adminClient(config.public.supabaseUrl, config.public.supabaseAnonKey)
 
   /**
    * Initialize auth state on mount
    */
   async function initialize() {
     loading.value = true
+    const supabase = await connect()
 
     try {
       const { data, error } = await supabase.auth.getSession()
@@ -63,6 +70,7 @@ export function useAdminAuth() {
     loading.value = true
 
     try {
+      const supabase = await connect()
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
@@ -90,6 +98,7 @@ export function useAdminAuth() {
    */
   async function signOut() {
     try {
+      const supabase = await connect()
       await supabase.auth.signOut()
       user.value = null
       await navigateTo('/portal-do-douglas/login')
@@ -104,6 +113,7 @@ export function useAdminAuth() {
    */
   async function getToken(): Promise<string | null> {
     try {
+      const supabase = await connect()
       const { data } = await supabase.auth.getSession()
       return data.session?.access_token ?? null
     }

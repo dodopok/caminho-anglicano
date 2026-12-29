@@ -100,11 +100,8 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/android-chrome-192x192.png' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
         // Web App Manifest
-        { rel: 'manifest', href: '/site.webmanifest' },
-        // Preconnect para Google Fonts
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap' }
+        { rel: 'manifest', href: '/site.webmanifest' }
+        // As fontes ficam em public/fontes, declaradas em assets/css/tailwind.css.
       ]
     }
   },

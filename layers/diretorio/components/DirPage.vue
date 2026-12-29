@@ -51,6 +51,8 @@ async function change(path: string) {
 }
 watch(() => route.path, change)
 
+const FIRST_FONTS = ['source-sans-3-400-700-latin', 'gentium-book-plus-700-latin']
+
 if (directory) {
   const { directorySites } = useRuntimeConfig().public
   const sites = directorySites as Record<Lang, string>
@@ -74,7 +76,8 @@ if (directory) {
         ...(seo.noindex ? [{ name: 'robots', content: 'noindex, follow' }] : []),
       ],
       link: [
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Gentium+Book+Plus:wght@400;700&family=Source+Sans+3:wght@400..700&display=swap' },
+        // As duas fontes que a primeira tela usa, pedidas junto com o CSS (`assets/diretorio.css`).
+        ...FIRST_FONTS.map((name) => ({ rel: 'preload', as: 'font' as const, type: 'font/woff2', href: `/diretorio/fontes/${name}.woff2`, crossorigin: '' as const })),
         ...(view.value === 'missing'
           ? []
           : [
