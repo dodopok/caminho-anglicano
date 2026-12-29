@@ -144,6 +144,11 @@ export const en: Text = {
     postalCodeNote: 'Approximate distance: we start from the church with the nearest postcode.',
     none: 'No church matches all of these filters',
     noneHint: 'Drop one and you get:',
+    withoutTimes: (count: number) =>
+      count === 1
+        ? '1 more church was left out: we don’t know its service times yet.'
+        : `${count.toLocaleString('en-US')} more churches were left out: we don’t know their service times yet.`,
+    showThem: 'Show them too',
     without: 'Without',
     more: 'Show more',
     missingChurch: (l) => `Is a church missing in ${l}?`,

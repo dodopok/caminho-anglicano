@@ -4,6 +4,7 @@ import { distanceLabel, project } from '../lib/geo'
 import { animate, isCompact } from '../lib/motion'
 import { capitalize } from '../lib/normalize'
 import {
+  countWithoutTimes,
   cityName,
   cloneFilters,
   emptyFilters,
@@ -108,6 +109,8 @@ const typed = computed(() => {
   return [text, where].filter(Boolean).join(' · ')
 })
 const alternatives = computed(() => (results.value.length || loading.value ? [] : wayOut(filters.value, directory.value, t, lang, saved.value)))
+const withoutTimes = computed(() => (loading.value || directory.value.byDiocese ? 0 : countWithoutTimes(filters.value, directory.value, saved.value)))
+const showWithoutTimes = () => apply((next) => Object.assign(next, { days: [], period: null, withTimes: false } satisfies Partial<Filters>))
 const nearest = computed(() => results.value.find((result) => result.distance != null))
 const fromHere = computed(() => (place.value ? cityName(place.value.name, lang) : ''))
 
@@ -145,9 +148,9 @@ const quick = computed(() => {
   const list: Array<{ id: string; label: string; icon?: 'heart'; pressed: boolean; toggle: (next: Filters) => void }> = []
   if (directory.value.byDiocese) {
     if (!women) list.push({ id: 'women', label: t.filters.womenYes, pressed: false, toggle: (next) => (next.women = 'yes') })
-  } else if (!directory.value.hasTimes) {
-    // Sem horários no país, o atalho útil é a jurisdição: as que mais aparecem no que foi buscado.
-    if (!organization)
+  } else {
+    // Com muita igreja sem horário no país, o atalho mais útil é a jurisdição: as que mais aparecem no que foi buscado.
+    if (!organization && !directory.value.mostTimes)
       for (const slug of commonOrganizations.value)
         list.push({
           id: slug,
@@ -155,8 +158,7 @@ const quick = computed(() => {
           pressed: false,
           toggle: (next) => (next.organization = slug),
         })
-  } else {
-    if (!days.length) {
+    if (directory.value.hasTimes && !days.length) {
       list.push({ id: 'sunday', label: t.filters.sunday, pressed: false, toggle: (next) => (next.days = [0]) })
       if (today.value) list.push({ id: 'today', label: t.filters.today, pressed: false, toggle: (next) => (next.days = [today.value]) })
     }
@@ -270,6 +272,10 @@ const heading = computed(() => capitalize(title.value))
               <strong style="color: var(--ink)">{{ directory.byDiocese ? t.common.dioceses(results.length) : t.common.churches(results.length) }}</strong>
               <template v-if="place"> · {{ place.postalCode ? t.results.byDistance : t.results.fromCentre(fromHere) }}</template>
               <template v-else-if="!directory.byDiocese"> · {{ t.results.byCity }}</template>
+            </p>
+            <p v-if="withoutTimes" class="mut">
+              {{ t.results.withoutTimes(withoutTimes) }}
+              <button type="button" class="lk" @click="showWithoutTimes">{{ t.results.showThem }}</button>
             </p>
             <template v-for="group in groups" :key="group.title">
               <h2 class="gh">

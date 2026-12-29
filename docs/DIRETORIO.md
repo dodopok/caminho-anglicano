@@ -91,7 +91,8 @@ Doutrina (`tradition`, `marriage`) só entra quando a igreja diz isso de si mesm
 
 O fuso é o do lugar (`lib/timezones.ts`), porque o país tem seis. E enquanto menos de 30% das igrejas de
 um país tiverem horário, os filtros de dia e hora ficam desligados (`ENOUGH_TIMES`): ligados cedo demais,
-eles esconderiam quase todas. Os Estados Unidos já passaram disso. O horário aparece na página de cada igreja que já tem.
+eles esconderiam quase todas. Os Estados Unidos já passaram disso. O horário aparece na página de cada igreja que já tem. Com o filtro ligado, a lista conta quantas
+igrejas ficaram de fora por não termos o horário delas, e um toque mostra todas (`countWithoutTimes`).
 
 Os programas e as listas lidas ficam fora do repositório, na pasta da pesquisa do projeto.
 

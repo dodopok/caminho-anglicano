@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDirectory } from '../lib/directory'
-import { emptyFilters, exactName, filtersFromQuery, filtersToQuery, search, similarCities, understand } from '../lib/search'
+import { countWithoutTimes, emptyFilters, exactName, filtersFromQuery, filtersToQuery, search, similarCities, understand } from '../lib/search'
 import { brazil, church, cities, directory, unitedStates } from './fixtures'
 
 const context = { directory, cities, lang: 'pt' as const }
@@ -97,5 +97,32 @@ describe('filtros no endereço', () => {
 
   it('ignoram o que não existe', () => {
     expect(filtersFromQuery({ org: 'nada', day: '9', tradition: 'x', region: 'ZZ', at: 'abc' }, context)).toEqual(emptyFilters())
+  })
+})
+
+describe('igrejas sem horário', () => {
+  const recife = { lat: -8.05, lng: -34.88 }
+  const there = createDirectory(
+    {
+      ...brazil,
+      churches: [
+        church({ id: 'h1', slug: 'com-horario', ...recife }),
+        church({ id: 'h2', slug: 'sem-horario', ...recife, services: [] }),
+        church({ id: 'h3', slug: 'sem-horario-fechada', ...recife, services: [], closed: true }),
+        church({ id: 'h4', slug: 'sem-horario-longe', lat: -30, lng: -51, services: [] }),
+      ],
+    },
+    'pt',
+  )
+
+  it('conta quantas o filtro de dia deixou de fora', () => {
+    expect(countWithoutTimes(emptyFilters(), there)).toBe(0)
+    expect(countWithoutTimes({ ...emptyFilters(), days: [0] }, there)).toBe(2)
+    expect(countWithoutTimes({ ...emptyFilters(), withTimes: true }, there)).toBe(2)
+  })
+
+  it('num lugar, conta só as de perto', () => {
+    const place = { name: 'Recife', region: 'PE', ...recife } as NonNullable<ReturnType<typeof emptyFilters>['place']>
+    expect(countWithoutTimes({ ...emptyFilters(), days: [0], place }, there)).toBe(1)
   })
 })

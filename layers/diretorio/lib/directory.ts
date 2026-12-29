@@ -55,6 +55,8 @@ export interface Directory {
   totals: Totals
   /** Boa parte das igrejas daqui já tem horário; sem isso, filtrar por dia e hora esconderia quase todas. */
   hasTimes: boolean
+  /** A maioria das igrejas do país tem horário. */
+  mostTimes: boolean
   /** Só tem os dados de uma página, e não os do país inteiro. */
   partial: boolean
 }
@@ -107,6 +109,7 @@ export function dioceseItem(diocese: Diocese, lang: Lang): Item {
 
 /** Parte das igrejas com horário a partir da qual os filtros de dia e hora fazem sentido. */
 const ENOUGH_TIMES = 0.3
+const MOST_TIMES = 0.6
 
 function countTotals(items: Item[], organizations: Map<string, Organization>): Totals {
   const regions: Record<string, number> = {}
@@ -152,6 +155,7 @@ export function createDirectory(payload: CountryPayload, lang: Lang, totals?: To
     items,
     dioceseItems,
     hasTimes: total.timed >= total.items * ENOUGH_TIMES && total.timed > 0,
+    mostTimes: total.timed >= total.items * MOST_TIMES && total.timed > 0,
     organizations,
     dioceses: new Map(payload.dioceses.map((diocese) => [diocese.slug, diocese])),
     books: new Map(payload.books.map((book) => [book.code, book])),

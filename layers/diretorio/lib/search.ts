@@ -101,6 +101,23 @@ export function exactName(typed: string, directory: Directory): Item | undefined
   return same.length === 1 ? same[0] : undefined
 }
 
+/** Até onde uma igreja sem horário ainda interessa a quem busca num lugar. */
+const NEARBY_KM = 50
+
+/**
+ * Igrejas que o filtro de dia, hora ou "com horário" deixou de fora só porque ainda não
+ * sabemos quando é o culto. A tela conta quantas são, para ninguém achar que não existem.
+ */
+export function countWithoutTimes(filters: Filters, directory: Directory, saved: ReadonlySet<string> = new Set()): number {
+  if (!filters.days.length && !filters.period && !filters.withTimes) return 0
+  const anyTime: Filters = { ...filters, days: [], period: null, withTimes: false }
+  const { place } = filters
+  return directory.items.filter(
+    (item) =>
+      !item.services.length && !item.closed && matches(item, anyTime, directory, saved) && (!place || (!item.anywhere && distanceKm(place, item) <= NEARBY_KM)),
+  ).length
+}
+
 /**
  * Do mais perto para o mais longe, ou por cidade quando não há um lugar de partida. Quem
  * tem no nome o que foi escrito vem antes de quem só tem no endereço.

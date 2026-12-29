@@ -143,6 +143,11 @@ export const pt = {
     postalCodeNote: 'Distância aproximada: partimos da igreja com o CEP mais próximo do seu.',
     none: 'Nenhuma igreja com todos esses filtros',
     noneHint: 'Tirando um deles, aparecem:',
+    withoutTimes: (count: number) =>
+      count === 1
+        ? 'Mais 1 igreja ficou de fora: ainda não sabemos o horário dela.'
+        : `Mais ${count.toLocaleString('pt-BR')} igrejas ficaram de fora: ainda não sabemos o horário delas.`,
+    showThem: 'Mostrar também',
     without: 'Sem',
     more: 'Mostrar mais',
     missingChurch: (l: string) => `Falta uma igreja em ${l}?`,
