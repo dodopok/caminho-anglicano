@@ -76,7 +76,7 @@ As fichas de `data/igrejas/us-*.json` juntam a lista oficial da ACNA, as das igr
 site dela não publica uma lista que dê para ler. A diocese sai do condado, pelo território de cada
 uma. Cerca de 600 não
 dizem "Episcopal" no nome (Grace Cathedral, Trinity Wall Street): foram achadas pela lista do Anglicans
-Online e conferidas pelo site de cada uma. Onde o nome diz "Anglican" mas não sabemos a jurisdição, a igreja fica em `unconfirmed-us`,
+Online, por nome e cidade, e em metade delas o endereço do site também bate. Onde o nome diz "Anglican" mas não sabemos a jurisdição, a igreja fica em `unconfirmed-us`,
 marcada com `unconfirmed` em `jurisdicoes.json`: ela aparece na busca, mas não conta como
 jurisdição. O que foi lido no site da própria igreja (culto, livro, línguas) vale mais que a base
 aberta, e a ficha deixa de ser `unchecked`. O horário também pode vir da lista da diocese; o do site da
