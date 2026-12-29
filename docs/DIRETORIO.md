@@ -134,8 +134,9 @@ Para abrir um país no nível 3 basta carregar as igrejas dele e mudar `coverage
 
 País com mais de 1.500 igrejas vai resumido ao navegador (`lib/brief.ts`): nome, cidade, posição e
 o que o quiz usa. Endereço, contatos e fontes chegam quando a ficha abre
-(`/api/diretorio/igreja/<país>/<igreja>`), e o mapa do início leva só os pontos somados. A Vercel
-não entrega resposta com mais de 4,5 MB; os Estados Unidos inteiros dão 2,5 MB (400 KB comprimidos).
+(`/api/diretorio/igreja/<país>/<igreja>`), e o mapa do início leva só os pontos somados. O que se
+repete (cidade, diocese, horário) viaja uma vez só (`packCountry`). A Vercel não entrega resposta com
+mais de 4,5 MB; assim os Estados Unidos dão 1,4 MB e cabem umas vinte mil igrejas por país.
 
 ## Perfis de jurisdições e dioceses
 

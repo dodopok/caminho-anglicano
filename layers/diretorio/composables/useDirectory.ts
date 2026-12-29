@@ -1,4 +1,5 @@
 import type { InjectionKey, Ref, ShallowRef } from 'vue'
+import { unpackCountry, type PackedCountry } from '../lib/brief'
 import { createDirectory, fullDirectory, type Directory, type Item } from '../lib/directory'
 import type { PageData } from '../lib/page'
 import { newQuiz, restoreQuiz, type QuizState } from '../lib/quiz'
@@ -98,7 +99,8 @@ export function once<T>(key: string, load: () => Promise<T>): Promise<T> {
   return promise
 }
 
-export const loadCountry = (code: string) => once(`country-${code}`, () => $fetch<CountryPayload>(`/api/diretorio/pais/${code}`))
+export const loadCountry = (code: string) =>
+  once(`country-${code}`, async () => unpackCountry(await $fetch<CountryPayload | PackedCountry>(`/api/diretorio/pais/${code}`)))
 /** Uma igreja com tudo, quando o país chegou resumido (`lib/brief.ts`). */
 export const loadChurch = (code: string, slug: string) => once(`church-${code}-${slug}`, () => $fetch<Church>(`/api/diretorio/igreja/${code}/${slug}`))
 export const loadCountries = () => once('countries', () => $fetch<CountrySummary[]>('/api/diretorio/paises'))

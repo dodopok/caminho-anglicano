@@ -44,6 +44,56 @@ const briefChurch = ({
 export const briefPayload = (payload: CountryPayload): CountryPayload =>
   hasManyChurches(payload) ? { ...payload, churches: payload.churches.map(briefChurch), brief: true } : payload
 
+/** Campos que quase nunca se repetem vão em cada linha; os outros, uma vez só em `pool`. */
+const OWN = ['slug', 'name', 'number', 'postalCode', 'lat', 'lng'] as const
+const SHARED = ['city', 'region', 'organization', 'diocese', 'languages', 'features', 'answers', 'closed'] as const
+
+type OwnValue = string | number | null
+type PackedChurch = [own: OwnValue[], shared: Array<number | null>, services: number[]]
+
+/** País grande como viaja pela rede: com milhares de igrejas, nomes de campo e valores repetidos seriam quase tudo. */
+export interface PackedCountry extends Omit<CountryPayload, 'churches'> {
+  packed: { pool: unknown[]; churches: PackedChurch[] }
+}
+
+const trim = <T>(list: Array<T | null>) => list.slice(0, list.findLastIndex((value) => value !== null) + 1)
+
+export function packCountry({ churches, ...payload }: CountryPayload): PackedCountry {
+  const pool: unknown[] = []
+  const places = new Map<string, number>()
+  const place = (value: unknown) => {
+    const key = JSON.stringify(value)
+    const known = places.get(key)
+    if (known !== undefined) return known
+    places.set(key, pool.length)
+    return pool.push(value) - 1
+  }
+  return {
+    ...payload,
+    packed: {
+      churches: churches.map((church) => [
+        trim(OWN.map((field) => church[field] ?? null)),
+        trim(SHARED.map((field) => (church[field] === undefined || church[field] === null ? null : place(church[field])))),
+        (church.services ?? []).map(place),
+      ]),
+      pool,
+    },
+  }
+}
+
+export function unpackCountry(country: CountryPayload | PackedCountry): CountryPayload {
+  if (!('packed' in country)) return country
+  const { packed, ...payload } = country
+  const churches = packed.churches.map(([own, shared, services]) => {
+    const church: Record<string, unknown> = {}
+    own.forEach((value, at) => value !== null && (church[OWN[at]!] = value))
+    shared.forEach((at, field) => at !== null && (church[SHARED[field]!] = packed.pool[at]))
+    if (services.length) church.services = services.map((at) => packed.pool[at])
+    return church as unknown as Church
+  })
+  return { ...payload, churches }
+}
+
 /** Igrejas somadas por quadrado do mapa: [latitude, longitude, quantas]. */
 export function gridPoints(churches: Church[], size = 1): Array<[number, number, number]> {
   const cells = new Map<string, [number, number, number]>()
