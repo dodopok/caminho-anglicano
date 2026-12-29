@@ -313,15 +313,15 @@ caminho-anglicano/
 │   │   ├── components/
 │   │   │   ├── GoogleMap.vue              # Mapa interativo do Google Maps
 │   │   │   ├── AddChurchModal.vue         # Modal para adicionar igreja individual
-│   │   │   ├── AddChurchTypeModal.vue     # Modal de escolha (individual/bulk)
 │   │   │   ├── AddBulkChurchesModal.vue   # Modal para adicionar múltiplas igrejas
-│   │   │   └── FeedbackModal.vue          # Modal de feedback/reportar problemas
+│   │   │   ├── ChurchReportModal.vue      # "Está errado?": aviso de erro, sem login
+│   │   │   └── ChurchContributionModals.vue # Cadastro e aviso, montados no app.vue
 │   │   ├── composables/
 │   │   │   ├── useChurches.ts             # Buscar igrejas
 │   │   │   ├── useJurisdictions.ts        # Gerenciar jurisdições
 │   │   │   ├── useGeocoding.ts            # Geocoding (CEP/endereço)
 │   │   │   ├── useSubmissions.ts          # Submissões de igrejas
-│   │   │   └── useChurchFeedback.ts       # Feedback de usuários
+│   │   │   └── useChurchContribution.ts   # Abre cadastro e aviso de qualquer página
 │   │   ├── pages/
 │   │   │   └── localizador.vue            # Página principal do localizador
 │   │   ├── server/

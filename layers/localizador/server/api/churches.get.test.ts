@@ -218,10 +218,11 @@ describe('API: GET /api/churches', () => {
       name: 'Test Church',
       jurisdictionId: 'ieab',
       postalCode: '12345-678',
-      responsibleEmail: 'test@test.com',
       socialMedia: {},
       createdAt: '2025-01-01',
       updatedAt: '2025-01-02',
     })
+    // O e-mail do responsável não pode sair por uma rota pública
+    expect(JSON.stringify(result)).not.toContain('test@test.com')
   })
 })

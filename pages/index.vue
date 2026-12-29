@@ -228,6 +228,7 @@ useHead({
                 Ver todos os Estados →
               </NuxtLink>
             </div>
+            <ChurchContributionButtons class="mt-6" />
           </div>
           <div class="grid grid-cols-2 gap-4">
             <div class="p-6 bg-white rounded-3xl shadow-sm border border-slate-100 flex flex-col justify-center">

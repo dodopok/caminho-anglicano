@@ -178,7 +178,9 @@ A estrutura de URLs é hierárquica, facilitando navegação e SEO:
 - ✅ Lista de pastores/liderança
 - ✅ Redes sociais (Website, Instagram, YouTube, Spotify)
 - ✅ Feed do Instagram (quando disponível)
-- ✅ Email de contato
+- ✅ "Está errado?" em cada seção, para avisar um erro sem login
+
+O e-mail do responsável **não** aparece: fica só no painel (ver `mapChurch.ts`).
 
 ### Página de Jurisdição (`/igrejas/[jurisdictionSlug]`) ✨ **NOVO**
 
@@ -219,26 +221,24 @@ Cada jurisdição tem sua própria página com:
 
 ### Route Rules (Nuxt)
 
-```typescript
-routeRules: {
-  '/api/churches': { swr: 60 },           // 1 minuto
-  '/api/churches/slug/**': { swr: 3600 }, // 1 hora
-  '/igrejas/**': { swr: 3600 }            // 1 hora
-}
-```
+As regras estão em `layers/localizador/nuxt.config.ts`. As páginas em `/igrejas/**` são
+montadas no servidor, com os dados no HTML, e guardadas por 1 hora (`isr: 3600`).
 
-### Prerendering
+Não use `swr: 3600` aqui: no preset da Vercel ele vira cache sem prazo, e a página só
+muda no próximo deploy. Também não há prerender, pelo mesmo motivo.
 
-As páginas são configuradas para prerendering automático:
+### Sitemap
 
-```typescript
-nitro: {
-  prerender: {
-    crawlLinks: true,
-    routes: ['/igrejas']
-  }
-}
-```
+- `/sitemap.xml`: gerado no build pelo `@nuxtjs/sitemap` (páginas fixas e glossário).
+- `/sitemap-igrejas.xml`: montado do banco a cada hora, com todas as igrejas, jurisdições,
+  estados e cidades (`layers/localizador/server/routes/sitemap-igrejas.xml.get.ts`).
+
+Os dois estão no `robots.txt`.
+
+### Um endereço por igreja
+
+`/igrejas/{jurisdição}/{igreja}`, sempre em minúsculas. Maiúsculas ou outra jurisdição
+redirecionam (301) para o endereço certo; igreja que não existe responde 404.
 
 ## 🚀 Deploy
 
@@ -371,10 +371,10 @@ Schema.org ajuda motores de busca a entender melhor o conteúdo, resultando em:
 
 ### Cache Strategy
 
-Usamos SWR (Stale-While-Revalidate):
+Usamos ISR da Vercel com prazo de 1 hora:
 - Serve conteúdo em cache imediatamente
-- Revalida em background
-- Melhor performance sem sacrificar frescor dos dados
+- Revalida em background depois do prazo
+- Uma correção no painel aparece no site em até 1 hora, sem deploy
 
 ---
 

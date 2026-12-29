@@ -39,7 +39,6 @@ export interface Church {
   schedules: ChurchSchedule[]
   description?: string
   pastors: string[]
-  responsibleEmail: string
   socialMedia: ChurchSocialMedia
   createdAt: string
   updatedAt: string

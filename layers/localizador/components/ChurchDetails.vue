@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Church } from '../types/church'
+import { churchPath, formatSchedules, instagramUrl, instagramUsername, jurisdictionPathSegment, websiteUrl } from '../utils/churchPage'
 
 interface Props {
   church: Church
@@ -7,51 +8,14 @@ interface Props {
 
 const props = defineProps<Props>()
 
-// Normalize social media URLs
-const normalizeInstagramUrl = (instagram: string): string => {
-  if (!instagram) return ''
-  if (instagram.startsWith('http://') || instagram.startsWith('https://')) {
-    return instagram
-  }
-  const username = instagram.replace('@', '').trim()
-  return `https://www.instagram.com/${username}`
-}
-
-const normalizeWebsiteUrl = (website: string): string => {
-  if (!website) return ''
-  if (website.startsWith('http://') || website.startsWith('https://')) {
-    return website
-  }
-  return `https://${website}`
-}
-
-const getInstagramUsername = (instagram: string): string => {
-  if (!instagram) return ''
-  const username = instagram.replace('@', '').trim()
-  if (username.includes('instagram.com/')) {
-    return username.split('instagram.com/')[1].split('/')[0].split('?')[0]
-  }
-  return username
-}
-
 // Google Maps direction URL
 const googleMapsUrl = computed(() => {
   const query = encodeURIComponent(`${props.church.address}, ${props.church.city}, ${props.church.state}`)
   return `https://www.google.com/maps/search/?api=1&query=${query}`
 })
 
-// Format schedules for display
-const formattedSchedules = computed(() => {
-  if (!props.church.schedules || props.church.schedules.length === 0) {
-    return []
-  }
-  return props.church.schedules.map(schedule => {
-    if (typeof schedule === 'string') {
-      return schedule
-    }
-    return `${schedule.day}: ${schedule.time}`
-  })
-})
+const schedules = computed(() => formatSchedules(props.church.schedules))
+const instagram = computed(() => instagramUsername(props.church.socialMedia?.instagram))
 
 // Breadcrumb
 const breadcrumbs = computed(() => {
@@ -63,13 +27,13 @@ const breadcrumbs = computed(() => {
   if (props.church.jurisdiction) {
     crumbs.push({
       label: props.church.jurisdiction.name,
-      to: `/igrejas/${props.church.jurisdiction.slug.toLowerCase()}`
+      to: `/igrejas/${jurisdictionPathSegment(props.church.jurisdiction.slug)}`
     })
   }
 
   crumbs.push({
     label: props.church.name,
-    to: `/igrejas/${props.church.jurisdiction?.slug.toLowerCase()}/${props.church.slug}`
+    to: churchPath(props.church)
   })
 
   return crumbs
@@ -86,7 +50,7 @@ const breadcrumbs = computed(() => {
 
     <!-- Breadcrumb -->
     <nav class="px-6 py-3 bg-gray-50 border-b border-gray-200">
-      <ol class="flex items-center space-x-2 text-sm">
+      <ol class="flex flex-wrap items-center gap-y-1 text-sm">
         <li v-for="(crumb, index) in breadcrumbs" :key="index" class="flex items-center">
           <NuxtLink
             v-if="index < breadcrumbs.length - 1"
@@ -116,13 +80,15 @@ const breadcrumbs = computed(() => {
         <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">
           {{ church.name }}
         </h1>
-        <div v-if="church.jurisdiction" class="inline-flex items-center">
+        <div class="flex flex-wrap items-center gap-2">
           <span
+            v-if="church.jurisdiction"
             class="px-3 py-1 rounded-full text-sm font-medium text-white"
             :style="{ backgroundColor: church.jurisdiction.color }"
           >
             {{ church.jurisdiction.name }}
           </span>
+          <ReportFieldButton :church="church" field="nome" subject="nome ou jurisdição" />
         </div>
       </div>
 
@@ -137,16 +103,19 @@ const breadcrumbs = computed(() => {
       <div class="grid md:grid-cols-2 gap-8 mb-8">
         <!-- Location -->
         <div class="space-y-4">
-          <h2 class="text-xl font-semibold text-gray-900 flex items-center">
-            <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            Localização
-          </h2>
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-xl font-semibold text-gray-900 flex items-center">
+              <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              Localização
+            </h2>
+            <ReportFieldButton :church="church" field="endereco" subject="endereço" />
+          </div>
           <div class="bg-gray-50 rounded-lg p-4">
             <p class="text-gray-700 mb-2">
-              📍 {{ church.address }}
+              {{ church.address }}
             </p>
             <p class="text-gray-600 text-sm">
               {{ church.city }} - {{ church.state }}
@@ -170,16 +139,24 @@ const breadcrumbs = computed(() => {
 
         <!-- Schedules -->
         <div class="space-y-4">
-          <h2 class="text-xl font-semibold text-gray-900 flex items-center">
-            <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            Horários dos Cultos
-          </h2>
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-xl font-semibold text-gray-900 flex items-center">
+              <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Horários dos Cultos
+            </h2>
+            <ReportFieldButton
+              :church="church"
+              field="horarios"
+              subject="horários dos cultos"
+              :label="schedules.length ? undefined : 'Sabe os horários?'"
+            />
+          </div>
           <div class="bg-gray-50 rounded-lg p-4">
-            <ul v-if="formattedSchedules.length > 0" class="space-y-2">
+            <ul v-if="schedules.length > 0" class="space-y-2">
               <li
-                v-for="(schedule, index) in formattedSchedules"
+                v-for="(schedule, index) in schedules"
                 :key="index"
                 class="text-gray-700 flex items-start"
               >
@@ -196,12 +173,15 @@ const breadcrumbs = computed(() => {
 
       <!-- Pastors -->
       <div v-if="church.pastors && church.pastors.length > 0" class="mb-8">
-        <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
-          <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-          </svg>
-          Liderança
-        </h2>
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <h2 class="text-xl font-semibold text-gray-900 flex items-center">
+            <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            Liderança
+          </h2>
+          <ReportFieldButton :church="church" field="lideranca" subject="clero" />
+        </div>
         <div class="bg-gray-50 rounded-lg p-4">
           <ul class="space-y-2">
             <li
@@ -217,16 +197,19 @@ const breadcrumbs = computed(() => {
 
       <!-- Social Media Links -->
       <div v-if="church.socialMedia && Object.keys(church.socialMedia).some(key => church.socialMedia[key])" class="mb-8">
-        <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
-          <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-          </svg>
-          Redes Sociais
-        </h2>
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <h2 class="text-xl font-semibold text-gray-900 flex items-center">
+            <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+            </svg>
+            Redes Sociais
+          </h2>
+          <ReportFieldButton :church="church" field="links" subject="site e redes sociais" />
+        </div>
         <div class="flex flex-wrap gap-3">
           <a
             v-if="church.socialMedia.website"
-            :href="normalizeWebsiteUrl(church.socialMedia.website)"
+            :href="websiteUrl(church.socialMedia.website)"
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition"
@@ -239,7 +222,7 @@ const breadcrumbs = computed(() => {
 
           <a
             v-if="church.socialMedia.instagram"
-            :href="normalizeInstagramUrl(church.socialMedia.instagram)"
+            :href="instagramUrl(church.socialMedia.instagram)"
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg hover:from-purple-600 hover:to-pink-600 transition"
@@ -278,28 +261,16 @@ const breadcrumbs = computed(() => {
         </div>
       </div>
 
-      <!-- Instagram Feed Section (will be implemented next) -->
-      <div v-if="church.socialMedia?.instagram" id="instagram-feed" class="mb-8">
-        <InstagramFeed :username="getInstagramUsername(church.socialMedia.instagram)" />
+      <div v-if="instagram" id="instagram-feed" class="mb-8">
+        <InstagramFeed :username="instagram" />
       </div>
 
-      <!-- Contact -->
-      <div class="border-t border-gray-200 pt-6">
-        <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center">
-          <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-          </svg>
-          Contato
-        </h2>
-        <div class="bg-gray-50 rounded-lg p-4">
-          <p class="text-gray-700">
-            <span class="font-medium">Email:</span>
-            <a :href="`mailto:${church.responsibleEmail}`" class="text-blue-600 hover:underline ml-2">
-              {{ church.responsibleEmail }}
-            </a>
-          </p>
-        </div>
-      </div>
+      <!-- Cadastro e aviso de erro -->
+      <ChurchContributionBand
+        title="Conhece esta igreja?"
+        text="Se algo aqui está errado ou mudou, avise: não precisa de nome nem de e-mail. E se falta outra igreja da sua cidade, cadastre."
+        :church="church"
+      />
 
       <!-- Back to locator -->
       <div class="mt-8 text-center">

@@ -22,6 +22,22 @@
         </a>
         ·
         <button
+          type="button"
+          class="text-slate-700 hover:text-slate-900 font-medium transition-colors"
+          @click="openAdd"
+        >
+          Cadastrar igreja
+        </button>
+        ·
+        <button
+          type="button"
+          class="text-slate-700 hover:text-slate-900 font-medium transition-colors"
+          @click="openReport()"
+        >
+          Avisar um erro
+        </button>
+        ·
+        <button
           class="text-purple-600 hover:text-purple-700 font-medium transition-colors underline decoration-dotted underline-offset-2"
           @click="openSupportModal"
         >
@@ -35,6 +51,7 @@
 </template>
 
 <script setup lang="ts">
+const { openAdd, openReport } = useChurchContribution()
 const showModal = ref(false)
 
 const openSupportModal = () => {

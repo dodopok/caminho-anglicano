@@ -3,6 +3,8 @@
   <div class="min-h-screen flex flex-col">
     <NuxtPage />
   </div>
+  <!-- Cadastrar igreja e avisar um erro, de qualquer página. Só carrega quando alguém abre. -->
+  <LazyChurchContributionModals v-if="hasOpenedContribution" />
 </template>
 
 <script setup lang="ts">
@@ -16,6 +18,18 @@ if (import.meta.client && 'serviceWorker' in navigator) {
     }
   })
 }
+
+const route = useRoute()
+const { contribution, openFromQuery } = useChurchContribution()
+const hasOpenedContribution = ref(false)
+
+watch(contribution, (value) => {
+  if (value) hasOpenedContribution.value = true
+})
+
+onMounted(() => {
+  if (!contribution.value) openFromQuery(route.query)
+})
 
 useHead({
   script: [

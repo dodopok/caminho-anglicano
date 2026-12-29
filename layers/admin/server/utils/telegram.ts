@@ -1,7 +1,7 @@
 /**
  * Tipos de notificação suportados pelo bot do Telegram
  */
-type NotificationType = 'church_submission' | 'bulk_submission'
+type NotificationType = 'church_submission' | 'bulk_submission' | 'church_report'
 
 /**
  * Interface para os dados de submissão de igreja
@@ -81,9 +81,17 @@ export async function sendTelegramNotification(
 }
 
 /**
+ * As mensagens usam parse_mode HTML: um "&" ou "<" no nome de uma igreja faria o
+ * Telegram recusar a mensagem inteira, e a notificação se perderia.
+ */
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+/**
  * Formata a mensagem de acordo com o tipo de notificação
  */
-function formatMessage(
+export function formatMessage(
   type: NotificationType,
   data: ChurchSubmissionData | BulkSubmissionData
 ): string {
@@ -99,13 +107,13 @@ function formatMessage(
     return `
 🏛️ <b>Nova Submissão de Igreja!</b>
 
-📝 <b>Nome:</b> ${churchData.name}
-📍 <b>Localização:</b> ${churchData.city || 'N/A'}, ${churchData.state || 'N/A'}
+📝 <b>Nome:</b> ${escapeHtml(churchData.name)}
+📍 <b>Localização:</b> ${escapeHtml(churchData.city || 'N/A')}, ${escapeHtml(churchData.state || 'N/A')}
 
 👤 <b>Contato:</b>
-   • Nome: ${churchData.contact_name || 'N/A'}
-   • Email: ${churchData.email || 'N/A'}
-   • Telefone: ${churchData.phone || 'N/A'}
+   • Nome: ${escapeHtml(churchData.contact_name || 'N/A')}
+   • Email: ${escapeHtml(churchData.email || 'N/A')}
+   • Telefone: ${escapeHtml(churchData.phone || 'N/A')}
 
 🆔 <b>ID:</b> ${churchData.id}
 🕐 <b>Data/Hora:</b> ${timestamp}
@@ -124,12 +132,26 @@ function formatMessage(
 📦 <b>Nova Submissão BULK!</b>
 
 👀 <b>Preview:</b>
-${preview}
+${escapeHtml(preview)}
 
 🆔 <b>ID:</b> ${bulkData.id}
 🕐 <b>Data/Hora:</b> ${timestamp}
 
 <i>Acesse o painel admin para revisar e processar.</i>
+    `.trim()
+  }
+
+  if (type === 'church_report') {
+    const report = (data as BulkSubmissionData).bulk_data.split('\n').slice(2).join('\n')
+    // O Telegram aceita até 4096 caracteres por mensagem
+    const text = report.length > 3000 ? `${report.slice(0, 3000)}...` : report
+
+    return `
+⚑ <b>Aviso de erro no site</b>
+
+${escapeHtml(text)}
+
+<i>No painel, está em Lotes e Avisos de Erro.</i>
     `.trim()
   }
 

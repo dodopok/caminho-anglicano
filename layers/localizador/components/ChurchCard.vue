@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Church } from '../types/church'
+import { churchPath } from '../utils/churchPage'
 
 const props = defineProps<{
   church: Church
@@ -9,15 +10,12 @@ const props = defineProps<{
 
 const color = computed(() => props.church.jurisdiction?.color || '#94a3b8')
 const jurisdictionName = computed(() => props.church.jurisdiction?.name || 'Independente')
-const to = computed(() =>
-  `/igrejas/${props.church.jurisdiction?.slug || 'nao-especificado'}/${props.church.slug}`
-)
 const nextSchedules = computed(() => (props.church.schedules || []).slice(0, 2))
 </script>
 
 <template>
   <NuxtLink
-    :to="to"
+    :to="churchPath(church)"
     class="group flex flex-col h-full bg-white rounded-2xl border border-slate-200/80 p-5 transition-all hover:border-amber-300 hover:shadow-lg hover:shadow-slate-200/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
   >
     <div class="flex items-start gap-3">

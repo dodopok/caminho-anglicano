@@ -71,11 +71,7 @@ const filters = ref<ChurchFilters>({
   address: ''
 })
 
-const isAddChurchTypeModalOpen = ref(false)
-const isAddChurchModalOpen = ref(false)
-const isAddBulkModalOpen = ref(false)
 const isSidebarOpen = ref(false)
-const isFeedbackModalOpen = ref(false)
 const isWidgetCodeModalOpen = ref(false)
 
 const showToast = ref(false)
@@ -274,18 +270,17 @@ function toggleSidebar() {
   isSidebarOpen.value = !isSidebarOpen.value
 }
 
-function handleSubmissionSuccess() {
-  loadChurches()
+const { openAdd, openReport } = useChurchContribution()
+
+// Se há uma igreja escolhida no mapa, o aviso já abre com ela
+function reportError() {
+  isSidebarOpen.value = false
+  openReport(churches.value.find(church => church.id === selectedChurchId.value) || null)
 }
 
-function handleSelectSingleChurch() {
-  isAddChurchTypeModalOpen.value = false
-  isAddChurchModalOpen.value = true
-}
-
-function handleSelectBulkChurches() {
-  isAddChurchTypeModalOpen.value = false
-  isAddBulkModalOpen.value = true
+function addChurch() {
+  isSidebarOpen.value = false
+  openAdd()
 }
 
 function formatSchedules(schedules: string[] | Array<{ day: string; time: string }> | null): string {
@@ -463,18 +458,29 @@ onMounted(async () => {
 
         <!-- Results Header -->
         <div class="px-4 py-3 border-b border-gray-200">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-sm text-gray-600">
-              {{ churches.length }} igrejas cadastradas
-            </span>
+          <div class="grid grid-cols-2 gap-2 mb-3">
             <button
               type="button"
-              class="px-3 py-1.5 text-sm text-white bg-indigo-600 hover:bg-indigo-700 rounded transition-colors"
-              @click="isAddChurchTypeModalOpen = true"
+              class="min-h-11 px-1 py-2 text-[13px] whitespace-nowrap font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded transition-colors flex items-center justify-center gap-1.5"
+              @click="addChurch"
             >
-              + Adicionar
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+              </svg>
+              Cadastrar igreja
+            </button>
+            <button
+              type="button"
+              class="min-h-11 px-1 py-2 text-[13px] whitespace-nowrap font-semibold text-gray-900 bg-yellow-400 hover:bg-yellow-500 rounded transition-colors flex items-center justify-center gap-1.5"
+              @click="reportError"
+            >
+              <ReportFlagIcon class="w-4 h-4 shrink-0" />
+              Avisar um erro
             </button>
           </div>
+          <p class="text-sm text-gray-600 mb-2">
+            {{ churches.length }} igrejas cadastradas
+          </p>
           <button
             type="button"
             class="w-full px-3 py-1.5 text-sm text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded transition-colors flex items-center justify-center gap-2"
@@ -494,13 +500,13 @@ onMounted(async () => {
           </div>
 
           <div v-else-if="filteredChurches.length === 0" class="p-6 text-center">
-            <p class="text-sm text-gray-500 mb-3">Nenhuma igreja encontrada.</p>
+            <p class="text-sm text-gray-500 mb-3">Nenhuma igreja encontrada. Conhece uma por aqui?</p>
             <button
               type="button"
-              class="text-sm text-indigo-600 hover:text-indigo-700 underline"
-              @click="isAddChurchTypeModalOpen = true"
+              class="min-h-11 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded transition-colors"
+              @click="addChurch"
             >
-              Adicionar igreja
+              Cadastrar igreja
             </button>
           </div>
 
@@ -590,48 +596,31 @@ onMounted(async () => {
           </template>
         </ClientOnly>
 
-        <!-- Floating Feedback Button -->
-        <button
-          type="button"
-          class="fixed bottom-6 right-6 z-20 bg-yellow-500 text-gray-900 rounded-lg shadow-lg px-4 py-3 hover:bg-yellow-600 transition-all hover:scale-105 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2 flex items-center gap-2 font-medium"
-          aria-label="Reportar problema ou atualização"
-          @click="isFeedbackModalOpen = true"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
-          </svg>
-          <span class="hidden sm:inline">Reportar problema/atualização</span>
-          <span class="sm:hidden">Reportar</span>
-        </button>
+        <!-- No celular a lista fica escondida: cadastro e aviso de erro ficam sobre o mapa -->
+        <div class="lg:hidden fixed bottom-6 inset-x-4 z-20 flex justify-center gap-2 pointer-events-none">
+          <button
+            type="button"
+            class="pointer-events-auto min-h-12 px-4 py-3 rounded-lg shadow-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors flex items-center gap-1.5 whitespace-nowrap"
+            @click="addChurch"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+            </svg>
+            Cadastrar igreja
+          </button>
+          <button
+            type="button"
+            class="pointer-events-auto min-h-12 px-4 py-3 rounded-lg shadow-lg bg-yellow-400 text-gray-900 text-sm font-semibold hover:bg-yellow-500 transition-colors flex items-center gap-1.5 whitespace-nowrap"
+            @click="reportError"
+          >
+            <ReportFlagIcon class="w-4 h-4 shrink-0" />
+            Avisar um erro
+          </button>
+        </div>
       </main>
     </div>
 
     <!-- Modals -->
-    <AddChurchTypeModal
-      :is-open="isAddChurchTypeModalOpen"
-      @close="isAddChurchTypeModalOpen = false"
-      @select-single="handleSelectSingleChurch"
-      @select-bulk="handleSelectBulkChurches"
-    />
-
-    <AddChurchModal
-      :is-open="isAddChurchModalOpen"
-      @close="isAddChurchModalOpen = false"
-      @success="handleSubmissionSuccess"
-    />
-
-    <AddBulkChurchesModal
-      :is-open="isAddBulkModalOpen"
-      @close="isAddBulkModalOpen = false"
-      @success="handleSubmissionSuccess"
-    />
-
-    <FeedbackModal
-      :is-open="isFeedbackModalOpen"
-      @close="isFeedbackModalOpen = false"
-      @success="() => {}"
-    />
-
     <WidgetCodeModal
       :is-open="isWidgetCodeModalOpen"
       :jurisdictions="jurisdictions as any"

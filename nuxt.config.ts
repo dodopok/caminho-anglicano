@@ -1,22 +1,5 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-import { createClient } from '@supabase/supabase-js'
-import { isValidStateCode } from './layers/localizador/utils/states'
 import { locPdfRedirectRoutes } from './layers/locs/data/pdf-redirects'
-
-// Simple slugify for build-time use
-function slugify(text: string): string {
-  return text
-    .toString()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, '-')
-    .replace(/[^\w-]+/g, '')
-    .replace(/-{2,}/g, '-')
-    .replace(/^-+/, '')
-    .replace(/-+$/, '')
-}
 
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
@@ -67,6 +50,8 @@ export default defineNuxtConfig({
       '/episcopado',
       '/episcopado/**'
     ],
+    // Igrejas, jurisdições, estados e cidades ficam em /sitemap-igrejas.xml, montado
+    // na hora do pedido (layers/localizador/server/routes); este aqui sai do build.
     urls: async () => {
       // Importar dinamicamente os termos do glossário
       const { glossaryTerms } = await import('./layers/glossario/data/terms')
@@ -79,68 +64,6 @@ export default defineNuxtConfig({
         priority: 0.7 as const
       }))
 
-      // Rotas de jurisdições
-      const jurisdictionSlugs = [
-        'ieab',
-        'reb',
-        'iecb',
-        'iarb',
-        'ieub',
-        'iab'
-      ]
-
-      const jurisdictionRoutes = jurisdictionSlugs.map(slug => ({
-        loc: `/igrejas/${slug}`,
-        lastmod: new Date(),
-        changefreq: 'weekly' as const,
-        priority: 0.8 as const
-      }))
-
-      // Rotas de cidades e estados (dinâmicas do banco)
-      const locationRoutes: any[] = []
-      const supabaseUrl = process.env.NUXT_PUBLIC_SUPABASE_URL
-      const supabaseKey = process.env.SUPABASE_SERVICE_KEY
-
-      if (supabaseUrl && supabaseKey) {
-        try {
-          const supabase = createClient(supabaseUrl, supabaseKey)
-          const { data: churches } = await supabase.from('churches').select('city, state')
-          
-          if (churches) {
-            const states = new Set<string>()
-            const cities = new Set<string>()
-
-            churches.forEach(c => {
-              if (c.state) {
-                const state = c.state.toLowerCase()
-                states.add(state)
-                locationRoutes.push({
-                  loc: `/igrejas/localidade/${state}`,
-                  lastmod: new Date(),
-                  changefreq: 'weekly',
-                  priority: 0.7
-                })
-
-                if (c.city) {
-                  cities.add(`${state}/${slugify(c.city)}`)
-                }
-              }
-            })
-
-            Array.from(cities).forEach(cityPath => {
-              locationRoutes.push({
-                loc: `/igrejas/localidade/${cityPath}`,
-                lastmod: new Date(),
-                changefreq: 'weekly',
-                priority: 0.6
-              })
-            })
-          }
-        } catch (e) {
-          console.error('Erro ao gerar rotas de localização para sitemap:', e)
-        }
-      }
-
       // Rotas principais com maior prioridade
       const mainRoutes = [
         { loc: '/', lastmod: new Date(), changefreq: 'weekly' as const, priority: 1 as const },
@@ -148,7 +71,7 @@ export default defineNuxtConfig({
         { loc: '/localizador', lastmod: new Date(), changefreq: 'daily' as const, priority: 0.9 as const }
       ]
 
-      return [...mainRoutes, ...jurisdictionRoutes, ...glossaryRoutes, ...locationRoutes]
+      return [...mainRoutes, ...glossaryRoutes]
     }
   },
 
@@ -245,39 +168,6 @@ export default defineNuxtConfig({
       }
 
       nitroConfig.prerender.routes.push(...glossaryRoutes)
-
-      // Adicionar rotas de cidades e estados ao prerender
-      const supabaseUrl = process.env.NUXT_PUBLIC_SUPABASE_URL
-      const supabaseKey = process.env.SUPABASE_SERVICE_KEY
-
-      if (supabaseUrl && supabaseKey) {
-        try {
-          const supabase = createClient(supabaseUrl, supabaseKey)
-          const { data: churches } = await supabase.from('churches').select('city, state')
-          
-          if (churches) {
-            const stateRoutes = new Set<string>()
-            const cityRoutes = new Set<string>()
-
-            churches.forEach(c => {
-              // Ignora estados inválidos: as páginas de localidade respondem 404
-              // para siglas fora das 27 UFs.
-              if (c.state && isValidStateCode(c.state)) {
-                const state = c.state.trim().toLowerCase()
-                stateRoutes.add(`/igrejas/localidade/${state}`)
-                if (c.city) {
-                  cityRoutes.add(`/igrejas/localidade/${state}/${slugify(c.city)}`)
-                }
-              }
-            })
-
-            nitroConfig.prerender.routes.push(...Array.from(stateRoutes))
-            nitroConfig.prerender.routes.push(...Array.from(cityRoutes))
-          }
-        } catch (e) {
-          console.error('Erro ao gerar rotas de localização para prerender:', e)
-        }
-      }
     }
   },
 

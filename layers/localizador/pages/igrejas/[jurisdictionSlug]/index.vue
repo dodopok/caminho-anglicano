@@ -1,40 +1,37 @@
 <script setup lang="ts">
 import type { Church, Jurisdiction } from '../../../types/church'
+import { SITE_URL, churchPath, jurisdictionPathSegment, serializeJsonLd } from '../../../utils/churchPage'
 
 const route = useRoute()
-const jurisdictionSlug = route.params.jurisdictionSlug as string
+const jurisdictionSlug = jurisdictionPathSegment(route.params.jurisdictionSlug as string)
 
-// Fetch churches and jurisdictions
-const { fetchChurches } = useChurches()
-const { fetchJurisdictions } = useJurisdictions()
+// Busca no servidor: a lista de igrejas já sai no HTML que o Google lê
+const { data: jurisdictions, error: jurisdictionsError } = await useAsyncData<Jurisdiction[]>(
+  'jurisdictions',
+  () => $fetch<Jurisdiction[]>('/api/jurisdictions'),
+  { default: () => [] }
+)
+const jurisdiction = computed(() =>
+  jurisdictions.value.find(j => j.slug.toLowerCase() === jurisdictionSlug) || null
+)
 
-const jurisdiction = ref<Jurisdiction | null>(null)
-const churches = ref<Church[]>([])
-const loading = ref(true)
-const error = ref<string | null>(null)
+const { data: churches, error: churchesError } = await useAsyncData<Church[]>(
+  `churches-jurisdiction-${jurisdictionSlug}`,
+  async () => jurisdiction.value
+    ? await $fetch<Church[]>(`/api/churches/jurisdiction/${jurisdiction.value.id}`)
+    : [],
+  { default: () => [] }
+)
 
-onMounted(async () => {
-  try {
-    // Fetch all jurisdictions
-    const jurisdictions = await fetchJurisdictions()
-    jurisdiction.value = jurisdictions.find(j => j.slug.toLowerCase() === jurisdictionSlug.toLowerCase()) || null
+const hasFailed = computed(() => !!(jurisdictionsError.value || churchesError.value))
+const path = `/igrejas/${jurisdictionSlug}`
+const requestEvent = useRequestEvent()
 
-    if (!jurisdiction.value) {
-      error.value = 'Jurisdição não encontrada'
-      loading.value = false
-      return
-    }
-
-    // Fetch churches for this jurisdiction
-    const allChurches = await fetchChurches({ jurisdictionId: jurisdiction.value.id })
-    churches.value = allChurches
-  } catch (e) {
-    console.error('Erro ao carregar jurisdição:', e)
-    error.value = 'Erro ao carregar dados da jurisdição'
-  } finally {
-    loading.value = false
-  }
-})
+if (hasFailed.value || !jurisdiction.value) {
+  if (requestEvent) setResponseStatus(requestEvent, hasFailed.value ? 503 : 404)
+} else if (route.path.replace(/\/+$/, '') !== path) {
+  await navigateTo({ path, query: route.query }, { redirectCode: 301, replace: true })
+}
 
 // Group churches by state
 const churchesByState = computed(() => {
@@ -75,9 +72,8 @@ useSeoMeta({
   ogTitle: title,
   ogDescription: description,
   ogType: 'website',
-  twitterCard: 'summary_large_image',
-  twitterTitle: title,
-  twitterDescription: description
+  twitterCard: 'summary',
+  robots: () => jurisdiction.value ? undefined : 'noindex'
 })
 
 // Structured data
@@ -89,43 +85,26 @@ const structuredData = computed(() => {
     '@type': 'Organization',
     name: jurisdiction.value.fullName,
     description: jurisdiction.value.description,
-    url: `https://caminhoanglicano.com.br/igrejas/${jurisdiction.value.slug.toLowerCase()}`,
+    url: `${SITE_URL}${path}`,
     ...(jurisdiction.value.website && { sameAs: [jurisdiction.value.website] })
   }
 })
 
 useHead({
-  script: [
-    {
-      type: 'application/ld+json',
-      innerHTML: () => JSON.stringify(structuredData.value)
-    }
-  ]
+  link: () => jurisdiction.value ? [{ rel: 'canonical', href: `${SITE_URL}${path}` }] : [],
+  script: () => jurisdiction.value
+    ? [{ type: 'application/ld+json', innerHTML: serializeJsonLd(structuredData.value) }]
+    : []
 })
 </script>
 
 <template>
   <div class="min-h-screen bg-gray-50">
-    <!-- Loading state -->
-    <div v-if="loading" class="flex items-center justify-center min-h-screen">
-      <div class="text-center">
-        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mx-auto mb-4"/>
-        <p class="text-gray-600">Carregando...</p>
-      </div>
-    </div>
-
-    <!-- Error state -->
-    <div v-else-if="error || !jurisdiction" class="flex items-center justify-center min-h-screen">
-      <div class="text-center max-w-md px-4">
-        <h1 class="text-4xl font-bold text-gray-900 mb-4">😔 Ops!</h1>
-        <p class="text-xl text-gray-600 mb-8">{{ error || 'Jurisdição não encontrada' }}</p>
-        <NuxtLink
-          to="/igrejas"
-          class="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-        >
-          Ver todas as igrejas
-        </NuxtLink>
-      </div>
+    <div v-if="hasFailed || !jurisdiction" class="px-4">
+      <ChurchPageMissing
+        :title="hasFailed ? 'Não conseguimos carregar esta página' : 'Não achamos esta jurisdição'"
+        :text="hasFailed ? 'Tente de novo em instantes.' : 'Veja a lista de igrejas e jurisdições que estão no site.'"
+      />
     </div>
 
     <!-- Jurisdiction details -->
@@ -256,7 +235,7 @@ useHead({
               <NuxtLink
                 v-for="church in stateChurches"
                 :key="church.id"
-                :to="`/igrejas/${jurisdiction.slug.toLowerCase()}/${church.slug}`"
+                :to="churchPath(church)"
                 class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow overflow-hidden group"
               >
                 <!-- Color bar -->
@@ -296,6 +275,8 @@ useHead({
             </div>
           </div>
         </div>
+
+        <ChurchContributionBand class="mt-12" />
       </div>
 
       <BaseFooter />

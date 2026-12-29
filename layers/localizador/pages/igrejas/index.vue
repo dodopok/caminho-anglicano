@@ -70,6 +70,8 @@ useHead({
               Ver por jurisdição
             </a>
           </div>
+
+          <ChurchContributionButtons class="mt-3" />
         </div>
 
         <!-- Números -->
@@ -155,7 +157,7 @@ useHead({
           <NuxtLink
             v-for="jurisdiction in jurisdictions"
             :key="jurisdiction.id"
-            :to="`/igrejas/${jurisdiction.slug}`"
+            :to="`/igrejas/${jurisdiction.slug.toLowerCase()}`"
             class="group flex items-center gap-4 p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 hover:border-amber-300 hover:shadow-lg hover:shadow-slate-200/60 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
           >
             <span class="w-1.5 h-12 rounded-full shrink-0" :style="{ backgroundColor: jurisdiction.color }" aria-hidden="true" />
@@ -170,23 +172,7 @@ useHead({
         </div>
       </section>
 
-      <!-- Cadastro -->
-      <section class="rounded-3xl bg-slate-950 text-white p-8 sm:p-12 relative overflow-hidden">
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_100%_0%,rgba(217,119,6,0.18),transparent_60%)]" aria-hidden="true" />
-        <div class="relative z-10 max-w-2xl">
-          <h2 class="font-serif text-2xl sm:text-3xl font-bold mb-3">Não encontrou a sua comunidade?</h2>
-          <p class="text-slate-300 leading-relaxed mb-7">
-            O diretório é mantido de forma colaborativa. Se você conhece uma igreja anglicana
-            que ainda não está aqui, cadastre-a pelo localizador e ajude outras pessoas a encontrá-la.
-          </p>
-          <NuxtLink
-            to="/localizador"
-            class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-600 text-white text-sm font-bold hover:bg-amber-500 transition-colors"
-          >
-            Cadastrar uma igreja
-          </NuxtLink>
-        </div>
-      </section>
+      <ChurchContributionBand title="Não encontrou a sua comunidade?" />
     </main>
 
     <BaseFooter />
