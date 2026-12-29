@@ -167,6 +167,7 @@ const ROLES: Record<string, string> = {
   'team leader': 'líder da equipe',
   'rector and dean': 'reitor(a) e deão ou deã',
   'incumbent and dean': 'responsável pela paróquia e deão ou deã',
+  'dean and rector': 'deão ou deã e reitor(a)',
   'rector and pastor': 'reitor(a) e pastor(a)',
 }
 const ROLE_STYLES: Array<[RegExp, string]> = [

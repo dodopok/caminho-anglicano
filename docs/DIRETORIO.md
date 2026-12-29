@@ -126,6 +126,9 @@ aberta aponta para `https://overturemaps.org/`. Cada resposta em `answers` tem a
 página da igreja mostra essa fonte embaixo de cada parte. Se o cadastro do site for mais novo que a
 pesquisa, a fonte daquele campo some (`directory.merge_church`).
 
+Os nomes dos países em `data/paises.json` são os de uso comum no Brasil e em inglês, não os oficiais: é
+o que a pessoa digita na busca, e o endereço da página sai deles. Mudar um nome muda o endereço.
+
 ### Como responder por uma igreja
 
 | Campo | O que vale como prova |

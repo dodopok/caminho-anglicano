@@ -891,6 +891,9 @@
   align-items: center;
   border-bottom: 1px solid var(--line);
 }
+.dir .vz a > .mut {
+  white-space: nowrap;
+}
 .dir .vz a:hover {
   color: var(--link);
 }
