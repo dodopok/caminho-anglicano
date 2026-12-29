@@ -177,6 +177,7 @@ export const pt = {
   },
   map: { list: 'Lista', map: 'Mapa', label: 'Mapa', zoomIn: 'Aproximar', zoomOut: 'Afastar', home: 'Ver o país todo' },
   common: {
+    clock: (time: string) => time,
     churches: (n: number) => (n === 1 ? '1 igreja' : `${thousands(n)} igrejas`),
     dioceses: (n: number) => (n === 1 ? '1 diocese' : `${n} dioceses`),
     diocesesTitle: 'Dioceses',

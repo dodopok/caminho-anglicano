@@ -5,6 +5,7 @@ import { pathFor, type DirectoryRoute } from './routes'
 import type { PageData } from './page'
 import type { Lang, Names } from './types'
 import { textFor, type FaqItem } from './text'
+import { timezoneOf } from './timezones'
 
 export interface Seo {
   title: string
@@ -109,6 +110,7 @@ export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext):
   const events = worshipServices(item).filter((service) => !service.weeks?.length)
   const sameAs = churchLinks(item, t.common.website).map((link) => link.url)
   const { phone } = church.links ?? {}
+  const timezone = timezoneOf(item, directory.country)
   return {
     '@type': 'Church',
     '@id': `${url}#igreja`,
@@ -125,14 +127,14 @@ export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext):
         event: events.map((service) => ({
           '@type': 'Event',
           name: service.label || (lang === 'en' ? 'Service' : 'Culto'),
-          startDate: nextDate(service, directory.country.timezone),
+          startDate: nextDate(service, timezone),
           location: { '@type': 'Place', name: item.name, address },
           eventSchedule: {
             '@type': 'Schedule',
             repeatFrequency: 'P1W',
             byDay: `https://schema.org/${DAY_NAMES[service.day]}`,
             startTime: service.time,
-            scheduleTimezone: directory.country.timezone,
+            scheduleTimezone: timezone,
           },
         })),
       }),
@@ -310,7 +312,7 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       const label = page.city ? [page.city, route.region].filter(Boolean).join(', ') : region
       const items = directory.items.filter((item) => (page.city ? item.city === page.city && (!route.region || item.region === route.region) : true))
       const timed = items.find((item) => worshipServices(item).some((service) => !service.weeks?.length))
-      const next = timed && nextService(timed, nowIn(directory.country.timezone))
+      const next = timed && nextService(timed, nowIn(timezoneOf(timed, directory.country)))
       const title = directory.byDiocese
         ? t.place.dioceseTitle(label)
         : en
@@ -328,7 +330,7 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       const services = worshipServices(item)
         .filter((service) => !service.weeks?.length)
         .sort((a, b) => a.day - b.day || hourOf(a.time) - hourOf(b.time))
-        .map((service) => `${t.days.long[service.day]} ${service.time}`)
+        .map((service) => `${t.days.long[service.day]} ${t.common.clock(service.time)}`)
       const clear = /anglican|episcopal/i.test(item.name)
       const kind = en ? 'Anglican church' : 'Igreja anglicana'
       return seo(

@@ -223,7 +223,7 @@ function another() {
               <span id="add-sunday" class="lb">{{ t.add.commonTimes }}</span>
               <div class="dds" role="group" aria-labelledby="add-sunday">
                 <button v-for="value in sundayTimes" :key="value" type="button" class="chip" :aria-pressed="has(0, value)" @click="toggleSunday(value)">
-                  {{ value }}
+                  {{ t.common.clock(value) }}
                 </button>
               </div>
             </div>
@@ -251,8 +251,8 @@ function another() {
             </div>
             <ul v-if="draft.services.length" class="hs">
               <li v-for="[day, value] in draft.services" :key="`${day}-${value}`">
-                {{ t.days.long[day] }}, {{ value
-                }}<button type="button" :aria-label="`${t.filters.remove} ${t.days.long[day]} ${value}`" @click="remove(day, value)">
+                {{ t.days.long[day] }}, {{ t.common.clock(value)
+                }}<button type="button" :aria-label="`${t.filters.remove} ${t.days.long[day]} ${t.common.clock(value)}`" @click="remove(day, value)">
                   <DirIcon name="close" />
                 </button>
               </li>

@@ -85,6 +85,8 @@ export interface Church {
   description?: string
   clergy?: string[]
   links?: ChurchLinks
+  /** Livros de oração que a própria igreja diz usar. */
+  books?: string[]
   /** Idiomas do culto, quando a igreja diz quais são. */
   languages?: string[]
   features?: Features

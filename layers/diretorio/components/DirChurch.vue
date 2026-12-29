@@ -6,6 +6,7 @@ import { nextService, nowIn, serviceIn, serviceWhen } from '../lib/schedule'
 import type { Place } from '../lib/search'
 import { languageName } from '../lib/quiz'
 import { churchLinks, churchPhones, directionsTo } from '../lib/seo'
+import { timezoneOf } from '../lib/timezones'
 
 /** Tudo sobre uma igreja: na folha, por cima da busca, ou na página própria. */
 const props = defineProps<{
@@ -24,7 +25,7 @@ const church = computed(() => props.item.church!)
 const organization = computed(() => directory.value.organizations.get(props.item.organization))
 const diocese = computed(() => directory.value.dioceseItems.find((entry) => entry.slug === church.value.diocese))
 const place = computed(() => cityLabel(props.item, directory.value, t.church.cityUnknown))
-const clock = computed(() => nowIn(directory.value.country.timezone, new Date(now.value)))
+const clock = computed(() => nowIn(timezoneOf(props.item, directory.value.country), new Date(now.value)))
 const next = computed(() => nextService(props.item, clock.value))
 const links = computed(() => churchLinks(props.item, t.common.website))
 const phones = computed(() => churchPhones(props.item))
@@ -107,12 +108,12 @@ function shareChurch() {
           >
           <b
             ><template v-for="(service, index) in entry.services" :key="index"
-              ><br v-if="index" />{{ service.time }}<small v-if="serviceNotes(service)">{{ ` ${serviceNotes(service)}` }}</small></template
+              ><br v-if="index" />{{ t.common.clock(service.time) }}<small v-if="serviceNotes(service)">{{ ` ${serviceNotes(service)}` }}</small></template
             ></b
           >
         </li>
       </ul>
-      <p v-if="officeTimes.length" class="mut peq">{{ officeTimes.join(', ') }}: {{ t.church.officeHours }}</p>
+      <p v-if="officeTimes.length" class="mut peq">{{ officeTimes.map(t.common.clock).join(', ') }}: {{ t.church.officeHours }}</p>
       <p v-for="note in notes" :key="note" class="mut peq">{{ note }}</p>
     </section>
 
@@ -128,7 +129,8 @@ function shareChurch() {
       <DirSectionTitle :target="target('contact')">{{ t.church.contact }}</DirSectionTitle>
       <p v-if="links.length">
         <template v-for="(entry, index) in links" :key="entry.url"
-          ><template v-if="index"> · </template><a :href="entry.url" target="_blank" rel="noopener">{{ entry.name }}</a></template
+          ><template v-if="index"> · </template
+          ><a :href="entry.url" target="_blank" :rel="church.unchecked ? 'noopener nofollow' : 'noopener'">{{ entry.name }}</a></template
         >
       </p>
       <p v-if="phones.length">
@@ -155,7 +157,7 @@ function shareChurch() {
       </ol>
     </section>
 
-    <DirOrdo v-if="!item.closed" :organization="item.organization" medium="igreja" :target="target('book')" />
+    <DirOrdo v-if="!item.closed" :organization="item.organization" :books="church.books" medium="igreja" :target="target('book')" />
 
     <section v-if="organization">
       <DirSectionTitle :target="target('organization')">{{ t.church.about }}</DirSectionTitle>

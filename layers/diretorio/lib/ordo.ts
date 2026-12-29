@@ -12,9 +12,10 @@ export function officeAt(hour: number, book: PrayerBook): Office {
 /** 0 = o livro da própria jurisdição; 1 = o mais usado no país; 2 = o Ordo ainda não tem o desta igreja. */
 export type BookFit = 0 | 1 | 2
 
-export function bookFor(directory: Directory, organizationSlug?: string): { book: PrayerBook; fit: BookFit } | null {
+/** O livro que a própria igreja diz usar (`books`) vale mais que o da jurisdição. */
+export function bookFor(directory: Directory, organizationSlug?: string, books: string[] = []): { book: PrayerBook; fit: BookFit } | null {
   const organization = organizationSlug ? directory.organizations.get(organizationSlug) : undefined
-  const own = organization?.books?.map((code) => directory.books.get(code)).find(Boolean)
+  const own = [...books, ...(organization?.books ?? [])].map((code) => directory.books.get(code)).find(Boolean)
   if (own) return { book: own, fit: 0 }
   const usual = countryBooks(directory)[0]
   return usual ? { book: usual, fit: organization?.ownBook ? 2 : 1 } : null

@@ -2,6 +2,12 @@ import type { Text } from './index'
 
 const thousands = (n: number) => n.toLocaleString('en-US')
 
+/** "17:30" → "5:30 pm". */
+const twelveHours = (time: string) => {
+  const [hour = 0, minute = 0] = time.split(':').map(Number)
+  return `${hour % 12 || 12}${minute ? `:${String(minute).padStart(2, '0')}` : ''} ${hour < 12 ? 'am' : 'pm'}`
+}
+
 export const en: Text = {
   lang: 'en',
   nav: { search: 'Search', quiz: 'Which one fits me?', organizations: 'Church bodies', add: 'Add a church' },
@@ -172,6 +178,7 @@ export const en: Text = {
   },
   map: { list: 'List', map: 'Map', label: 'Map', zoomIn: 'Zoom in', zoomOut: 'Zoom out', home: 'See the whole country' },
   common: {
+    clock: twelveHours,
     churches: (n) => (n === 1 ? '1 church' : `${thousands(n)} churches`),
     dioceses: (n) => (n === 1 ? '1 diocese' : `${n} dioceses`),
     diocesesTitle: 'Dioceses',
@@ -734,7 +741,7 @@ export const en: Text = {
     type: 'Type',
     headingSample: 'Find your church',
     headingText: 'Gentium Book Plus, bold. Titles and signature only.',
-    bodySample: 'Sunday 10:00 · Porto Alegre, RS',
+    bodySample: 'Sunday 10 am · Porto Alegre, RS',
     bodyText: 'Source Sans 3. Everything else, from 15 px up.',
     voice: 'Voice',
     voiceText: 'Clear, welcoming and never taking sides.',

@@ -92,7 +92,7 @@ export function currentText({ field, item, organization }: ReportTarget, directo
     case 'organization':
       return item ? organizationName(directory.organizations.get(item.organization), lang) : ''
     case 'book': {
-      const found = item && bookFor(directory, item.organization)
+      const found = item && bookFor(directory, item.organization, item.church?.books)
       return found ? bookName(found.book, lang) : ''
     }
     case 'worship': {

@@ -4,10 +4,10 @@ import { bookFor, bookName, officeAt, officeUrl } from '../lib/ordo'
 import { nowIn } from '../lib/schedule'
 
 /** Convite para orar agora no Ordo, no livro da igreja. */
-const props = defineProps<{ organization?: string; medium: string; title?: string; short?: boolean; target?: ReportTarget }>()
+const props = defineProps<{ organization?: string; books?: string[]; medium: string; title?: string; short?: boolean; target?: ReportTarget }>()
 const { t, lang, directory, now, mounted } = useDirectory()
 
-const found = computed(() => bookFor(directory.value, props.organization))
+const found = computed(() => bookFor(directory.value, props.organization, props.books))
 /** No servidor vale a hora do país; no aparelho, a da pessoa. */
 const hour = computed(() => (mounted.value ? new Date(now.value).getHours() : nowIn(directory.value.country.timezone, new Date(now.value)).hour))
 const office = computed(() => (found.value ? officeAt(hour.value, found.value.book) : 'morning'))

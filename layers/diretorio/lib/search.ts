@@ -315,12 +315,15 @@ export function understand(typed: string, { directory, cities }: SearchContext, 
   }
 
   take(/\b((culto|missa|igreja)s? em ingles|(services? |worship )?in english|english( speaking| services?)?|ingles)\b/, () => (filters.english = true))
-  take(/\b(hoje|today)\b/, () => filters.days.push(now.day))
-  take(/\b(amanha|tomorrow)\b/, () => filters.days.push((now.day + 1) % 7))
-  for (const [pattern, day] of DAYS) take(pattern, () => filters.days.push(day))
-  take(/\b((de|pela|da|in the|on) )?(manha|mornings?)\b/, () => (filters.period = 'morning'))
-  take(/\b((a|de|da|in the) )?(tarde|afternoons?)\b/, () => (filters.period = 'afternoon'))
-  take(/\b((a|de|da|in the) )?(noite|evenings?|nights?)\b/, () => (filters.period = 'evening'))
+  // Sem horário para a maior parte das igrejas, as palavras saem da busca, mas não filtram: esconderiam quase todas.
+  const onDay = (day: number) => directory.hasTimes && filters.days.push(day)
+  const during = (period: Period) => directory.hasTimes && (filters.period = period)
+  take(/\b(hoje|today)\b/, () => onDay(now.day))
+  take(/\b(amanha|tomorrow)\b/, () => onDay((now.day + 1) % 7))
+  for (const [pattern, day] of DAYS) take(pattern, () => onDay(day))
+  take(/\b((de|pela|da|in the|on) )?(manha|mornings?)\b/, () => during('morning'))
+  take(/\b((a|de|da|in the) )?(tarde|afternoons?)\b/, () => during('afternoon'))
+  take(/\b((a|de|da|in the) )?(noite|evenings?|nights?)\b/, () => during('evening'))
   for (const [pattern, tradition] of TRADITIONS) take(pattern, () => (filters.tradition = tradition))
 
   for (const organization of directory.organizations.values()) {
@@ -523,8 +526,10 @@ export function filtersFromQuery(query: Query, context: SearchContext): Filters 
     .split(',')
     .filter((day) => /^[0-6]$/.test(day))
     .map(Number)
-  if (days.length) filters.days = days
-  filters.period = oneOf<Period>('time', ['morning', 'afternoon', 'evening']) ?? filters.period
+  if (context.directory.hasTimes) {
+    if (days.length) filters.days = days
+    filters.period = oneOf<Period>('time', ['morning', 'afternoon', 'evening']) ?? filters.period
+  }
   if (context.directory.organizations.has(read('org'))) filters.organization = read('org')
   filters.tradition = oneOf<Tradition>('tradition', TRADITION_VALUES) ?? filters.tradition
   filters.women = oneOf<'yes' | 'no'>('women', ['yes', 'no'])

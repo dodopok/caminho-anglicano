@@ -65,7 +65,10 @@ export function byDay(item: Pick<Item, 'services'>, preferred: number[] = []): A
     .sort((a, b) => Number(preferred.includes(b.day)) - Number(preferred.includes(a.day)) || a.day - b.day)
 }
 
-export const joinTimes = (times: string[], t: Text) => (times.length > 1 ? `${times.slice(0, -1).join(', ')}${t.common.and}${times.at(-1)}` : (times[0] ?? ''))
+export function joinTimes(times: string[], t: Text): string {
+  const shown = times.map(t.common.clock)
+  return shown.length > 1 ? `${shown.slice(0, -1).join(', ')}${t.common.and}${shown.at(-1)}` : (shown[0] ?? '')
+}
 
 /** "Domingo 10:00 e 18:00", para sugestões e textos de uma linha. */
 export function scheduleLine(item: Pick<Item, 'services'>, t: Text, preferred: number[] = []): string {
@@ -74,6 +77,6 @@ export function scheduleLine(item: Pick<Item, 'services'>, t: Text, preferred: n
 }
 
 /** "domingo, 10:00" e "hoje", "amanhã" ou "em 3 dias". */
-export const serviceWhen = (next: NextService, t: Text) => `${t.days.long[next.service.day]}, ${next.service.time}`
+export const serviceWhen = (next: NextService, t: Text) => `${t.days.long[next.service.day]}, ${t.common.clock(next.service.time)}`
 export const serviceIn = (next: NextService, t: Text) =>
   next.inDays === 0 ? t.common.today : next.inDays === 1 ? t.common.tomorrow : t.common.inDays(next.inDays)

@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { cleanPayload, cleanServices } from '../lib/clean'
 import { nextDate, nextService, nowIn, scheduleLine } from '../lib/schedule'
+import { createDirectory } from '../lib/directory'
+import { bookFor } from '../lib/ordo'
+import { search, understand } from '../lib/search'
 import { textFor } from '../lib/text'
-import { brazil, church } from './fixtures'
+import { timezoneOf } from '../lib/timezones'
+import { brazil, church, cities, directory, unitedStates } from './fixtures'
 
 describe('horários do cadastro', () => {
   it('junta o dia de uma linha com a hora da outra e descarta o que ficou pela metade', () => {
@@ -23,6 +27,8 @@ describe('horários do cadastro', () => {
     expect(nextService({ services }, { day: 0, hour: 11 })).toMatchObject({ inDays: 0, service: { time: '18:00' } })
     expect(nextService({ services }, { day: 0, hour: 20 })).toMatchObject({ inDays: 7, service: { time: '10:00' } })
     expect(scheduleLine({ services }, textFor('pt'))).toBe('Domingo 10:00 e 18:00')
+    expect(scheduleLine({ services }, textFor('en'))).toBe('Sunday 10 am and 6 pm')
+    expect(['00:15', '08:30', '12:00', '19:05'].map(textFor('en').common.clock)).toEqual(['12:15 am', '8:30 am', '12 pm', '7:05 pm'])
   })
 
   it('usa o fuso do país', () => {
@@ -31,6 +37,28 @@ describe('horários do cadastro', () => {
     expect(nowIn('Europe/London', date)).toEqual({ day: 1, hour: 2 })
     expect(nextDate({ day: 0, time: '10:00' }, 'America/Sao_Paulo', date)).toBe('2027-01-03T10:00')
     expect(nextDate({ day: 0, time: '23:30' }, 'America/Sao_Paulo', date)).toBe('2026-12-27T23:30')
+  })
+
+  it('nos Estados Unidos o fuso é o do lugar, também nos estados cortados em dois', () => {
+    const us = { code: 'US', timezone: 'America/New_York' }
+    expect(timezoneOf({ region: 'NY', lat: 40.7, lng: -74 }, us)).toBe('America/New_York')
+    expect(timezoneOf({ region: 'CA', lat: 34, lng: -118 }, us)).toBe('America/Los_Angeles')
+    expect(timezoneOf({ region: 'FL', lat: 30.4, lng: -87.2 }, us)).toBe('America/Chicago') // Pensacola
+    expect(timezoneOf({ region: 'FL', lat: 25.8, lng: -80.2 }, us)).toBe('America/New_York') // Miami
+    expect(timezoneOf({ region: 'TN', lat: 35.96, lng: -83.9 }, us)).toBe('America/New_York') // Knoxville
+    expect(timezoneOf({ region: 'PE', lat: -8, lng: -34.9 }, brazil.country)).toBe('America/Sao_Paulo')
+  })
+
+  it('só liga os filtros de dia e hora quando boa parte das igrejas tem horário', () => {
+    const without = Array.from({ length: 9 }, (_, index) => church({ id: `s${index}`, slug: `sem-${index}`, services: [] }))
+    expect(createDirectory({ ...brazil, churches: [church(), ...without] }, 'pt').hasTimes).toBe(false)
+    expect(createDirectory({ ...brazil, churches: [church(), ...without.slice(0, 2)] }, 'pt').hasTimes).toBe(true)
+    // Com poucos horários, "domingo de manhã" não pode esconder as igrejas de que ainda não sabemos a hora.
+    const few = createDirectory({ ...brazil, churches: [church(), ...without] }, 'pt')
+    const filters = understand('domingo de manhã recife', { directory: few, cities, lang: 'pt' })
+    expect(filters).toMatchObject({ days: [], period: null, text: '', place: { name: 'Recife' } })
+    expect(search(filters, few)).toHaveLength(10)
+    expect(understand('domingo de manhã recife', { directory, cities, lang: 'pt' })).toMatchObject({ days: [0], period: 'morning' })
   })
 })
 
@@ -46,5 +74,20 @@ describe('arrumação do cadastro', () => {
   it('leva para o centro da cidade o ponto que caiu longe dela', () => {
     expect(clean({ lat: -23.5, lng: -46.6 })).toMatchObject({ lat: -8.05, lng: -34.9, approximate: true })
     expect(clean({}).approximate).toBeUndefined()
+  })
+})
+
+describe('livro de oração', () => {
+  const books = [
+    { code: 'loc_1928_en', names: { pt: 'LOC 1928', en: 'BCP 1928' } },
+    { code: 'loc_2019_en', names: { pt: 'LOC 2019', en: 'BCP 2019' } },
+  ]
+  const [first] = unitedStates.organizations
+  const american = createDirectory({ ...unitedStates, books, organizations: [{ ...first!, books: ['loc_2019_en'] }] }, 'en')
+
+  it('o que a igreja usa vale mais que o da jurisdição', () => {
+    expect(bookFor(american, first!.slug)).toMatchObject({ fit: 0, book: { code: 'loc_2019_en' } })
+    expect(bookFor(american, first!.slug, ['loc_1928_en'])).toMatchObject({ fit: 0, book: { code: 'loc_1928_en' } })
+    expect(bookFor(american, first!.slug, ['desconhecido'])).toMatchObject({ fit: 0, book: { code: 'loc_2019_en' } })
   })
 })

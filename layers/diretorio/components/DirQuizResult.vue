@@ -220,7 +220,7 @@ const fitOf = (marks: OrganizationResult['marks']) => fitCount({ marks })
             >
           </p>
           <p class="dt">{{ organizationName(directory.organizations.get(item.organization), lang) }}</p>
-          <DirScheduleLine v-if="item.kind === 'church' && directory.hasTimes" :item="item" />
+          <DirScheduleLine v-if="item.kind === 'church' && (directory.hasTimes || item.services.length)" :item="item" />
           <details v-if="hasMarks(evaluation.marks)" class="pq">
             <summary>{{ t.result.fits(...fitOf(evaluation.marks)) }}<DirIcon name="down" /></summary>
             <DirMarks :marks="evaluation.marks" :answers="answersOf(item, directory)" :needs="needs" />

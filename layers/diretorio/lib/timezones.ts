@@ -57,3 +57,30 @@ export const TIMEZONE_COUNTRIES: Record<string, string> = {
   'America/Santarem': 'BR',
   'America/Noronha': 'BR',
 }
+
+const US_ZONES: Record<string, string> = Object.fromEntries(
+  Object.entries({
+    'America/Chicago': 'AL AR IA IL KS LA MN MO MS ND NE OK SD TN TX WI',
+    'America/Denver': 'CO ID MT NM UT WY',
+    'America/Phoenix': 'AZ',
+    'America/Los_Angeles': 'CA NV OR WA',
+    'America/Anchorage': 'AK',
+    'Pacific/Honolulu': 'HI',
+  }).flatMap(([zone, states]) => states.split(' ').map((state) => [state, zone])),
+)
+
+/** Estados cortados por dois fusos: a longitude decide. Perto da linha pode errar, mas o horário do culto é sempre o local. */
+function usZone(region: string, lat: number, lng: number): string {
+  if (region === 'FL' && lng < -85) return 'America/Chicago'
+  if (region === 'KY' && lng < -86) return 'America/Chicago'
+  if (region === 'IN' && lng < -86.8 && (lat > 41 || lat < 38.5)) return 'America/Chicago'
+  if (region === 'TN' && lng > -85.4) return 'America/New_York'
+  if (region === 'TX' && lng < -104.9) return 'America/Denver'
+  if ((region === 'SD' || region === 'NE') && lng < -101) return 'America/Denver'
+  if (region === 'ID' && lat > 45.5) return 'America/Los_Angeles'
+  return US_ZONES[region] ?? 'America/New_York'
+}
+
+/** Fuso do lugar. Nos demais países vale o do país. */
+export const timezoneOf = (place: { region?: string; lat: number; lng: number }, country: { code: string; timezone?: string }) =>
+  country.code === 'US' && place.region ? usZone(place.region, place.lat, place.lng) : country.timezone

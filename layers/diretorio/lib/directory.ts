@@ -30,6 +30,8 @@ export interface Item {
 /** Totais do país. Vão prontos na página, porque ela recebe só parte das igrejas. */
 export interface Totals {
   items: number
+  /** Quantas têm horário de culto. */
+  timed: number
   organizations: number
   regions: Record<string, number>
   byOrganization: Record<string, number>
@@ -51,7 +53,7 @@ export interface Directory {
   dioceses: Map<string, Diocese>
   books: Map<string, PrayerBook>
   totals: Totals
-  /** Alguma igreja daqui já tem horário; sem nenhuma, os filtros de dia e hora não aparecem. */
+  /** Boa parte das igrejas daqui já tem horário; sem isso, filtrar por dia e hora esconderia quase todas. */
   hasTimes: boolean
   /** Só tem os dados de uma página, e não os do país inteiro. */
   partial: boolean
@@ -103,6 +105,9 @@ export function dioceseItem(diocese: Diocese, lang: Lang): Item {
   }
 }
 
+/** Parte das igrejas com horário a partir da qual os filtros de dia e hora fazem sentido. */
+const ENOUGH_TIMES = 0.3
+
 function countTotals(items: Item[], organizations: Map<string, Organization>): Totals {
   const regions: Record<string, number> = {}
   const byOrganization: Record<string, number> = {}
@@ -118,6 +123,7 @@ function countTotals(items: Item[], organizations: Map<string, Organization>): T
   }
   return {
     items: items.length,
+    timed: items.filter((item) => item.services.length > 0).length,
     organizations: Object.keys(byOrganization).filter((slug) => !organizations.get(slug)?.independent).length,
     regions,
     byOrganization,
@@ -135,6 +141,7 @@ export function createDirectory(payload: CountryPayload, lang: Lang, totals?: To
     ...payload.organizations.map((organization): [string, string] => [organization.slug, normalize([organization.names.pt, organization.acronym].join(' '))]),
     ...payload.regions.map((region): [string, string] => [`region:${region.code}`, normalize([region.names.pt, region.names.en, region.code].join(' '))]),
   ])
+  const total = totals ?? countTotals(items, organizations)
   for (const item of items) item.haystack = [item.haystack, extra.get(item.organization), extra.get(`region:${item.region}`)].filter(Boolean).join(' ')
   return {
     payload,
@@ -144,11 +151,11 @@ export function createDirectory(payload: CountryPayload, lang: Lang, totals?: To
     byDiocese,
     items,
     dioceseItems,
-    hasTimes: items.some((item) => item.services.length > 0),
+    hasTimes: total.timed >= total.items * ENOUGH_TIMES && total.timed > 0,
     organizations,
     dioceses: new Map(payload.dioceses.map((diocese) => [diocese.slug, diocese])),
     books: new Map(payload.books.map((book) => [book.code, book])),
-    totals: totals ?? countTotals(items, organizations),
+    totals: total,
     partial: Boolean(totals),
   }
 }

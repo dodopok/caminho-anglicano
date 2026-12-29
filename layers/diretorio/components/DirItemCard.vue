@@ -54,8 +54,8 @@ const profile = computed(() => {
       </template>
       <template v-else>
         <span class="dt">{{ organizationName(organization, lang) }}</span>
-        <!-- Onde nenhuma igreja tem horário, dizer isso em cada uma só ocupa espaço. -->
-        <DirScheduleLine v-if="directory.hasTimes || item.closed" :item="item" :days="days" />
+        <!-- Onde quase nenhuma igreja tem horário, dizer isso em cada uma só ocupa espaço. -->
+        <DirScheduleLine v-if="directory.hasTimes || item.closed || item.services.length" :item="item" :days="days" />
       </template>
     </a>
     <DirHeart :item="item" />

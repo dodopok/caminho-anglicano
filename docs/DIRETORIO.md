@@ -47,6 +47,7 @@ ela é criada com `origin = 'research'`.
     "clergy": "…",
     "services": [{ "day": 0, "time": "10:30", "label": "…", "language": "ja" }],
     "languages": ["pt", "ja"],
+    "books": ["loc_1928_en"],
     "features": { "children": true, "access": null, "online": true },
     "sources": ["https://…"]
   },
@@ -61,6 +62,8 @@ ela é criada com `origin = 'research'`.
 - **Quem saiu da lista:** depois de cada país, a carga manda os endereços que valem. Igreja que só
   a pesquisa conhecia e não está mais entre eles deixa de aparecer (`status = 'unknown'`), sem ser
   apagada.
+- **`books`:** o livro de oração que a própria igreja diz usar, pelo código do Ordo. Vale mais que o da
+  jurisdição no convite do Ordo. Só entra quando está escrito no site dela.
 - **`unchecked`:** a ficha veio só de base aberta, e a página avisa. Sai quando alguém confere no
   site da igreja.
 - **Bases abertas:** endereço, telefone e redes que vieram do Overture Maps levam o id em
@@ -69,11 +72,18 @@ ela é criada com `origin = 'research'`.
 ### Estados Unidos
 
 As fichas de `data/igrejas/us-*.json` juntam a lista oficial da ACNA, as das igrejas continuantes
-(ACC, APA, APCK, UECNA) e o Overture Maps, que é de onde vêm quase todas as da Igreja Episcopal: o
+(ACC, APA, APCK, UECNA, EMC, HCCAR e OAC) e o Overture Maps, que é de onde vêm quase todas as da Igreja Episcopal: o
 site dela não publica uma lista que dê para ler. A diocese sai do condado, pelo território de cada
 uma. Onde o nome diz "Anglican" mas não sabemos a jurisdição, a igreja fica em `unconfirmed-us`,
 marcada com `unconfirmed` em `jurisdicoes.json`: ela aparece na busca, mas não conta como
-jurisdição. Os programas e as listas lidas ficam fora do repositório, na pasta da pesquisa do projeto.
+jurisdição. O que foi lido no site da própria igreja (culto, livro, línguas) vale mais que a base
+aberta, e a ficha deixa de ser `unchecked`.
+
+O fuso é o do lugar (`lib/timezones.ts`), porque o país tem seis. E enquanto menos de 30% das igrejas de
+um país tiverem horário, os filtros de dia e hora ficam desligados (`ENOUGH_TIMES`): ligados cedo demais,
+eles esconderiam quase todas. O horário aparece na página de cada igreja que já tem.
+
+Os programas e as listas lidas ficam fora do repositório, na pasta da pesquisa do projeto.
 
 ### Como responder por uma igreja
 
@@ -92,7 +102,7 @@ diz de onde veio cada uma. Resposta herdada pesa menos que a da própria igreja.
 
 | Nível | O que aparece | Hoje |
 | --- | --- | --- |
-| 3 | Igrejas, com endereço e horários | Brasil, Portugal e Estados Unidos (ainda sem horários) |
+| 3 | Igrejas, com endereço e horários | Brasil, Portugal e Estados Unidos (poucas com horário) |
 | 2 | Dioceses, comparadas entre si | Inglaterra, Canadá e outros |
 | 1 | A província e o site dela | Os demais |
 
