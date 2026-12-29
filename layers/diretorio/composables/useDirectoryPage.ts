@@ -8,11 +8,10 @@ import type { Lang } from '../lib/types'
  * montada ali mesmo, sem esperar a rede.
  */
 export async function fetchDirectoryPage(lang: Lang, segments: string[]): Promise<PageResponse> {
-  if (import.meta.client) {
-    const local = await buildLocally(lang, segments)
-    if (local) return local
-  }
-  return $fetch<PageResponse>(`/api/diretorio/pagina/${lang}/${segments.map(encodeURIComponent).join('/') || '_'}`)
+  const path = `${lang}/${segments.map(encodeURIComponent).join('/') || '_'}`
+  const request = () => $fetch<PageResponse>(`/api/diretorio/pagina/${path}`)
+  if (import.meta.server) return request()
+  return (await buildLocally(lang, segments)) ?? once(`page-${path}`, request)
 }
 
 async function buildLocally(lang: Lang, segments: string[]): Promise<PageResponse | null> {

@@ -62,6 +62,9 @@ watch(
 )
 onBeforeUnmount(() => (origin.value = null))
 watch(filters, (value) => (origin.value = value.place), { immediate: true })
+/** Cada filtro é uma lista nova: ela surge de novo, mesmo com igrejas que já estavam na tela. */
+const round = ref(0)
+watch(filters, () => round.value++)
 
 function apply(change: (next: Filters) => void) {
   const next = cloneFilters(filters.value)
@@ -255,7 +258,7 @@ const heading = computed(() => capitalize(title.value))
               </h2>
               <DirItemCard
                 v-for="{ item, distance, order } in group.results"
-                :key="item.key"
+                :key="`${round}-${item.key}`"
                 :item="item"
                 :distance="distance"
                 :from="place"

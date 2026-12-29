@@ -6027,3 +6027,12 @@ body.dir-locked {
 .dir [type='search']::-webkit-search-cancel-button {
   appearance: none;
 }
+.dir #app {
+  transition: opacity 0.2s;
+}
+.dir-waiting .dir #app {
+  opacity: 0.4;
+}
+.dir #app:focus-visible {
+  outline: 0;
+}

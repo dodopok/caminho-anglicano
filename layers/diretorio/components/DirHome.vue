@@ -97,7 +97,11 @@ const othersCount = (entry: CountrySummary) =>
       <div v-if="searchable && regions.length" class="mt2">
         <ul class="ests" :class="{ cur: regions.length > 6 && !allRegions }">
           <li v-for="region in regions" :key="region.code">
-            <NuxtLink :to="link({ view: 'place', region: region.code })" :prefetch="false"
+            <!-- O endereço é a página do estado; o toque abre o mapa voando até ele. -->
+            <NuxtLink
+              :to="link({ view: 'place', region: region.code })"
+              :prefetch="false"
+              @click.capture.exact.prevent="goSearch(emptyFilters({ region: region.code }))"
               >{{ region.name }} <span>{{ region.count }}</span></NuxtLink
             >
           </li>

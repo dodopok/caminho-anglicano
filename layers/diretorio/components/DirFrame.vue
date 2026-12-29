@@ -20,6 +20,14 @@ const tabs: Array<{ view: ToolView & ('search' | 'quiz' | 'organizations' | 'add
   { view: 'add', icon: 'plus' },
 ]
 const tabIndex = computed(() => tabs.findIndex((tab) => tab.view === view.value))
+/** A moldura é refeita a cada página: a marca da aba parte de onde estava e desliza até a nova. */
+const lastTab = useState('directory-tab', () => tabIndex.value)
+const marker = ref(lastTab.value)
+onMounted(() =>
+  requestAnimationFrame(() => {
+    marker.value = lastTab.value = tabIndex.value
+  }),
+)
 const country = computed(() => directory.value.country)
 /** Nome curto no botão do cabeçalho: "EUA", "USA". */
 const countryShort = computed(() =>
@@ -110,7 +118,7 @@ const languageLink = (code: Lang) => {
         <p class="peq">{{ t.common.credits }}</p>
       </div>
     </footer>
-    <nav id="abas" :class="{ sem1: tabIndex < 0 }" :style="{ '--ab': Math.max(0, tabIndex) }" :aria-label="t.common.main">
+    <nav id="abas" :class="{ sem1: marker < 0 }" :style="{ '--ab': Math.max(0, marker) }" :aria-label="t.common.main">
       <NuxtLink v-for="tab in tabs" :key="tab.view" :to="link({ view: tab.view })" :aria-current="tab.view === view ? 'page' : undefined"
         ><DirIcon :name="tab.icon" /><span>{{ t.tabs[tab.view] }}</span></NuxtLink
       >

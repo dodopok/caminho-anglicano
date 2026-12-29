@@ -8,6 +8,19 @@ const emit = defineEmits<{ close: [] }>()
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 
+/** O conteúdo só sai depois que a folha acabou de descer; senão ela fecharia vazia. */
+const filled = ref(props.open)
+let emptying: ReturnType<typeof setTimeout> | undefined
+watch(
+  () => props.open,
+  (open) => {
+    clearTimeout(emptying)
+    if (open) filled.value = true
+    else emptying = setTimeout(() => (filled.value = false), 450)
+  },
+)
+onBeforeUnmount(() => clearTimeout(emptying))
+
 const sync = () => {
   const element = dialog.value
   if (!element) return
@@ -68,6 +81,6 @@ function onPointerEnd() {
     @pointerup="onPointerEnd"
     @pointercancel="onPointerEnd"
   >
-    <slot v-if="open" />
+    <slot v-if="filled" />
   </dialog>
 </template>

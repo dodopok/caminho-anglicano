@@ -82,7 +82,7 @@ export const deviceStorage = {
 const loading = new Map<string, Promise<unknown>>()
 
 /** Guarda o resultado; se falhar, a próxima chamada tenta de novo. */
-function once<T>(key: string, load: () => Promise<T>): Promise<T> {
+export function once<T>(key: string, load: () => Promise<T>): Promise<T> {
   const current = loading.get(key) as Promise<T> | undefined
   if (current) return current
   const promise = load()

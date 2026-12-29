@@ -9,9 +9,10 @@ const router = useRouter()
 
 const question = t.quiz.questions.find((entry) => entry.id === 'worship')!
 const total = computed(() => questionsFor(directory.value, t).length)
-const begun = computed(() => mounted.value && started(quiz.value))
 const spokes = computed(() => spokesOf(directory.value, quiz.value, t, directory.value.country.names[lang], (place) => placeLabel(place, lang)))
 const chosen = ref('')
+/** A escolha feita aqui preenche o botão antes de o quiz abrir; o convite só muda na próxima visita. */
+const begun = computed(() => mounted.value && !chosen.value && started(quiz.value))
 
 function choose(value: string) {
   chosen.value = value
