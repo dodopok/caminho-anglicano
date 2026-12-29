@@ -1,11 +1,4 @@
-import {
-  GoogleAuthProvider,
-  onIdTokenChanged,
-  signInWithPopup,
-  signOut,
-  type Auth,
-  type User
-} from 'firebase/auth'
+import type { Auth, User } from 'firebase/auth'
 
 const LOGIN_PATH = '/portal-do-ordo/login'
 
@@ -19,31 +12,45 @@ export const useFirebaseAuth = () => {
   const listenerStarted = useState('firebase-auth-listener-started', () => false)
   const invalidating = useState('firebase-auth-invalidating', () => false)
 
-  const getAuth = (): Auth | null => {
+  /**
+   * Starts Firebase on first use (see plugins/firebase.client.ts). The playground's
+   * mock plugin provides no `load`, and then there is nothing to connect to.
+   */
+  const connect = async (): Promise<Auth | null> => {
     if (import.meta.server) return null
 
-    if (!nuxtApp.$firebase?.auth) {
-      console.error('Firebase not initialized')
+    const firebase = nuxtApp.$firebase as { auth: Auth | null, load?: () => Promise<Auth> } | undefined
+    if (firebase?.auth) return firebase.auth
+
+    try {
+      const auth = await firebase?.load?.()
+      if (auth) return auth
+    } catch (err) {
+      console.error('Firebase failed to load:', err)
       return null
     }
 
-    return nuxtApp.$firebase.auth
+    console.error('Firebase not initialized')
+    return null
   }
 
   if (import.meta.client && !listenerStarted.value) {
     listenerStarted.value = true
-    const auth = getAuth()
 
-    if (auth) {
+    void connect().then(async (auth) => {
+      if (!auth) {
+        loading.value = false
+        ready.value = true
+        return
+      }
+
+      const { onIdTokenChanged } = await import('firebase/auth')
       onIdTokenChanged(auth, (firebaseUser) => {
         user.value = firebaseUser
         loading.value = false
         ready.value = true
       })
-    } else {
-      loading.value = false
-      ready.value = true
-    }
+    })
   }
 
   const waitForAuth = async () => {
@@ -60,10 +67,10 @@ export const useFirebaseAuth = () => {
   }
 
   const clearSession = async () => {
-    const auth = getAuth()
-
     try {
+      const auth = await connect()
       if (auth?.currentUser) {
+        const { signOut } = await import('firebase/auth')
         await signOut(auth)
       }
     } catch (err) {
@@ -96,10 +103,11 @@ export const useFirebaseAuth = () => {
 
   const loginWithGoogle = async () => {
     try {
-      const auth = getAuth()
+      const auth = await connect()
       if (!auth) {
         throw new Error('Firebase não inicializado')
       }
+      const { GoogleAuthProvider, signInWithPopup } = await import('firebase/auth')
 
       error.value = null
       loading.value = true

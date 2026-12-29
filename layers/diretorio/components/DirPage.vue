@@ -74,7 +74,7 @@ if (directory) {
         ...(seo.noindex ? [{ name: 'robots', content: 'noindex, follow' }] : []),
       ],
       link: [
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Gentium+Book+Plus:wght@400;700&family=Source+Sans+3:wght@400..700&display=swap' },
+        // Sem `preload` das fontes: medido, elas disputam a banda com o CSS e atrasam o primeiro desenho.
         ...(view.value === 'missing'
           ? []
           : [

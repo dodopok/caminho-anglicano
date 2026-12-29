@@ -14,6 +14,7 @@ export default defineConfig({
   test: {
     environment: 'happy-dom',
     globals: true,
+    setupFiles: ['./layers/diretorio/tests/setup.ts'],
     exclude: [
       '**/node_modules/**',
       '**/dist/**',

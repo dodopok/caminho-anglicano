@@ -4,14 +4,15 @@ import type { Answers, Church, CountryPayload } from './types'
 /** Acima disto o país vai ao aparelho só com o que a busca, o mapa e o quiz usam. */
 const MANY_CHURCHES = 1500
 
-export const hasManyChurches = (payload: Pick<CountryPayload, 'churches'>) => payload.churches.length > MANY_CHURCHES
+export const isMany = (churches: number) => churches > MANY_CHURCHES
+export const hasManyChurches = (payload: Pick<CountryPayload, 'churches'>) => isMany(payload.churches.length)
 
 /** A resposta sem as páginas de onde veio, que quase nunca se repetem. */
 const briefAnswers = (answers?: Answers) =>
   answers && (Object.fromEntries(Object.entries(answers).map(([topic, answer]) => [topic, answer && { ...answer, sources: undefined }])) as Answers)
 
 /** O que falta aqui (endereço, contatos, clero, fontes) chega quando a ficha abre. */
-const briefChurch = ({
+export const briefChurch = ({
   slug,
   name,
   number,
@@ -28,6 +29,7 @@ const briefChurch = ({
   answers,
   closed,
   unplaced,
+  checkedAt,
 }: Church): Church => ({
   slug,
   name,
@@ -35,9 +37,9 @@ const briefChurch = ({
   city,
   region,
   postalCode,
-  // Quatro casas são uns dez metros: bastam para a distância e para o mapa.
-  lat: Number(lat.toFixed(4)),
-  lng: Number(lng.toFixed(4)),
+  // O ponto vai inteiro: com ele arredondado, a igreja mais perto no aparelho nem sempre seria a mesma do servidor.
+  lat,
+  lng,
   organization,
   diocese,
   services,
@@ -46,6 +48,8 @@ const briefChurch = ({
   answers: briefAnswers(answers),
   closed,
   unplaced,
+  // A data da ficha, para o sitemap; quase todas as de um país são iguais e viajam uma vez só.
+  checkedAt,
 })
 
 export const briefPayload = (payload: CountryPayload): CountryPayload =>
@@ -53,7 +57,7 @@ export const briefPayload = (payload: CountryPayload): CountryPayload =>
 
 /** Campos que quase nunca se repetem vão em cada linha; os outros, uma vez só em `pool`. */
 const OWN = ['slug', 'name', 'number', 'postalCode', 'lat', 'lng'] as const
-const SHARED = ['city', 'region', 'organization', 'diocese', 'languages', 'features', 'answers', 'closed', 'unplaced'] as const
+const SHARED = ['city', 'region', 'organization', 'diocese', 'languages', 'features', 'answers', 'closed', 'unplaced', 'checkedAt'] as const
 
 type OwnValue = string | number | null
 

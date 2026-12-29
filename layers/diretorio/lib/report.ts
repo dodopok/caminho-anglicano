@@ -4,7 +4,7 @@ import { capitalize } from './normalize'
 import { bookFor, bookName } from './ordo'
 import { byDay, joinTimes } from './schedule'
 import { churchLinks } from './seo'
-import { textFor, type Text } from './text'
+import type { Text } from './text'
 import type { Answers, Lang, Organization } from './types'
 import { clergyLine } from './translate'
 
@@ -130,9 +130,8 @@ function legacyField({ field, reason }: ReportDraft): ReportFieldId {
   return 'outro'
 }
 
-/** Corpo de `POST /api/submissions/report`. Sempre em português: quem lê é a equipe. */
-export function reportBody(draft: ReportDraft, page: string, lang: Lang) {
-  const pt = textFor('pt')
+/** Corpo de `POST /api/submissions/report`. Sempre em português (`pt`, de `loadText`): quem lê é a equipe. */
+export function reportBody(draft: ReportDraft, page: string, lang: Lang, pt: Text) {
   const reason = reasonsFor(draft, pt).find((entry) => entry.value === draft.reason)?.label ?? draft.reason
   const name = draft.item?.name ?? draft.organization?.names.pt ?? ''
   const church = draft.item?.church
@@ -170,12 +169,12 @@ export interface RequestDraft {
 }
 
 /** Vai pelo mesmo caminho dos avisos, sem igreja marcada: quem lê a encontra pelo texto. */
-export function requestBody(draft: RequestDraft, page: string, lang: Lang) {
+export function requestBody(draft: RequestDraft, page: string, lang: Lang, pt: Text) {
   return {
     churchId: null,
     field: null,
     message: [
-      `Pedido: ${textFor('pt').info.form.kinds[draft.kind]}`,
+      `Pedido: ${pt.info.form.kinds[draft.kind]}`,
       draft.about.trim() && `Sobre: ${draft.about.trim()}`,
       draft.message.trim(),
       draft.source.trim() && `Fonte: ${draft.source.trim()}`,
