@@ -163,6 +163,13 @@ dois foi usado e em quantos milissegundos.
 
 No aparelho, escolher o país já encontra a página pronta: ela é pedida quando a lista abre.
 
+## Logos das jurisdições
+
+Ficam em `public/diretorio/logos/<slug>.webp` (até 192 px, sem sobra em volta), com o nome
+na lista de `lib/logos.ts` e a origem em `data/logos.json`; um teste confere os três. Só
+entra o logo que a própria igreja usa no site dela. Quem não tem aparece com a sigla. São
+marcas de cada igreja, usadas só para reconhecê-la: se uma pedir, basta tirar da lista.
+
 ## Endereços
 
 Os brasileiros são os mesmos de antes, para não perder o que o Google já indexou. Quem monta
