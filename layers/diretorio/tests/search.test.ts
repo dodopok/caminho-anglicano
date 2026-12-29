@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createDirectory } from '../lib/directory'
 import { emptyFilters, exactName, filtersFromQuery, filtersToQuery, search, similarCities, understand } from '../lib/search'
-import { brazil, church, cities, directory } from './fixtures'
+import { brazil, church, cities, directory, unitedStates } from './fixtures'
 
 const context = { directory, cities, lang: 'pt' as const }
 const wednesday = { day: 3, hour: 9 }
@@ -26,6 +26,32 @@ describe('busca em uma frase só', () => {
 
   it('entende CEP pela igreja de número mais próximo', () => {
     expect(understand('50050-000', context).place).toMatchObject({ postalCode: true, region: 'PE' })
+  })
+
+  it('entende o ZIP de cinco dígitos nos Estados Unidos', () => {
+    const churches = [
+      church({ id: 'z1', slug: 'longe', postalCode: '90012', region: 'CA' }),
+      church({ id: 'z2', slug: 'perto', postalCode: '10025-1234', region: 'NY' }),
+    ]
+    const there = {
+      directory: createDirectory({ ...unitedStates, country: { ...unitedStates.country, coverage: 3 }, churches }, 'en'),
+      cities: [],
+      lang: 'en' as const,
+    }
+    expect(understand('10027', there).place).toMatchObject({ name: 'ZIP 10027', postalCode: true, region: 'NY' })
+  })
+
+  it('acha "St. Mark\'s" por "saint marks", e a cidade pela metade', () => {
+    const churches = [
+      church({ id: 's1', slug: 'marks', name: 'St. Mark’s Episcopal Church', city: 'Albany', region: 'NY' }),
+      church({ id: 's2', slug: 'trinity-ny', name: 'Trinity Church', city: 'New York', region: 'NY' }),
+      church({ id: 's3', slug: 'trinity-tx', name: 'Trinity Church', city: 'Austin', region: 'TX' }),
+    ]
+    const there = createDirectory({ ...unitedStates, country: { ...unitedStates.country, coverage: 3 }, churches }, 'en')
+    const found = (typed: string) => search(understand(typed, { directory: there, cities: [], lang: 'en' }), there).map(({ item }) => item.slug)
+    expect(found('saint marks')).toEqual(['marks'])
+    expect(found("St Mark's")).toEqual(['marks'])
+    expect(found('trinity church new')).toEqual(['trinity-ny'])
   })
 
   it('separa o nome da igreja do lugar', () => {

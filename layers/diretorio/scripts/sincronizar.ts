@@ -44,6 +44,7 @@ console.log('Diretório carregado:', JSON.stringify(data))
 
 /** Fichas da pesquisa, em lotes: o banco junta cada uma ao cadastro na hora de ler. */
 const BATCH = 200
+const valid = new Map<string, string[]>()
 for (const file of readdirSync(new URL('../data/igrejas/', import.meta.url)).sort()) {
   const records = read(`igrejas/${file.replace(/\.json$/, '')}`)
   const total = { created: 0, matched: 0, skipped: [] as string[] }
@@ -58,4 +59,18 @@ for (const file of readdirSync(new URL('../data/igrejas/', import.meta.url)).sor
     total.skipped.push(...batch.skipped)
   }
   console.log(`Fichas de ${file}:`, JSON.stringify(total))
+  for (const { country, slug } of records as { country: string; slug: string }[]) {
+    if (!valid.has(country)) valid.set(country, [])
+    valid.get(country)?.push(slug)
+  }
+}
+
+/** O que a pesquisa tirou da lista (repetida, que não era igreja) sai do site também. */
+for (const [country, slugs] of valid) {
+  const { data: retired, error: failure } = await supabase.rpc('directory_load', { p_seed: { country, slugs } })
+  if (failure) {
+    console.error(`Fichas de ${country}: não deu para tirar as que saíram da lista.`, failure.message)
+    process.exit(1)
+  }
+  console.log(`Fichas de ${country} que saíram da lista:`, JSON.stringify(retired))
 }

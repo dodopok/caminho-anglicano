@@ -91,6 +91,8 @@ export interface Church {
   /** O que a própria igreja afirma; no resto vale a diocese e a jurisdição. */
   answers?: Answers
   closed?: boolean
+  /** Veio de uma base pública e ninguém conferiu com a igreja ainda. */
+  unchecked?: boolean
   organization: string
   /** Slug da diocese. */
   diocese?: string
@@ -135,6 +137,8 @@ export interface Organization {
   ownBook?: boolean
   network?: boolean
   independent?: boolean
+  /** Não é uma jurisdição: reúne as igrejas de que ainda não sabemos qual é. */
+  unconfirmed?: boolean
 }
 
 export interface PrayerBook {
@@ -178,6 +182,8 @@ export interface CountryPayload {
   dioceses: Diocese[]
   churches: Church[]
   books: PrayerBook[]
+  /** País com igrejas demais para vir tudo: falta o que só a ficha mostra (`lib/brief.ts`). */
+  brief?: boolean
 }
 
 export interface CountrySummary {

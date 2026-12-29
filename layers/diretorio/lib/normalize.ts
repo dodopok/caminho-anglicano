@@ -1,14 +1,25 @@
-/** Sem acento, minúsculas e só letras e números, para comparar textos digitados. */
-export function normalize(text: unknown): string {
-  return String(text ?? '')
+/** Sem acento e em minúsculas. */
+const plain = (text: unknown) =>
+  String(text ?? '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
-}
 
-export const slugify = (text: unknown) => normalize(text).replace(/ /g, '-')
+const words = (text: string) => text.replace(/[^a-z0-9]+/g, ' ').trim()
+
+/** Só letras e números, para comparar textos digitados: "Saint Marks" acha "St. Mark's". */
+export const normalize = (text: unknown): string =>
+  words(plain(text).replace(/['’]s\b/g, 's'))
+    .replace(/\bsaint\b/g, 'st')
+    .replace(/\bmount\b/g, 'mt')
+
+export const slugify = (text: unknown) => words(plain(text)).replace(/ /g, '-')
+
+/** Cada palavra escrita começa alguma palavra do texto. Os dois já normalizados. */
+export function hasWords(text: string, typed: string): boolean {
+  const padded = ` ${text}`
+  return typed.split(' ').every((word) => padded.includes(` ${word}`))
+}
 
 export const capitalize = (text: string) => (text ? text[0]!.toUpperCase() + text.slice(1) : text)
 

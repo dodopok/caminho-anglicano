@@ -22,7 +22,8 @@ export interface Item {
   english: boolean
   church?: Church
   diocese?: Diocese
-  /** Texto já normalizado, para a busca por nome. */
+  /** Nome e texto já normalizados, para a busca. */
+  nameKey: string
   haystack: string
 }
 
@@ -44,10 +45,14 @@ export interface Directory {
   /** Onde não há igrejas cadastradas, os itens são as dioceses. */
   byDiocese: boolean
   items: Item[]
+  /** As dioceses do país, mesmo onde os itens são as igrejas. */
+  dioceseItems: Item[]
   organizations: Map<string, Organization>
   dioceses: Map<string, Diocese>
   books: Map<string, PrayerBook>
   totals: Totals
+  /** Alguma igreja daqui já tem horário; sem nenhuma, os filtros de dia e hora não aparecem. */
+  hasTimes: boolean
   /** Só tem os dados de uma página, e não os do país inteiro. */
   partial: boolean
 }
@@ -69,6 +74,7 @@ export function churchItem(church: Church): Item {
     closed: Boolean(church.closed),
     english: church.languages?.includes('en') ?? false,
     church,
+    nameKey: normalize(church.name),
     haystack: normalize([church.name, church.address, church.city].join(' ')),
   }
 }
@@ -92,6 +98,7 @@ export function dioceseItem(diocese: Diocese, lang: Lang): Item {
     closed: false,
     english: false,
     diocese,
+    nameKey: normalize(diocese.names[lang]),
     haystack: normalize([diocese.names.pt, diocese.names.en, diocese.city].join(' ')),
   }
 }
@@ -120,13 +127,15 @@ function countTotals(items: Item[], organizations: Map<string, Organization>): T
 
 export function createDirectory(payload: CountryPayload, lang: Lang, totals?: Totals): Directory {
   const byDiocese = payload.country.coverage === 2
-  const items = byDiocese ? payload.dioceses.map((diocese) => dioceseItem(diocese, lang)) : payload.churches.map(churchItem)
+  const dioceseItems = payload.dioceses.map((diocese) => dioceseItem(diocese, lang))
+  const items = byDiocese ? dioceseItems : payload.churches.map(churchItem)
   const organizations = new Map(payload.organizations.map((organization) => [organization.slug, organization]))
-  // Quem busca pelo nome da jurisdição também acha as igrejas dela.
-  for (const item of items) {
-    const organization = organizations.get(item.organization)
-    if (organization) item.haystack += ` ${normalize([organization.names.pt, organization.acronym].join(' '))}`
-  }
+  // Quem busca pelo nome da jurisdição ou do estado também acha as igrejas dali.
+  const extra = new Map<string, string>([
+    ...payload.organizations.map((organization): [string, string] => [organization.slug, normalize([organization.names.pt, organization.acronym].join(' '))]),
+    ...payload.regions.map((region): [string, string] => [`region:${region.code}`, normalize([region.names.pt, region.names.en, region.code].join(' '))]),
+  ])
+  for (const item of items) item.haystack = [item.haystack, extra.get(item.organization), extra.get(`region:${item.region}`)].filter(Boolean).join(' ')
   return {
     payload,
     lang,
@@ -134,6 +143,8 @@ export function createDirectory(payload: CountryPayload, lang: Lang, totals?: To
     regions: payload.regions,
     byDiocese,
     items,
+    dioceseItems,
+    hasTimes: items.some((item) => item.services.length > 0),
     organizations,
     dioceses: new Map(payload.dioceses.map((diocese) => [diocese.slug, diocese])),
     books: new Map(payload.books.map((book) => [book.code, book])),

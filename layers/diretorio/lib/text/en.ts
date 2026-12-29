@@ -1,5 +1,7 @@
 import type { Text } from './index'
 
+const thousands = (n: number) => n.toLocaleString('en-US')
+
 export const en: Text = {
   lang: 'en',
   nav: { search: 'Search', quiz: 'Which one fits me?', organizations: 'Church bodies', add: 'Add a church' },
@@ -12,7 +14,7 @@ export const en: Text = {
   home: {
     title: 'Find your Anglican church',
     summary: [
-      (n, p) => `${n.i} churches ${p}, from ${n.j} church bodies and independents.`,
+      (n, p) => `${thousands(n.i)} churches ${p}, from ${n.j} church bodies${n.independents ? ' and independents' : ''}.`,
       (n, p) => `${n.i} dioceses ${p}, and what changes from one to the next.`,
       () => 'For now we show the province. Churches appear as they are added.',
     ],
@@ -170,7 +172,7 @@ export const en: Text = {
   },
   map: { list: 'List', map: 'Map', label: 'Map', zoomIn: 'Zoom in', zoomOut: 'Zoom out', home: 'See the whole country' },
   common: {
-    churches: (n) => (n === 1 ? '1 church' : `${n} churches`),
+    churches: (n) => (n === 1 ? '1 church' : `${thousands(n)} churches`),
     dioceses: (n) => (n === 1 ? '1 diocese' : `${n} dioceses`),
     diocesesTitle: 'Dioceses',
     and: ' and ',
@@ -212,11 +214,17 @@ export const en: Text = {
     contact: 'Contact',
     clergy: 'Clergy',
     nothing: 'Nothing listed',
+    waiting: 'Loading…',
+    unchecked: 'These details come from a public database and nobody has checked them with the church yet. Please confirm before you go.',
     directions: 'Directions',
     firstVisit: 'Before your first visit',
-    firstVisitTips: [
-      'Arrive about 10 minutes early and say it is your first time. A simple “É a minha primeira vez aqui” goes a long way.',
-      'Expect the service in Portuguese unless the listing says otherwise.',
+    firstVisitTips: (sameLanguage: boolean) => [
+      sameLanguage
+        ? 'Arrive about 10 minutes early and say at the door that it is your first time.'
+        : 'Arrive about 10 minutes early and say it is your first time. A simple “É a minha primeira vez aqui” goes a long way.',
+      sameLanguage
+        ? 'Many churches follow the prayer book or a printed service sheet. If you get lost, just follow along.'
+        : 'Expect the service in Portuguese unless the listing says otherwise.',
       'There is no dress code. Wear what you feel comfortable in.',
     ],
     about: 'About this church body',
@@ -292,7 +300,7 @@ export const en: Text = {
     none: 'None with that filter.',
     noChurches: 'No churches listed here yet',
     draft: 'Profiles under review: not yet checked one by one.',
-    churchesIn: (n) => (n === 1 ? '1 church' : `${n} churches`),
+    churchesIn: (n) => (n === 1 ? '1 church' : `${thousands(n)} churches`),
     byRegion: 'Churches by state',
     officialSite: 'Official website',
     finder: 'Official finder',

@@ -2,7 +2,7 @@
 import { normalize } from '../lib/normalize'
 import { isCompact } from '../lib/motion'
 import { pathFor } from '../lib/routes'
-import { emptyFilters, exactName, filtersToQuery, search, similarCities, translateCity, understand, type Filters, type Place } from '../lib/search'
+import { emptyFilters, exactName, filtersToQuery, localWords, search, similarCities, translateCity, understand, type Filters, type Place } from '../lib/search'
 import { deadEnd, shortcuts, typedSuggestions, type Suggestion, type SuggestionContext, type WorldContext } from '../lib/suggestions'
 import type { CityRow } from '../lib/types'
 
@@ -50,7 +50,7 @@ onBeforeUnmount(() => (fullscreen.value = false))
 
 const placeholder = computed(() => {
   if (directory.value.byDiocese) return t.search.placeholderDiocese
-  return t.search.placeholderShort
+  return localWords(t.search.placeholderShort, directory.value, lang)
 })
 
 const suggestionContext = computed<SuggestionContext>(() => ({ directory: directory.value, cities: cities.value, t, lang }))
@@ -176,7 +176,7 @@ defineExpose({ focus: () => input.value?.focus() })
         :aria-controls="id"
         :aria-activedescendant="activeId"
         aria-autocomplete="list"
-        :aria-label="t.search.placeholder"
+        :aria-label="localWords(t.search.placeholder, directory, lang)"
         :placeholder="placeholder"
         @focus="start"
         @input="((touched = true), (open = true))"

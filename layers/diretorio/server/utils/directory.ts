@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import brazilianCities from '../../public/diretorio/cidades/BR.json'
 import { cleanPayload } from '../../lib/clean'
+import { sitemapUrls } from '../../lib/sitemap'
 import type { CityRow, CountryPayload, CountrySummary } from '../../lib/types'
 
 /**
@@ -53,6 +54,16 @@ export const getCountry = defineCachedFunction(
   },
   { name: 'directory-country', getKey: (code: string) => `${code}-${showsDrafts()}`, maxAge: TEN_MINUTES },
 )
+
+/** Todas as páginas do diretório, para o sitemap. */
+export async function allSitemapUrls() {
+  const countries = await getCountries()
+  const payloads = await Promise.all(countries.filter((country) => country.coverage > 1).map((country) => getCountry(country.code)))
+  return sitemapUrls(
+    countries,
+    payloads.filter((payload) => payload !== null),
+  )
+}
 
 /** País de uma igreja pelo slug, para links antigos ou que mudaram de lugar. */
 export const findChurch = (slug: string) => callDirectory<{ slug: string; country: string } | null>('directory_find', { p_slug: slug })

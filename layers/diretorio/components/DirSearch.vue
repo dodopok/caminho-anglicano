@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { cityLabel, type Item } from '../lib/directory'
+import { cityLabel, organizationShort, type Item } from '../lib/directory'
 import { distanceLabel, project } from '../lib/geo'
 import { animate, isCompact } from '../lib/motion'
 import { capitalize } from '../lib/normalize'
@@ -11,6 +11,7 @@ import {
   filtersToQuery,
   groupResults,
   hasFilters,
+  localWords,
   placeLabel,
   search,
   tagsOf,
@@ -113,7 +114,7 @@ const fromHere = computed(() => (place.value ? cityName(place.value.name, lang) 
 const note = computed(() => {
   if (!place.value || loading.value) return ''
   if (directory.value.byDiocese) return directory.value.country.britain ? t.results.dioceseNoteBritain : t.results.dioceseNote
-  if (place.value.postalCode) return t.results.postalCodeNote
+  if (place.value.postalCode) return localWords(t.results.postalCodeNote, directory.value, lang)
   const first = nearest.value
   if (place.value.churches || !first || activeCount.value || filters.value.text) return ''
   return t.results.noneInCity(
@@ -129,12 +130,31 @@ const missingIn = computed(() =>
 )
 const today = computed(() => new Date(now.value).getDay())
 
+const commonOrganizations = computed(() => {
+  const count = new Map<string, number>()
+  for (const { item } of results.value.slice(0, 200)) count.set(item.organization, (count.get(item.organization) ?? 0) + 1)
+  return [...count.keys()]
+    .filter((slug) => !directory.value.organizations.get(slug)?.independent)
+    .sort((a, b) => count.get(b)! - count.get(a)!)
+    .slice(0, 3)
+})
+
 /** Atalhos de um toque; o resto fica na folha de filtros. */
 const quick = computed(() => {
-  const { days, english, withTimes, women } = filters.value
+  const { days, english, withTimes, women, organization } = filters.value
   const list: Array<{ id: string; label: string; icon?: 'heart'; pressed: boolean; toggle: (next: Filters) => void }> = []
   if (directory.value.byDiocese) {
     if (!women) list.push({ id: 'women', label: t.filters.womenYes, pressed: false, toggle: (next) => (next.women = 'yes') })
+  } else if (!directory.value.hasTimes) {
+    // Sem horários no país, o atalho útil é a jurisdição: as que mais aparecem no que foi buscado.
+    if (!organization)
+      for (const slug of commonOrganizations.value)
+        list.push({
+          id: slug,
+          label: organizationShort(directory.value.organizations.get(slug), lang),
+          pressed: false,
+          toggle: (next) => (next.organization = slug),
+        })
   } else {
     if (!days.length) {
       list.push({ id: 'sunday', label: t.filters.sunday, pressed: false, toggle: (next) => (next.days = [0]) })
@@ -145,8 +165,7 @@ const quick = computed(() => {
   }
   if (mounted.value && saved.value.size && !filters.value.saved)
     list.push({ id: 'saved', label: `${t.filters.saved} (${saved.value.size})`, icon: 'heart', pressed: false, toggle: (next) => (next.saved = true) })
-  if (!directory.value.byDiocese && !withTimes)
-    list.push({ id: 'times', label: t.filters.withTimes, pressed: false, toggle: (next) => (next.withTimes = true) })
+  if (directory.value.hasTimes && !withTimes) list.push({ id: 'times', label: t.filters.withTimes, pressed: false, toggle: (next) => (next.withTimes = true) })
   return list
 })
 const remove = (tag: Tag) => apply(tag.remove)

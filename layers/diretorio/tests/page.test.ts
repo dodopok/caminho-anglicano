@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
+import { briefPayload } from '../lib/brief'
 import { createDirectory } from '../lib/directory'
 import { buildPage } from '../lib/page'
 import type { DirectoryRoute } from '../lib/routes'
 import { seoFor } from '../lib/seo'
-import { renderSitemap, sitemapUrls } from '../lib/sitemap'
+import { renderSitemap, renderSitemapIndex, SITEMAP_SIZE, sitemapUrls } from '../lib/sitemap'
 import { en } from '../lib/text/en'
 import { pt } from '../lib/text/pt'
 import type { CountryPayload, Lang } from '../lib/types'
-import { brazil, countries, unitedStates } from './fixtures'
+import { brazil, church, countries, unitedStates } from './fixtures'
 
 const sites = { pt: 'https://pt.test', en: 'https://en.test' }
 const build = (route: DirectoryRoute, payload: CountryPayload, lang: Lang) => {
@@ -37,6 +38,49 @@ describe('páginas do diretório', () => {
   it('só os resultados da busca ficam fora do Google', () => {
     expect(build({ view: 'search' }, brazil, 'pt')!.seo.noindex).toBe(true)
     for (const view of ['home', 'quiz', 'organizations', 'add'] as const) expect(build({ view }, unitedStates, 'en')!.seo.noindex, view).toBe(false)
+  })
+})
+
+describe('país com milhares de igrejas', () => {
+  const churches = Array.from({ length: 1600 }, (_, index) =>
+    church({
+      id: `u${index}`,
+      number: 5000 + index,
+      slug: `st-${index}`,
+      name: `St. ${index}`,
+      city: 'Albany',
+      region: 'NY',
+      organization: 'tec',
+      diocese: 'tec-new-york',
+      lat: 40 + index / 1000,
+      lng: -74,
+    }),
+  )
+  const crowded: CountryPayload = { ...unitedStates, country: { ...unitedStates.country, coverage: 3 }, churches }
+
+  it('manda ao aparelho só o que a busca usa, e cabe na resposta da Vercel', () => {
+    const brief = briefPayload(crowded)
+    expect(brief.brief).toBe(true)
+    expect(brief.churches).toHaveLength(1600)
+    expect(brief.churches[0]).toMatchObject({ slug: 'st-0', city: 'Albany', diocese: 'tec-new-york' })
+    expect(brief.churches[0]!.address).toBeUndefined()
+    expect(briefPayload(brazil)).toBe(brazil)
+  })
+
+  it('o início leva os pontos somados, e a diocese lista as igrejas dela', () => {
+    const home = build({ view: 'home' }, crowded, 'en')!.page
+    expect(home.payload.churches.length).toBeLessThan(20)
+    expect(home.points!.reduce((sum, [, , count]) => sum + count, 0)).toBe(1600)
+    const diocese = build({ view: 'diocese', slug: 'tec-new-york' }, crowded, 'en')!.page
+    expect(diocese.payload.churches.length).toBeGreaterThan(100)
+    expect(JSON.stringify(diocese).length / 1600).toBeLessThan(350)
+  })
+
+  it('divide o mapa do site em arquivos', () => {
+    expect(renderSitemapIndex(SITEMAP_SIZE * 2 + 1, 'https://pt.test').match(/<sitemap>/g)).toHaveLength(3)
+    expect(sitemapUrls(countries, [crowded]).map((url) => url.paths.en)).toEqual(
+      expect.arrayContaining(['/churches/us/tec/st-7', '/churches/us/dioceses/tec-new-york', '/churches/us/in/new-york/albany']),
+    )
   })
 })
 

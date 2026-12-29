@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { organizationName, regionName } from '../lib/directory'
 import { bookFor, bookName, officeAt, officeUrl } from '../lib/ordo'
-import { emptyFilters } from '../lib/search'
+import { emptyFilters, regionWord } from '../lib/search'
 import type { Organization } from '../lib/types'
 
 /** Entender uma jurisdição: na folha ou, com a lista das igrejas dela, na página própria. */
 const props = defineProps<{ organization: Organization; page?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
-const { t, lang, directory, now, link, searchLink, itemLink, openItem } = useDirectory()
+const { t, lang, page: current, directory, now, link, searchLink, itemLink, openItem } = useDirectory()
 
 const name = computed(() => organizationName(props.organization, lang))
 const count = computed(() => directory.value.totals.byOrganization[props.organization.slug] ?? 0)
@@ -26,7 +26,7 @@ const book = computed(() => {
 
 /** Igrejas por estado, com link de verdade: é por aqui que o Google chega em todas. */
 const groups = computed(() => {
-  if (!props.page) return []
+  if (!props.page || current.value.regionCounts) return []
   const byRegion = new Map<string, typeof directory.value.items>()
   for (const item of directory.value.items.filter((entry) => entry.organization === props.organization.slug)) {
     const region = item.region ? regionName(directory.value, item.region, lang) : ''
@@ -36,6 +36,12 @@ const groups = computed(() => {
     .sort((a, b) => a[0].localeCompare(b[0]))
     .map(([region, items]) => ({ region, items: items.sort((a, b) => (a.city ?? '').localeCompare(b.city ?? '')) }))
 })
+/** Milhares de igrejas: a página leva aos estados e às dioceses, que listam cada uma. */
+const regionCounts = computed(() =>
+  (props.page ? (current.value.regionCounts ?? []) : [])
+    .map(([code, total]) => ({ code, total, name: regionName(directory.value, code, lang) }))
+    .sort((a, b) => a.name.localeCompare(b.name)),
+)
 const dioceses = computed(() =>
   props.page && !directory.value.byDiocese ? directory.value.payload.dioceses.filter((diocese) => diocese.organization === props.organization.slug) : [],
 )
@@ -55,14 +61,14 @@ const dioceses = computed(() =>
   <div class="fc">
     <div class="ac">
       <NuxtLink v-if="count" class="bt p1" :to="searchLink(emptyFilters({ organization: organization.slug }))" :prefetch="false">
-        <DirIcon name="pin" />{{ directory.byDiocese ? t.organizations.seeDioceses : t.organizations.seeChurches }} ({{ count }})
+        <DirIcon name="pin" />{{ directory.byDiocese ? t.organizations.seeDioceses : t.organizations.seeChurches }} ({{ count.toLocaleString(lang) }})
       </NuxtLink>
       <a v-if="outside" class="bt" :class="count ? 'p3' : 'p1'" :href="outside" target="_blank" rel="noopener">{{
         organization.finder && directory.byDiocese ? t.diocese.findParish : t.common.website
       }}</a>
     </div>
 
-    <DirProfile :organization="organization" />
+    <DirProfile v-if="!organization.unconfirmed" :organization="organization" />
 
     <section v-if="book" class="bl">
       <h3>{{ t.ordo.book }}</h3>
@@ -83,6 +89,17 @@ const dioceses = computed(() =>
         <li v-for="diocese in dioceses" :key="diocese.slug">
           <a :href="link({ view: 'diocese', slug: diocese.slug })">{{ diocese.names[lang] }}</a><span v-if="diocese.city" class="mut">{{
             ` ${diocese.city}`
+          }}</span>
+        </li>
+      </ul>
+    </section>
+
+    <section v-if="regionCounts.length" class="bl">
+      <h3>{{ regionWord(t.organizations.byRegion, directory, lang) }}</h3>
+      <ul class="dir-lines">
+        <li v-for="region in regionCounts" :key="region.code">
+          <NuxtLink :to="link({ view: 'place', region: region.code })" :prefetch="false">{{ region.name }}</NuxtLink><span class="mut">{{
+            ` ${region.total}`
           }}</span>
         </li>
       </ul>

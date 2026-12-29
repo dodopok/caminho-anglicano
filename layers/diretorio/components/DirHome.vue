@@ -26,7 +26,7 @@ const mapTitle = computed(() => {
   return regionWord(directory.value.byDiocese ? t.home.dioceseRegions : t.home.regions, directory.value, lang)
 })
 /** Dioceses com algo que as distingue das outras. */
-const distinct = computed(() => directory.value.items.filter((item) => item.diocese?.profile))
+const distinct = computed(() => directory.value.dioceseItems.filter((item) => item.diocese?.profile))
 const allRegions = ref(false)
 
 const near = useNearMe()

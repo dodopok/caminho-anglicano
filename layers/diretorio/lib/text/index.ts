@@ -8,6 +8,8 @@ export interface Counts {
   i: number
   /** Jurisdições, sem contar as independentes. */
   j: number
+  /** Há comunidades sem jurisdição entre elas. */
+  independents?: boolean
 }
 
 export type Pair = [string, string]

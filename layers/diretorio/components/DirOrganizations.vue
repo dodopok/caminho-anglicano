@@ -18,7 +18,7 @@ const shown = computed(() =>
 const hasProfiles = computed(() =>
   organizations.value.some((organization) => Object.values(organization.answers).some((answer) => answer?.status === 'proposed')),
 )
-const distinct = computed(() => directory.value.items.filter((item) => item.diocese?.profile))
+const distinct = computed(() => directory.value.dioceseItems.filter((item) => item.diocese?.profile))
 const emphases = t.quiz.questions.find((question) => question.id === 'tradition')?.options ?? []
 
 /** A quarta escolha tira a primeira. */
@@ -55,9 +55,8 @@ function bar<T extends string>(
   return parts.length > 1 ? { title, parts } : null
 }
 const differences = computed(() => {
-  if (!directory.value.byDiocese) return []
   return organizations.value.flatMap((organization) => {
-    const items = directory.value.items.filter((item) => item.organization === organization.slug)
+    const items = directory.value.dioceseItems.filter((item) => item.organization === organization.slug)
     const base = { organization: organization.slug }
     const bars = [
       bar(
@@ -81,7 +80,7 @@ const differences = computed(() => {
   })
 })
 // A página traz as dioceses sem as respostas herdadas; com o país inteiro, as barras se completam.
-onMounted(() => directory.value.byDiocese && directory.value.partial && load().catch(() => null))
+onMounted(() => directory.value.dioceseItems.length && directory.value.partial && load().catch(() => null))
 </script>
 
 <template>

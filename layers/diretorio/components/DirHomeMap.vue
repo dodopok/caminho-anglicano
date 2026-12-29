@@ -5,7 +5,7 @@ import { prefersStill } from '../lib/motion'
 import { emptyFilters, regionWord } from '../lib/search'
 
 /** Mapa do início: tocar num estado aproxima e abre as igrejas dele. */
-const { t, lang, directory, load, goSearch, openItem } = useDirectory()
+const { t, lang, page, directory, load, goSearch, openItem } = useDirectory()
 const map = useCountryMap()
 const world = shallowRef<WorldFile | null>(null)
 const svg = useTemplateRef<SVGSVGElement>('svg')
@@ -20,7 +20,7 @@ const target = ref('')
 onMounted(async () => {
   if (!drawn.value) world.value = await loadFile<WorldFile>('planisferio').catch(() => null)
   // Os pontos chegam depois do desenho: a página não espera por eles.
-  else if (directory.value.partial && !directory.value.byDiocese) await load().catch(() => null)
+  else if (directory.value.partial && !directory.value.byDiocese && !page.value.points) await load().catch(() => null)
 })
 
 const frame = computed(() => {
@@ -39,14 +39,29 @@ const regions = computed(() =>
     return { code, path, name, count: count(code), label: `${name}: ${countLabel(count(code))}` }
   }),
 )
+/** Um ponto por igreja; onde são milhares, um por área, maior onde há mais. */
 const dots = computed(() =>
-  map.value
+  map.value && !page.value.points
     ? directory.value.items
         .filter((item) => !item.anywhere)
         .map((item) => {
           const at = project(item)
           return { item, x: at[0].toFixed(1), y: at[1].toFixed(1), delay: `${rippleDelay(at, map.value!.box)}ms` }
         })
+    : [],
+)
+const areas = computed(() =>
+  map.value
+    ? (page.value.points ?? []).map(([lat, lng, count]) => {
+        const at = project({ lat, lng })
+        return {
+          key: `${lat}|${lng}`,
+          x: at[0].toFixed(1),
+          y: at[1].toFixed(1),
+          size: dotSize.value * Math.min(3.2, 0.55 + Math.sqrt(count) / 3.4),
+          delay: `${rippleDelay(at, map.value!.box)}ms`,
+        }
+      })
     : [],
 )
 const dotSize = computed(() => (country.value.code === 'BR' ? 4.2 : ((frame.value?.width ?? 100) / 110) * (hasRegions.value ? 0.8 : 1.5)))
@@ -111,6 +126,7 @@ function dive(code: string, event: Event) {
       </template>
       <path v-for="[code, path] in hasRegions ? [] : map.shapes" v-else :key="code" class="cont" :d="path" />
       <template v-if="hasRegions">
+        <circle v-for="area in areas" :key="area.key" class="pt1" :style="{ '--d': area.delay }" :cx="area.x" :cy="area.y" :r="area.size" />
         <circle
           v-for="dot in dots"
           :key="dot.item.key"

@@ -1,4 +1,5 @@
 import { fullDirectory, type Directory, type Item, type Totals } from './directory'
+import { gridPoints, hasManyChurches } from './brief'
 import { distanceKm } from './geo'
 import { citySlug, type DirectoryRoute } from './routes'
 import type { Church, CountryPayload, CountrySummary, Diocese, Lang } from './types'
@@ -15,11 +16,15 @@ export interface PageData {
   city?: string
   /** Outros países, para o início. */
   elsewhere?: CountrySummary[]
+  /** Mapa do início onde há igrejas demais para um ponto cada: [latitude, longitude, quantas]. */
+  points?: Array<[number, number, number]>
+  /** Jurisdição grande demais para listar as igrejas: quantas em cada estado. */
+  regionCounts?: Array<[string, number]>
 }
 
 /** Só o que um cartão mostra. */
-function cardChurch({ id, fromSite, slug, name, number, city, region, address, lat, lng, organization, services, closed, languages }: Church): Church {
-  return { id, fromSite, slug, name, number, city, region, address, lat, lng, organization, services, closed, languages }
+function cardChurch({ id, fromSite, slug, name, number, city, region, address, lat, lng, organization, diocese, services, closed, languages }: Church): Church {
+  return { id, fromSite, slug, name, number, city, region, address, lat, lng, organization, diocese, services, closed, languages }
 }
 
 const cardDiocese = ({ slug, organization, names, city, lat, lng, region, regions, anywhere, answers }: Diocese): Diocese => ({
@@ -49,6 +54,9 @@ export interface PageSource {
   lang: Lang
 }
 
+/** Mais igrejas que isto e a página da jurisdição leva aos estados e às dioceses, sem listar uma por uma. */
+const MAX_LISTED = 300
+
 const ELSEWHERE = ['US', 'ENG', 'PT', 'BR', 'CA', 'AU', 'ZA']
 
 /** Monta a página, ou `null` quando o endereço não existe. */
@@ -72,14 +80,19 @@ export function buildPage(route: DirectoryRoute, { payload, countries, lang }: P
       return page(
         {
           organizations: payload.organizations,
-          dioceses: full.byDiocese ? payload.dioceses.map((diocese) => ({ ...cardDiocese(diocese), answers: undefined, profile: diocese.profile })) : [],
+          dioceses: payload.dioceses
+            .filter((diocese) => full.byDiocese || diocese.profile)
+            .map((diocese) => ({ ...cardDiocese(diocese), answers: undefined, profile: diocese.profile })),
         },
-        { elsewhere: ELSEWHERE.flatMap((code) => countries.find((entry) => entry.code === code && code !== payload.country.code) ?? []).slice(0, 6) },
+        {
+          ...(hasManyChurches(payload) && { points: gridPoints(payload.churches) }),
+          elsewhere: ELSEWHERE.flatMap((code) => countries.find((entry) => entry.code === code && code !== payload.country.code) ?? []).slice(0, 6),
+        },
       )
     case 'organizations':
       return page({
         organizations: payload.organizations,
-        dioceses: full.byDiocese ? payload.dioceses.map((diocese) => ({ ...cardDiocese(diocese), profile: diocese.profile })) : [],
+        dioceses: payload.dioceses.map((diocese) => ({ ...cardDiocese(diocese), profile: diocese.profile })),
       })
     case 'search':
     case 'quiz':
@@ -92,11 +105,17 @@ export function buildPage(route: DirectoryRoute, { payload, countries, lang }: P
       if (!organization) return null
       const items = full.items.filter((item) => item.organization === organization.slug)
       const dioceses = payload.dioceses.filter((diocese) => diocese.organization === organization.slug)
-      return page({
-        ...only(items),
-        organizations: [organization],
-        dioceses: dioceses.map((diocese) => ({ ...cardDiocese(diocese), website: diocese.website })),
-      })
+      const large = items.length > MAX_LISTED
+      const regionCounts = new Map<string, number>()
+      if (large) for (const item of items) if (item.region) regionCounts.set(item.region, (regionCounts.get(item.region) ?? 0) + 1)
+      return page(
+        {
+          ...only(large ? [] : items),
+          organizations: [organization],
+          dioceses: dioceses.map((diocese) => ({ ...cardDiocese(diocese), website: diocese.website })),
+        },
+        large ? { regionCounts: [...regionCounts] } : {},
+      )
     }
 
     case 'church': {
@@ -118,7 +137,11 @@ export function buildPage(route: DirectoryRoute, { payload, countries, lang }: P
     case 'diocese': {
       const diocese = payload.dioceses.find((entry) => entry.slug === route.slug)
       if (!diocese) return null
-      const item = full.items.find((entry) => entry.diocese === diocese)
+      const item = full.dioceseItems.find((entry) => entry.diocese === diocese)
+      if (!full.byDiocese) {
+        const churches = full.items.filter((entry) => entry.church?.diocese === diocese.slug)
+        return page({ ...only(churches), dioceses: [diocese], organizations: payload.organizations.filter((entry) => entry.slug === diocese.organization) })
+      }
       const near = item && !item.anywhere ? nearest(item, full, 4) : []
       return page({
         dioceses: [diocese, ...near.flatMap((other) => (other.diocese ? [cardDiocese(other.diocese)] : []))],

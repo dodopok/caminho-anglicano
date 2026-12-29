@@ -10,7 +10,7 @@ import type { ReportTarget } from '../lib/report'
 import { citiesFrom, filtersToQuery, type Filters, type Place } from '../lib/search'
 import { itemRoute } from '../lib/seo'
 import { textFor, type Text } from '../lib/text'
-import type { City, CityRow, CountryPayload, CountrySummary, Lang } from '../lib/types'
+import type { Church, City, CityRow, CountryPayload, CountrySummary, Lang } from '../lib/types'
 
 /** O que está aberto na folha, por cima da página. */
 export type Sheet =
@@ -97,6 +97,8 @@ export function once<T>(key: string, load: () => Promise<T>): Promise<T> {
 }
 
 export const loadCountry = (code: string) => once(`country-${code}`, () => $fetch<CountryPayload>(`/api/diretorio/pais/${code}`))
+/** Uma igreja com tudo, quando o país chegou resumido (`lib/brief.ts`). */
+export const loadChurch = (code: string, slug: string) => once(`church-${code}-${slug}`, () => $fetch<Church>(`/api/diretorio/igreja/${code}/${slug}`))
 export const loadCountries = () => once('countries', () => $fetch<CountrySummary[]>('/api/diretorio/paises'))
 /** O que já chegou nesta visita, sem esperar nem começar um pedido. */
 export const loadedCountry = (code: string) => loaded.get(`country-${code}`) as CountryPayload | undefined

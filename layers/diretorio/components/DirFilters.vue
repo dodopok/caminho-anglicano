@@ -56,7 +56,7 @@ const traditions = computed(() => new Set(directory.value.items.flatMap((item) =
 const marriages = computed(() => new Set(directory.value.items.map((item) => answersOf(item, directory.value).marriage?.value)))
 
 const groups = computed<Group[]>(() => {
-  const { byDiocese } = directory.value
+  const { byDiocese, hasTimes } = directory.value
   const days: Option[] = t.days.long.map((name, day) => ({
     id: `day-${day}`,
     label: capitalize(name),
@@ -65,10 +65,10 @@ const groups = computed<Group[]>(() => {
     toggle: (next) => (next.days = next.days.includes(day) ? next.days.filter((other) => other !== day) : [...next.days, day]),
   }))
   return [
-    { title: byDiocese ? '' : t.filters.day, options: byDiocese ? [] : days },
+    { title: byDiocese ? '' : t.filters.day, options: hasTimes ? days : [] },
     {
       title: t.filters.time,
-      options: byDiocese ? [] : (['morning', 'afternoon', 'evening'] as const).map((period) => choice('period', period, t.filters[period])),
+      options: !hasTimes ? [] : (['morning', 'afternoon', 'evening'] as const).map((period) => choice('period', period, t.filters[period])),
     },
     {
       title: t.filters.tradition,
@@ -90,7 +90,7 @@ const organizations = computed(() => {
   return list.length > 1 ? list.map((organization) => choice('organization', organization.slug, organizationName(organization, lang))) : []
 })
 const more = computed(() => [
-  ...(directory.value.byDiocese ? [] : [flag('withTimes', t.filters.withTimes)]),
+  ...(!directory.value.hasTimes ? [] : [flag('withTimes', t.filters.withTimes)]),
   ...(directory.value.items.some((item) => item.english) ? [flag('english', t.filters.inEnglish)] : []),
   flag('saved', t.filters.saved),
 ])

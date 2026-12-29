@@ -1,4 +1,4 @@
-import { cityLabel, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
+import { churchItem, cityLabel, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
 import { hourOf, nextDate, nextService, nowIn, serviceWhen, worshipServices } from './schedule'
 import { countryIn } from './search'
 import { pathFor, type DirectoryRoute } from './routes'
@@ -174,8 +174,12 @@ export function breadcrumbs(page: PageData, directory: Directory, lang: Lang): C
 /** A igreja ou diocese de que a página trata. */
 export function focusItem(page: PageData, directory: Directory): Item | undefined {
   const { route } = page
-  if (route.view === 'church') return directory.items.find((item) => item.church?.slug === route.slug)
-  if (route.view === 'diocese') return directory.items.find((item) => item.diocese?.slug === route.slug)
+  if (route.view === 'church') {
+    // A da página vem completa; a do país inteiro pode vir resumida (`lib/brief.ts`).
+    const own = page.payload.churches.find((church) => church.slug === route.slug)
+    return own && churchItem(own)
+  }
+  if (route.view === 'diocese') return directory.dioceseItems.find((item) => item.diocese?.slug === route.slug)
   return undefined
 }
 
@@ -189,6 +193,7 @@ export function homeFaq(directory: Directory, lang: Lang): Array<[string, string
 
 export function homeSummary(directory: Directory, lang: Lang): string {
   const { items, organizations } = directory.totals
+  const independents = [...directory.organizations.values()].some((organization) => organization.independent && !organization.unconfirmed)
   const t = textFor(lang)
   const only = organizations === 1 ? [...directory.organizations.values()][0] : undefined
   if (directory.country.coverage === 3 && only) {
@@ -197,7 +202,7 @@ export function homeSummary(directory: Directory, lang: Lang): string {
       ? `${items} churches ${place}, of the ${only.short?.en ?? only.names.en}.`
       : `${items} igrejas ${place}, da ${only.short?.pt ?? only.names.pt}.`
   }
-  return t.home.summary[3 - directory.country.coverage]!({ i: items, j: organizations }, countryIn(directory, lang))
+  return t.home.summary[3 - directory.country.coverage]!({ i: items, j: organizations, independents }, countryIn(directory, lang))
 }
 
 export function seoFor(page: PageData, context: SeoContext): Seo {
@@ -282,10 +287,11 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       const organization = directory.organizations.get(route.slug)
       const name = organizationName(organization, lang)
       const items = directory.items
-      const count = directory.byDiocese ? t.common.dioceses(items.length) : t.common.churches(items.length)
+      const total = directory.totals.byOrganization[route.slug] ?? items.length
+      const count = directory.byDiocese ? t.common.dioceses(total) : t.common.churches(total)
       return seo(
         en ? `${name}: ${directory.byDiocese ? 'dioceses' : 'churches'} ${place}` : `${name}: ${directory.byDiocese ? 'dioceses' : 'igrejas'} ${place}`,
-        `${organization?.descriptions?.[lang] ?? name} ${items.length ? `${count}.` : ''}`,
+        `${organization?.descriptions?.[lang] ?? name} ${total ? `${count}.` : ''}`,
         [
           {
             '@type': 'Organization',
@@ -346,10 +352,16 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       const title = /dioces/i.test(name) ? name : en ? `Diocese of ${name}` : `Diocese de ${name}`
       return seo(
         `${title}, ${organizationShort(organization, lang)}`,
-        [diocese?.profile?.[lang], diocese?.city && `${t.diocese.see}: ${diocese.city}.`, organizationName(organization, lang) + '.', t.diocese.findParishHint]
+        [
+          diocese?.profile?.[lang],
+          diocese?.city && `${t.diocese.see}: ${diocese.city}.`,
+          directory.byDiocese ? '' : `${t.common.churches(directory.items.length)}.`,
+          organizationName(organization, lang) + '.',
+          t.diocese.findParishHint,
+        ]
           .filter(Boolean)
           .join(' '),
-        [...(item ? [itemJsonLd(item, context)] : []), crumbList],
+        [...(item ? [itemJsonLd(item, context)] : []), ...(!directory.byDiocese && directory.items.length ? [list(title, directory.items)] : []), crumbList],
       )
     }
     default:

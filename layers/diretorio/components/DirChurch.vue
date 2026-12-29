@@ -8,14 +8,21 @@ import { languageName } from '../lib/quiz'
 import { churchLinks, churchPhones, directionsTo } from '../lib/seo'
 
 /** Tudo sobre uma igreja: na folha, por cima da busca, ou na página própria. */
-const props = defineProps<{ item: Item; page?: boolean; from?: Place | null; distance?: number | null }>()
+const props = defineProps<{
+  item: Item
+  page?: boolean
+  from?: Place | null
+  distance?: number | null
+  /** Endereço e contatos ainda estão a caminho. */ waiting?: boolean
+}>()
 const emit = defineEmits<{ close: [] }>()
-const { t, lang, directory, now, link, openOrganization } = useDirectory()
+const { t, lang, directory, now, link, openOrganization, openItem } = useDirectory()
 const { confirmed, confirm } = useChurchConfirmation()
 const share = useShare()
 
 const church = computed(() => props.item.church!)
 const organization = computed(() => directory.value.organizations.get(props.item.organization))
+const diocese = computed(() => directory.value.dioceseItems.find((entry) => entry.slug === church.value.diocese))
 const place = computed(() => cityLabel(props.item, directory.value, t.church.cityUnknown))
 const clock = computed(() => nowIn(directory.value.country.timezone, new Date(now.value)))
 const next = computed(() => nextService(props.item, clock.value))
@@ -35,6 +42,9 @@ const weeksLabel = (weeks?: number[]) =>
 /** "em japonês", quando o culto não é no idioma de costume. */
 const serviceNotes = ({ weeks, label, language }: { weeks?: number[]; label?: string; language?: string }) =>
   [weeksLabel(weeks), label, language && languageName(language, lang)].filter(Boolean).join(' · ')
+
+/** Lugares de culto em português; nos outros, o aviso da primeira visita fala da língua. */
+const sameLanguage = computed(() => (['BR', 'PT'].includes(directory.value.country.code) ? lang === 'pt' : lang === 'en'))
 
 const isConfirmed = computed(() => confirmed.value.includes(props.item.key))
 const checkedAt = computed(() => {
@@ -109,7 +119,7 @@ function shareChurch() {
     <section>
       <DirSectionTitle :target="target('address')">{{ t.church.address }}</DirSectionTitle>
       <p>
-        {{ church.address }}<br />{{ place }}<template v-if="church.postalCode"> · {{ church.postalCode }}</template>
+        <template v-if="church.address">{{ church.address }}<br /></template>{{ place }}<template v-if="church.postalCode"> · {{ church.postalCode }}</template>
       </p>
       <p v-if="church.approximate" class="mut peq">{{ t.church.approximate }}</p>
     </section>
@@ -128,7 +138,8 @@ function shareChurch() {
         >
       </p>
       <p v-if="church.clergy?.length" class="mut">{{ t.church.clergy }}: {{ church.clergy.join(', ') }}</p>
-      <p v-if="!links.length && !phones.length && !church.clergy?.length" class="mut">{{ t.church.nothing }}</p>
+      <p v-if="waiting" class="mut">{{ t.church.waiting }}</p>
+      <p v-else-if="!links.length && !phones.length && !church.clergy?.length" class="mut">{{ t.church.nothing }}</p>
     </section>
 
     <DirChurchProfile v-if="!item.closed" :item="item" />
@@ -140,7 +151,7 @@ function shareChurch() {
     <section v-if="!item.closed">
       <h3>{{ t.church.firstVisit }}</h3>
       <ol>
-        <li v-for="tip in t.church.firstVisitTips" :key="tip">{{ tip }}</li>
+        <li v-for="tip in t.church.firstVisitTips(sameLanguage)" :key="tip">{{ tip }}</li>
       </ol>
     </section>
 
@@ -150,6 +161,9 @@ function shareChurch() {
       <DirSectionTitle :target="target('organization')">{{ t.church.about }}</DirSectionTitle>
       <p>
         <strong>{{ organizationName(organization, lang) }}</strong>. {{ organization.descriptions?.[lang] }}
+      </p>
+      <p v-if="diocese">
+        {{ t.diocese.label }}: <a :href="link({ view: 'diocese', slug: diocese.slug })" @click="openItem(diocese, $event)">{{ diocese.name }}</a>
       </p>
       <template v-if="!organization.independent">
         <DirPositions :organization="organization" />
@@ -164,6 +178,7 @@ function shareChurch() {
     <section class="conf">
       <h3>{{ isConfirmed ? t.church.updated.replace(/ em$/, '') : t.church.confirmTitle }}</h3>
       <p v-if="isConfirmed">{{ t.church.confirmed }}</p>
+      <p v-else-if="church.unchecked" class="mut">{{ t.church.unchecked }}<DirSource :sources="church.sources" /></p>
       <p v-else-if="checkedAt" class="mut">
         {{ t.church.updated }} {{ checkedAt.text }}.<template v-if="checkedAt.old">{{ ` ${t.church.stale}` }}</template
         ><DirSource :sources="church.sources" />

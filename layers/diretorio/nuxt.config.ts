@@ -25,6 +25,7 @@ export default defineNuxtConfig({
     '/churches/**': { isr: 3600, prerender: false },
     '/api/diretorio/**': { isr: 600 },
     '/sitemap-diretorio.xml': { isr: 3600 },
+    '/sitemap-diretorio/**': { isr: 3600 },
   },
 
   hooks: {

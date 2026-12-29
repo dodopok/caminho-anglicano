@@ -4,7 +4,7 @@ import { distanceKm, distanceLabel } from '../lib/geo'
 import { directionsTo } from '../lib/seo'
 import { isCompact } from '../lib/motion'
 import { CRITERIA, fitCount, newQuiz, questionsFor, recommend, spokesOf, type Mark, type OrganizationResult } from '../lib/quiz'
-import { cityName, emptyFilters, placeLabel } from '../lib/search'
+import { cityName, emptyFilters, localWords, placeLabel } from '../lib/search'
 import type { Organization } from '../lib/types'
 
 /** Três igrejas para começar, o porquê de cada uma e como as jurisdições se comparam. */
@@ -51,7 +51,9 @@ const title = computed(() => {
 const farNote = computed(() => {
   const first = suggestions.value[0]
   if (!result.value.far || !first) return ''
-  return directory.value.byDiocese ? t.result.dioceseFar : t.result.far(where.value, distanceLabel(first.distance ?? 0, lang, directory.value.country.miles))
+  return directory.value.byDiocese
+    ? t.result.dioceseFar
+    : localWords(t.result.far(where.value, distanceLabel(first.distance ?? 0, lang, directory.value.country.miles)), directory.value, lang)
 })
 const intro = computed(() => (directory.value.byDiocese ? t.result.dioceseText : coverage.value === 1 ? t.province.text : t.result.text))
 /** Onde só há dioceses, antes delas vem a jurisdição que mais combina. */
@@ -159,7 +161,7 @@ const fitOf = (marks: OrganizationResult['marks']) => fitCount({ marks })
           <strong>{{ farNote }}</strong>
         </p>
         <p v-if="!loading && result.allVetoed">
-          <strong>{{ t.result.allVetoed }}</strong>
+          <strong>{{ localWords(t.result.allVetoed, directory, lang) }}</strong>
         </p>
         <div class="rps">
           <p>{{ t.result.tapToChange }}</p>
@@ -218,7 +220,7 @@ const fitOf = (marks: OrganizationResult['marks']) => fitCount({ marks })
             >
           </p>
           <p class="dt">{{ organizationName(directory.organizations.get(item.organization), lang) }}</p>
-          <DirScheduleLine v-if="item.kind === 'church'" :item="item" />
+          <DirScheduleLine v-if="item.kind === 'church' && directory.hasTimes" :item="item" />
           <details v-if="hasMarks(evaluation.marks)" class="pq">
             <summary>{{ t.result.fits(...fitOf(evaluation.marks)) }}<DirIcon name="down" /></summary>
             <DirMarks :marks="evaluation.marks" :answers="answersOf(item, directory)" :needs="needs" />

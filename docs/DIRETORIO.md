@@ -31,7 +31,8 @@ não carregam nada.
 
 ## Ficha de cada igreja
 
-O que a pesquisa acha fica numa ficha por igreja, em `data/igrejas/<país>.json`. A carga leva a
+O que a pesquisa acha fica numa ficha por igreja, em `data/igrejas/` (um arquivo por país, ou por
+estado nos Estados Unidos). A carga leva a
 ficha a `directory.churches.research` e liga a igreja à diocese; se a igreja ainda não existe,
 ela é criada com `origin = 'research'`.
 
@@ -57,8 +58,22 @@ ela é criada com `origin = 'research'`.
 - **Quem vale:** entre o cadastro (painel) e a pesquisa, vale o mais novo; o outro só preenche o
   que falta. `null` quer dizer "não achamos", nunca "não tem".
 - **Sem dado pessoal:** nunca pôr e-mail na ficha. O repositório é público.
+- **Quem saiu da lista:** depois de cada país, a carga manda os endereços que valem. Igreja que só
+  a pesquisa conhecia e não está mais entre eles deixa de aparecer (`status = 'unknown'`), sem ser
+  apagada.
+- **`unchecked`:** a ficha veio só de base aberta, e a página avisa. Sai quando alguém confere no
+  site da igreja.
 - **Bases abertas:** endereço, telefone e redes que vieram do Overture Maps levam o id em
   `ids.overture`. A licença é CDLA Permissive 2.0, que pede manter o texto da licença com os dados.
+
+### Estados Unidos
+
+As fichas de `data/igrejas/us-*.json` juntam a lista oficial da ACNA, as das igrejas continuantes
+(ACC, APA, APCK, UECNA) e o Overture Maps, que é de onde vêm quase todas as da Igreja Episcopal: o
+site dela não publica uma lista que dê para ler. A diocese sai do condado, pelo território de cada
+uma. Onde o nome diz "Anglican" mas não sabemos a jurisdição, a igreja fica em `unconfirmed-us`,
+marcada com `unconfirmed` em `jurisdicoes.json`: ela aparece na busca, mas não conta como
+jurisdição. Os programas e as listas lidas ficam fora do repositório, na pasta da pesquisa do projeto.
 
 ### Como responder por uma igreja
 
@@ -77,11 +92,16 @@ diz de onde veio cada uma. Resposta herdada pesa menos que a da própria igreja.
 
 | Nível | O que aparece | Hoje |
 | --- | --- | --- |
-| 3 | Igrejas, com endereço e horários | Brasil e Portugal |
-| 2 | Dioceses, comparadas entre si | Estados Unidos, Inglaterra, Canadá e outros |
+| 3 | Igrejas, com endereço e horários | Brasil, Portugal e Estados Unidos (ainda sem horários) |
+| 2 | Dioceses, comparadas entre si | Inglaterra, Canadá e outros |
 | 1 | A província e o site dela | Os demais |
 
 Para abrir um país no nível 3 basta carregar as igrejas dele e mudar `coverage`.
+
+País com mais de 1.500 igrejas vai resumido ao navegador (`lib/brief.ts`): nome, cidade, posição e
+o que o quiz usa. Endereço, contatos e fontes chegam quando a ficha abre
+(`/api/diretorio/igreja/<país>/<igreja>`), e o mapa do início leva só os pontos somados. A Vercel
+não entrega resposta com mais de 4,5 MB; os Estados Unidos inteiros dão 1,7 MB (300 KB comprimidos).
 
 ## Perfis de jurisdições e dioceses
 
@@ -99,7 +119,8 @@ distância e horário. Conferir os perfis é um passo antes do lançamento.
 
 Os brasileiros são os mesmos de antes, para não perder o que o Google já indexou. Quem monta
 e lê todos é `lib/routes.ts`; um endereço antigo ou torto recebe um 301 para o certo.
-`/sitemap-diretorio.xml` lista tudo, nos dois idiomas.
+`/sitemap-diretorio.xml` aponta para `/sitemap-diretorio/1.xml`, `2.xml`…, com 2.000 páginas cada um,
+nos dois idiomas.
 
 O cache da borda (`isr`) ignora a query: por isso só a busca lê a query, e no navegador.
 

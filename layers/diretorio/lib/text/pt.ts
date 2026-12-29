@@ -1,5 +1,7 @@
 import type { Counts, FaqItem, Pair, Question } from './index'
 
+const thousands = (n: number) => n.toLocaleString('pt-BR')
+
 export const pt = {
   lang: 'pt-BR',
   nav: { search: 'Buscar', quiz: 'Qual é para mim?', organizations: 'Jurisdições', add: 'Cadastrar igreja' },
@@ -12,7 +14,7 @@ export const pt = {
   home: {
     title: 'Encontre sua igreja anglicana',
     summary: [
-      (n, p) => `${n.i} igrejas ${p}, de ${n.j} jurisdições e independentes.`,
+      (n, p) => `${thousands(n.i)} igrejas ${p}, de ${n.j} jurisdições${n.independents ? ' e independentes' : ''}.`,
       (n, p) => `${n.i} dioceses ${p}, com o que muda de uma para outra.`,
       () => 'Por enquanto mostramos a província. As igrejas entram conforme são cadastradas.',
     ] as Array<(n: Counts, place: string) => string>,
@@ -175,7 +177,7 @@ export const pt = {
   },
   map: { list: 'Lista', map: 'Mapa', label: 'Mapa', zoomIn: 'Aproximar', zoomOut: 'Afastar', home: 'Ver o país todo' },
   common: {
-    churches: (n: number) => (n === 1 ? '1 igreja' : `${n} igrejas`),
+    churches: (n: number) => (n === 1 ? '1 igreja' : `${thousands(n)} igrejas`),
     dioceses: (n: number) => (n === 1 ? '1 diocese' : `${n} dioceses`),
     diocesesTitle: 'Dioceses',
     and: ' e ',
@@ -217,11 +219,15 @@ export const pt = {
     contact: 'Contato',
     clergy: 'Clero',
     nothing: 'Nada informado',
+    waiting: 'Carregando…',
+    unchecked: 'Estes dados vieram de uma base pública e ainda não foram conferidos com a igreja. Confirme antes de ir.',
     directions: 'Como chegar',
     firstVisit: 'Antes da primeira visita',
-    firstVisitTips: [
+    firstVisitTips: (sameLanguage: boolean) => [
       'Chegue uns 10 minutos antes e diga na entrada que é a sua primeira vez.',
-      'Muitas comunidades seguem o livro de oração ou projetam a liturgia. Se se perder, é só acompanhar.',
+      sameLanguage
+        ? 'Muitas comunidades seguem o livro de oração ou projetam a liturgia. Se se perder, é só acompanhar.'
+        : 'O culto costuma ser na língua do país, a não ser que a ficha diga outra coisa.',
       'Não há traje obrigatório. Vá como você se sentir bem.',
     ],
     about: 'Sobre a jurisdição',
@@ -297,7 +303,7 @@ export const pt = {
     none: 'Nenhuma com esse filtro.',
     noChurches: 'Sem igrejas listadas aqui ainda',
     draft: 'Perfis em revisão: ainda não foram conferidos um a um.',
-    churchesIn: (n: number) => (n === 1 ? '1 igreja' : `${n} igrejas`),
+    churchesIn: (n: number) => (n === 1 ? '1 igreja' : `${thousands(n)} igrejas`),
     byRegion: 'Igrejas por estado',
     officialSite: 'Site oficial',
     finder: 'Localizador oficial',

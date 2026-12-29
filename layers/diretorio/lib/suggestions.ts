@@ -1,7 +1,7 @@
 import { cityLabel, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
 import { distanceKm, distanceLabel } from './geo'
 import type { IconName } from './icons'
-import { capitalize, normalize } from './normalize'
+import { capitalize, hasWords, normalize } from './normalize'
 import { scheduleLine } from './schedule'
 import {
   cityName,
@@ -231,23 +231,38 @@ export function typedSuggestions(typed: string, world: WorldContext, context: Su
   groups.push({ title: t.search.cities, items: [...found.map((city) => citySuggestion(city, typed, context)), ...regions] })
   groups.push({ title: t.search.didYouMean, items: similar.map((city) => citySuggestion(city, '', context)) })
 
+  // "trinity new" já acha a Trinity de New York e a de New Haven, antes de a pessoa terminar a cidade.
+  const [first = '', last = ''] = [plain.split(' ')[0], plain.split(' ').at(-1)]
+  const nearness = ({ nameKey, city }: Item) =>
+    nameKey.startsWith(plain) ? 0 : nameKey.includes(plain) ? 1 : 2 + Number(!nameKey.startsWith(first)) + Number(!normalize(city).startsWith(last))
+  const byWords = plain.length > 2 && !hasDetail
+  const named = directory.items
+    .filter((item) => item.nameKey.includes(plain) || (byWords && hasWords(item.haystack, plain)))
+    .map((item) => ({ item, rank: nearness(item) }))
+    .sort((a, b) => a.rank - b.rank)
   groups.push({
     title: directory.byDiocese ? t.search.dioceses : t.search.churches,
-    items: directory.items
-      .filter((item) => normalize(item.name).includes(plain))
-      .sort((a, b) => Number(normalize(b.name).startsWith(plain)) - Number(normalize(a.name).startsWith(plain)))
-      .slice(0, 4)
-      .map((item) => ({
-        icon: 'church',
-        label: item.name,
-        typed,
-        hint:
-          item.kind === 'diocese'
-            ? organizationShort(directory.organizations.get(item.organization), lang)
-            : `${cityLabel(item, directory, t.church.cityUnknown)} · ${organizationName(directory.organizations.get(item.organization), lang)}`,
-        action: { type: 'item', item },
-      })),
+    items: named.slice(0, 4).map(({ item }): Suggestion => ({
+      icon: 'church',
+      label: item.name,
+      typed,
+      hint:
+        item.kind === 'diocese'
+          ? organizationShort(directory.organizations.get(item.organization), lang)
+          : `${cityLabel(item, directory, t.church.cityUnknown)} · ${organizationName(directory.organizations.get(item.organization), lang)}`,
+      action: { type: 'item', item },
+    })),
   })
+  if (named.length > 4 && filters.text && !hasDetail) {
+    const results = search(filters, directory).length
+    if (results > 4)
+      groups.at(-1)!.items.push({
+        icon: 'search',
+        label: phraseOf(filters, directory, t, lang),
+        hint: count(results, context),
+        action: { type: 'search', filters, typed },
+      })
+  }
 
   groups.push({
     title: t.search.organizations,

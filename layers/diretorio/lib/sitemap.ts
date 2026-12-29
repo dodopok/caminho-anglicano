@@ -1,4 +1,4 @@
-import { createDirectory } from './directory'
+import { createDirectory, type Directory } from './directory'
 import { citySlug, DEFAULT_COUNTRY, pathFor, type DirectoryRoute } from './routes'
 import { itemRoute } from './seo'
 import type { CountryPayload, CountrySummary, Lang } from './types'
@@ -20,6 +20,7 @@ function countryUrls(payload: CountryPayload): SitemapUrl[] {
     [{ view: 'add' }],
     ...payload.organizations.map((organization): [DirectoryRoute] => [{ view: 'organization', slug: organization.slug }]),
     ...directory.items.map((item): [DirectoryRoute, string?] => [itemRoute(item), item.church?.checkedAt]),
+    ...(directory.byDiocese ? [] : dioceses(directory)),
   ]
   const places = new Map<string, DirectoryRoute>()
   for (const item of directory.items) {
@@ -28,6 +29,12 @@ function countryUrls(payload: CountryPayload): SitemapUrl[] {
   }
   for (const route of places.values()) routes.push([route])
   return routes.map(([route, lastmod]) => ({ paths: { pt: pathFor(route, country, 'pt', regions), en: pathFor(route, country, 'en', regions) }, lastmod }))
+}
+
+/** Onde os itens são igrejas, cada diocese com igrejas também tem página. */
+function dioceses({ items, dioceseItems }: Directory): Array<[DirectoryRoute]> {
+  const used = new Set(items.map((item) => item.church?.diocese))
+  return dioceseItems.filter((item) => used.has(item.slug)).map((item) => [itemRoute(item)])
 }
 
 /** Países em que só mostramos a província têm uma página cada, no início. */
@@ -40,6 +47,20 @@ export function sitemapUrls(countries: CountrySummary[], payloads: CountryPayloa
     ...payloads.sort((a, b) => Number(b.country.code === DEFAULT_COUNTRY.pt) - Number(a.country.code === DEFAULT_COUNTRY.pt)).flatMap(countryUrls),
     ...provinces,
   ]
+}
+
+/** Páginas por arquivo. Com os dois idiomas, cada arquivo fica perto de 2 MB; a Vercel não entrega mais que 4,5. */
+export const SITEMAP_SIZE = 2000
+
+/** O arquivo de entrada: aponta para os outros, um a cada `SITEMAP_SIZE` páginas. */
+export function renderSitemapIndex(total: number, site: string): string {
+  const files = Array.from(
+    { length: Math.ceil(total / SITEMAP_SIZE) },
+    (_, index) => `<sitemap><loc>${site}/sitemap-diretorio/${index + 1}.xml</loc></sitemap>`,
+  )
+  return ['<?xml version="1.0" encoding="UTF-8"?>', '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...files, '</sitemapindex>'].join(
+    '\n',
+  )
 }
 
 /** Uma entrada por idioma, cada uma dizendo onde está a outra. */

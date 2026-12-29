@@ -1,7 +1,7 @@
 import type { City, CityRow, Lang, Marriage, Tradition } from './types'
 import { answersOf, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
 import { distanceKm, type Point } from './geo'
-import { normalize } from './normalize'
+import { hasWords, normalize } from './normalize'
 import { hourOf, nowIn, periodOf, worshipServices, type Period } from './schedule'
 import type { Text } from './text'
 
@@ -81,13 +81,7 @@ export function matches(item: Item, filters: Filters, directory: Directory, save
     )
     if (!fits) return false
   }
-  if (
-    filters.text &&
-    !normalize(filters.text)
-      .split(' ')
-      .every((word) => item.haystack.includes(word))
-  )
-    return false
+  if (filters.text && !hasWords(item.haystack, filters.text)) return false
   return true
 }
 
@@ -98,17 +92,12 @@ export interface Result {
 }
 
 /** O nome tem todas as palavras escritas, e não só o endereço ou a cidade. */
-function namedLike(item: Item, text: string): boolean {
-  const name = normalize(item.name)
-  return normalize(text)
-    .split(' ')
-    .every((word) => name.includes(word))
-}
+const namedLike = (item: Item, text: string) => hasWords(item.nameKey, text)
 
 /** Igreja cujo nome é exatamente o que a pessoa escreveu, se for uma só. */
 export function exactName(typed: string, directory: Directory): Item | undefined {
   const name = normalize(typed)
-  const same = name ? directory.items.filter((item) => normalize(item.name) === name) : []
+  const same = name ? directory.items.filter((item) => item.nameKey === name) : []
   return same.length === 1 ? same[0] : undefined
 }
 
@@ -170,10 +159,20 @@ export function findCity(cities: City[], key: string, region?: string): City | u
 
 export function nearestCity(cities: City[], point: Point): { city: City; distance: number } | null {
   let best: { city: City; distance: number } | null = null
+  let nearby = Infinity
   for (const city of cities) {
     const distance = distanceKm(point, city)
     if (!best || distance < best.distance) best = { city, distance }
   }
+  // Bairro que o mapa conhece pelo nome ("Chicago Loop") dá lugar à cidade em volta, que tem igrejas.
+  if (best && !best.city.churches)
+    for (const city of cities) {
+      const distance = distanceKm(point, city)
+      if (city.churches && distance < Math.min(10, nearby)) {
+        nearby = distance
+        best = { city, distance }
+      }
+    }
   return best
 }
 
@@ -286,17 +285,24 @@ export interface SearchContext {
   lang: Lang
 }
 
+/** Código postal que a busca entende, por país. A distância parte da igreja com o número mais próximo. */
+const POSTAL_CODES: Record<string, { name: string; pattern: RegExp; digits: number }> = {
+  BR: { name: 'CEP', pattern: /^\d{5}-?\d{3}$/, digits: 8 },
+  US: { name: 'ZIP', pattern: /^\d{5}(-\d{4})?$/, digits: 5 },
+}
+
 /** "culto em inglês domingo de manhã no Recife" → filtros. */
 export function understand(typed: string, { directory, cities }: SearchContext, now = nowIn(directory.country.timezone)): Filters {
   const filters = emptyFilters()
 
-  if (directory.country.code === 'BR' && /^\s*\d{5}-?\d{3}\s*$/.test(typed)) {
-    const digits = (code: string) => Number(code.replace(/\D/g, ''))
+  const postal = POSTAL_CODES[directory.country.code]
+  if (postal?.pattern.test(typed.trim())) {
+    const digits = (code: string) => Number(code.replace(/\D/g, '').slice(0, postal.digits))
     const target = digits(typed)
     const nearest = directory.items
       .filter((item) => item.church?.postalCode)
       .sort((a, b) => Math.abs(digits(a.church!.postalCode!) - target) - Math.abs(digits(b.church!.postalCode!) - target))[0]
-    if (nearest) filters.place = { name: `CEP ${typed.trim()}`, region: nearest.region ?? '', lat: nearest.lat, lng: nearest.lng, postalCode: true }
+    if (nearest) filters.place = { name: `${postal.name} ${typed.trim()}`, region: nearest.region ?? '', lat: nearest.lat, lng: nearest.lng, postalCode: true }
     return filters
   }
 
@@ -365,8 +371,7 @@ export function understand(typed: string, { directory, cities }: SearchContext, 
   }
 
   const place = locate(text)
-  if (place && (known(place) || directory.byDiocese || !directory.items.some((item) => normalize(item.name).includes(text))))
-    return Object.assign(filters, place)
+  if (place && (known(place) || directory.byDiocese || !directory.items.some((item) => item.nameKey.includes(text)))) return Object.assign(filters, place)
 
   // "catedral recife": o fim é um lugar e o começo aparece no nome de alguma igreja.
   const words = text.split(' ')
@@ -374,8 +379,7 @@ export function understand(typed: string, { directory, cities }: SearchContext, 
     const tail = locate(words.slice(-size).join(' '))
     if (!known(tail)) continue
     const rest = trimPrepositions(words.slice(0, -size).join(' '))
-    if (!rest || directory.items.some((item) => normalize(`${item.name} ${item.church?.address ?? ''}`).includes(rest)))
-      return Object.assign(filters, tail, { text: rest })
+    if (!rest || directory.items.some((item) => hasWords(item.haystack, rest))) return Object.assign(filters, tail, { text: rest })
   }
   filters.text = text
   return filters
@@ -438,6 +442,18 @@ export function titleOf(filters: Filters, directory: Directory, t: Text, lang: L
 /** "no Brasil", "in Brazil". */
 export const countryIn = (directory: Pick<Directory, 'country'>, lang: Lang) => directory.country.in?.[lang] ?? `(${directory.country.names[lang]})`
 
+/** Cada país com o seu código postal e a sua medida; onde não buscamos por código, ele sai da frase. */
+export function localWords(text: string, { country }: Pick<Directory, 'country'>, lang: Lang): string {
+  const postal = POSTAL_CODES[country.code]
+  const named = !postal
+    ? text.replace(/, (CEP|postcode) (ou|or) /, ' $2 ')
+    : country.code === 'US'
+      ? text.replace('postcode', 'ZIP code').replace('CEP', 'ZIP')
+      : text
+  if (!country.miles || lang !== 'en') return named
+  return named.replace('50 km', '30 miles').replace('100 km', '60 miles').replace('200 km', '125 miles')
+}
+
 /** No Canadá são províncias, e não estados. */
 export function regionWord(text: string, directory: Pick<Directory, 'country'>, lang: Lang): string {
   if (directory.country.code !== 'CA') return text
@@ -467,7 +483,7 @@ type Query = Record<string, unknown>
 export function filtersToQuery(filters: Filters, lang: Lang): Record<string, string> {
   const query: Record<string, string> = {}
   const place = filters.place
-  const label = place ? (place.postalCode ? place.name.replace('CEP ', '') : placeLabel(place, lang)) : ''
+  const label = place ? (place.postalCode ? place.name.replace(/^\D+ /, '') : placeLabel(place, lang)) : ''
   const typed = [filters.text, label].filter(Boolean).join(' ')
   if (typed) query.q = typed
   if (place && !place.postalCode) query.at = `${place.lat.toFixed(3)},${place.lng.toFixed(3)}`
@@ -552,7 +568,8 @@ export function groupResults(results: Result[], filters: Filters, directory: Dir
     const sameCity = (item: Item) => !place.postalCode && normalize(item.city) === normalize(place.name) && (item.region ?? '') === place.region
     const level = ({ item, distance }: Result) => (sameCity(item) ? 0 : (distance ?? 0) <= 50 ? 1 : (distance ?? 0) <= 200 ? 2 : 3)
     for (const wanted of [0, 1, 2, 3])
-      for (const result of results) if (level(result) === wanted) put(String(wanted), t.results.groups[wanted]!(cityName(place.name, lang)), result)
+      for (const result of results)
+        if (level(result) === wanted) put(String(wanted), localWords(t.results.groups[wanted]!(cityName(place.name, lang)), directory, lang), result)
     return [...groups.values()]
   }
   for (const result of results) {
