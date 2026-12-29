@@ -259,14 +259,19 @@ O teste `tests/translate.test.ts` falha quando uma ficha nova traz um nome de cu
 função do clero sem tradução. A apresentação nova, sem tradução, aparece no original com o
 aviso da língua em que está.
 
-## Países grandes
+## Cópia pronta de cada país
 
-Os Estados Unidos têm mais de 7 mil igrejas (5 MB), e o banco leva mais de um segundo para
-juntar tudo. Por isso o build guarda uma cópia pronta de cada país com mais de 1.500 igrejas
-(`server/snapshots/`, fora do git, feita por `scripts/sincronizar.ts`). Antes de usar a cópia,
-o servidor compara a versão dela com a do banco (`directory.country_version`): se qualquer
-dado do país mudou, ele lê do banco até o próximo build. O registro da Vercel diz qual dos
-dois foi usado e em quantos milissegundos.
+A Inglaterra tem 15 mil igrejas (14 MB), e o banco leva segundos para juntar tudo; num dia
+ruim, até a lista de países demora. Por isso o build guarda uma cópia da lista e de cada país
+com igrejas (`server/snapshots/`, fora do git, feita por `scripts/sincronizar.ts`), e o site
+abre por ela. Se uma cópia falhar quatro vezes, o build para e o site de antes continua no ar.
+
+O servidor compara a versão da cópia com a do banco (`directory.country_version`). Se algo
+mudou, `directory_country_changes` devolve só as igrejas novas, corrigidas ou retiradas desde
+a cópia. Uma página espera por isso no máximo 0,7 segundo (`copyWhenSlow`, em
+`lib/snapshot.ts`): com o banco lento ou fora do ar ela sai com a cópia, e o que chegar
+depois vale para a próxima. O registro da Vercel diz quando o banco foi usado, para quantas
+igrejas e em quantos milissegundos.
 
 No aparelho, escolher o país já encontra a página pronta: ela é pedida quando a lista abre.
 
