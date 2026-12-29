@@ -1,5 +1,6 @@
 import type { InjectionKey, Ref, ShallowRef } from 'vue'
-import { unpackCountry, type PackedCountry } from '../lib/brief'
+import { onFirstTouch, whenIdle } from '../client/idle'
+import { isMany, unpackCountry, type PackedCountry } from '../lib/brief'
 import { createDirectory, fullDirectory, type Directory, type Item } from '../lib/directory'
 import { CHOICE_COOKIES } from '../lib/entry'
 import type { PageData } from '../lib/page'
@@ -183,7 +184,7 @@ export function provideDirectory(lang: Lang, first: DirectoryPage): DirectoryCon
     const { code } = next.page.payload.country
     if (code !== country.code) {
       cities.value = []
-      warm(code)
+      warm(code, next.page.totals.items)
       quiz.value = restoreQuiz(quiz.value, t, code)
     }
     if (code !== country.code || directory.value.partial) directory.value = directoryOf(next.page, lang)
@@ -290,19 +291,27 @@ export function provideDirectory(lang: Lang, first: DirectoryPage): DirectoryCon
     )
   }
 
-  /** Com o país inteiro no aparelho, as próximas telas abrem sem esperar a rede. */
-  const warm = (code: string) =>
-    requestIdleCallback(() => {
-      if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
+  /**
+   * Com o país inteiro no aparelho, as próximas telas abrem sem esperar a rede. País pequeno
+   * vem assim que o aparelho fica à toa; o índice de um país grande pesa centenas de KB, e só
+   * vem quando a pessoa mexe na página.
+   */
+  let cancelWarm = () => {}
+  const warm = (code: string, churches: number) => {
+    cancelWarm()
+    if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
+    const fetchAll = () =>
       void Promise.all([loadCountry(code), loadCountries()]).then(
-        ([payload]) => requestIdleCallback(() => fullDirectory(payload, lang)),
+        ([payload]) => whenIdle(() => fullDirectory(payload, lang)),
         () => null,
       )
-    })
+    if (isMany(churches)) cancelWarm = onFirstTouch(fetchAll)
+    else whenIdle(fetchAll)
+  }
 
   onMounted(() => {
     mounted.value = true
-    warm(directory.value.country.code)
+    warm(directory.value.country.code, page.value.totals.items)
     now.value = Date.now()
     saved.value = new Set(deviceStorage.read<string[]>('saved', []))
     const kept = deviceStorage.read<QuizState | null>('quiz', null)
@@ -312,6 +321,7 @@ export function provideDirectory(lang: Lang, first: DirectoryPage): DirectoryCon
   })
   onBeforeUnmount(() => {
     clearTimeout(toastTimer)
+    cancelWarm()
     window.removeEventListener('popstate', onPopState)
   })
 

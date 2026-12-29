@@ -11,13 +11,20 @@ export const directorySegments = (rota: unknown) => [rota ?? []].flat().filter(B
  * montada ali mesmo, sem esperar a rede.
  */
 export async function fetchDirectoryPage(lang: Lang, segments: string[]): Promise<PageResponse> {
-  const path = `${lang}/${segments.map(encodeURIComponent).join('/') || '_'}`
-  const request = () => $fetch<PageResponse>(`/api/diretorio/pagina/${path}`)
-  if (import.meta.server) return request()
-  return buildLocally(lang, segments) ?? once(`page-${path}`, request)
+  if (import.meta.server) return requestPage(lang, segments)
+  return buildLocally(lang, segments) ?? serverPage(lang, segments)
 }
 
-function buildLocally(lang: Lang, segments: string[]): PageResponse | null {
+function requestPage(lang: Lang, segments: string[], keep = false) {
+  const path = `${lang}/${segments.map(encodeURIComponent).join('/') || '_'}`
+  const request = () => $fetch<PageResponse>(`/api/diretorio/pagina/${path}`)
+  return keep ? once(`page-${path}`, request) : request()
+}
+/** No aparelho, o mesmo pedido não sai duas vezes na visita. */
+const serverPage = (lang: Lang, segments: string[]) => requestPage(lang, segments, true)
+
+/** O que o aparelho já tem para montar a página sozinho; `null` se ela precisa vir do servidor. */
+function localSource(lang: Lang, segments: string[]) {
   const countries = loadedCountries()
   if (!countries) return null
   const { countryCode, rest } = splitCountry(segments, lang, countries)
@@ -25,9 +32,15 @@ function buildLocally(lang: Lang, segments: string[]): PageResponse | null {
   if (!payload) return null
   const route = parseRest(rest, lang, countryCode, payload.regions)
   // Do país grande o aparelho só tem o resumo de cada igreja: a página dela vem do servidor, com tudo.
-  if (payload.brief && route?.view === 'church') return null
-  const page = route && buildPage(route, { payload, countries, lang })
+  if (!route || (payload.brief && route.view === 'church')) return null
+  return { route, payload, countries }
+}
+
+function buildLocally(lang: Lang, segments: string[]): PageResponse | null {
+  const source = localSource(lang, segments)
+  const page = source && buildPage(source.route, { payload: source.payload, countries: source.countries, lang })
   if (!page) return null
+  const { payload } = source
   const target = page.route as DirectoryRoute
   return { page, paths: { pt: pathFor(target, payload.country, 'pt', payload.regions), en: pathFor(target, payload.country, 'en', payload.regions) } }
 }
@@ -37,9 +50,9 @@ export function warmDirectoryPage(path: string) {
   const lang = languageOf(path)
   if (!lang) return
   const segments = directorySegments(decodeURI(path).split('/').slice(2))
-  const countries = loadedCountries()
-  if (countries && loadedCountry(splitCountry(segments, lang, countries).countryCode)) return
-  void fetchDirectoryPage(lang, segments).catch(() => null)
+  // O que o aparelho monta sozinho não precisa de pedido, e montar fica para a hora do clique.
+  if (localSource(lang, segments)) return
+  void serverPage(lang, segments).catch(() => null)
 }
 
 /** Dados que a navegação já buscou e a página ainda vai mostrar, por endereço. */

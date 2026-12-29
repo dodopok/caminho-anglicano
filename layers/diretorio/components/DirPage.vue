@@ -51,8 +51,6 @@ async function change(path: string) {
 }
 watch(() => route.path, change)
 
-const FIRST_FONTS = ['source-sans-3-400-700-latin', 'gentium-book-plus-700-latin']
-
 if (directory) {
   const { directorySites } = useRuntimeConfig().public
   const sites = directorySites as Record<Lang, string>
@@ -76,8 +74,7 @@ if (directory) {
         ...(seo.noindex ? [{ name: 'robots', content: 'noindex, follow' }] : []),
       ],
       link: [
-        // As duas fontes que a primeira tela usa, pedidas junto com o CSS (`assets/diretorio.css`).
-        ...FIRST_FONTS.map((name) => ({ rel: 'preload', as: 'font' as const, type: 'font/woff2', href: `/diretorio/fontes/${name}.woff2`, crossorigin: '' as const })),
+        // Sem `preload` das fontes: medido, elas disputam a banda com o CSS e atrasam o primeiro desenho.
         ...(view.value === 'missing'
           ? []
           : [

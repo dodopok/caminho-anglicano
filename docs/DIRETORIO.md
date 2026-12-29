@@ -18,6 +18,8 @@ não existe leva ao estado (`placeAbove`, em `lib/routes.ts`). As páginas antig
 | Regras sem Vue: busca, quiz, horários, endereços, SEO | `layers/diretorio/lib` |
 | Textos | `layers/diretorio/lib/text/{pt,en}.ts` |
 | Páginas | `components/DirPage.vue`, uma só, que lê o endereço |
+| O que só roda no navegador (troca de telas, espera pelo primeiro toque) | `layers/diretorio/client` |
+| Como cada país é guardado e lido (índice e partes) | `lib/dataset.ts` |
 | Servidor | `server/api/diretorio`, `server/utils/directory.ts` |
 | Testes | `layers/diretorio/tests` (`pnpm vitest run layers/diretorio`) |
 
@@ -262,9 +264,22 @@ aviso da língua em que está.
 ## Cópia pronta de cada país
 
 A Inglaterra tem 15 mil igrejas (14 MB), e o banco leva segundos para juntar tudo; num dia
-ruim, até a lista de países demora. Por isso o build guarda uma cópia da lista e de cada país
-com igrejas (`server/snapshots/`, fora do git, feita por `scripts/sincronizar.ts`), e o site
-abre por ela. Se uma cópia falhar quatro vezes, o build para e o site de antes continua no ar.
+ruim, até a lista de países demora. Por isso o build guarda uma cópia da lista e de todos os
+países (`server/snapshots/`, fora do git, feita por `scripts/sincronizar.ts`), e o site abre
+por ela. Se uma cópia falhar quatro vezes, o build para e o site de antes continua no ar.
+
+País com mais de 1.500 igrejas é guardado em partes (`lib/dataset.ts`):
+
+| Arquivo | O que tem |
+| --- | --- |
+| `ENG.json.gz` | o índice: o país, as dioceses e o resumo de cada igreja, o mesmo que vai ao aparelho |
+| `ENG/<condado>.json.gz` | as fichas completas de um estado ou condado |
+| `ENG/ids.json.gz` | o id de cada igreja, na ordem do índice, para aplicar o que mudou no banco |
+
+Uma página é montada com o índice e completada só com as partes das igrejas que ela mostra
+(`completePage`, em `lib/page.ts`); o servidor guarda as seis partes usadas por último. País
+pequeno é um arquivo só. `tests/dataset.test.ts` confere que a página sai igual à montada com
+o país inteiro.
 
 O servidor compara a versão da cópia com a do banco (`directory.country_version`). Se algo
 mudou, `directory_country_changes` devolve só as igrejas novas, corrigidas ou retiradas desde
@@ -273,7 +288,31 @@ a cópia. Uma página espera por isso no máximo 0,7 segundo (`copyWhenSlow`, em
 depois vale para a próxima. O registro da Vercel diz quando o banco foi usado, para quantas
 igrejas e em quantos milissegundos.
 
+A carga das fichas no banco guarda, no cache do build (`node_modules/.cache/diretorio`), o
+que já enviou: arquivo de fichas que não mudou não é enviado de novo. `DIRETORIO_CARGA=tudo`
+envia tudo. Na prévia nada é carregado, mas as cópias são feitas.
+
 No aparelho, escolher o país já encontra a página pronta: ela é pedida quando a lista abre.
+
+## Peso das páginas
+
+O que mantém as páginas leves, para não desfazer sem querer:
+
+- Um plugin roda em todas as páginas do site. O do diretório (`plugins/directory-navigation.client.ts`)
+  só baixa `client/navigation.ts` quando alguém entra em `/igrejas` ou `/churches`. Firebase
+  (portal do Ordo) e Supabase (painel) também só são baixados por quem entra neles.
+- Cada página traz só os textos da sua língua: `pages/igrejas` registra `pt` e `pages/churches`
+  registra `en` (`provideText`). Quem precisa da outra língua no navegador usa `loadText`.
+- O país inteiro (`/api/diretorio/pais/XX`) vai ao aparelho quando ele fica à toa; o de um
+  país grande, só depois do primeiro toque ou rolagem (`client/idle.ts`), porque quase todo
+  acesso é de robô, que não mexe na página.
+- As fontes ficam no próprio site (`public/fontes`, `public/diretorio/fontes`), sem `preload`:
+  medido, o `preload` disputa a banda com o CSS e atrasa o primeiro desenho.
+- O CSS vem em arquivo (`features.inlineStyles: false`), e não repetido dentro de cada HTML:
+  cada página guardada na Vercel fica com um quinto do tamanho.
+- As estatísticas (Google Analytics) entram depois que a página carregou.
+
+Para medir: `pnpm nuxi analyze` mostra o que há em cada arquivo de código.
 
 ## Logos das jurisdições e das dioceses
 

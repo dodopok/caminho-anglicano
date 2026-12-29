@@ -4,7 +4,8 @@ import type { Answers, Church, CountryPayload } from './types'
 /** Acima disto o país vai ao aparelho só com o que a busca, o mapa e o quiz usam. */
 const MANY_CHURCHES = 1500
 
-export const hasManyChurches = (payload: Pick<CountryPayload, 'churches'>) => payload.churches.length > MANY_CHURCHES
+export const isMany = (churches: number) => churches > MANY_CHURCHES
+export const hasManyChurches = (payload: Pick<CountryPayload, 'churches'>) => isMany(payload.churches.length)
 
 /** A resposta sem as páginas de onde veio, que quase nunca se repetem. */
 const briefAnswers = (answers?: Answers) =>
