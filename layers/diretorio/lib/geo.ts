@@ -26,7 +26,7 @@ export function distanceLabel(km: number, lang: Lang, miles = false): string {
   const locale = lang === 'pt' ? 'pt-BR' : 'en'
   const number = (value: number) => (value < 10 ? value.toLocaleString(locale, { maximumFractionDigits: 1 }) : Math.round(value).toLocaleString(locale))
   if (miles && lang === 'en') return `${number(Math.max(0.1, km / 1.609))} mi`
-  return km < 1 ? `${Math.max(1, Math.round(km * 10)) * 100} m` : `${number(km)} km`
+  return km < 0.95 ? `${Math.max(1, Math.round(km * 10)) * 100} m` : `${number(km)} km`
 }
 
 /** Mercator, calibrada sobre os contornos dos estados em `public/diretorio/mapas`. */

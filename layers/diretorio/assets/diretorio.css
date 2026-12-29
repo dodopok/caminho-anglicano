@@ -5899,6 +5899,32 @@ body.dir-locked {
   color: var(--link);
   text-decoration-color: currentColor;
 }
+/* As cidades de um estado grande: duas colunas no celular, quatro no computador. */
+.dir .dir-cities h2 {
+  margin-top: 40px;
+}
+.dir .dir-cities .ests {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 8px;
+}
+.dir .dir-cities .ests.cur li:nth-child(n + 7) {
+  display: block;
+}
+.dir .dir-cities .ests.cur li:nth-child(n + 13) {
+  display: none;
+}
+.dir .ig h4.nm {
+  font-family: var(--tit), Georgia, serif;
+  margin: 0;
+}
+@media (min-width: 901px) {
+  .dir .dir-cities .ests {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.dir .dir-place .dir-more {
+  margin-block: 14px 10px;
+}
 .dir ul.dir-lines {
   max-width: 820px;
   margin-block: 14px 26px;

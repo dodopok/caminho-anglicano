@@ -2,7 +2,7 @@ import { aboutDiocese, aboutOrganization, aboutPlace, churchesKind, churchKind, 
 import { churchItem, cityLabel, dioceseFullName, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
 import { CONTACT } from './info/contact'
 import { LOGOS } from './logos'
-import { hourOf, nextDate, worshipServices } from './schedule'
+import { byDay, dayTimes, nextDate, worshipServices } from './schedule'
 import { countryIn } from './search'
 import { globalPaths, pathFor, type DirectoryRoute } from './routes'
 import type { PageData } from './page'
@@ -91,15 +91,15 @@ export function churchPhones(item: Item): Array<{ kind: 'phone' | 'whatsapp'; la
  * número, vale o ponto, a não ser que ele seja só aproximado.
  */
 export function directionsTo(item: Item, countryName = ''): string {
-  const { approximate, address = '', postalCode } = item.church ?? {}
+  const { approximate, unplaced, address = '', postalCode } = item.church ?? {}
   // "7X5G+PW" é um código do próprio Google: junto do nome da igreja ele se perde.
   const plusCode = /^[2-9C-X]{4,8}\+[2-9C-X]{2,3}\b/i.test(address)
-  const written = /\d/.test(address) || (approximate && address)
+  const written = /\d/.test(address) || ((approximate || unplaced) && address)
   // O CEP escrito no endereço vale mais que o do campo, que às vezes é de outra rua.
   const code = /\b\d{5}-\d{3}\b/.test(address) ? '' : postalCode?.replace(/^0+-?0*$/, '')
   const parts = [plusCode ? '' : item.name, address, item.city, item.region, code, countryName]
   // O que o endereço já diz não se repete.
-  const destination = parts.filter((part, index) => part && (index < 2 || !address.includes(part))).join(', ')
+  const destination = parts.filter((part, index) => part && (index < 2 || !address.includes(part)) && parts.indexOf(part) === index).join(', ')
   return `https://www.google.com/maps/dir/?api=1&destination=${written ? encodeURIComponent(destination) : `${item.lat},${item.lng}`}`
 }
 
@@ -156,13 +156,13 @@ export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext):
   const church = item.church!
   const address = {
     '@type': 'PostalAddress',
-    streetAddress: church.address,
+    streetAddress: church.address ?? church.area,
     addressLocality: item.city,
     addressRegion: item.region,
     postalCode: church.postalCode,
     addressCountry: isoCountry(directory),
   }
-  const events = worshipServices(item).filter((service) => !service.weeks?.length)
+  const events = worshipServices(item)
   const sameAs = churchLinks(item, t.common.website).map((link) => link.url)
   const { phone } = church.links ?? {}
   const timezone = timezoneOf(item, directory.country)
@@ -173,7 +173,7 @@ export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext):
     url,
     ...(church.description && { description: describe(church.description, directory, lang) }),
     address,
-    geo: { '@type': 'GeoCoordinates', latitude: item.lat, longitude: item.lng },
+    ...(!item.anywhere && { geo: { '@type': 'GeoCoordinates', latitude: item.lat, longitude: item.lng } }),
     ...(sameAs.length && { sameAs }),
     ...(phone && { telephone: phone }),
     ...parent,
@@ -186,7 +186,9 @@ export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext):
           location: { '@type': 'Place', name: item.name, address },
           eventSchedule: {
             '@type': 'Schedule',
-            repeatFrequency: 'P1W',
+            repeatFrequency: service.weeks?.length ? 'P1M' : 'P1W',
+            // O vocabulário não tem "o último domingo do mês".
+            ...(service.weeks?.some((week) => week > 0) && { byMonthWeek: service.weeks.filter((week) => week > 0) }),
             byDay: `https://schema.org/${DAY_NAMES[service.day]}`,
             startTime: service.time,
             scheduleTimezone: timezone,
@@ -285,15 +287,16 @@ export function homeFaq(directory: Directory, lang: Lang): FaqGroup[] {
 }
 
 export function homeSummary(directory: Directory, lang: Lang): string {
-  const { items, organizations } = directory.totals
+  const { items, organizations, byOrganization } = directory.totals
   const independents = [...directory.organizations.values()].some((organization) => organization.independent && !organization.unconfirmed)
   const t = textFor(lang)
-  const only = organizations === 1 ? [...directory.organizations.values()][0] : undefined
+  // Só uma tem igrejas aqui, mesmo que o país mostre outras.
+  const only = organizations === 1 ? directory.organizations.get(Object.keys(byOrganization)[0] ?? '') : undefined
   if (directory.country.coverage === 3 && only) {
     const place = countryIn(directory, lang)
     return lang === 'en'
-      ? `${items} churches ${place}, of the ${only.short?.en ?? only.names.en}.`
-      : `${items} igrejas ${place}, da ${only.short?.pt ?? only.names.pt}.`
+      ? `${t.common.churches(items)} ${place}, of the ${only.short?.en ?? only.names.en}.`
+      : `${t.common.churches(items)} ${place}, da ${only.short?.pt ?? only.names.pt}.`
   }
   return t.home.summary[3 - directory.country.coverage]!({ i: items, j: organizations, independents }, countryIn(directory, lang))
 }
@@ -432,10 +435,7 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
     case 'church': {
       const item = focusItem(page, directory)!
       const where = cityLabel(item, directory, '')
-      const services = worshipServices(item)
-        .filter((service) => !service.weeks?.length)
-        .sort((a, b) => a.day - b.day || hourOf(a.time) - hourOf(b.time))
-        .map((service) => `${t.days.long[service.day]} ${t.common.clock(service.time)}`)
+      const services = byDay(item).flatMap((entry) => (entry.weeks ? dayTimes(entry, t) : entry.times.map((time) => dayTimes({ ...entry, times: [time] }, t))))
       const clear = /anglican|episcopal/i.test(item.name)
       const kind = churchKind(item, directory, lang)
       return seo(

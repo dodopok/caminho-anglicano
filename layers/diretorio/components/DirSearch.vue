@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { cityLabel, organizationShort, type Item } from '../lib/directory'
+import { cityLabel, cityName, organizationShort, type Item } from '../lib/directory'
 import { distanceLabel, project } from '../lib/geo'
 import { animate, isCompact } from '../lib/motion'
 import { capitalize } from '../lib/normalize'
 import {
   countWithoutTimes,
-  cityName,
   cloneFilters,
   emptyFilters,
   filtersFromQuery,
@@ -112,7 +111,7 @@ const alternatives = computed(() => (results.value.length || loading.value ? [] 
 const withoutTimes = computed(() => (loading.value || directory.value.byDiocese ? 0 : countWithoutTimes(filters.value, directory.value, saved.value)))
 const showWithoutTimes = () => apply((next) => Object.assign(next, { days: [], period: null, withTimes: false } satisfies Partial<Filters>))
 const nearest = computed(() => results.value.find((result) => result.distance != null))
-const fromHere = computed(() => (place.value ? cityName(place.value.name, lang) : ''))
+const fromHere = computed(() => (place.value ? cityName(place.value.name, lang, place.value.region) : ''))
 
 const note = computed(() => {
   if (!place.value || loading.value) return ''

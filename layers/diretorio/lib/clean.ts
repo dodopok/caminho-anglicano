@@ -5,7 +5,8 @@ import { normalize, softenCaps } from './normalize'
 /** Pedaços de endereço que o cadastro antigo guardou como se fossem a cidade. */
 function cleanCity(city: string | undefined, region: string | undefined): string | undefined {
   const text = city?.trim()
-  if (!text || text === region || /^cep$/i.test(text)) return undefined
+  // Só a sigla do estado; "London" é cidade e condado.
+  if (!text || (text === region && /^[A-Z]{2,3}$/.test(text)) || /^cep$/i.test(text)) return undefined
   const last = text
     .split(/\s[-–]\s/)
     .at(-1)!
@@ -40,7 +41,14 @@ export function cleanPayload(payload: CountryPayload, cities: CityRow[] = []): C
     const city = cleanCity(church.city, region)
     // O cadastro antigo guardava o texto de exemplo do campo quando ninguém o preenchia.
     const description = /^descrição opcional$/i.test(church.description?.trim() ?? '') ? undefined : church.description
-    const cleaned: Church = { ...church, description, name: softenCaps(church.name.replace(/\s+/g, ' ').trim()), region, city, services: cleanServices(church.services) }
+    const cleaned: Church = {
+      ...church,
+      description,
+      name: softenCaps(church.name.replace(/\s+/g, ' ').trim()),
+      region,
+      city,
+      services: cleanServices(church.services),
+    }
     const centre = city ? centres.get(normalize(city) + (region ?? '')) : undefined
     if (centre && distanceKm(centre, church) > 60) Object.assign(cleaned, centre, { approximate: true })
     return cleaned

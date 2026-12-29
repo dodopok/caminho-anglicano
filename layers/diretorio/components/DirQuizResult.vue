@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { answersOf, cityLabel, organizationName, underReview } from '../lib/directory'
+import { answersOf, cityLabel, cityName, organizationName, underReview } from '../lib/directory'
 import { distanceKm, distanceLabel } from '../lib/geo'
 import { directionsTo } from '../lib/seo'
 import { isCompact } from '../lib/motion'
 import { CRITERIA, fitCount, newQuiz, questionsFor, recommend, spokesOf, type Mark, type OrganizationResult } from '../lib/quiz'
-import { cityName, emptyFilters, localWords, placeLabel } from '../lib/search'
+import { emptyFilters, localWords, placeLabel } from '../lib/search'
 import type { Organization } from '../lib/types'
 
 /** Três igrejas para começar, o porquê de cada uma e como as jurisdições se comparam. */
@@ -37,7 +37,7 @@ onBeforeUnmount(() => (origin.value = null))
 const coverage = computed(() => directory.value.country.coverage)
 const result = computed(() => recommend(directory.value, quiz.value))
 const suggestions = computed(() => result.value.suggestions)
-const where = computed(() => (place.value ? cityName(place.value.name, lang) : ''))
+const where = computed(() => (place.value ? cityName(place.value.name, lang, place.value.region) : ''))
 const spokes = computed(() => spokesOf(directory.value, quiz.value, t, directory.value.country.names[lang], (value) => placeLabel(value, lang)))
 const offset = computed(() => (coverage.value === 3 ? 0 : 1))
 /** Marcou alguma preferência de doutrina ou culto? */
@@ -214,8 +214,8 @@ const fitOf = (marks: OrganizationResult['marks']) => fitCount({ marks })
             </div>
           </div>
           <p class="dt">
-            <template v-if="item.anywhere">{{ t.diocese.anywhere }}</template><template v-else
-              ><template v-if="distance != null"><DirNeedle :from="place" :to="item" :distance="distance" /> · </template
+            <template v-if="item.anywhere && item.kind === 'diocese'">{{ t.diocese.anywhere }}</template><template v-else
+              ><template v-if="distance != null && !item.anywhere"><DirNeedle :from="place" :to="item" :distance="distance" /> · </template
               >{{ cityLabel(item, directory, t.church.cityUnknown) }}</template
             >
           </p>
@@ -228,7 +228,12 @@ const fitOf = (marks: OrganizationResult['marks']) => fitCount({ marks })
           </details>
           <p v-if="item.diocese?.profile" class="nota">{{ item.diocese.profile[lang] }}</p>
           <div class="ac">
-            <a v-if="item.kind === 'church'" class="bt p3" target="_blank" rel="noopener" :href="directionsTo(item, directory.country.names[lang])"
+            <a
+              v-if="item.kind === 'church' && (!item.anywhere || item.church?.address)"
+              class="bt p3"
+              target="_blank"
+              rel="noopener"
+              :href="directionsTo(item, directory.country.names[lang])"
               ><DirIcon name="route" />{{ t.church.directions }}</a
             >
             <a class="bt" :class="index ? 'p3' : 'p1'" :href="itemLink(item)" @click="openItem(item, $event)">{{

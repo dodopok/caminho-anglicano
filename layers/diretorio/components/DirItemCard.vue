@@ -5,7 +5,7 @@ import type { Place } from '../lib/search'
 
 /** Cartão de uma igreja ou diocese. É um link de verdade: o clique abre a folha. */
 const props = withDefaults(
-  defineProps<{ item: Item; distance?: number | null; from?: Place | null; order?: number; days?: number[]; active?: boolean; heading?: 'h2' | 'h3' }>(),
+  defineProps<{ item: Item; distance?: number | null; from?: Place | null; order?: number; days?: number[]; active?: boolean; heading?: 'h2' | 'h3' | 'h4' }>(),
   {
     distance: null,
     from: null,
@@ -18,11 +18,11 @@ const { t, lang, directory, itemLink, openItem } = useDirectory()
 
 const organization = computed(() => directory.value.organizations.get(props.item.organization))
 
-/** Bairro, quando o endereço traz: "Boa Vista, Recife, PE". */
+/** Bairro ou povoado, quando o endereço traz: "Boa Vista, Recife, PE". */
 const place = computed(() => {
   const city = cityLabel(props.item, directory.value, t.church.cityUnknown)
   if (props.item.kind === 'diocese') return props.item.anywhere ? t.diocese.anywhere : city
-  const area = props.item.church?.address?.match(/ [-–] ([^\d,\-–]{3,28})$/)?.[1]?.trim()
+  const { address, area = address?.match(/ [-–] ([^\d,\-–]{3,28})$/)?.[1]?.trim() } = props.item.church ?? {}
   return area && props.item.city && normalize(area) !== normalize(props.item.city) ? `${area}, ${city}` : city
 })
 

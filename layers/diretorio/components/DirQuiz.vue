@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { cityLabel } from '../lib/directory'
+import { cityLabel, cityName } from '../lib/directory'
 import { distanceKm, distanceLabel } from '../lib/geo'
 import { animate, enterScreen, isCompact, prefersStill } from '../lib/motion'
 import { without } from '../lib/normalize'
 import { answerOf, questionsFor, spokesOf } from '../lib/quiz'
-import { cityName, placeLabel, type Place } from '../lib/search'
+import { placeLabel, type Place } from '../lib/search'
 import { startCities } from '../lib/suggestions'
 
 /** Quiz em tela cheia: o mostrador gira de assunto em assunto e acende o que foi respondido. */
@@ -147,7 +147,7 @@ async function setPlace(place: Place) {
       .map((item) => ({ item, distance: distanceKm(item, place) }))
       .sort((a, b) => a.distance - b.distance)[0]
     found.value = place.churches
-      ? t.quiz.churchesIn(cityName(place.name, lang), place.churches)
+      ? t.quiz.churchesIn(cityName(place.name, lang, place.region), place.churches)
       : nearest
         ? t.quiz.nearestIn(cityLabel(nearest.item, full, t.church.cityUnknown), distanceLabel(nearest.distance, lang, full.country.miles))
         : ''
@@ -200,7 +200,7 @@ const isDecisive = computed(() => Boolean(quiz.value.decisive[question.value.id]
                 <p>{{ t.quiz.startCities }}</p>
                 <div class="dds">
                   <button v-for="city in suggestions" :key="city.key + city.region" type="button" class="chip" @click="setPlace(city)">
-                    {{ cityName(city.name, lang) }}
+                    {{ cityName(city.name, lang, city.region) }}
                   </button>
                 </div>
               </template>

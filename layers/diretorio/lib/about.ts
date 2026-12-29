@@ -2,7 +2,7 @@ import { answersOf, cityLabel, dioceseFullName, organizationName, organizationSh
 import { distanceKm, distanceLabel } from './geo'
 import { bookFor, bookName } from './ordo'
 import type { PageData } from './page'
-import { hourOf, joinTimes, worshipServices } from './schedule'
+import { byDay, dayTimes, hourOf, joinTimes, worshipServices } from './schedule'
 import { countryIn } from './search'
 import { textFor, type Pair } from './text'
 import type { Answers, Lang, Organization } from './types'
@@ -26,8 +26,9 @@ const MANY_PLACES = 15
 
 /** Artigos dos estados em português; quem não está aqui leva "em". */
 const WITH_O =
-  /^(acre|amapá|amazonas|ceará|distrito|espírito santo|maranhão|pará|paraná|piauí|rio|tocantins|alasca|alabama|arizona|arkansas|colorado|havaí|kansas|kentucky|maine|mississippi|missouri|novo méxico|tennessee|texas|yukon|quebeque|novo brunswick|território)/i
-const WITH_A = /^(bahia|paraíba|califórnia|carolina|colúmbia|dakota|flórida|geórgia|luisiana|pensilvânia|virgínia|nova escócia|ilha|austrália|tasmânia)/i
+  /^(acre|amapá|amazonas|ceará|distrito|espírito santo|maranhão|pará|paraná|piauí|rio|tocantins|alasca|alabama|arizona|arkansas|colorado|havaí|kansas|kentucky|maine|mississippi|missouri|novo méxico|tennessee|texas|yukon|quebeque|novo brunswick|território|condado)/i
+const WITH_A =
+  /^(bahia|paraíba|califórnia|carolina|colúmbia|dakota|flórida|geórgia|luisiana|pensilvânia|virgínia|nova escócia|ilha|austrália|tasmânia|cornualha|grande)/i
 const CITY_WITH_O = /^(rio de janeiro|porto|funchal|cairo)$/i
 const REGION_WITH_THE = /^(district|northwest territories|northern territory|australian capital|(eastern|western|northern) cape|free state)/i
 
@@ -43,6 +44,27 @@ export interface Place {
   region?: string
   city?: string
 }
+
+/** Na Grande Londres, onde se diz "cidade" são os distritos (Camden, Croydon). No interior da Argentina, a fonte só diz o departamento. */
+export const boroughWords = (text: string, { region }: Place, directory?: Directory) =>
+  region === 'London'
+    ? text
+        .replace(/\bas (\d+) cidades/, 'os $1 distritos')
+        .replace('Quais cidades', 'Quais distritos')
+        .replace(/cidades/, 'distritos')
+        .replace(/Cidades/, 'Distritos')
+        .replace('por cidade', 'por distrito')
+        .replace(/towns and cities/, 'boroughs')
+        .replace(/Towns and cities/, 'Boroughs')
+        .replace('by city', 'by borough')
+    : directory?.items.some((item) => item.kind === 'church' && item.anywhere && item.region === region)
+      ? text
+          .replace(/cidade(s?)/, 'localidade$1')
+          .replace('Cidades', 'Localidades')
+          .replace(/towns and cities/, 'places')
+          .replace(/Towns and cities/, 'Places')
+          .replace('by city', 'by place')
+      : text
 
 /** "Recife, PE" ou "Bahia". */
 export const placeName = ({ region, city }: Place, directory: Directory, lang: Lang) =>
@@ -128,20 +150,19 @@ const nameInList = (slug: string, directory: Directory, lang: Lang) => {
   return isLoose(slug, directory) ? lowerFirst(name) : name
 }
 
-const weekly = (item: Item) => (item.closed ? [] : worshipServices(item).filter((service) => !service.weeks?.length))
-const sundayTimes = (item: Item) =>
-  [
-    ...new Set(
-      weekly(item)
-        .filter((service) => service.day === 0)
-        .map((service) => service.time),
-    ),
-  ].sort()
+const isTimed = (item: Item) => !item.closed && worshipServices(item).length > 0
+/** Os horários de domingo: os de toda semana e, nas igrejas que se revezam com as vizinhas, os de alguns domingos. */
+const sundays = (item: Item) => (item.closed ? [] : byDay(item).filter((entry) => entry.day === 0))
 
 /** Os horários de domingo: igreja por igreja numa cidade, e os mais comuns num estado. */
 function sundayQuestion(items: Item[], where: string, kind: string, directory: Directory, lang: Lang, listed: boolean): Pair[] {
   const t = textFor(lang)
-  const timed = items.map((item) => ({ item, times: sundayTimes(item) })).filter((entry) => entry.times.length)
+  const timed = items
+    .map((item) => {
+      const entries = sundays(item)
+      return { item, entries, times: [...new Set(entries.flatMap((entry) => entry.times))].sort() }
+    })
+    .filter((entry) => entry.times.length)
   if (!timed.length) return []
   const question = lang === 'pt' ? `Que horas são os cultos de domingo nas ${lowerFirst(kind)} ${where}?` : `What time are Sunday services at ${kind} ${where}?`
   const advice =
@@ -152,7 +173,7 @@ function sundayQuestion(items: Item[], where: string, kind: string, directory: D
     const lines = [...timed]
       .sort((a, b) => hourOf(a.times[0]!) - hourOf(b.times[0]!) || a.item.name.localeCompare(b.item.name))
       .slice(0, MANY_CHURCHES)
-      .map(({ item, times }) => `${item.name}: ${joinTimes(times, t)}`)
+      .map(({ item, entries }) => `${item.name}: ${entries.map((entry) => (entry.weeks ? dayTimes(entry, t) : joinTimes(entry.times, t))).join('; ')}`)
     const rest = timed.length - lines.length
     if (rest) lines.push(lang === 'pt' ? `E mais ${rest} nesta página.` : `And ${rest} more on this page.`)
     return [[question, [...lines, advice].join('\n')]]
@@ -192,13 +213,15 @@ export function aboutPlace(place: Place, directory: Directory, lang: Lang): Abou
   const kind = churchesKind(items, directory, lang)
   const count = countChurches(items, directory, lang)
   const organizations = byOrganization(items, directory, lang)
-  const timed = items.filter((item) => weekly(item).length).length
+  const timed = items.filter(isTimed).length
   const cities = tally(items.flatMap((item) => item.city ?? []))
   const one = items.length === 1
 
   const lead = [
     pt ? `Há ${count} ${where}` : `There ${one ? 'is' : 'are'} ${count} ${where}`,
-    !place.city && cities.length > 1 ? (pt ? `, em ${number(cities.length, lang)} cidades` : `, across ${number(cities.length, lang)} towns and cities`) : '',
+    !place.city && cities.length > 1
+      ? boroughWords(pt ? `, em ${number(cities.length, lang)} cidades` : `, across ${number(cities.length, lang)} towns and cities`, place, directory)
+      : '',
     one ? `: ${first.name} (${organizations[0]![0]}).` : `: ${listCounts(organizations, lang, 6)}.`,
     timed && !one
       ? pt
@@ -211,7 +234,7 @@ export function aboutPlace(place: Place, directory: Directory, lang: Lang): Abou
 
   if (!place.city && cities.length > 1) {
     questions.push([
-      pt ? `Quais cidades têm igrejas anglicanas ${where}?` : `Which towns and cities ${where} have ${kind}?`,
+      boroughWords(pt ? `Quais cidades têm igrejas anglicanas ${where}?` : `Which towns and cities ${where} have ${kind}?`, place, directory),
       `${listCounts(cities, lang, MANY_PLACES, false)}.`,
     ])
   }
@@ -314,6 +337,7 @@ export function aboutDiocese(item: Item, directory: Directory, lang: Lang): Abou
   const body = organizationName(organization, lang)
   const churches = directory.byDiocese ? [] : directory.items.filter((entry) => entry.church?.diocese === item.slug)
   const cities = tally(churches.flatMap((entry) => (entry.city ? cityLabel(entry, directory, '') : [])))
+  const placeWords = (text: string) => boroughWords(text, { region: churches.find((entry) => entry.anywhere)?.region }, directory)
   const territory = item.regions.map((code) => regionName(directory, code, lang))
   const see = item.city ? (pt ? ` A sede fica em ${cityLabel(item, directory, '')}.` : ` Its see is in ${cityLabel(item, directory, '')}.`) : ''
   // Um nome como "Diocese Anglicana do Recife" já diz que a diocese é dela mesma.
@@ -321,8 +345,8 @@ export function aboutDiocese(item: Item, directory: Directory, lang: Lang): Abou
 
   const lead = churches.length
     ? pt
-      ? `${who}${own} tem ${t.common.churches(churches.length)} neste diretório${cities.length > 1 ? `, em ${cities.length} cidades` : ''}.${see}`
-      : `${who}${own} has ${t.common.churches(churches.length)} in this directory${cities.length > 1 ? `, in ${cities.length} towns and cities` : ''}.${see}`
+      ? `${who}${own} tem ${t.common.churches(churches.length)} neste diretório${cities.length > 1 ? placeWords(`, em ${cities.length} cidades`) : ''}.${see}`
+      : `${who}${own} has ${t.common.churches(churches.length)} in this directory${cities.length > 1 ? placeWords(`, in ${cities.length} towns and cities`) : ''}.${see}`
     : territory.length && !item.anywhere
       ? pt
         ? `${who}${own} atende ${joinList(territory, lang)}.${see}`
@@ -332,7 +356,7 @@ export function aboutDiocese(item: Item, directory: Directory, lang: Lang): Abou
   const questions: Pair[] = []
   if (cities.length > 1) {
     questions.push([
-      pt ? `Em que cidades ${lowerFirst(who)} tem igrejas?` : `Where does ${lowerThe(who)} have churches?`,
+      pt ? placeWords(`Em que cidades ${lowerFirst(who)} tem igrejas?`) : `Where does ${lowerThe(who)} have churches?`,
       `${listCounts(cities, lang, MANY_PLACES, false)}.`,
     ])
   }

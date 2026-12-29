@@ -82,6 +82,12 @@ export interface Church {
   lng: number
   /** O ponto no mapa é o centro da localidade, não o endereço. */
   approximate?: boolean
+  /** Não sabemos o ponto no mapa: `lat` e `lng` são da cidade ou do departamento, e nem o mapa nem a distância os usam. */
+  unplaced?: boolean
+  /** O povoado ou o bairro, quando a fonte não diz a rua. */
+  area?: string
+  /** Ano da página de onde vieram os dados, quando ela é antiga. */
+  listedIn?: number
   description?: string
   clergy?: string[]
   links?: ChurchLinks

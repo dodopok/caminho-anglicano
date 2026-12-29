@@ -267,6 +267,8 @@ function open(group: Cluster) {
 
 /* ---------- desenho ---------- */
 
+/** Igrejas de que só sabemos a região: estão na lista, e não no mapa. */
+const unplaced = computed(() => props.results.filter(({ item }) => item.kind === 'church' && item.anywhere).length)
 const countLabel = (count: number) => (directory.value.byDiocese ? t.common.dioceses(count) : t.common.churches(count))
 const radius = (count: number) => (13 + Math.min(9, Math.sqrt(count) * 1.6)) * unit.value
 const isActive = (group: Cluster) => Boolean(props.active && group.items.some((item) => item.key === props.active))
@@ -342,7 +344,8 @@ const labels = computed(() => {
       <button type="button" :aria-label="t.map.home" @click="move(wholeCountry())"><DirIcon name="fit" /></button>
     </div>
     <div class="esq">
-      <b>{{ countLabel(results.length) }}</b>
+      <b>{{ countLabel(results.length - unplaced) }}</b>
+      <template v-if="unplaced">{{ ` ${t.map.unplaced(unplaced)}` }}</template>
     </div>
     <slot />
   </div>

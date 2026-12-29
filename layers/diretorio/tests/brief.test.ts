@@ -40,6 +40,18 @@ describe('país grande na rede', () => {
     expect(unpackCountry(sent)).toEqual(JSON.parse(JSON.stringify(country(churches))))
   })
 
+  it('monta de novo o endereço que sai do nome', () => {
+    const named = [
+      church(1, { slug: 'st-mary' }),
+      church(2, { slug: 'st-marys-york', name: 'St Mary’s' }),
+      church(3, { slug: 'st-mary-york-n', region: 'N' }),
+      church(4, { slug: 'antiga' }),
+    ]
+    const sent = packCountry(country(named))
+    expect(sent.packed.churches.map(([own]) => own[0])).toEqual([0, 1, 2, 'antiga'])
+    expect(unpackCountry(sent).churches.map(({ slug }) => slug)).toEqual(['st-mary', 'st-marys-york', 'st-mary-york-n', 'antiga'])
+  })
+
   it('leva uma vez só o que se repete', () => {
     const { pool } = packCountry(country(churches)).packed
     expect(pool.filter((value) => value === 'York')).toHaveLength(1)

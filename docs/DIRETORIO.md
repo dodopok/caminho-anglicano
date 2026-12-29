@@ -73,6 +73,12 @@ ela é criada com `origin = 'research'`.
   apagada.
 - **`books`:** o livro de oração que a própria igreja diz usar, pelo código do Ordo. Vale mais que o da
   jurisdição no convite do Ordo. Só entra quando está escrito no site dela.
+- **`unplaced`:** não sabemos o ponto, só a cidade ou o departamento. `lat` e `lng` são do centro da
+  cidade ou da sede do departamento, porque o banco exige um ponto, mas nem o mapa nem a distância os
+  usam: a igreja aparece na lista, depois das outras. `area` guarda o povoado ou o bairro quando a
+  fonte não diz a rua.
+- **`listedIn`:** ano da página de onde vieram os dados, quando ela é antiga e não achamos nada mais
+  novo. A ficha avisa.
 - **`unchecked`:** a ficha veio só de base aberta, e a página avisa. Sai quando alguém confere no
   site da igreja.
 - **Bases abertas:** endereço, telefone e redes que vieram do Overture Maps levam o id em
@@ -103,6 +109,17 @@ um país tiverem horário, os filtros de dia e hora ficam desligados (`ENOUGH_TI
 eles esconderiam quase todas. Os Estados Unidos já passaram disso. O horário aparece na página de cada igreja que já tem. Com o filtro ligado, a lista conta quantas
 igrejas ficaram de fora por não termos o horário delas, e um toque mostra todas (`countWithoutTimes`).
 
+O mapa oficial da Igreja Episcopal (episcopalassetmap.org, com autorização confirmada em 29/12/2026)
+entra depois de tudo isso, só para completar: o horário de quem não tinha nenhum, o site que faltava
+e as igrejas que a base aberta não trazia. Ele nem sempre está em dia (comparado com o site da igreja,
+o domingo não bate em 13% dos casos), por isso:
+
+- o que o site da igreja diz vale sempre mais, e o horário que só está no mapa aparece com o aviso
+  `t.church.fromMap`;
+- igreja nova só entra com horário no mapa ou com site próprio que abre e confere; o mapa ainda lista
+  igreja que já fechou;
+- o clero do mapa não entra: um em cada cinco nomes já mudou.
+
 Os programas e as listas lidas ficam fora do repositório, na pasta da pesquisa do projeto.
 
 ### Canadá
@@ -125,6 +142,27 @@ A base é o mapa da Igreja Episcopal (episcopalassetmap.org, com autorização c
 colégio e escritórios ficaram de fora. Em Porto Rico as igrejas cultuam em espanhol
 (`writtenLanguage`), e o livro da jurisdição aparece na edição em espanhol. As Ilhas Virgens
 Britânicas são da mesma diocese que as Americanas. Os mapas vêm do Censo dos EUA e do Natural Earth.
+
+### Inglaterra
+
+A base é o A Church Near You (achurchnearyou.com), o buscador oficial da Igreja da Inglaterra, com
+autorização confirmada em 29/12/2026. Cada paróquia cuida da própria página lá, e o número dela fica
+em `ids.acny`. As fichas ficam num arquivo por condado cerimonial (`eng-<condado>.json`), que é a região
+da Inglaterra no site: o código do condado é o nome dele em inglês.
+
+- **Horário:** os cultos que se repetem. Quando a página só diz que os horários mudam e manda ver o
+  calendário, a ficha leva um recado (`kind: "note"`) em vez de um horário.
+- **Cidade:** a que a igreja escreve no endereço, ou a do código postal, pelo GeoNames. Nome de bairro
+  eleitoral ("… Ward") nunca é cidade.
+- **Telefone celular não entra:** quase sempre é o pessoal do pároco.
+- **Tradição:** só quando a própria igreja usa a palavra para falar de si. Quem se diz da Society, ou sob os
+  cuidados dos bispos de Fulham, Richborough, Beverley ou Oswestry, leva `ordination: "deacons"`, com a
+  página como fonte.
+- **Código postal:** a busca aceita "SW1A", "SW1A 1AA" e põe as igrejas mais perto na frente
+  (`POSTAL_CODES.ENG` em `lib/search.ts`).
+
+Condados e códigos postais têm dados da Ordnance Survey e do Royal Mail (Open Government Licence v3.0),
+com o crédito na página "Sobre os dados".
 
 ### De onde veio cada dado
 
@@ -150,12 +188,20 @@ o que a pessoa digita na busca, e o endereço da página sai deles. Mudar um nom
 No quiz, a resposta da igreja vem primeiro, depois a da diocese, depois a da jurisdição, e a tela
 diz de onde veio cada uma. Resposta herdada pesa menos que a da própria igreja.
 
+### Argentina
+
+As igrejas das duas dioceses da Igreja Anglicana da América do Sul no país, tiradas do site delas
+(anglicana.org.ar) e conferidas uma a uma. Das 172, só 24 são urbanas, com endereço e quase sempre com
+horário. As 148 rurais, no norte, têm só o nome, o departamento e o clero, e entram com `unplaced` e
+`listedIn`. O ponto das urbanas é o do lugar marcado no mapa da página de cada uma. O contorno das províncias é do
+Natural Earth 1:10m (domínio público).
+
 ## Níveis de cada país (`coverage`)
 
 | Nível | O que aparece | Hoje |
 | --- | --- | --- |
-| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos e Canadá (nos dois últimos, cerca de metade com horário) |
-| 2 | Dioceses, comparadas entre si | Inglaterra, Irlanda, Austrália e outros |
+| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, Inglaterra e Argentina |
+| 2 | Dioceses, comparadas entre si | Irlanda, Austrália e outros |
 | 1 | A província e o site dela | Os demais |
 
 Para abrir um país no nível 3 basta carregar as igrejas dele e mudar `coverage`.
@@ -164,7 +210,15 @@ País com mais de 1.500 igrejas vai resumido ao navegador (`lib/brief.ts`): nome
 o que o quiz usa. Endereço, contatos e fontes chegam quando a ficha abre
 (`/api/diretorio/igreja/<país>/<igreja>`), e o mapa do início leva só os pontos somados. O que se
 repete (cidade, diocese, horário) viaja uma vez só (`packCountry`). A Vercel não entrega resposta com
-mais de 4,5 MB; assim os Estados Unidos dão 1,4 MB e cabem umas vinte mil igrejas por país.
+mais de 4,5 MB; assim os Estados Unidos dão 1 MB, a Inglaterra (15 mil igrejas) dá 1,9 MB, e cabem umas
+trinta mil igrejas por país.
+
+### Culto que não é toda semana
+
+Metade das igrejas inglesas com horário se reveza com as vizinhas: "1º e 3º domingo". O campo `weeks`
+do culto diz as semanas do mês (1 a 5, e -1 para a última). `byDay` e `dayTimes` (`lib/schedule.ts`)
+escrevem isso no cartão, `nextService` acha a data certa do próximo, e o mesmo horário em todas as
+semanas, com nomes diferentes, conta como de toda semana.
 
 ## Perfis de jurisdições e dioceses
 

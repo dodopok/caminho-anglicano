@@ -8,6 +8,10 @@ const twelveHours = (time: string) => {
   return `${hour % 12 || 12}${minute ? `:${String(minute).padStart(2, '0')}` : ''} ${hour < 12 ? 'am' : 'pm'}`
 }
 
+const joinAnd = (parts: string[]) => (parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : (parts[0] ?? ''))
+/** Semana do mês; -1 é a última. */
+const ordinal = (week: number) => (week < 0 ? 'last' : ['1st', '2nd', '3rd', '4th', '5th'][week - 1]!)
+
 export const en: Text = {
   lang: 'en',
   nav: { search: 'Search', quiz: 'Which one fits me?', organizations: 'Church bodies', add: 'Add a church' },
@@ -314,9 +318,18 @@ export const en: Text = {
     organization: 'Church body',
     tradition: 'Tradition',
   },
-  map: { list: 'List', map: 'Map', label: 'Map', zoomIn: 'Zoom in', zoomOut: 'Zoom out', home: 'See the whole country' },
+  map: {
+    list: 'List',
+    map: 'Map',
+    label: 'Map',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    home: 'See the whole country',
+    unplaced: (n) => `and ${thousands(n)} more in the list, without an exact address`,
+  },
   common: {
     clock: twelveHours,
+    date: (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
     churches: (n) => (n === 1 ? '1 church' : `${thousands(n)} churches`),
     dioceses: (n) => (n === 1 ? '1 diocese' : `${n} dioceses`),
     diocesesTitle: 'Dioceses',
@@ -347,12 +360,19 @@ export const en: Text = {
       'Churches: our own listings, church websites and Overture Maps Foundation (CDLA Permissive 2.0). Maps: @svg-maps/brazil (CC BY 4.0), Natural Earth. Cities: GeoNames (CC BY 4.0).',
     skip: 'Skip to content',
   },
-  days: { long: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], short: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] },
+  days: {
+    long: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    short: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    nth: (weeks) => joinAnd(weeks.map(ordinal)),
+    except: (week) => `except the ${ordinal(week)}`,
+  },
   periods: { morning: 'morning', afternoon: 'afternoon', evening: 'evening' },
   church: {
     next: 'Next service',
     noTimes: 'Times not listed',
+    fromMap: 'These times come from the Episcopal Church’s map and may have changed. Please check with the church before you go.',
     moreDays: (n) => `and ${n} more ${n === 1 ? 'day' : 'days'}`,
+    moreTimes: 'and other times',
     officeHours: 'This time repeats on weekdays, so it may be office hours. Check before you go.',
     times: 'Times',
     address: 'Address',
@@ -380,6 +400,9 @@ export const en: Text = {
     cityUnknown: 'City to be confirmed',
     updated: 'Details last updated',
     confirmTitle: 'Are these details right?',
+    unplaced: 'The source does not give the exact address. Ask the diocese or the church before you go.',
+    notOnMap: 'We don’t have the exact point on the map yet. Go by the address.',
+    listedIn: (year) => `These details come from a page last updated in ${year}, and we found nothing newer. Please confirm before you go.`,
     stale: 'That’s over a year ago. Do you know this church?',
     confirmYes: 'It’s all correct',
     confirmNo: 'Report an error',
@@ -949,7 +972,9 @@ export const en: Text = {
     onMap: 'See on the map and filter',
     churchesInRegion: 'Churches by city',
     organizations: 'Church bodies here',
-    cities: 'Cities',
+    cities: 'Towns and cities',
+    allCities: (n) => `Show all ${n} towns and cities`,
+    allInCity: (n, city) => `See all ${n} churches in ${city}`,
     around: 'Nearby',
     others: 'Other churches in the state',
     dioceseTitle: (where) => `Anglican dioceses ${where}`,

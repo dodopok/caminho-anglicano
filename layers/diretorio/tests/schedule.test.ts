@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cleanPayload, cleanServices } from '../lib/clean'
-import { nextDate, nextService, nowIn, scheduleLine } from '../lib/schedule'
+import { byDay, dayTimes, nextDate, nextService, nowIn, scheduleLine, serviceWhen } from '../lib/schedule'
 import { createDirectory } from '../lib/directory'
 import { bookChoice, bookFor } from '../lib/ordo'
 import { search, understand } from '../lib/search'
@@ -33,10 +33,53 @@ describe('horários do cadastro', () => {
 
   it('usa o fuso do país', () => {
     const date = new Date('2026-12-28T02:00:00Z') // domingo, 23h, em São Paulo
-    expect(nowIn('America/Sao_Paulo', date)).toEqual({ day: 0, hour: 23 })
-    expect(nowIn('Europe/London', date)).toEqual({ day: 1, hour: 2 })
+    expect(nowIn('America/Sao_Paulo', date)).toEqual({ day: 0, hour: 23, date: '2026-12-27' })
+    expect(nowIn('Europe/London', date)).toEqual({ day: 1, hour: 2, date: '2026-12-28' })
     expect(nextDate({ day: 0, time: '10:00' }, 'America/Sao_Paulo', date)).toBe('2027-01-03T10:00')
     expect(nextDate({ day: 0, time: '23:30' }, 'America/Sao_Paulo', date)).toBe('2026-12-27T23:30')
+  })
+
+  it('diz em que domingos do mês é o culto, e quando é o próximo', () => {
+    const [pt, en] = [textFor('pt'), textFor('en')]
+    const rural = {
+      services: [
+        { day: 0, time: '09:30', weeks: [1, 3] },
+        { day: 3, time: '10:00' },
+      ],
+    }
+    expect(scheduleLine(rural, en)).toBe('1st and 3rd Sunday 9:30 am')
+    expect(scheduleLine(rural, pt)).toBe('1º e 3º domingo 09:30')
+    expect(scheduleLine({ services: [{ day: 5, time: '19:00', weeks: [-1] }] }, pt)).toBe('Última sexta 19:00')
+    expect(scheduleLine({ services: [{ day: 0, time: '10:00', weeks: [2, 3, 4, 5] }] }, en)).toBe('Sunday 10 am, except the 1st')
+    expect(scheduleLine({ services: [{ day: 0, time: '10:00', weeks: [2, 3, 4, 5] }] }, pt)).toBe('Domingo 10:00, menos o 1º')
+
+    const monthly = { services: [rural.services[0]!] }
+    const now = { day: 1, hour: 9, date: '2027-01-04' } // o dia 3 foi o primeiro domingo
+    const next = nextService(monthly, now)!
+    expect(next).toMatchObject({ inDays: 13, date: '2027-01-17' })
+    expect(serviceWhen(next, en)).toBe('Sunday, 17 January, 9:30 am')
+    expect(serviceWhen(next, pt)).toBe('domingo, 17 de janeiro, 09:30')
+    expect(nextService(rural, now)).toMatchObject({ inDays: 2 })
+    expect(nextService({ services: [{ day: 0, time: '18:00', weeks: [-1] }] }, now)).toMatchObject({ date: '2027-01-31' })
+    expect(nextService({ services: [{ day: 0, time: '18:00', weeks: [5] }] }, { ...now, date: '2027-02-01' })).toMatchObject({ date: '2027-05-30' })
+    expect(nextDate(rural.services[0]!, 'Europe/London', new Date('2027-01-04T09:00:00Z'))).toBe('2027-01-17T09:30')
+  })
+
+  it('o culto que muda de forma a cada semana, sempre à mesma hora, é de toda semana', () => {
+    const services = [
+      { day: 0, time: '10:30', label: 'Holy Communion', weeks: [1, 3] },
+      { day: 0, time: '10:30', label: 'Morning Worship', weeks: [2, 4] },
+      { day: 0, time: '18:00', label: 'Evensong', weeks: [2] },
+      { day: 0, time: '08:00', label: 'Holy Communion, BCP', weeks: [1, 3] },
+      { day: 4, time: '10:00', weeks: [1] },
+      { day: 4, time: '12:00' },
+    ]
+    expect(byDay({ services }).map((entry) => dayTimes(entry, textFor('en'), 'short'))).toEqual([
+      'Sun 10:30 am',
+      '1st and 3rd Sun 8 am',
+      '2nd Sun 6 pm',
+      'Thu 12 pm',
+    ])
   })
 
   it('nos Estados Unidos e no Canadá o fuso é o do lugar, também nos estados cortados em dois', () => {
