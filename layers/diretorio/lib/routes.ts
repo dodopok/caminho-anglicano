@@ -23,6 +23,9 @@ export const DEFAULT_COUNTRY: Record<Lang, string> = { pt: 'BR', en: 'US' }
 
 const BASE: Record<Lang, string> = { pt: '/igrejas', en: '/churches' }
 
+/** Idioma de um endereço do diretório; `undefined` fora dele. */
+export const languageOf = (path: string): Lang | undefined => (['pt', 'en'] as const).find((lang) => path === BASE[lang] || path.startsWith(`${BASE[lang]}/`))
+
 const WORDS: Record<Lang, Record<Exclude<ToolView, 'home'> | 'place' | 'dioceses', string>> = {
   pt: {
     search: 'busca',

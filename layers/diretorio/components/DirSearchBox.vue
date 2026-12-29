@@ -2,7 +2,7 @@
 import { normalize } from '../lib/normalize'
 import { isCompact } from '../lib/motion'
 import { pathFor } from '../lib/routes'
-import { emptyFilters, filtersToQuery, search, similarCities, translateCity, understand, type Filters, type Place } from '../lib/search'
+import { emptyFilters, exactName, filtersToQuery, search, similarCities, translateCity, understand, type Filters, type Place } from '../lib/search'
 import { deadEnd, shortcuts, typedSuggestions, type Suggestion, type SuggestionContext, type WorldContext } from '../lib/suggestions'
 import type { CityRow } from '../lib/types'
 
@@ -11,7 +11,7 @@ const props = withDefaults(defineProps<{ value?: string }>(), { value: '' })
 const emit = defineEmits<{ clear: [] }>()
 
 const context = useDirectory()
-const { t, lang, directory, cities, link, openItem, openOrganization, openSheet, loadCities } = context
+const { t, lang, directory, cities, link, itemLink, openSheet, loadCities } = context
 const router = useRouter()
 
 const id = 'dir-search'
@@ -107,16 +107,17 @@ function goAbroad(code: { code: string; slug: string; slugEn: string }, place?: 
   void router.push(place ? { path, query: filtersToQuery(emptyFilters({ place }), lang) } : path)
 }
 
-function choose({ action }: Suggestion) {
+function choose({ action }: Pick<Suggestion, 'action'>) {
   if (action.type === 'near') return void near.start()
   close()
   switch (action.type) {
     case 'search':
       return context.goSearch(action.filters, action.typed)
+    // Quem escolhe uma igreja pelo nome quer a página dela, não uma folha sobre a busca.
     case 'item':
-      return openItem(action.item)
+      return void router.push(itemLink(action.item))
     case 'organization':
-      return openOrganization(action.slug)
+      return void router.push(link({ view: 'organization', slug: action.slug }))
     case 'country':
       return goAbroad(action.country, action.place)
     case 'quiz':
@@ -132,6 +133,8 @@ async function submit() {
   const text = typed.value.trim()
   if (!text) return go(emptyFilters(), '')
   await loadCities()
+  const church = exactName(text, directory.value)
+  if (church) return choose({ action: { type: 'item', item: church } })
   const filters = understand(text, { directory: directory.value, cities: cities.value, lang })
   // Só um nome que não existe: tenta a cidade com a grafia mais parecida.
   if (filters.text && !search(filters, directory.value).length) {

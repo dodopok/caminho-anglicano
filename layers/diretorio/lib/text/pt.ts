@@ -430,8 +430,8 @@ export const pt = {
         hint: 'Também é um ponto em que as jurisdições diferem. Se preferir não dizer, pule.',
         decisive: true,
         options: [
-          { value: 'inclusive', label: 'Também para casais do mesmo sexo' },
           { value: 'man-woman', label: 'Entre um homem e uma mulher' },
+          { value: 'inclusive', label: 'Também para casais do mesmo sexo' },
         ],
       },
       {
@@ -522,6 +522,8 @@ export const pt = {
     country: 'País',
     organization: 'Jurisdição ou diocese',
     other: 'Outra',
+    otherName: 'Qual?',
+    otherPlaceholder: 'Nome da jurisdição ou diocese',
     unknown: 'Não sei',
     name: 'Nome da igreja',
     namePlaceholder: 'Ex.: Paróquia da Santíssima Trindade',

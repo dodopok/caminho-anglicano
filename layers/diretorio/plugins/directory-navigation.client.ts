@@ -1,47 +1,73 @@
-import { prefersStill } from '../lib/motion'
-import type { Lang } from '../lib/types'
-
-const LANGUAGES: Record<string, Lang> = { igrejas: 'pt', churches: 'en' }
-const languageOf = (path: string) => LANGUAGES[path.split('/')[1] ?? '']
+import { enterScreen, prefersStill } from '../lib/motion'
+import { languageOf } from '../lib/routes'
 
 /** Sem novidade na tela por mais que isto, a página atual esmaece enquanto a próxima carrega. */
-const PATIENCE = 150
+const PATIENCE = 200
+
+/** Espera o navegador desenhar o que já mudou (a aba acesa) antes do trabalho pesado. */
+const painted = () =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, 50)
+    requestAnimationFrame(() => setTimeout(resolve))
+  })
 
 /**
- * Troca de tela dentro do diretório. Os dados chegam antes, para a tela não congelar; depois
- * o navegador funde uma página na outra, com a moldura parada e o quadro do quiz crescendo.
- * O resto do site navega como sempre.
+ * Troca de tela dentro do diretório. A aba responde no toque, os dados vêm do aparelho
+ * sempre que já chegaram, e só o conteúdo troca. A foto de tela inteira do navegador fica
+ * para o quadro do quiz, que cresce: no iPhone ela congela a tela por um instante.
  */
 export default defineNuxtPlugin((nuxtApp) => {
   const router = useRouter()
+  const { heading, morph } = useDirectoryFrame()
   let arrive: (() => void) | undefined
   let moved = false
+  let turn = 0
   /** No iPhone, voltar arrastando já traz a animação do próprio navegador. */
   let animatedByBrowser = false
-  let skip = false
+  let still = false
   addEventListener('popstate', (event) => {
     animatedByBrowser = event.hasUAVisualTransition ?? false
     setTimeout(() => (animatedByBrowser = false))
   })
-  router.beforeEach(() => {
-    skip = animatedByBrowser
-  })
+
+  // O dedo encosta uns 100 ms antes do clique: já dá para pedir a página.
+  addEventListener(
+    'pointerdown',
+    (event) => {
+      const anchor = (event.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null
+      if (anchor?.origin === location.origin && !anchor.target) warmDirectoryPage(anchor.pathname)
+    },
+    { capture: true, passive: true },
+  )
 
   const waiting = (value: boolean) => document.documentElement.classList.toggle('dir-waiting', value)
+  const inside = (to: string, from: string) => Boolean(languageOf(to) && languageOf(from) && to !== from)
+
+  router.beforeEach((to, from) => {
+    still = animatedByBrowser
+    if (from.matched.length && inside(to.path, from.path)) heading.value = to.path
+  })
 
   router.beforeResolve(async (to, from) => {
     const lang = languageOf(to.path)
-    if (!lang || !languageOf(from.path) || !from.matched.length || to.path === from.path) return
+    if (!lang || !from.matched.length || !inside(to.path, from.path)) return
+    const current = ++turn
     moved = true
 
-    const segments = [to.params.rota ?? []].flat().filter(Boolean)
     const slow = setTimeout(() => waiting(true), PATIENCE)
     // Se falhar, a própria página pede de novo e mostra o erro.
-    await fetchDirectoryPage(lang, segments).catch(() => null)
+    const response = await fetchDirectoryPage(lang, directorySegments(to.params.rota)).catch(() => null)
     clearTimeout(slow)
+    if (current !== turn) return
     waiting(false)
+    if (response) {
+      const address = rightAddress(response, lang, to.path)
+      if (address) return { path: address, query: to.query, hash: to.hash, replace: true }
+      deliverPage(to.path, response)
+    }
+    await painted()
 
-    if (skip || !document.startViewTransition || prefersStill()) return
+    if (!morph.value || still || !document.startViewTransition || prefersStill()) return
     arrive?.()
     const arrived = new Promise<void>((resolve) => (arrive = resolve))
     await new Promise<void>((leave) => {
@@ -53,23 +79,28 @@ export default defineNuxtPlugin((nuxtApp) => {
     })
   })
 
-  const finish = () => {
-    if (!arrive) return
-    // A rolagem muda antes da foto da tela nova; o Nuxt só a mudaria depois, com um salto.
-    const { left = 0, top = 0 } = (history.state?.scroll as ScrollToOptions | null) ?? {}
-    scrollTo({ left, top, behavior: 'instant' })
-    arrive()
+  const settle = () => {
+    waiting(false)
+    heading.value = null
+    morph.value = false
+    moved = false
+    arrive?.()
     arrive = undefined
   }
-  nuxtApp.hook('page:finish', () => {
+  nuxtApp.hook('page:loading:end', () => {
+    if (!moved) return
+    // A rolagem muda junto com a tela; o Nuxt só a mudaria um quadro depois, com um salto.
+    const { left = 0, top = 0 } = (history.state?.scroll as ScrollToOptions | null) ?? {}
+    scrollTo({ left, top, behavior: 'instant' })
+    const app = document.getElementById('app')
     // Quem usa teclado ou leitor de tela recomeça na página nova, não no botão que sumiu.
-    if (moved && document.activeElement === document.body) document.getElementById('app')?.focus({ preventScroll: true })
-    moved = false
-    finish()
+    if (document.activeElement === document.body) app?.focus({ preventScroll: true })
+    if (app && !arrive && !still) enterScreen(app, !top)
+    settle()
   })
-  nuxtApp.hook('vue:error', finish)
-  router.onError(finish)
+  nuxtApp.hook('vue:error', settle)
+  router.onError(settle)
   router.afterEach((_to, _from, failure) => {
-    if (failure) finish()
+    if (failure) settle()
   })
 })

@@ -138,6 +138,15 @@ export function createDirectory(payload: CountryPayload, lang: Lang, totals?: To
   }
 }
 
+const complete = new WeakMap<CountryPayload, Partial<Record<Lang, Directory>>>()
+
+/** Diretório do país inteiro, montado uma vez para cada idioma. */
+export function fullDirectory(payload: CountryPayload, lang: Lang): Directory {
+  const byLang = complete.get(payload) ?? {}
+  complete.set(payload, byLang)
+  return (byLang[lang] ??= createDirectory(payload, lang))
+}
+
 export const organizationName = (organization: Organization | undefined, lang: Lang) => organization?.names[lang] ?? ''
 
 /** Nome curto: "IEAB", "Church of England". */

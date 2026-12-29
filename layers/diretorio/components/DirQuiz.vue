@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { cityLabel } from '../lib/directory'
 import { distanceKm, distanceLabel } from '../lib/geo'
-import { animate, isCompact, prefersStill, withTransition } from '../lib/motion'
+import { animate, enterScreen, isCompact, prefersStill } from '../lib/motion'
 import { without } from '../lib/normalize'
 import { answerOf, questionsFor, spokesOf } from '../lib/quiz'
 import { cityName, placeLabel, type Place } from '../lib/search'
@@ -54,10 +54,11 @@ async function lightUp() {
 function advance(by: 1 | -1) {
   clearTimeout(timer)
   if (by > 0 && isLast.value) {
-    withTransition(async () => {
-      quiz.value.done = true
-      await nextTick()
+    quiz.value.done = true
+    void nextTick(() => {
       scrollTo({ top: 0 })
+      const app = document.getElementById('app')
+      if (app) enterScreen(app, true)
     })
     return
   }

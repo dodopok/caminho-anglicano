@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { churchBody, newDraft, validEmail, withService, type ChurchDraft } from '../lib/add-church'
 import { organizationName, sortedOrganizations } from '../lib/directory'
-import { withTransition } from '../lib/motion'
+import { animate } from '../lib/motion'
 import { commonSundayTimes } from '../lib/search'
 
 /** Cadastro em quatro passos curtos, com a prévia ao lado e o rascunho salvo no aparelho. */
@@ -27,7 +27,9 @@ onMounted(() => {
   // Trocou de país no meio: a cidade e a jurisdição de antes não valem mais.
   if (kept)
     draft.value =
-      kept.country === country.value.code ? { ...draft.value, ...kept } : { ...draft.value, ...kept, country: country.value.code, organization: '', city: '' }
+      kept.country === country.value.code
+        ? { ...draft.value, ...kept }
+        : { ...draft.value, ...kept, country: country.value.code, organization: '', otherOrganization: '', city: '' }
   const { city } = route.query
   if (typeof city === 'string' && city) draft.value.city = city.slice(0, 120)
   watch(draft, (value) => !done.value && deviceStorage.write('add', value), { deep: true })
@@ -35,8 +37,14 @@ onMounted(() => {
 
 const organizations = computed(() => sortedOrganizations(directory.value).filter((organization) => !organization.network))
 const organizationLabel = computed(() =>
-  draft.value.organization === 'other' ? t.add.other : organizationName(directory.value.organizations.get(draft.value.organization), lang),
+  draft.value.organization === 'other'
+    ? draft.value.otherOrganization.trim() || t.add.other
+    : organizationName(directory.value.organizations.get(draft.value.organization), lang),
 )
+
+/** Escolheu "Outra": o campo aparece já pronto para escrever. */
+const otherOrganization = useTemplateRef<HTMLInputElement>('otherOrganization')
+const onOrganization = () => draft.value.organization === 'other' && void nextTick(() => otherOrganization.value?.focus())
 
 /* ---------- horários ---------- */
 
@@ -57,13 +65,21 @@ function addTime() {
 
 /* ---------- passos ---------- */
 
-function go(next: number) {
-  withTransition(async () => {
-    step.value = next
-    await nextTick()
-    scrollTo({ top: 0 })
-    heading.value?.focus({ preventScroll: true })
-  })
+async function go(next: number) {
+  const side = next < step.value ? -24 : 24
+  step.value = next
+  await nextTick()
+  scrollTo({ top: 0 })
+  heading.value?.focus({ preventScroll: true })
+  // O passo novo entra pelo lado para onde a pessoa está indo.
+  animate(
+    form.value ?? heading.value?.parentElement,
+    [
+      { transform: `translateX(${side}px)`, opacity: 0 },
+      { transform: 'none', opacity: 1 },
+    ],
+    { duration: 260 },
+  )
 }
 function check(): boolean {
   const found: typeof errors.value = {}
@@ -156,7 +172,7 @@ function another() {
               <label for="add-organization"
                 >{{ t.add.organization }} <span>{{ t.add.optional }}</span></label
               >
-              <select id="add-organization" v-model="draft.organization">
+              <select id="add-organization" v-model="draft.organization" @change="onOrganization">
                 <option value="">{{ t.common.choose }}</option>
                 <option v-for="organization in organizations" :key="organization.slug" :value="organization.slug">
                   {{ organizationName(organization, lang) }}
@@ -164,6 +180,18 @@ function another() {
                 <option value="other">{{ t.add.other }}</option>
                 <option value="unknown">{{ t.add.unknown }}</option>
               </select>
+            </div>
+            <div v-if="draft.organization === 'other'" class="cp">
+              <label for="add-other-organization">{{ t.add.otherName }}</label>
+              <input
+                id="add-other-organization"
+                ref="otherOrganization"
+                v-model="draft.otherOrganization"
+                maxlength="150"
+                :placeholder="t.add.otherPlaceholder"
+                autocomplete="off"
+                enterkeyhint="next"
+              />
             </div>
           </template>
 

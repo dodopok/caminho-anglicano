@@ -24,19 +24,28 @@ onBeforeUnmount(() => clearTimeout(emptying))
 const sync = () => {
   const element = dialog.value
   if (!element) return
-  if (props.open && !element.open) element.showModal()
+  if (props.open && !element.open) {
+    element.showModal()
+    openedAt = performance.now()
+  }
   if (!props.open && element.open) element.close()
   if (props.open) element.scrollTop = 0
 }
 onMounted(sync)
 watch(() => [props.open, props.contentKey], sync, { flush: 'post' })
 
-/** Esc e clique no fundo fecham pelo navegador; avisa quem abriu. */
+/** Esc fecha pelo navegador; avisa quem abriu. */
 const onClose = () => props.open && emit('close')
+
+/** O toque que abriu a folha ainda pode chegar ao fundo dela: só fecha um toque novo, começado ali. */
+let openedAt = 0
+let pressedOutside = false
+const onBackdrop = () => pressedOutside && performance.now() - openedAt > 400 && emit('close')
 
 let pointer: { id: number; y: number; at: number; moved: number } | null = null
 function onPointerDown(event: PointerEvent) {
   const element = dialog.value
+  pressedOutside = event.target === element
   if (
     !element ||
     innerWidth > 600 ||
@@ -75,7 +84,7 @@ function onPointerEnd() {
     :class="{ curta: short, larga: wide }"
     :aria-labelledby="`${name}-title`"
     @close="onClose"
-    @click.self="emit('close')"
+    @click.self="onBackdrop"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
     @pointerup="onPointerEnd"

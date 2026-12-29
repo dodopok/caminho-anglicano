@@ -425,8 +425,8 @@ export const en: Text = {
         hint: 'Another point where these churches differ. Skip it if you would rather not say.',
         decisive: true,
         options: [
-          { value: 'inclusive', label: 'Open to same-sex couples too' },
           { value: 'man-woman', label: 'Between a man and a woman' },
+          { value: 'inclusive', label: 'Open to same-sex couples too' },
         ],
       },
       {
@@ -517,6 +517,8 @@ export const en: Text = {
     country: 'Country',
     organization: 'Church body or diocese',
     other: 'Other',
+    otherName: 'Which one?',
+    otherPlaceholder: 'Name of the church body or diocese',
     unknown: 'I don’t know',
     name: 'Church name',
     namePlaceholder: 'E.g. Holy Trinity Church',

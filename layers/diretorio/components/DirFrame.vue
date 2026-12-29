@@ -6,7 +6,7 @@ import type { Lang } from '../lib/types'
 
 /** Cabeçalho, abas do celular, rodapé, folhas e o aviso rápido. */
 const { lang, t, page, paths, directory, link, openSheet, report, toast, quiz } = useDirectory()
-const { fullscreen } = useDirectoryFrame()
+const { fullscreen, heading } = useDirectoryFrame()
 const route = useRoute()
 
 const view = computed(() => page.value.route.view)
@@ -19,15 +19,9 @@ const tabs: Array<{ view: ToolView & ('search' | 'quiz' | 'organizations' | 'add
   { view: 'organizations', icon: 'list' },
   { view: 'add', icon: 'plus' },
 ]
-const tabIndex = computed(() => tabs.findIndex((tab) => tab.view === view.value))
-/** A moldura é refeita a cada página: a marca da aba parte de onde estava e desliza até a nova. */
-const lastTab = useState('directory-tab', () => tabIndex.value)
-const marker = ref(lastTab.value)
-onMounted(() =>
-  requestAnimationFrame(() => {
-    marker.value = lastTab.value = tabIndex.value
-  }),
-)
+/** A aba acende no toque, para onde a pessoa está indo, e não só quando a tela chega. */
+const isCurrent = (tab: ToolView) => (heading.value ? heading.value === link({ view: tab }) : tab === view.value)
+const marker = computed(() => tabs.findIndex((tab) => isCurrent(tab.view)))
 const country = computed(() => directory.value.country)
 /** Nome curto no botão do cabeçalho: "EUA", "USA". */
 const countryShort = computed(() =>
@@ -78,7 +72,7 @@ const languageLink = (code: Lang) => {
             :key="tab.view"
             :to="link({ view: tab.view })"
             :class="{ cta: tab.view === 'add' }"
-            :aria-current="tab.view === view ? 'page' : undefined"
+            :aria-current="isCurrent(tab.view) ? 'page' : undefined"
             >{{ t.nav[tab.view] }}</NuxtLink
           >
         </nav>
@@ -119,7 +113,7 @@ const languageLink = (code: Lang) => {
       </div>
     </footer>
     <nav id="abas" :class="{ sem1: marker < 0 }" :style="{ '--ab': Math.max(0, marker) }" :aria-label="t.common.main">
-      <NuxtLink v-for="tab in tabs" :key="tab.view" :to="link({ view: tab.view })" :aria-current="tab.view === view ? 'page' : undefined"
+      <NuxtLink v-for="tab in tabs" :key="tab.view" :to="link({ view: tab.view })" :aria-current="isCurrent(tab.view) ? 'page' : undefined"
         ><DirIcon :name="tab.icon" /><span>{{ t.tabs[tab.view] }}</span></NuxtLink
       >
     </nav>

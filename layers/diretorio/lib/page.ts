@@ -1,4 +1,4 @@
-import { createDirectory, type Directory, type Item, type Totals } from './directory'
+import { fullDirectory, type Directory, type Item, type Totals } from './directory'
 import { distanceKm } from './geo'
 import { citySlug, type DirectoryRoute } from './routes'
 import type { Church, CountryPayload, CountrySummary, Diocese, Lang } from './types'
@@ -53,7 +53,7 @@ const ELSEWHERE = ['US', 'ENG', 'PT', 'BR', 'CA', 'AU', 'ZA']
 
 /** Monta a página, ou `null` quando o endereço não existe. */
 export function buildPage(route: DirectoryRoute, { payload, countries, lang }: PageSource): PageData | null {
-  const full = createDirectory(payload, lang)
+  const full = fullDirectory(payload, lang)
   const { totals } = full
   const page = (over: Partial<CountryPayload>, extra: Partial<PageData> = {}): PageData => ({
     route,

@@ -1,9 +1,10 @@
 import type { InjectionKey, Ref, ShallowRef } from 'vue'
-import { createDirectory, type Directory, type Item } from '../lib/directory'
+import { createDirectory, fullDirectory, type Directory, type Item } from '../lib/directory'
 import type { PageData } from '../lib/page'
 import { newQuiz, type QuizState } from '../lib/quiz'
 import { normalize, without } from '../lib/normalize'
 import { TIMEZONE_COUNTRIES } from '../lib/timezones'
+import type { PageResponse } from '../lib/response'
 import { DEFAULT_COUNTRY, pathFor, type DirectoryRoute } from '../lib/routes'
 import type { ReportTarget } from '../lib/report'
 import { citiesFrom, filtersToQuery, type Filters, type Place } from '../lib/search'
@@ -80,6 +81,7 @@ export const deviceStorage = {
 /* ---------- dados do país inteiro, uma vez por visita ---------- */
 
 const loading = new Map<string, Promise<unknown>>()
+const loaded = new Map<string, unknown>()
 
 /** Guarda o resultado; se falhar, a próxima chamada tenta de novo. */
 export function once<T>(key: string, load: () => Promise<T>): Promise<T> {
@@ -87,15 +89,18 @@ export function once<T>(key: string, load: () => Promise<T>): Promise<T> {
   if (current) return current
   const promise = load()
   loading.set(key, promise)
-  promise.catch(() => loading.delete(key))
+  promise.then(
+    (value) => loaded.set(key, value),
+    () => loading.delete(key),
+  )
   return promise
 }
 
 export const loadCountry = (code: string) => once(`country-${code}`, () => $fetch<CountryPayload>(`/api/diretorio/pais/${code}`))
 export const loadCountries = () => once('countries', () => $fetch<CountrySummary[]>('/api/diretorio/paises'))
-/** O que já foi pedido nesta visita, sem começar um pedido novo. */
-export const loadedCountry = async (code: string) => ((await loading.get(`country-${code}`)?.catch(() => null)) ?? null) as CountryPayload | null
-export const loadedCountries = async () => ((await loading.get('countries')?.catch(() => null)) ?? null) as CountrySummary[] | null
+/** O que já chegou nesta visita, sem esperar nem começar um pedido. */
+export const loadedCountry = (code: string) => loaded.get(`country-${code}`) as CountryPayload | undefined
+export const loadedCountries = () => loaded.get('countries') as CountrySummary[] | undefined
 /** Arquivos de `public/diretorio`: mapas, cidades e planisfério. */
 export const loadFile = <T>(path: string) => once(path, () => $fetch<T>(`/diretorio/${path}.json`, { responseType: 'json' }))
 
@@ -108,11 +113,21 @@ async function loadCityRows(code: string): Promise<CityRow[]> {
 
 /* ---------- contexto da página ---------- */
 
-export function provideDirectory(lang: Lang, page: Ref<PageData>, paths: Ref<Record<Lang, string>>): DirectoryContext {
+/** O país inteiro, se já chegou; senão, a parte que veio com a página. */
+function directoryOf({ payload, totals }: PageData, lang: Lang): Directory {
+  const country = loadedCountry(payload.country.code)
+  return country ? fullDirectory(country, lang) : createDirectory(payload, lang, totals)
+}
+
+export type DirectoryPage = Exclude<PageResponse, { redirect: string }>
+
+/** O contexto dura a visita inteira num idioma; `show` troca a página mostrada. */
+export function provideDirectory(lang: Lang, first: DirectoryPage): DirectoryContext & { show: (next: DirectoryPage) => void } {
   const router = useRouter()
   const t = textFor(lang)
-  const code = page.value.payload.country.code
-  const directory = shallowRef(createDirectory(page.value.payload, lang, page.value.totals))
+  const page = shallowRef(first.page)
+  const paths = shallowRef(first.paths)
+  const directory = shallowRef(directoryOf(first.page, lang))
   const cities = shallowRef<City[]>([])
   const origin = shallowRef<Place | null>(null)
   const now = useState('directory-now', () => Date.now())
@@ -125,15 +140,36 @@ export function provideDirectory(lang: Lang, page: Ref<PageData>, paths: Ref<Rec
   let toastTimer: ReturnType<typeof setTimeout> | undefined
 
   const load = async () => {
-    if (directory.value.partial) directory.value = createDirectory(await loadCountry(code), lang)
-    return directory.value
+    if (!directory.value.partial) return directory.value
+    const { code } = directory.value.country
+    const full = fullDirectory(await loadCountry(code), lang)
+    // Trocou de país enquanto este chegava: o que está na tela é do outro.
+    if (directory.value.country.code === code) directory.value = full
+    return full
   }
   const loadCities = async () => {
     if (!cities.value.length) {
+      const { code } = directory.value.country
       const [rows, full] = await Promise.all([loadCityRows(code), load()])
-      cities.value = citiesFrom(rows, full)
+      const list = citiesFrom(rows, full)
+      if (directory.value.country.code === code) cities.value = list
+      return list
     }
     return cities.value
+  }
+  const show = (next: DirectoryPage) => {
+    const { country } = directory.value
+    const { code } = next.page.payload.country
+    if (code !== country.code) {
+      cities.value = []
+      warm(code)
+    }
+    if (code !== country.code || directory.value.partial) directory.value = directoryOf(next.page, lang)
+    page.value = next.page
+    paths.value = next.paths
+    sheet.value = null
+    report.value = null
+    now.value = Date.now()
   }
 
   const link = (route: DirectoryRoute) => pathFor(route, directory.value.country, lang, directory.value.regions)
@@ -143,7 +179,7 @@ export function provideDirectory(lang: Lang, page: Ref<PageData>, paths: Ref<Rec
     return link({ view: 'search' }) + (query ? `?${query}` : '')
   }
   const goSearch = (filters: Filters, typed = '') => {
-    rememberSearch(code, typed, filters)
+    rememberSearch(directory.value.country.code, typed, filters)
     void router.push(searchLink(filters))
   }
   const goCountry = (country: Pick<CountrySummary, 'code' | 'slug' | 'slugEn'>) => {
@@ -223,8 +259,19 @@ export function provideDirectory(lang: Lang, page: Ref<PageData>, paths: Ref<Rec
     )
   }
 
+  /** Com o país inteiro no aparelho, as próximas telas abrem sem esperar a rede. */
+  const warm = (code: string) =>
+    requestIdleCallback(() => {
+      if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
+      void Promise.all([loadCountry(code), loadCountries()]).then(
+        ([payload]) => requestIdleCallback(() => fullDirectory(payload, lang)),
+        () => null,
+      )
+    })
+
   onMounted(() => {
     mounted.value = true
+    warm(directory.value.country.code)
     now.value = Date.now()
     saved.value = new Set(deviceStorage.read<string[]>('saved', []))
     const kept = deviceStorage.read<QuizState | null>('quiz', null)
@@ -267,7 +314,7 @@ export function provideDirectory(lang: Lang, page: Ref<PageData>, paths: Ref<Rec
     notify,
   }
   provide(KEY, context)
-  return context
+  return { ...context, show }
 }
 
 /* ---------- buscas recentes ---------- */

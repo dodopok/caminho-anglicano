@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { emptyFilters, filtersFromQuery, filtersToQuery, search, similarCities, understand } from '../lib/search'
-import { cities, directory } from './fixtures'
+import { createDirectory } from '../lib/directory'
+import { emptyFilters, exactName, filtersFromQuery, filtersToQuery, search, similarCities, understand } from '../lib/search'
+import { brazil, church, cities, directory } from './fixtures'
 
 const context = { directory, cities, lang: 'pt' as const }
 const wednesday = { day: 3, hour: 9 }
@@ -34,6 +35,17 @@ describe('busca em uma frase só', () => {
 
   it('ordena do mais perto para o mais longe', () => {
     expect(slugs('Olinda').at(-1)).toBe('sao-paulo-apostolo')
+  })
+
+  it('põe quem tem a palavra no nome antes de quem só tem no endereço', () => {
+    const named = church({ id: 'c4', number: 4, slug: 'igreja-anglicana-porto', name: 'Igreja Anglicana Porto', city: 'São Paulo', region: 'SP' })
+    const byAddress = [5, 6].map((number) =>
+      church({ id: `c${number}`, number, slug: `n${number}`, name: 'Paróquia da Ressurreição', city: 'Porto Alegre', region: 'RS' }),
+    )
+    const larger = createDirectory({ ...brazil, churches: [...byAddress, named, ...brazil.churches] }, 'pt')
+    expect(search(emptyFilters({ text: 'porto' }), larger)[0]!.item.slug).toBe('igreja-anglicana-porto')
+    expect(exactName(' igreja anglicana PORTO', larger)?.slug).toBe('igreja-anglicana-porto')
+    expect(exactName('Paróquia da Ressurreição', larger)).toBeUndefined()
   })
 
   it('perdoa erro de digitação', () => {

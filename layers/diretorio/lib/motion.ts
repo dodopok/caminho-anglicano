@@ -9,10 +9,11 @@ export function animate(element: Element | null | undefined, frames: Keyframe[],
   element.animate(frames, { easing: 'cubic-bezier(.22,.9,.24,1)', ...options })
 }
 
-/** Troca de tela com a transição do navegador, onde existe. */
-export function withTransition(change: () => void | Promise<void>) {
-  if (!document.startViewTransition || prefersStill()) return void change()
-  const transition = document.startViewTransition(change)
-  transition.ready.catch(() => {})
-  transition.finished.catch(() => {})
+/** Entrada de uma tela: curta, só com opacidade e deslocamento, que não travam no celular. */
+export function enterScreen(app: HTMLElement, atTop: boolean) {
+  animate(app, [{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' })
+  if (!atTop) return
+  // O que é fixo na tela fica parado: dentro de um bloco deslocado, perderia o lugar.
+  const blocks = app.querySelectorAll(':scope > :not(.tray, .busca), :scope > .busca > .in > :not(#bvis)')
+  for (const block of [...blocks].slice(0, 3)) animate(block, [{ transform: 'translateY(12px)' }, { transform: 'none' }], { duration: 320 })
 }

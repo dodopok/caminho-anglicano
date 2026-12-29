@@ -4,17 +4,21 @@
 type NotificationType = 'church_submission' | 'bulk_submission' | 'church_report'
 
 /**
- * Interface para os dados de submissão de igreja
+ * Dados de submissão de igreja: as colunas de `church_submissions`
  */
 export interface ChurchSubmissionData {
   id: string
   name: string
-  city?: string
-  state?: string
-  email?: string
-  phone?: string
-  contact_name?: string
-  created_at?: string
+  jurisdiction?: string | null
+  address?: string | null
+  schedules?: string | null
+  description?: string | null
+  pastors?: string | null
+  responsible_email?: string | null
+  website?: string | null
+  instagram?: string | null
+  youtube?: string | null
+  spotify?: string | null
 }
 
 /**
@@ -89,6 +93,17 @@ function escapeHtml(text: string): string {
 }
 
 /**
+ * Uma linha da mensagem. Campo vazio não aparece; texto de várias linhas começa na
+ * linha de baixo e é cortado, porque o Telegram aceita até 4096 caracteres por mensagem.
+ */
+function field(label: string, value?: string | null): string {
+  const text = value?.trim()
+  if (!text) return ''
+  const short = text.length > 400 ? `${text.slice(0, 400)}...` : text
+  return `${label}${short.includes('\n') ? '\n' : ' '}${escapeHtml(short)}`
+}
+
+/**
  * Formata a mensagem de acordo com o tipo de notificação
  */
 export function formatMessage(
@@ -102,24 +117,28 @@ export function formatMessage(
   })
 
   if (type === 'church_submission') {
-    const churchData = data as ChurchSubmissionData
+    const church = data as ChurchSubmissionData
+    const links = [church.website, church.instagram, church.youtube, church.spotify].filter(Boolean).join('\n')
 
-    return `
-🏛️ <b>Nova Submissão de Igreja!</b>
-
-📝 <b>Nome:</b> ${escapeHtml(churchData.name)}
-📍 <b>Localização:</b> ${escapeHtml(churchData.city || 'N/A')}, ${escapeHtml(churchData.state || 'N/A')}
-
-👤 <b>Contato:</b>
-   • Nome: ${escapeHtml(churchData.contact_name || 'N/A')}
-   • Email: ${escapeHtml(churchData.email || 'N/A')}
-   • Telefone: ${escapeHtml(churchData.phone || 'N/A')}
-
-🆔 <b>ID:</b> ${churchData.id}
-🕐 <b>Data/Hora:</b> ${timestamp}
-
-<i>Acesse o painel admin para revisar e aprovar.</i>
-    `.trim()
+    return [
+      '🏛️ <b>Nova Submissão de Igreja!</b>',
+      '',
+      ...[
+        field('📝 <b>Nome:</b>', church.name),
+        field('⛪ <b>Jurisdição:</b>', church.jurisdiction),
+        field('📍 <b>Endereço:</b>', church.address),
+        field('🕯️ <b>Horários:</b>', church.schedules),
+        field('✝️ <b>Clero:</b>', church.pastors),
+        field('ℹ️ <b>Sobre:</b>', church.description),
+        field('🔗 <b>Links:</b>', links),
+        field('👤 <b>E-mail de quem enviou:</b>', church.responsible_email),
+      ].filter(Boolean),
+      '',
+      `🆔 <b>ID:</b> ${church.id}`,
+      `🕐 <b>Data/Hora:</b> ${timestamp}`,
+      '',
+      '<i>Acesse o painel admin para revisar e aprovar.</i>',
+    ].join('\n')
   }
 
   if (type === 'bulk_submission') {

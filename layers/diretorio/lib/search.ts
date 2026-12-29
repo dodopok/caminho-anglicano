@@ -97,7 +97,25 @@ export interface Result {
   distance: number | null
 }
 
-/** Do mais perto para o mais longe, ou por cidade quando não há um lugar de partida. */
+/** O nome tem todas as palavras escritas, e não só o endereço ou a cidade. */
+function namedLike(item: Item, text: string): boolean {
+  const name = normalize(item.name)
+  return normalize(text)
+    .split(' ')
+    .every((word) => name.includes(word))
+}
+
+/** Igreja cujo nome é exatamente o que a pessoa escreveu, se for uma só. */
+export function exactName(typed: string, directory: Directory): Item | undefined {
+  const name = normalize(typed)
+  const same = name ? directory.items.filter((item) => normalize(item.name) === name) : []
+  return same.length === 1 ? same[0] : undefined
+}
+
+/**
+ * Do mais perto para o mais longe, ou por cidade quando não há um lugar de partida. Quem
+ * tem no nome o que foi escrito vem antes de quem só tem no endereço.
+ */
 export function search(filters: Filters, directory: Directory, saved: ReadonlySet<string> = new Set()): Result[] {
   const place = filters.place
   const results = directory.items
@@ -105,10 +123,12 @@ export function search(filters: Filters, directory: Directory, saved: ReadonlySe
     .map((item) => ({ item, distance: place && !item.anywhere ? distanceKm(place, item) : null }))
   if (place) return results.sort((a, b) => (a.distance ?? 1e6) - (b.distance ?? 1e6))
   const cityId = (item: Item) => `${item.city ?? ''}|${item.region ?? ''}`
+  const named = new Set(filters.text ? results.filter(({ item }) => namedLike(item, filters.text)).map(({ item }) => item) : [])
   const inCity: Record<string, number> = {}
   for (const { item } of results) inCity[cityId(item)] = (inCity[cityId(item)] ?? 0) + 1
   return results.sort(
     ({ item: a }, { item: b }) =>
+      Number(named.has(b)) - Number(named.has(a)) ||
       Number(!a.city) - Number(!b.city) ||
       inCity[cityId(b)]! - inCity[cityId(a)]! ||
       (a.city ?? '').localeCompare(b.city ?? '') ||

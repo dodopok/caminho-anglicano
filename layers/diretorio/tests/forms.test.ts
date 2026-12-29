@@ -58,6 +58,14 @@ describe('cadastro de igreja', () => {
     expect(body).not.toHaveProperty('website')
   })
 
+  it('leva o nome da jurisdição que não está na lista', () => {
+    const draft = { ...newDraft('US', 'en'), name: 'Christ Church', city: 'New Orleans', organization: 'other' }
+    const jurisdictionOf = (otherOrganization: string) =>
+      churchBody({ ...draft, otherOrganization }, 'a@b.us', { country: 'Estados Unidos' }, 'en').jurisdiction
+    expect(jurisdictionOf(' Diocese of the Living Word ')).toBe('Outra: Diocese of the Living Word')
+    expect(jurisdictionOf('')).toBe('Outra')
+  })
+
   it('confere o e-mail e não repete horário', () => {
     expect(validEmail('a@b.pt')).toBe(true)
     expect(validEmail('a@b')).toBe(false)

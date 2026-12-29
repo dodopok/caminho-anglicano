@@ -6,6 +6,8 @@ export interface ChurchDraft {
   country: string
   /** `slug` da jurisdição, `other`, `unknown` ou vazio. */
   organization: string
+  /** Nome escrito pela pessoa quando `organization` é `other`. */
+  otherOrganization: string
   name: string
   city: string
   address: string
@@ -21,6 +23,7 @@ export interface ChurchDraft {
 export const newDraft = (country: string, lang: Lang): ChurchDraft => ({
   country,
   organization: '',
+  otherOrganization: '',
   name: '',
   city: '',
   address: '',
@@ -52,10 +55,11 @@ export function churchBody(draft: ChurchDraft, email: string, names: { country: 
   const link = draft.website.trim()
   const network = LINKS.find(([, pattern]) => pattern.test(link))?.[0] ?? 'website'
   const place = `${draft.city.trim()}, ${names.country}`
+  const other = [add.other, draft.otherOrganization.trim()].filter(Boolean).join(': ')
   return {
     name: draft.name.trim(),
     address: draft.address.trim() ? `${draft.address.trim()}, ${place}` : `Cidade: ${place}`,
-    jurisdiction: names.organization ?? (draft.organization === 'other' ? 'Outra jurisdição' : 'Não sei'),
+    jurisdiction: names.organization ?? (draft.organization === 'other' ? other : 'Não sei'),
     responsibleEmail: email.trim(),
     schedules: draft.services.map(([day, time]) => `${days.long[day]}, ${time}`).join('\n') || null,
     description: [
