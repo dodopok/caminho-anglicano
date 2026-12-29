@@ -21,12 +21,6 @@ async function callDirectory<T>(name: string, args: Record<string, unknown> = {}
   return data as T
 }
 
-/**
- * Perfis ainda não conferidos (`proposed`) só aparecem na prévia. Em produção as
- * perguntas de doutrina ficam sem resposta até a revisão.
- */
-export const showsDrafts = () => useRuntimeConfig().directoryDrafts
-
 const TEN_MINUTES = 600_000
 
 /** Na Vercel a função para assim que responde; isto pede que ela espere o trabalho acabar. */
@@ -103,11 +97,12 @@ export const getCountry = remember(async (code): Promise<CountryPayload | null> 
   const start = Date.now()
   const version = (await getCountries()).find((country) => country.code === code)?.version
   const snapshot = version ? await readSnapshot(code) : null
-  if (snapshot && snapshot.version === version && snapshot.drafts === showsDrafts()) {
+  if (snapshot && snapshot.version === version) {
     console.info(`Diretório ${code}: cópia do build em ${Date.now() - start} ms`)
     return snapshot.payload
   }
-  const payload = await callDirectory<CountryPayload | null>('directory_country', { p_code: code, p_drafts: showsDrafts() })
+  // `p_drafts` traz também os perfis ainda não conferidos, que saem com o aviso "em revisão".
+  const payload = await callDirectory<CountryPayload | null>('directory_country', { p_code: code, p_drafts: true })
   if (version) console.info(`Diretório ${code}: banco em ${Date.now() - start} ms`)
   return payload?.country ? cleanPayload(payload, code === 'BR' ? (brazilianCities as CityRow[]) : []) : null
 })

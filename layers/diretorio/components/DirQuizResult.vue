@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { answersOf, cityLabel, organizationName } from '../lib/directory'
+import { answersOf, cityLabel, organizationName, underReview } from '../lib/directory'
 import { distanceKm, distanceLabel } from '../lib/geo'
 import { directionsTo } from '../lib/seo'
 import { isCompact } from '../lib/motion'
@@ -274,6 +274,9 @@ const fitOf = (marks: OrganizationResult['marks']) => fitCount({ marks })
               </div>
             </details>
           </div>
+          <p v-if="organizations.some(({ organization }) => underReview(organization.answers))" class="nota" style="margin-top: 16px">
+            {{ t.organizations.draft }}
+          </p>
           <p class="mut peq" style="margin-top: 16px">{{ t.organizations.disclaimer }}</p>
           <DirDataNotice />
         </template>

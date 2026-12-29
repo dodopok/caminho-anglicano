@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { answersOf, organizationName, sortedOrganizations, type Item } from '../lib/directory'
+import { answersOf, organizationName, sortedOrganizations, underReview, type Item } from '../lib/directory'
 import { countryIn, emptyFilters, type Filters } from '../lib/search'
 import type { Marriage, Ordination, Tradition } from '../lib/types'
 
@@ -15,9 +15,7 @@ const traditions = computed(() => [...new Set(organizations.value.flatMap((organ
 const shown = computed(() =>
   organizations.value.filter((organization) => !tradition.value || organization.answers.tradition?.value?.flat().includes(tradition.value)),
 )
-const hasProfiles = computed(() =>
-  organizations.value.some((organization) => Object.values(organization.answers).some((answer) => answer?.status === 'proposed')),
-)
+const hasDrafts = computed(() => organizations.value.some((organization) => underReview(organization.answers)))
 const distinct = computed(() => directory.value.dioceseItems.filter((item) => item.diocese?.profile))
 const emphases = t.quiz.questions.find((question) => question.id === 'tradition')?.options ?? []
 
@@ -90,7 +88,7 @@ onMounted(() => directory.value.dioceseItems.length && directory.value.partial &
       <div class="in">
         <h1>{{ t.organizations.title(countryIn(directory, lang)) }}</h1>
         <p style="margin-top: 12px">{{ t.organizations.text }}</p>
-        <p v-if="hasProfiles" class="nota">{{ t.organizations.draft }}</p>
+        <p v-if="hasDrafts" class="nota">{{ t.organizations.draft }}</p>
         <div v-if="traditions.length" class="fil" role="group" :aria-label="t.filters.tradition">
           <button type="button" class="chip" :aria-pressed="!tradition" @click="tradition = null">{{ t.organizations.all }}</button>
           <button v-for="value in traditions" :key="value" type="button" class="chip" :aria-pressed="tradition === value" @click="tradition = value">

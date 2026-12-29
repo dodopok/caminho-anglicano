@@ -45,6 +45,17 @@ if (error) {
 }
 console.log('Diretório carregado:', JSON.stringify(data))
 
+/** Perfis que uma pessoa conferiu; os outros saem com o aviso "em revisão". */
+const reviewed = Object.fromEntries(
+  (seed.organizations as { slug: string; reviewed?: string }[]).filter((entry) => entry.reviewed).map((entry) => [entry.slug, entry.reviewed]),
+)
+const { data: profiles, error: reviewError } = await supabase.rpc('directory_load', { p_seed: { reviewed } })
+if (reviewError) {
+  console.error('Diretório: não deu para marcar os perfis conferidos.', reviewError.message)
+  process.exit(1)
+}
+console.log('Perfis conferidos:', JSON.stringify(profiles))
+
 /** Fichas da pesquisa, em lotes: o banco junta cada uma ao cadastro na hora de ler. */
 const BATCH = 200
 const valid = new Map<string, string[]>()
@@ -85,14 +96,13 @@ for (const [country, slugs] of valid) {
 const folder = new URL('../server/snapshots/', import.meta.url)
 rmSync(folder, { recursive: true, force: true })
 mkdirSync(folder)
-const drafts = VERCEL_ENV !== 'production'
 const { data: countries } = await supabase.rpc('directory_countries')
 for (const { code, version } of (countries ?? []) as CountrySummary[]) {
   if (!version) continue
-  const { data: payload } = await supabase.rpc('directory_country', { p_code: code, p_drafts: drafts })
+  const { data: payload } = await supabase.rpc('directory_country', { p_code: code, p_drafts: true })
   // Sem a cópia o site funciona igual, só que mais devagar.
   if (!payload?.country) continue
-  const file = packSnapshot({ version, drafts, payload: cleanPayload(payload as CountryPayload) })
+  const file = packSnapshot({ version, payload: cleanPayload(payload as CountryPayload) })
   writeFileSync(new URL(snapshotFile(code), folder), file)
   console.log(`Cópia de ${code}: ${Math.round(file.length / 1024)} KB`)
 }

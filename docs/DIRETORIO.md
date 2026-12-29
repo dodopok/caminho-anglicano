@@ -155,13 +155,14 @@ mais de 4,5 MB; assim os Estados Unidos dão 1,4 MB e cabem umas vinte mil igrej
 
 Cada resposta (tradição, culto, ordenação, casamento) tem `status`, fontes e nota:
 
-- `published`: conferida; aparece sempre.
-- `proposed`: pesquisada, mas ainda não conferida por uma pessoa; aparece só fora de
-  produção (`runtimeConfig.directoryDrafts`), com um aviso.
+- `published`: conferida por uma pessoa.
+- `proposed`: pesquisada nas fontes públicas, mas ainda não conferida. Aparece com o aviso
+  "em revisão" no perfil, na lista de jurisdições e no resultado do quiz.
 - sem valor: não achamos posição pública. Isso nunca conta como diferença no quiz.
 
-Enquanto os perfis estiverem em `proposed`, o quiz em produção indica igrejas só por
-distância e horário. Conferir os perfis é um passo antes do lançamento.
+Quando uma pessoa confere o perfil de uma jurisdição, ponha a data em `reviewed` no
+`data/jurisdicoes.json`. A carga (`directory.review_profiles`) passa as respostas dela para
+`published`, e tirar a data devolve o aviso.
 
 ## Perguntas frequentes e Ordo no início
 
@@ -200,7 +201,7 @@ dois foi usado e em quantos milissegundos.
 
 No aparelho, escolher o país já encontra a página pronta: ela é pedida quando a lista abre.
 
-## Logos das jurisdições
+## Logos das jurisdições e das dioceses
 
 Ficam em `public/diretorio/logos/<slug>.webp` (até 192 px, sem sobra em volta), com o nome
 na lista de `lib/logos.ts` e a origem em `data/logos.json`; um teste confere os três. Só

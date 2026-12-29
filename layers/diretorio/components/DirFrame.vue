@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CONTACT } from '../lib/info/contact'
 import { SITE_NAMES } from '../lib/seo'
 import type { IconName } from '../lib/icons'
 import { INFO_VIEWS, type ToolView } from '../lib/routes'
@@ -112,6 +113,11 @@ const languageLink = (code: Lang) => {
           <NuxtLink :to="link({ view: 'brand' })">{{ t.footer.brand }}</NuxtLink>
           <NuxtLink v-if="lang === 'pt'" to="/">{{ t.footer.portal }}</NuxtLink>
         </div>
+        <p class="peq resp">
+          {{ t.footer.contact }}
+          <a :href="`mailto:${CONTACT.email}`">{{ CONTACT.email }}</a><span aria-hidden="true"> · </span
+          ><a :href="CONTACT.instagram" target="_blank" rel="noopener">Instagram {{ CONTACT.handle }}</a>
+        </p>
         <p class="peq">{{ t.common.credits }}</p>
       </div>
     </footer>

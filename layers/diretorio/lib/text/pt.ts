@@ -10,6 +10,7 @@ export const pt = {
     about: 'Igrejas anglicanas de todas as jurisdições, no mundo todo. O Caminho Anglicano não recomenda uma jurisdição acima de outra.',
     brand: 'Identidade visual',
     portal: 'Todo o Caminho Anglicano',
+    contact: 'Quem responde pelo site: Caminho Anglicano e Rev. Douglas Araujo.',
   },
   home: {
     title: 'Encontre sua igreja anglicana',
@@ -441,7 +442,7 @@ export const pt = {
     seeDioceses: 'Ver dioceses',
     none: 'Nenhuma com esse filtro.',
     noChurches: 'Sem igrejas listadas aqui ainda',
-    draft: 'Perfis em revisão: ainda não foram conferidos um a um.',
+    draft: 'Perfis em revisão: reunimos o que é público, e nem todos foram conferidos por uma pessoa.',
     churchesIn: (n: number) => (n === 1 ? '1 igreja' : `${thousands(n)} igrejas`),
     byRegion: 'Igrejas por estado',
     officialSite: 'Site oficial',
@@ -456,6 +457,7 @@ export const pt = {
     differences: 'Muda de diocese para diocese?',
     columns: ['Jurisdição', 'Tradição', 'Ordenação de mulheres', 'Casamento', 'Igrejas'],
     also: 'Também há comunidades assim:',
+    underReview: 'Perfil em revisão: reunimos o que é público, e uma pessoa ainda vai conferir.',
   },
   worshipSentences: {
     solemn: 'Culto solene, com vestes, canto e muitas vezes incenso.',

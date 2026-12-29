@@ -8,8 +8,6 @@ import type { CountryPayload } from './types'
  */
 export interface Snapshot {
   version: string
-  /** Traz também os perfis que ainda não foram conferidos, como a prévia mostra. */
-  drafts: boolean
   payload: CountryPayload
 }
 

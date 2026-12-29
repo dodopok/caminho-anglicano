@@ -1,3 +1,4 @@
+import { EMAIL_LINK, INSTAGRAM_LINK } from './contact'
 import type { InfoPages } from './index'
 
 export const infoEn: InfoPages = {
@@ -67,7 +68,7 @@ export const infoEn: InfoPages = {
   policy: {
     points: [
       'We do not place one church body above another.',
-      'Every doctrinal position comes from a public source, never from a church’s name.',
+      'A doctrinal position never comes from a church’s name: we show the source, or say the reading is ours.',
       'Nobody pays to be listed, or to be listed higher.',
       'We do not publish accusations or anyone’s private life.',
     ],
@@ -79,6 +80,10 @@ export const infoEn: InfoPages = {
           'Being listed is not a judgement on the validity of orders, the succession of bishops or communion with Canterbury. Nor is being absent: it may simply be a church we have not found yet.',
           'When we cannot find a church’s wider body, we say so instead of guessing.',
         ],
+      },
+      {
+        title: 'Who is behind this site',
+        blocks: [`Caminho Anglicano and Rev. Douglas Araujo. Write to ${EMAIL_LINK} or send a message on Instagram, ${INSTAGRAM_LINK}.`],
       },
       {
         title: 'How we treat differences',
@@ -166,6 +171,10 @@ export const infoEn: InfoPages = {
           'If sources disagree, the church’s own comes first.',
         ],
       },
+      {
+        title: 'Rather talk to a person?',
+        blocks: [`Write to ${EMAIL_LINK} or send a message on Instagram, ${INSTAGRAM_LINK}.`],
+      },
     ],
   },
   terms: {
@@ -233,13 +242,14 @@ export const infoEn: InfoPages = {
       {
         title: 'Your rights',
         blocks: [
-          'You can ask what data of yours we hold, and ask us to correct or delete it, under Brazil’s data protection law (LGPD) and similar laws elsewhere. Use the form in [Corrections and removals](corrections).',
+          `You can ask what data of yours we hold, and ask us to correct or delete it, under Brazil’s data protection law (LGPD) and similar laws elsewhere. Use the form in [Corrections and removals](corrections) or write to ${EMAIL_LINK}.`,
         ],
       },
       {
         title: 'Who is responsible',
         blocks: [
-          'Caminho Anglicano, a project made in Brazil, which also runs Find Anglican. Brazilian law applies, without taking away the rights the law of your country gives you.',
+          `Caminho Anglicano, a project made in Brazil, which also runs Find Anglican, and Rev. Douglas Araujo. For anything at all, including your data, write to ${EMAIL_LINK} or on Instagram, ${INSTAGRAM_LINK}.`,
+          'Brazilian law applies, without taking away the rights the law of your country gives you.',
           'These texts may change. The date at the top of the page shows the last change.',
         ],
       },

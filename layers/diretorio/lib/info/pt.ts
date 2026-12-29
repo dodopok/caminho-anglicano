@@ -1,3 +1,4 @@
+import { EMAIL_LINK, INSTAGRAM_LINK } from './contact'
 import type { InfoPages } from './index'
 
 export const infoPt: InfoPages = {
@@ -67,7 +68,7 @@ export const infoPt: InfoPages = {
   policy: {
     points: [
       'Não colocamos uma jurisdição acima de outra.',
-      'Cada posição de doutrina vem de uma fonte pública, nunca do nome da igreja.',
+      'Uma posição de doutrina nunca vem do nome da igreja: mostramos a fonte ou avisamos que a leitura é nossa.',
       'Ninguém paga para aparecer, nem para aparecer melhor.',
       'Não publicamos acusações nem a vida pessoal de ninguém.',
     ],
@@ -79,6 +80,10 @@ export const infoPt: InfoPages = {
           'Aparecer aqui não é um julgamento sobre a validade das ordens, a sucessão dos bispos ou a comunhão com Cantuária. Não aparecer também não é: pode ser só uma igreja que ainda não encontramos.',
           'Quando não achamos a jurisdição de uma igreja, dizemos isso, em vez de supor.',
         ],
+      },
+      {
+        title: 'Quem responde pelo site',
+        blocks: [`O Caminho Anglicano e o Rev. Douglas Araujo. Fale com a gente por ${EMAIL_LINK} ou pelo Instagram, ${INSTAGRAM_LINK}.`],
       },
       {
         title: 'Como tratamos as diferenças',
@@ -166,6 +171,10 @@ export const infoPt: InfoPages = {
           'Se as fontes discordam entre si, a da própria igreja vem primeiro.',
         ],
       },
+      {
+        title: 'Prefere falar direto?',
+        blocks: [`Escreva para ${EMAIL_LINK} ou mande mensagem no Instagram, ${INSTAGRAM_LINK}.`],
+      },
     ],
   },
   terms: {
@@ -233,13 +242,14 @@ export const infoPt: InfoPages = {
       {
         title: 'Os seus direitos',
         blocks: [
-          'Você pode perguntar quais dados seus temos e pedir para corrigir ou apagar, como prevê a Lei Geral de Proteção de Dados (LGPD). Use o formulário de [Correções e remoções](corrections).',
+          `Você pode perguntar quais dados seus temos e pedir para corrigir ou apagar, como prevê a Lei Geral de Proteção de Dados (LGPD). Use o formulário de [Correções e remoções](corrections) ou escreva para ${EMAIL_LINK}.`,
         ],
       },
       {
         title: 'Quem é o responsável',
         blocks: [
-          'O Caminho Anglicano, projeto feito no Brasil. Vale a lei brasileira, sem tirar os direitos que a lei do seu país garante a você.',
+          `O Caminho Anglicano, projeto feito no Brasil, e o Rev. Douglas Araujo. O contato para qualquer assunto, inclusive os seus dados, é ${EMAIL_LINK} ou o Instagram ${INSTAGRAM_LINK}.`,
+          'Vale a lei brasileira, sem tirar os direitos que a lei do seu país garante a você.',
           'Estes textos podem mudar. A data no alto da página mostra a última mudança.',
         ],
       },

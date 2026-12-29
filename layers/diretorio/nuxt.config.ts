@@ -7,8 +7,6 @@ import type { NuxtPage } from 'nuxt/schema'
  */
 export default defineNuxtConfig({
   runtimeConfig: {
-    /** Mostra os perfis de jurisdições que ainda não foram conferidos. Só na prévia. */
-    directoryDrafts: process.env.VERCEL_ENV !== 'production',
     public: {
       /** Endereço de cada idioma. O inglês passa para findanglican.com quando o domínio existir. */
       directorySites: {

@@ -16,6 +16,7 @@ export const en: Text = {
     about: 'Anglican churches of every body, worldwide. Find Anglican does not recommend one above another.',
     brand: 'Visual identity',
     portal: 'Caminho Anglicano (in Portuguese)',
+    contact: 'Responsible for this site: Caminho Anglicano and Rev. Douglas Araujo.',
   },
   home: {
     title: 'Find your Anglican church',
@@ -445,7 +446,7 @@ export const en: Text = {
     seeDioceses: 'See dioceses',
     none: 'None with that filter.',
     noChurches: 'No churches listed here yet',
-    draft: 'Profiles under review: not yet checked one by one.',
+    draft: 'Profiles under review: we gathered what is public, and not all have been checked by a person.',
     churchesIn: (n) => (n === 1 ? '1 church' : `${thousands(n)} churches`),
     byRegion: 'Churches by state',
     officialSite: 'Official website',
@@ -460,6 +461,7 @@ export const en: Text = {
     differences: 'Does it change by diocese?',
     columns: ['Church body', 'Tradition', 'Women’s ordination', 'Marriage', 'Churches'],
     also: 'Some congregations are also like this:',
+    underReview: 'Profile under review: we gathered what is public, and a person still has to check it.',
   },
   worshipSentences: {
     solemn: 'Solemn worship, with vestments, chant and often incense.',

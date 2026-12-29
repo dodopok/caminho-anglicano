@@ -234,6 +234,5 @@ export function sortedOrganizations(directory: Directory): Organization[] {
   return [...directory.organizations.values()].sort((a, b) => Number(a.independent ?? 0) - Number(b.independent ?? 0) || count(b) - count(a))
 }
 
-/** Tem ao menos um perfil que ainda não foi conferido. */
-export const hasDrafts = (directory: Directory) =>
-  [...directory.organizations.values()].some((organization) => Object.values(organization.answers).some((answer) => answer?.status === 'proposed'))
+/** O perfil foi pesquisado, mas ninguém o conferiu ainda. */
+export const underReview = (answers: Answers) => Object.values(answers).some((answer) => answer?.status === 'proposed')
