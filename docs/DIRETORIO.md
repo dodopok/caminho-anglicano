@@ -82,9 +82,16 @@ jurisdição. O que foi lido no site da própria igreja (culto, livro, línguas)
 aberta, e a ficha deixa de ser `unchecked`. O horário também pode vir da lista da diocese; o do site da
 igreja vale mais.
 
+Em dezembro de 2026 um programa leu os sites delas (até sete páginas de cada um, respeitando o
+`robots.txt`) e tirou horário, clero, estilo de culto, livro, línguas e o que há para crianças e
+acessibilidade. Só entra o que está escrito, e só quando a página traz o endereço, o telefone ou a
+cidade da igreja. Quando duas páginas do mesmo site discordam, vale a tabela da página inicial; sem
+ela, o horário fica em branco. Site que não existe mais, ou que hoje é de outra coisa, sai da ficha.
+Doutrina (`tradition`, `marriage`) só entra quando a igreja diz isso de si mesma, na primeira pessoa.
+
 O fuso é o do lugar (`lib/timezones.ts`), porque o país tem seis. E enquanto menos de 30% das igrejas de
 um país tiverem horário, os filtros de dia e hora ficam desligados (`ENOUGH_TIMES`): ligados cedo demais,
-eles esconderiam quase todas. O horário aparece na página de cada igreja que já tem.
+eles esconderiam quase todas. Os Estados Unidos já passaram disso. O horário aparece na página de cada igreja que já tem.
 
 Os programas e as listas lidas ficam fora do repositório, na pasta da pesquisa do projeto.
 
@@ -105,7 +112,7 @@ diz de onde veio cada uma. Resposta herdada pesa menos que a da própria igreja.
 
 | Nível | O que aparece | Hoje |
 | --- | --- | --- |
-| 3 | Igrejas, com endereço e horários | Brasil, Portugal e Estados Unidos (poucas com horário) |
+| 3 | Igrejas, com endereço e horários | Brasil, Portugal e Estados Unidos (metade com horário) |
 | 2 | Dioceses, comparadas entre si | Inglaterra, Canadá e outros |
 | 1 | A província e o site dela | Os demais |
 
@@ -114,7 +121,7 @@ Para abrir um país no nível 3 basta carregar as igrejas dele e mudar `coverage
 País com mais de 1.500 igrejas vai resumido ao navegador (`lib/brief.ts`): nome, cidade, posição e
 o que o quiz usa. Endereço, contatos e fontes chegam quando a ficha abre
 (`/api/diretorio/igreja/<país>/<igreja>`), e o mapa do início leva só os pontos somados. A Vercel
-não entrega resposta com mais de 4,5 MB; os Estados Unidos inteiros dão 1,7 MB (300 KB comprimidos).
+não entrega resposta com mais de 4,5 MB; os Estados Unidos inteiros dão 2,5 MB (400 KB comprimidos).
 
 ## Perfis de jurisdições e dioceses
 
