@@ -6,9 +6,8 @@ import { INFO_VIEWS, type ToolView } from '../lib/routes'
 import type { Lang } from '../lib/types'
 
 /** Cabeçalho, abas do celular, rodapé, folhas e o aviso rápido. */
-const { lang, t, page, paths, directory, link, openSheet, report, toast, quiz } = useDirectory()
+const { lang, t, page, directory, link, openSheet, report, toast, quiz } = useDirectory()
 const { fullscreen, heading } = useDirectoryFrame()
-const route = useRoute()
 
 const view = computed(() => page.value.route.view)
 /** O quiz toma a tela inteira enquanto a pessoa responde. */
@@ -50,13 +49,13 @@ const languages: Array<{ code: Lang; label: string; tag: string }> = [
   { code: 'pt', label: 'Português', tag: 'pt-BR' },
   { code: 'en', label: 'English', tag: 'en' },
 ]
-const { directorySites } = useRuntimeConfig().public
-const sites = directorySites as Record<Lang, string>
-/** Com os dois idiomas no mesmo domínio o link é interno; senão, vai para o outro site. */
-const languageLink = (code: Lang) => {
-  const query = view.value === 'search' ? route.fullPath.split('?')[1] : ''
-  return (sites.pt === sites.en || code === lang ? '' : sites[code]) + paths.value[code] + (query ? `?${query}` : '')
-}
+const languageLink = useLanguageLink()
+/** Veio do outro domínio pelo botão de língua: a escolha vale aqui também. */
+onMounted(() => {
+  const { directorySites } = useRuntimeConfig().public
+  const site = (directorySites as Record<Lang, string>)[lang === 'pt' ? 'en' : 'pt']
+  if (site !== location.origin && document.referrer.startsWith(`${site}/`)) rememberLanguage(lang)
+})
 </script>
 
 <template>
@@ -95,6 +94,7 @@ const languageLink = (code: Lang) => {
             :hreflang="option.tag"
             :aria-label="option.label"
             :aria-current="option.code === lang ? 'true' : undefined"
+            @click="rememberLanguage(option.code)"
             >{{ option.code.toUpperCase() }}</NuxtLink
           >
         </div>

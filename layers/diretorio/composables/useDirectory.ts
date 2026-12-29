@@ -1,10 +1,11 @@
 import type { InjectionKey, Ref, ShallowRef } from 'vue'
 import { unpackCountry, type PackedCountry } from '../lib/brief'
 import { createDirectory, fullDirectory, type Directory, type Item } from '../lib/directory'
+import { CHOICE_COOKIES } from '../lib/entry'
 import type { PageData } from '../lib/page'
 import { newQuiz, restoreQuiz, type QuizState } from '../lib/quiz'
 import { normalize, without } from '../lib/normalize'
-import { TIMEZONE_COUNTRIES } from '../lib/timezones'
+import { countryOfTimezone } from '../lib/timezones'
 import type { PageResponse } from '../lib/response'
 import { DEFAULT_COUNTRY, pathFor, type DirectoryRoute } from '../lib/routes'
 import type { ReportTarget } from '../lib/report'
@@ -35,6 +36,7 @@ export interface DirectoryContext {
   saved: Ref<Set<string>>
   toggleSaved: (item: Item) => void
   quiz: Ref<QuizState>
+  usePlace: (place: Place) => void
   link: (route: DirectoryRoute) => string
   itemLink: (item: Item) => string
   searchLink: (filters: Filters) => string
@@ -79,6 +81,19 @@ export const deviceStorage = {
       // Sem espaço ou sem permissão: a página funciona igual.
     }
   },
+}
+
+/** Um ano. O cookie existe para a raiz do domínio, que é respondida no servidor, saber da escolha. */
+const keepChoice = (name: string, value: string) => (document.cookie = `${name}=${value}; path=/; max-age=31536000; samesite=lax`)
+
+/** O país ou a língua que a pessoa escolheu à mão: vale mais que o que o site deduz. */
+export function rememberCountry(code: string) {
+  deviceStorage.write('country', code)
+  keepChoice(CHOICE_COOKIES.country, code)
+}
+export function rememberLanguage(lang: Lang) {
+  deviceStorage.write('lang', lang)
+  keepChoice(CHOICE_COOKIES.lang, lang)
 }
 
 /* ---------- dados do país inteiro, uma vez por visita ---------- */
@@ -169,6 +184,7 @@ export function provideDirectory(lang: Lang, first: DirectoryPage): DirectoryCon
     if (code !== country.code) {
       cities.value = []
       warm(code)
+      quiz.value = restoreQuiz(quiz.value, t, code)
     }
     if (code !== country.code || directory.value.partial) directory.value = directoryOf(next.page, lang)
     page.value = next.page
@@ -184,7 +200,13 @@ export function provideDirectory(lang: Lang, first: DirectoryPage): DirectoryCon
     const query = new URLSearchParams(filtersToQuery(filters, lang)).toString()
     return link({ view: 'search' }) + (query ? `?${query}` : '')
   }
+  /** O último lugar escolhido vale em tudo: na busca, no quiz e no resultado dele. */
+  const usePlace = ({ name, region, lat, lng, churches }: Place) => {
+    Object.assign(quiz.value, { place: { name, region, lat, lng, churches }, country: directory.value.country.code })
+    deviceStorage.write('quiz', quiz.value)
+  }
   const goSearch = (filters: Filters, typed = '') => {
+    if (filters.place) usePlace(filters.place)
     rememberSearch(directory.value.country.code, typed, filters)
     void router.push(searchLink(filters))
   }
@@ -196,9 +218,7 @@ export function provideDirectory(lang: Lang, first: DirectoryPage): DirectoryCon
   }
   const warmCountry = (country: Pick<CountrySummary, 'code' | 'slug' | 'slugEn'>) => warmDirectoryPage(countryPath(country))
   const goCountry = (country: Pick<CountrySummary, 'code' | 'slug' | 'slugEn'>) => {
-    deviceStorage.write('country', country.code)
-    delete quiz.value.place
-    if (quiz.value.done) Object.assign(quiz.value, { done: false, step: 0 })
+    rememberCountry(country.code)
     void router.push(countryPath(country))
   }
 
@@ -286,7 +306,7 @@ export function provideDirectory(lang: Lang, first: DirectoryPage): DirectoryCon
     now.value = Date.now()
     saved.value = new Set(deviceStorage.read<string[]>('saved', []))
     const kept = deviceStorage.read<QuizState | null>('quiz', null)
-    if (kept?.answers) quiz.value = restoreQuiz(kept, t)
+    if (kept?.answers) quiz.value = restoreQuiz(kept, t, directory.value.country.code)
     watch(quiz, (value) => deviceStorage.write('quiz', value), { deep: true })
     window.addEventListener('popstate', onPopState)
   })
@@ -310,6 +330,7 @@ export function provideDirectory(lang: Lang, first: DirectoryPage): DirectoryCon
     saved,
     toggleSaved,
     quiz,
+    usePlace,
     link,
     itemLink,
     searchLink,
@@ -354,7 +375,7 @@ export function forgetSearches(code: string) {
 /** Fuso do aparelho → país onde a busca começa. */
 export function countryFromTimezone(lang: Lang): string {
   try {
-    return TIMEZONE_COUNTRIES[Intl.DateTimeFormat().resolvedOptions().timeZone] ?? DEFAULT_COUNTRY[lang]
+    return countryOfTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone) ?? DEFAULT_COUNTRY[lang]
   } catch {
     return DEFAULT_COUNTRY[lang]
   }

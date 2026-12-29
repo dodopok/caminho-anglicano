@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { sortedOrganizations } from '../lib/directory'
+import { entryLanguage } from '../lib/entry'
 import { pathFor } from '../lib/routes'
 import { homeFaq, homeSummary } from '../lib/seo'
 import { countryIn, emptyFilters, regionWord, understand } from '../lib/search'
-import type { CountrySummary } from '../lib/types'
+import type { CountrySummary, Lang } from '../lib/types'
 
 /** Início: achar uma igreja, responder ao quiz, entender as jurisdições e cadastrar. */
 const { t, lang, page, directory, cities, link, loadCities, goSearch, goCountry, warmCountry, openSheet, report } = useDirectory()
@@ -43,6 +44,11 @@ onMounted(async () => {
   if (code === country.value.code) return
   suggested.value = (await loadCountries().catch(() => [])).find((entry) => entry.code === code) ?? null
 })
+/** O navegador prefere a outra língua, e a pessoa ainda não escolheu nenhuma. */
+const languageLink = useLanguageLink()
+const other: Lang = lang === 'pt' ? 'en' : 'pt'
+const offersOther = ref(false)
+onMounted(() => (offersOther.value = !deviceStorage.read('lang', null) && entryLanguage(undefined, navigator.languages.join(',')) === other))
 const countryHome = (entry: CountrySummary) => pathFor({ view: 'home' }, entry, lang)
 const othersCount = (entry: CountrySummary) =>
   entry.coverage === 3 ? t.common.churches(entry.churches ?? 0) : entry.coverage === 2 ? t.common.dioceses(entry.dioceses ?? 0) : ''
@@ -58,6 +64,9 @@ const othersCount = (entry: CountrySummary) =>
           <button type="button" class="lk" @pointerdown="warmCountry(suggested)" @click="goCountry(suggested)">
             <DirIcon name="world" />{{ t.country.switchTo(suggested.names[lang]) }}
           </button>
+        </p>
+        <p v-if="offersOther" class="dir-country">
+          <NuxtLink class="lk" :to="languageLink(other)" :lang="other" :hreflang="other" @click="rememberLanguage(other)">{{ t.home.otherLanguage }}</NuxtLink>
         </p>
         <div class="bsc">
           <button
@@ -147,7 +156,7 @@ const othersCount = (entry: CountrySummary) =>
       <p class="mut" style="margin-top: 6px">{{ t.home.elsewhereText }}</p>
       <ul class="pss pz">
         <li v-for="entry in page.elsewhere ?? []" :key="entry.code">
-          <NuxtLink :to="countryHome(entry)" @click="deviceStorage.write('country', entry.code)"
+          <NuxtLink :to="countryHome(entry)" @click="rememberCountry(entry.code)"
             ><b>{{ entry.names[lang] }}</b
             ><small>{{ othersCount(entry) }}</small></NuxtLink
           >

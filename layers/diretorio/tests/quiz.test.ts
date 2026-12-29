@@ -145,6 +145,23 @@ describe('perguntas do quiz', () => {
     }
   })
 
+  it('na ordenação, homens e mulheres em todos os ministérios vem primeiro', () => {
+    for (const lang of ['pt', 'en'] as const)
+      expect(
+        textFor(lang)
+          .quiz.questions.find((question) => question.id === 'ordination')
+          ?.options?.map((option) => option.value),
+      ).toEqual(['all', 'priests', 'deacons', 'men'])
+  })
+
+  it('o lugar guardado de outro país não vale aqui, e as respostas ficam', () => {
+    const t = textFor('pt')
+    const place = { name: 'Diadema', region: 'SP', lat: -23.7, lng: -46.6 }
+    const kept = { step: 3, done: true, answers: { ordination: 'all' }, place, country: 'BR' }
+    expect(restoreQuiz(kept, t, 'BR')).toMatchObject({ place, done: true })
+    expect(restoreQuiz(kept, t, 'US')).toMatchObject({ place: undefined, done: false, answers: { ordination: 'all' } })
+  })
+
   it('respostas guardadas de uma versão anterior voltam a ficar em aberto', () => {
     const t = textFor('pt')
     const old = restoreQuiz({ step: 5, done: true, answers: { worship: 'liturgical', moment: 'new', marriage: 'man-woman', tradition: null } }, t)

@@ -213,7 +213,7 @@ export const infoPt: InfoPages = {
           [
             'as igrejas salvas;',
             'as respostas do quiz;',
-            'as buscas recentes e o país escolhido;',
+            'as buscas recentes, e o país e a língua escolhidos;',
             'o rascunho de um cadastro;',
             'os avisos e as confirmações que você já fez.',
           ],
@@ -227,7 +227,7 @@ export const infoPt: InfoPages = {
             'Estatísticas: o Google Analytics e o Vercel Analytics registram as páginas visitadas, o tipo de aparelho e a região aproximada. O endereço de uma busca inclui a cidade e os filtros escolhidos; em “Perto de mim”, inclui um ponto arredondado para cerca de 1 km.',
             'Cadastros, avisos e pedidos: guardamos o que você escreveu e, se deixou, o e-mail, para conferir e responder.',
             'Confirmações: o botão “Está tudo certo” registra nas estatísticas qual igreja foi confirmada.',
-            'Acesso: como em qualquer site, o servidor recebe o endereço IP. Ele também serve para barrar envios de robôs.',
+            'Acesso: como em qualquer site, o servidor recebe o endereço IP. Ele também serve para barrar envios de robôs e, na entrada do site, para abrir a busca no país da conexão. O país e a língua que você escolher ficam em cookies nossos, para o site abrir assim na próxima vez.',
           ],
           'O Google Analytics usa cookies. Você pode bloqueá-los no navegador, e o site continua funcionando.',
         ],

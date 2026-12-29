@@ -26,6 +26,12 @@ const church = computed(() => props.item.church!)
 const organization = computed(() => directory.value.organizations.get(props.item.organization))
 const diocese = computed(() => directory.value.dioceseItems.find((entry) => entry.slug === church.value.diocese))
 const place = computed(() => cityLabel(props.item, directory.value, t.church.cityUnknown))
+/** Cidade e CEP, a não ser que o endereço já termine com eles. */
+const placeLine = computed(() => {
+  const { address = '', postalCode } = church.value
+  const said = (text: string | undefined) => !text || address.includes(text)
+  return said(props.item.city) && said(postalCode) ? '' : [place.value, postalCode].filter(Boolean).join(' · ')
+})
 const clock = computed(() => nowIn(timezoneOf(props.item, directory.value.country), new Date(now.value)))
 const next = computed(() => nextService(props.item, clock.value))
 const links = computed(() => churchLinks(props.item, t.common.website))
@@ -59,7 +65,7 @@ const checkedAt = computed(() => {
     old: now.value - date.getTime() > 365 * 864e5,
   }
 })
-const directions = computed(() => directionsTo(props.item))
+const directions = computed(() => directionsTo(props.item, directory.value.country.names[lang]))
 const target = (field: ReportField): ReportTarget => ({ field, item: props.item })
 
 function shareChurch() {
@@ -124,7 +130,7 @@ function shareChurch() {
     <section>
       <DirSectionTitle :target="target('address')">{{ t.church.address }}</DirSectionTitle>
       <p>
-        <template v-if="church.address">{{ church.address }}<br /></template>{{ place }}<template v-if="church.postalCode"> · {{ church.postalCode }}</template>
+        <template v-if="church.address">{{ church.address }}<br /></template>{{ placeLine }}
       </p>
       <p v-if="church.approximate" class="mut peq">{{ t.church.approximate }}</p>
       <DirOrigin :url="church.origins?.place" />
@@ -132,18 +138,20 @@ function shareChurch() {
 
     <section>
       <DirSectionTitle :target="target('contact')">{{ t.church.contact }}</DirSectionTitle>
-      <p v-if="links.length">
-        <template v-for="(entry, index) in links" :key="entry.url"
-          ><template v-if="index"> · </template
-          ><a :href="entry.url" target="_blank" :rel="church.unchecked ? 'noopener nofollow' : 'noopener'">{{ entry.name }}</a></template
-        >
-      </p>
-      <p v-if="phones.length">
-        <template v-for="(entry, index) in phones" :key="entry.url"
-          ><template v-if="index"> · </template>{{ entry.kind === 'whatsapp' ? 'WhatsApp' : t.church.call }}:
-          <a :href="entry.url" :rel="entry.kind === 'whatsapp' ? 'noopener' : undefined">{{ entry.label }}</a></template
-        >
-      </p>
+      <ul v-if="links.length || phones.length" class="redes">
+        <li v-for="entry in links" :key="entry.url">
+          <a :href="entry.url" target="_blank" :rel="church.unchecked ? 'noopener nofollow' : 'noopener'"
+            ><DirIcon :name="entry.kind === 'website' ? 'world' : entry.kind" />{{ entry.name }}</a
+          >
+        </li>
+        <li v-for="entry in phones" :key="entry.url">
+          <a :href="entry.url" :rel="entry.kind === 'whatsapp' ? 'noopener' : undefined" :target="entry.kind === 'whatsapp' ? '_blank' : undefined"
+            ><DirIcon :name="entry.kind" /><span
+              >{{ entry.kind === 'whatsapp' ? 'WhatsApp' : t.church.call }}<small>{{ entry.label }}</small></span
+            ></a
+          >
+        </li>
+      </ul>
       <DirOrigin v-if="!church.clergy?.length || church.origins?.contact !== church.origins?.clergy" :url="church.origins?.contact" />
       <p v-if="church.clergy?.length" class="mut">{{ t.church.clergy }}: {{ clergyLine(church.clergy, lang) }}</p>
       <DirOrigin v-if="church.clergy?.length" :url="church.origins?.clergy" />

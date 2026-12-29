@@ -13,6 +13,7 @@ export const pt = {
     contact: 'Quem responde pelo site: Caminho Anglicano e Rev. Douglas Araujo.',
   },
   home: {
+    otherLanguage: 'See this page in English',
     title: 'Encontre sua igreja anglicana',
     summary: [
       (n, p) => `${thousands(n.i)} igrejas ${p}, de ${n.j} jurisdições${n.independents ? ' e independentes' : ''}.`,
@@ -466,18 +467,18 @@ export const pt = {
     informal: 'Louvor com música atual e pouca liturgia.',
   },
   ordination: {
-    men: 'Só homens',
-    deacons: 'Só como diáconas',
-    priests: 'Diaconato e presbiterato',
     all: 'Todos os ministérios',
+    priests: 'Diaconato e presbiterato',
+    deacons: 'Só como diáconas',
+    men: 'Só homens',
     varies: 'Varia por diocese',
     unknown: 'Não encontrada',
   },
   ordinationSentences: {
-    men: 'Diáconos, presbíteros e bispos são homens.',
-    deacons: 'Mulheres podem ser diáconas. Presbíteros e bispos são homens.',
-    priests: 'Mulheres podem ser diáconas e presbíteras. Bispos são homens.',
     all: 'Homens e mulheres podem ser diáconos, presbíteros e bispos.',
+    priests: 'Mulheres podem ser diáconas e presbíteras. Bispos são homens.',
+    deacons: 'Mulheres podem ser diáconas. Presbíteros e bispos são homens.',
+    men: 'Diáconos, presbíteros e bispos são homens.',
     varies: 'Cada diocese decide.',
     unknown: 'Não encontramos uma posição pública. Vale perguntar na visita.',
   },
@@ -612,10 +613,10 @@ export const pt = {
         skip: 'Não pesa para mim',
         decisive: true,
         options: [
-          { value: 'men', label: 'Só homens' },
-          { value: 'deacons', label: 'Mulheres só como diáconas', hint: 'Presbíteros e bispos são homens' },
-          { value: 'priests', label: 'Mulheres como diáconas e presbíteras', hint: 'Bispos são homens' },
           { value: 'all', label: 'Homens e mulheres em todos os ministérios', hint: 'Diaconato, presbiterato e episcopado' },
+          { value: 'priests', label: 'Mulheres como diáconas e presbíteras', hint: 'Bispos são homens' },
+          { value: 'deacons', label: 'Mulheres só como diáconas', hint: 'Presbíteros e bispos são homens' },
+          { value: 'men', label: 'Só homens' },
         ],
       },
       {
@@ -946,11 +947,8 @@ export const pt = {
     cities: 'Cidades',
     around: 'Perto daqui',
     others: 'Outras igrejas do estado',
-    title: (l: string) => `Igrejas anglicanas em ${l}`,
-    dioceseTitle: (l: string) => `Dioceses anglicanas em ${l}`,
-    summary: (n: number, l: string) =>
-      `${n === 1 ? '1 igreja anglicana' : `${n} igrejas anglicanas`} em ${l}, com endereço, mapa e, quando informado, horário de culto.`,
-    dioceseSummary: (n: number, l: string) =>
-      `${n === 1 ? '1 diocese anglicana atende' : `${n} dioceses anglicanas atendem`} ${l}. Veja o que muda de uma para outra.`,
+    dioceseTitle: (where: string) => `Dioceses anglicanas ${where}`,
+    questions: (l: string) => `Perguntas sobre ${l}`,
+    known: 'O que as pessoas perguntam',
   },
 }

@@ -79,7 +79,7 @@ if (directory) {
           ? []
           : [
               { rel: 'canonical', href: canonical },
-              { rel: 'alternate', hreflang: 'pt-BR', href: sites.pt + paths.pt },
+              { rel: 'alternate', hreflang: 'pt', href: sites.pt + paths.pt },
               { rel: 'alternate', hreflang: 'en', href: sites.en + paths.en },
               { rel: 'alternate', hreflang: 'x-default', href: sites.en + paths.en },
             ]),

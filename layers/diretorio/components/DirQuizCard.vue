@@ -12,6 +12,8 @@ const question = t.quiz.questions.find((entry) => entry.id === 'worship')!
 const total = computed(() => questionsFor(directory.value, t).length)
 const spokes = computed(() => spokesOf(directory.value, quiz.value, t, directory.value.country.names[lang], (place) => placeLabel(place, lang)))
 const chosen = ref('')
+/** O brilho que chama para o quiz: algumas vezes, devagar, e para no primeiro toque. */
+const calm = ref(false)
 /** A escolha feita aqui preenche o botão antes de o quiz abrir; o convite só muda na próxima visita. */
 const begun = computed(() => mounted.value && !chosen.value && started(quiz.value))
 
@@ -30,7 +32,7 @@ function choose(value: string) {
 </script>
 
 <template>
-  <section class="qzc" aria-labelledby="dir-quiz">
+  <section class="qzc" :class="{ calma: calm || begun }" aria-labelledby="dir-quiz" @pointerdown="calm = true" @focusin="calm = true">
     <div class="qzh">
       <h2 id="dir-quiz">{{ t.home.quizTitle }}</h2>
       <p>{{ t.home.quizText.replace('8', String(total)) }}</p>

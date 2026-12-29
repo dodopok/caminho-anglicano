@@ -30,7 +30,7 @@ interface Bar {
   title: string
   parts: Array<{ id: string; tone: number; label: string; count: number; filters: Filters | null }>
 }
-const ORDINATIONS: Array<Ordination | 'unknown'> = ['men', 'deacons', 'priests', 'all', 'unknown']
+const ORDINATIONS: Array<Ordination | 'unknown'> = ['all', 'priests', 'deacons', 'men', 'unknown']
 const MARRIAGES: Array<Marriage | 'unknown'> = ['man-woman', 'blessings', 'two-teachings', 'discerning', 'inclusive', 'unknown']
 
 function bar<T extends string>(

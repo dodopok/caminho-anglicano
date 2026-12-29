@@ -213,7 +213,7 @@ export const infoEn: InfoPages = {
           [
             'saved churches;',
             'your quiz answers;',
-            'recent searches and the country you chose;',
+            'recent searches, and the country and language you chose;',
             'the draft of a church listing;',
             'reports and confirmations you have already made.',
           ],
@@ -227,7 +227,7 @@ export const infoEn: InfoPages = {
             'Statistics: Google Analytics and Vercel Analytics record the pages visited, the type of device and the approximate region. The address of a search includes the city and the filters you chose; with “Near me”, it includes a point rounded to about 1 km.',
             'Listings, reports and requests: we keep what you wrote and, if you left it, your email, so we can check and reply.',
             'Confirmations: the “It’s all correct” button records in the statistics which church was confirmed.',
-            'Access: as with any site, the server receives your IP address. It also helps us block automated submissions.',
+            'Access: as with any site, the server receives your IP address. It also helps us block automated submissions and, at the site’s front door, open the search in the country you are connecting from. The country and language you choose are kept in our own cookies, so the site opens that way next time.',
           ],
           'Google Analytics uses cookies. You can block them in your browser and the site will still work.',
         ],

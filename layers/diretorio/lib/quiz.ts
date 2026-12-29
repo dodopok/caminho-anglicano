@@ -13,6 +13,8 @@ export interface QuizState {
   /** Pergunta em que a pessoa está. */
   step: number
   place?: Place | null
+  /** País em que o lugar foi escolhido. */
+  country?: string
   /** `null` = pulou; ausente = ainda não respondeu. */
   answers: Record<string, string | string[] | null>
   decisive: Partial<Record<string, boolean>>
@@ -46,8 +48,11 @@ const withLanguage = (question: Question, directory: Pick<Directory, 'country' |
   ),
 })
 
-/** Respostas guardadas numa versão anterior do quiz: o que não existe mais volta a ficar em aberto. */
-export function restoreQuiz(kept: Partial<QuizState>, t: Text): QuizState {
+/**
+ * Respostas guardadas numa versão anterior do quiz: o que não existe mais volta a ficar em
+ * aberto. Um lugar de outro país também não serve aqui.
+ */
+export function restoreQuiz(kept: Partial<QuizState>, t: Text, country?: string): QuizState {
   const answers: QuizState['answers'] = {}
   for (const { id, options } of t.quiz.questions) {
     const answer = kept.answers?.[id]
@@ -58,12 +63,21 @@ export function restoreQuiz(kept: Partial<QuizState>, t: Text): QuizState {
     } else if (answer === null || valid(answer)) answers[id] = answer
   }
   const lost = Object.keys(kept.answers ?? {}).some((id) => !(id in answers))
-  return { ...newQuiz(), ...kept, answers, ...(lost && { step: 0, done: false, prefilled: undefined }) }
+  const away = Boolean(kept.place && kept.country && country && kept.country !== country)
+  return {
+    ...newQuiz(),
+    ...kept,
+    answers,
+    ...((lost || away) && { step: 0, done: false }),
+    ...(lost && { prefilled: undefined }),
+    ...(away && { place: undefined, country: undefined }),
+  }
 }
 
 export const answered = (state: QuizState, id: string) => (id === 'place' ? state.place !== undefined : state.answers[id] !== undefined)
 export const answerOf = (state: QuizState, id: string) => (id === 'place' ? state.place : state.answers[id])
-export const started = (state: QuizState) => state.step > 0 || state.place !== undefined || Object.keys(state.answers).length > 0
+/** O lugar sozinho não conta: ele também vem da busca. */
+export const started = (state: QuizState) => state.step > 0 || Object.keys(state.answers).length > 0
 
 /** 2 combina, 1 em parte, 0 difere, `null` sem posição pública. */
 export type Mark = 0 | 1 | 2 | null

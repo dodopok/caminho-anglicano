@@ -64,6 +64,10 @@ ela é criada com `origin = 'research'`.
 - **Quem vale:** entre o cadastro (painel) e a pesquisa, vale o mais novo; o outro só preenche o
   que falta. `null` quer dizer "não achamos", nunca "não tem".
 - **Sem dado pessoal:** nunca pôr e-mail na ficha. O repositório é público.
+- **Ponto no mapa:** o do Brasil foi conferido com o CNEFE, o cadastro de endereços do Censo 2022
+  (IBGE), por rua, número, CEP e bairro. Sem rua nem número, `approximate` avisa que o ponto é
+  aproximado. O "Como chegar" manda ao Google o nome e o endereço escrito, e o ponto só quando não
+  há número (`directionsTo` em `lib/seo.ts`).
 - **Quem saiu da lista:** depois de cada país, a carga manda os endereços que valem. Igreja que só
   a pesquisa conhecia e não está mais entre eles deixa de aparecer (`status = 'unknown'`), sem ser
   apagada.
@@ -205,7 +209,7 @@ No aparelho, escolher o país já encontra a página pronta: ela é pedida quand
 
 Ficam em `public/diretorio/logos/<slug>.webp` (até 192 px, sem sobra em volta), com o nome
 na lista de `lib/logos.ts` e a origem em `data/logos.json`; um teste confere os três. Só
-entra o logo que a própria igreja usa no site dela. Quem não tem aparece com a sigla. São
+entra o logo que a própria igreja usa no site dela ou que ela mandou. Quem não tem aparece com a sigla. São
 marcas de cada igreja, usadas só para reconhecê-la: se uma pedir, basta tirar da lista.
 
 ## Endereços
@@ -217,8 +221,34 @@ nos dois idiomas.
 
 O cache da borda (`isr`) ignora a query: por isso só a busca lê a query, e no navegador.
 
-Para o inglês passar a `findanglican.com`, trocar `directorySites.en` em
-`layers/diretorio/nuxt.config.ts` e apontar o domínio para o mesmo projeto da Vercel.
+### Um domínio por língua
+
+Em produção o inglês fica em `findanglican.com` e o português em `caminhoanglicano.com.br`, no mesmo
+projeto da Vercel (`directorySites` em `layers/diretorio/nuxt.config.ts`). Nas prévias as duas línguas
+ficam no mesmo endereço. Cada domínio manda ao outro o que não é seu, ainda na borda (`domainRoutes`
+em `lib/entry.ts`): `/churches` no Caminho Anglicano vai para o Find Anglican, e lá só ficam a busca
+em inglês, os arquivos e a API.
+
+### Entrada
+
+Só a entrada procura o país e a língua da pessoa. Página de igreja, cidade, diocese ou jurisdição
+abre exatamente o que o link mostra. O que a pessoa escolheu à mão fica guardado (`rememberCountry`
+e `rememberLanguage`) e vale mais que a detecção.
+
+| Endereço | O que faz |
+| --- | --- |
+| `findanglican.com/` | O servidor leva ao país da conexão e à língua do navegador (`server/middleware/entrada.ts`). Sem o país no site, vale o padrão da língua |
+| `/igrejas` e `/churches` | A página é a mesma para todos, em cache. Um passo no começo dela (`entryScript`) leva ao país escolhido ou ao do fuso do aparelho. Buscadores e prévias de link ficam onde estão |
+| `caminhoanglicano.com.br/` | Continua sendo o portal |
+
+Para testar a primeira linha numa prévia, abra `/entrada`.
+
+## Buscadores e assistentes de IA
+
+`lib/seo.ts` escreve título, descrição e dados estruturados de cada página, e `lib/about.ts`, as
+perguntas e respostas de cidade, estado, diocese e jurisdição, sempre com o que está no banco. As
+perguntas que vão no JSON-LD são as mesmas que aparecem na tela (`DirQuestions`): nunca pôr no
+JSON-LD algo que a pessoa não vê. `/llms.txt` (`lib/llms.ts`) resume o site para assistentes.
 
 ## Avisos de erro e cadastros
 

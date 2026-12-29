@@ -1,5 +1,6 @@
 import { enterScreen, prefersStill } from '../lib/motion'
-import { languageOf } from '../lib/routes'
+import { isEntry } from '../lib/entry'
+import { DEFAULT_COUNTRY, languageOf, pathFor } from '../lib/routes'
 
 /** Sem novidade na tela por mais que isto, a página atual esmaece enquanto a próxima carrega. */
 const PATIENCE = 200
@@ -42,6 +43,16 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   const waiting = (value: boolean) => document.documentElement.classList.toggle('dir-waiting', value)
   const inside = (to: string, from: string) => Boolean(languageOf(to) && languageOf(from) && to !== from)
+
+  /** Do portal para a busca, sem recarregar: a entrada também vai ao país da pessoa. */
+  router.beforeEach(async (to, from) => {
+    if (!isEntry(to.path) || !from.matched.length || languageOf(from.path)) return
+    const lang = languageOf(to.path)!
+    const code = deviceStorage.read<string | null>('country', null) ?? countryFromTimezone(lang)
+    if (code === DEFAULT_COUNTRY[lang]) return
+    const country = (await loadCountries().catch(() => [])).find((entry) => entry.code === code)
+    if (country) return { path: pathFor({ view: 'home' }, country, lang), query: to.query, replace: true }
+  })
 
   router.beforeEach((to, from) => {
     still = animatedByBrowser

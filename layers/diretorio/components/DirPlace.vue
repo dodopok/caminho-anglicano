@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { organizationName, regionName, type Item } from '../lib/directory'
+import { aboutPlace, churchesKind, itemsIn, placeIn, placeName } from '../lib/about'
+import { organizationName, type Item } from '../lib/directory'
 import { distanceKm } from '../lib/geo'
 import { breadcrumbs } from '../lib/seo'
 import { emptyFilters } from '../lib/search'
@@ -9,14 +10,12 @@ const { t, lang, page, directory, link, searchLink, openOrganization } = useDire
 
 const place = computed(() => (page.value.route.view === 'place' ? page.value.route : { view: 'place' as const }))
 const city = computed(() => page.value.city)
-const region = computed(() => (place.value.region ? regionName(directory.value, place.value.region, lang) : ''))
-const label = computed(() => (city.value ? [city.value, place.value.region].filter(Boolean).join(', ') : region.value))
+const at = computed(() => ({ region: place.value.region, city: city.value }))
+const label = computed(() => placeName(at.value, directory.value, lang))
 const crumbs = computed(() => breadcrumbs(page.value, directory.value, lang))
 
 /** Depois de o país inteiro carregar, a página continua só com as deste lugar. */
-const here = computed(() =>
-  directory.value.items.filter((item) => (place.value.region ? item.regions.includes(place.value.region) : true) && (!city.value || item.city === city.value)),
-)
+const here = computed(() => itemsIn(at.value, directory.value))
 const around = computed(() => {
   const first = here.value[0]
   if (!city.value || !first) return []
@@ -27,10 +26,11 @@ const around = computed(() => {
     .sort((a, b) => a.distance - b.distance)
     .slice(0, 6)
 })
-const title = computed(() => (directory.value.byDiocese ? t.place.dioceseTitle(label.value) : t.place.title(label.value)))
-const summary = computed(() =>
-  directory.value.byDiocese ? t.place.dioceseSummary(here.value.length, label.value) : t.place.summary(here.value.length, label.value),
-)
+const title = computed(() => {
+  const where = placeIn(at.value, directory.value, lang)
+  return directory.value.byDiocese ? t.place.dioceseTitle(where) : `${churchesKind(here.value, directory.value, lang)} ${where}`
+})
+const about = computed(() => aboutPlace(at.value, directory.value, lang))
 
 const groups = computed(() => {
   if (city.value || directory.value.byDiocese) return [{ city: '', items: here.value }]
@@ -54,7 +54,7 @@ const onMap = computed(() => {
     <div class="in">
       <DirCrumbs :crumbs="crumbs" />
       <h1>{{ title }}</h1>
-      <p style="margin-top: 12px">{{ summary }}</p>
+      <p style="margin-top: 12px">{{ about.lead }}</p>
       <div class="ac" style="margin-top: 18px">
         <NuxtLink class="bt p1" :to="onMap" :prefetch="false"><DirIcon name="map" />{{ t.place.onMap }}</NuxtLink>
         <NuxtLink class="bt p3" :to="link({ view: 'quiz' })"><DirIcon name="compass" />{{ t.home.quizTitle }}</NuxtLink>
@@ -76,6 +76,9 @@ const onMap = computed(() => {
       <h2>{{ t.place.around }}</h2>
       <div class="res dir-place"><DirItemCard v-for="{ item, distance } in around" :key="item.key" :item="item" :distance="distance" /></div>
     </div>
+  </section>
+  <section v-if="about.questions.length" class="band soft">
+    <div class="in"><DirQuestions :title="t.place.questions(label)" :items="about.questions" /></div>
   </section>
   <section class="band">
     <div class="in">

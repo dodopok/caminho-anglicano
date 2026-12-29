@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { cityLabel, organizationName, organizationShort, regionName, type Item } from '../lib/directory'
+import { aboutDiocese } from '../lib/about'
+import { cityLabel, dioceseFullName, organizationName, organizationShort, regionName, type Item } from '../lib/directory'
 import { distanceLabel } from '../lib/geo'
 import type { ReportTarget } from '../lib/report'
 
@@ -23,6 +24,8 @@ const churches = computed(() =>
         .filter((entry) => entry.church?.diocese === diocese.value.slug)
         .sort((a, b) => (a.city ?? '').localeCompare(b.city ?? '') || a.name.localeCompare(b.name)),
 )
+const name = computed(() => dioceseFullName(props.item.name, lang))
+const about = computed(() => aboutDiocese(props.item, directory.value, lang))
 const target = computed<ReportTarget>(() => ({ field: 'page', item: props.item }))
 </script>
 
@@ -30,10 +33,12 @@ const target = computed<ReportTarget>(() => ({ field: 'page', item: props.item }
   <DirSheetHeader :page="page" @close="emit('close')">
     <template #label>{{ t.diocese.label }} · {{ organizationShort(organization, lang) }}</template>
     <template #actions><DirHeart :item="item" /></template>
-    <template #title>{{ item.name }}</template>
+    <template v-if="organization" #mark><DirOrganizationLogo :organization="organization" :diocese="item.slug" /></template>
+    <template #title>{{ name }}</template>
     <p v-if="see">
       {{ t.diocese.see }}: {{ see }}<template v-if="distance != null"> · {{ distanceLabel(distance, lang, directory.country.miles) }}</template>
     </p>
+    <p v-if="page">{{ about.lead }}</p>
   </DirSheetHeader>
 
   <div v-if="diocese.profile" class="pcul nt">
@@ -52,9 +57,7 @@ const target = computed<ReportTarget>(() => ({ field: 'page', item: props.item }
       <button
         type="button"
         class="bt p3"
-        @click="
-          share(item.name, [item.name, organizationName(organization, lang), see && `${t.diocese.see}: ${see}`], link({ view: 'diocese', slug: item.slug }))
-        "
+        @click="share(name, [name, organizationName(organization, lang), see && `${t.diocese.see}: ${see}`], link({ view: 'diocese', slug: item.slug }))"
       >
         <DirIcon name="share" />{{ t.common.share }}
       </button>
@@ -82,6 +85,7 @@ const target = computed<ReportTarget>(() => ({ field: 'page', item: props.item }
         </li>
       </ul>
     </section>
+    <section v-if="page && about.questions.length" class="bl"><DirQuestions :title="t.place.known" :items="about.questions" /></section>
   </div>
   <div class="pef">
     <DirReportAction class="bt p3" :target="target">{{ t.report.title }}</DirReportAction>

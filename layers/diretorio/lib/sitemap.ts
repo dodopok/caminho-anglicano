@@ -23,12 +23,15 @@ function countryUrls(payload: CountryPayload): SitemapUrl[] {
     ...directory.items.map((item): [DirectoryRoute, string?] => [itemRoute(item), item.church?.checkedAt]),
     ...(directory.byDiocese ? [] : dioceses(directory)),
   ]
-  const places = new Map<string, DirectoryRoute>()
+  // A página do lugar mudou quando mudou a última das igrejas dela.
+  const places = new Map<string, [DirectoryRoute, string?]>()
+  const add = (key: string, route: DirectoryRoute, date = '') => places.set(key, [route, [places.get(key)?.[1] ?? '', date].sort().at(-1) || undefined])
   for (const item of directory.items) {
-    for (const region of item.regions) places.set(region, { view: 'place', region })
-    if (!directory.byDiocese && item.city) places.set(`${item.region ?? ''}/${citySlug(item.city)}`, { view: 'place', region: item.region, city: item.city })
+    for (const region of item.regions) add(region, { view: 'place', region }, item.church?.checkedAt)
+    if (!directory.byDiocese && item.city)
+      add(`${item.region ?? ''}/${citySlug(item.city)}`, { view: 'place', region: item.region, city: item.city }, item.church?.checkedAt)
   }
-  for (const route of places.values()) routes.push([route])
+  routes.push(...places.values())
   return routes.map(([route, lastmod]) => ({ paths: { pt: pathFor(route, country, 'pt', regions), en: pathFor(route, country, 'en', regions) }, lastmod }))
 }
 
@@ -69,7 +72,7 @@ export function renderSitemapIndex(total: number, site: string): string {
 export function renderSitemap(urls: SitemapUrl[], sites: Record<Lang, string>): string {
   const address = (path: string, lang: Lang) => `${sites[lang]}${encodeURI(path)}`.replace(/&/g, '&amp;')
   const entries = urls.flatMap(({ paths, lastmod }) => {
-    const alternates = `<xhtml:link rel="alternate" hreflang="pt-BR" href="${address(paths.pt, 'pt')}"/><xhtml:link rel="alternate" hreflang="en" href="${address(paths.en, 'en')}"/>`
+    const alternates = `<xhtml:link rel="alternate" hreflang="pt" href="${address(paths.pt, 'pt')}"/><xhtml:link rel="alternate" hreflang="en" href="${address(paths.en, 'en')}"/>`
     return (['pt', 'en'] as const).map(
       (lang) => `<url><loc>${address(paths[lang], lang)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}${alternates}</url>`,
     )

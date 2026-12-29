@@ -76,7 +76,7 @@ const groups = computed<Group[]>(() => {
         .filter((value) => traditions.value.has(value))
         .map((value) => choice('tradition', value, t.traditions[value])),
     },
-    { title: t.filters.women, options: [choice('women', 'no', t.filters.womenNo), choice('women', 'yes', t.filters.womenYes)] },
+    { title: t.filters.women, options: [choice('women', 'yes', t.filters.womenYes), choice('women', 'no', t.filters.womenNo)] },
     {
       title: t.filters.marriage,
       options: (['man-woman', 'blessings', 'two-teachings', 'discerning', 'inclusive'] as Marriage[])

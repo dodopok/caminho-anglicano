@@ -6763,3 +6763,85 @@ body.dir-locked {
     justify-self: stretch;
   }
 }
+/* Contato da igreja: um botão por rede, com o ícone que a pessoa já conhece */
+.dir ul.redes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.dir .redes a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 52px;
+  height: 100%;
+  padding: 8px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  transition:
+    border-color 0.2s,
+    transform 0.18s var(--mola);
+}
+.dir .redes a:active {
+  transform: scale(0.97);
+}
+.dir .redes svg.i {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.7;
+  color: var(--link);
+  transition: transform 0.25s var(--mola);
+}
+.dir .redes small {
+  display: block;
+  color: var(--mut);
+  font-weight: 400;
+}
+@media (hover: hover) {
+  .dir .redes a:hover {
+    border-color: var(--link);
+  }
+  .dir .redes a:hover svg.i {
+    transform: scale(1.12);
+  }
+}
+/* Convite ao quiz: um brilho lento na borda, quatro vezes, que para no primeiro toque */
+.dir .qzc {
+  position: relative;
+}
+.dir .qzc::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    0 0 0 2px light-dark(#c07c38, #e8b27a),
+    0 0 30px 6px light-dark(#c07c3899, #e8b27a80);
+  animation: dir-brilho 3.4s ease-in-out 1.4s 4;
+}
+.dir .qzc.calma::after {
+  animation: none;
+}
+@keyframes dir-brilho {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+/* Respostas com uma igreja por linha */
+.dir .faq details p {
+  white-space: pre-line;
+}

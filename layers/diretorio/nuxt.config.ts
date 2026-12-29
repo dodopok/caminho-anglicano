@@ -1,5 +1,10 @@
 import { fileURLToPath } from 'node:url'
 import type { NuxtPage } from 'nuxt/schema'
+import { domainRoutes } from './lib/entry'
+
+const PT = 'https://caminhoanglicano.com.br'
+/** Endereço de cada língua. Nas prévias as duas ficam no mesmo domínio, para testar as duas. */
+const directorySites = { pt: PT, en: process.env.VERCEL_ENV === 'production' ? 'https://findanglican.com' : PT }
 
 /**
  * Diretório mundial de igrejas anglicanas: `/igrejas` em português e `/churches` em
@@ -8,13 +13,12 @@ import type { NuxtPage } from 'nuxt/schema'
 export default defineNuxtConfig({
   runtimeConfig: {
     public: {
-      /** Endereço de cada idioma. O inglês passa para findanglican.com quando o domínio existir. */
-      directorySites: {
-        pt: 'https://caminhoanglicano.com.br',
-        en: 'https://caminhoanglicano.com.br',
-      },
+      directorySites,
     },
   },
+
+  // O tipo do Nitro não conhece `has` nem `status`, que a Vercel aceita (Build Output API, `routes`).
+  nitro: { vercel: { config: { version: 3, routes: domainRoutes(directorySites) as never[] } } },
 
   routeRules: {
     // `isr`, e não `swr`, pelo mesmo motivo de layers/localizador/nuxt.config.ts.
@@ -24,6 +28,7 @@ export default defineNuxtConfig({
     '/churches/**': { isr: 3600, prerender: false },
     '/api/diretorio/**': { isr: 600 },
     '/sitemap-diretorio.xml': { isr: 3600 },
+    '/llms.txt': { isr: 3600 },
     '/sitemap-diretorio/**': { isr: 3600 },
   },
 

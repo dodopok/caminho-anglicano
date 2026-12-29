@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { aboutOrganization } from '../lib/about'
 import { organizationName, regionName } from '../lib/directory'
 import { bookFor, bookName, officeAt, officeUrl } from '../lib/ordo'
 import { emptyFilters, regionWord } from '../lib/search'
@@ -42,6 +43,7 @@ const regionCounts = computed(() =>
     .map(([code, total]) => ({ code, total, name: regionName(directory.value, code, lang) }))
     .sort((a, b) => a.name.localeCompare(b.name)),
 )
+const about = computed(() => aboutOrganization(props.organization, current.value, directory.value, lang))
 const dioceses = computed(() =>
   props.page && !directory.value.byDiocese ? directory.value.payload.dioceses.filter((diocese) => diocese.organization === props.organization.slug) : [],
 )
@@ -116,6 +118,8 @@ const dioceses = computed(() =>
         </li>
       </ul>
     </section>
+
+    <section v-if="page && about.questions.length" class="bl"><DirQuestions :title="t.place.known" :items="about.questions" /></section>
 
     <p class="mut peq">{{ t.organizations.disclaimer }}</p>
     <DirDataNotice />

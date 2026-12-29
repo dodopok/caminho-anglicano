@@ -1,9 +1,12 @@
-import { churchItem, cityLabel, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
-import { hourOf, nextDate, nextService, nowIn, serviceWhen, worshipServices } from './schedule'
+import { aboutDiocese, aboutOrganization, aboutPlace, churchesKind, churchKind, itemsIn, organizationFull, placeIn } from './about'
+import { churchItem, cityLabel, dioceseFullName, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
+import { CONTACT } from './info/contact'
+import { LOGOS } from './logos'
+import { hourOf, nextDate, worshipServices } from './schedule'
 import { countryIn } from './search'
-import { pathFor, type DirectoryRoute } from './routes'
+import { globalPaths, pathFor, type DirectoryRoute } from './routes'
 import type { PageData } from './page'
-import type { Lang, Names } from './types'
+import type { Church, Lang, Names } from './types'
 import { textFor, type FaqItem, type Pair } from './text'
 import { timezoneOf } from './timezones'
 import { descriptionIn, serviceName, writtenLanguage } from './translate'
@@ -30,16 +33,44 @@ export function shorten(text: string, max = 158): string {
 const externalLink = (value: string | undefined, base: string) =>
   !value ? null : /^https?:\/\//i.test(value) ? value : `${base}${value.replace(/^@/, '').replace(/[^\w.@/-]/g, '')}`
 
-/** Links da igreja, prontos para abrir. */
-export function churchLinks(item: Item, websiteWord: string): Array<{ name: string; url: string }> {
+export type LinkKind = 'website' | 'instagram' | 'facebook' | 'youtube' | 'spotify' | 'whatsapp' | 'phone'
+
+export interface ChurchLink {
+  kind: LinkKind
+  name: string
+  url: string
+}
+
+/** Muita igreja põe a rede social no lugar do site: o endereço diz qual é. */
+function kindOf(kind: LinkKind, url: string): LinkKind {
+  if (kind !== 'website') return kind
+  const host = url.replace(/^https?:\/\/(www\.|m\.|web\.)?/i, '').toLowerCase()
+  if (/^instagram\.com/.test(host)) return 'instagram'
+  if (/^(facebook|fb)\.(com|me)/.test(host)) return 'facebook'
+  if (/^(youtube\.com|youtu\.be)/.test(host)) return 'youtube'
+  return /^(open\.)?spotify\.com/.test(host) ? 'spotify' : 'website'
+}
+
+const NETWORKS: Array<[LinkKind & keyof NonNullable<Church['links']>, string, string]> = [
+  ['website', '', 'https://'],
+  ['instagram', 'Instagram', 'https://www.instagram.com/'],
+  ['facebook', 'Facebook', 'https://www.facebook.com/'],
+  ['youtube', 'YouTube', 'https://www.youtube.com/'],
+  ['spotify', 'Spotify', 'https://open.spotify.com/'],
+]
+
+/** Site e redes da igreja, prontos para abrir, sem repetir a mesma rede. */
+export function churchLinks(item: Item, websiteWord: string): ChurchLink[] {
   const links = item.church?.links ?? {}
-  return [
-    { name: websiteWord, url: externalLink(links.website, 'https://') },
-    { name: 'Instagram', url: externalLink(links.instagram, 'https://www.instagram.com/') },
-    { name: 'Facebook', url: externalLink(links.facebook, 'https://www.facebook.com/') },
-    { name: 'YouTube', url: externalLink(links.youtube, 'https://www.youtube.com/') },
-    { name: 'Spotify', url: externalLink(links.spotify, 'https://open.spotify.com/') },
-  ].filter((link): link is { name: string; url: string } => Boolean(link.url))
+  const found = new Map<LinkKind, ChurchLink>()
+  for (const [field, , base] of NETWORKS) {
+    const url = externalLink(links[field], base)
+    if (!url) continue
+    const kind = kindOf(field, url)
+    // O campo da própria rede vale mais que um endereço posto no lugar do site.
+    if (kind === field || !found.has(kind)) found.set(kind, { kind, name: NETWORKS.find((entry) => entry[0] === kind)![1] || websiteWord, url })
+  }
+  return NETWORKS.flatMap(([kind]) => found.get(kind) ?? [])
 }
 
 /** Número para `tel:` e WhatsApp: só dígitos, com o código do país que a igreja publicou. */
@@ -54,11 +85,22 @@ export function churchPhones(item: Item): Array<{ kind: 'phone' | 'whatsapp'; la
   ].filter((entry) => entry.url)
 }
 
-/** Caminho no Google Maps. Com o ponto aproximado, vale o endereço escrito, se tiver número. */
-export function directionsTo(item: Item): string {
-  const { approximate, address } = item.church ?? {}
-  const written = approximate && address && /\d/.test(address) ? [address, item.city, item.region].filter(Boolean).join(', ') : ''
-  return `https://www.google.com/maps/dir/?api=1&destination=${written ? encodeURIComponent(written) : `${item.lat},${item.lng}`}`
+/**
+ * Caminho no Google Maps. Com rua e número vale o endereço escrito, com o nome da igreja, o
+ * bairro e o CEP: um ponto no mapa pode cair no vizinho ou numa rua de mesmo nome. Sem
+ * número, vale o ponto, a não ser que ele seja só aproximado.
+ */
+export function directionsTo(item: Item, countryName = ''): string {
+  const { approximate, address = '', postalCode } = item.church ?? {}
+  // "7X5G+PW" é um código do próprio Google: junto do nome da igreja ele se perde.
+  const plusCode = /^[2-9C-X]{4,8}\+[2-9C-X]{2,3}\b/i.test(address)
+  const written = /\d/.test(address) || (approximate && address)
+  // O CEP escrito no endereço vale mais que o do campo, que às vezes é de outra rua.
+  const code = /\b\d{5}-\d{3}\b/.test(address) ? '' : postalCode?.replace(/^0+-?0*$/, '')
+  const parts = [plusCode ? '' : item.name, address, item.city, item.region, code, countryName]
+  // O que o endereço já diz não se repete.
+  const destination = parts.filter((part, index) => part && (index < 2 || !address.includes(part))).join(', ')
+  return `https://www.google.com/maps/dir/?api=1&destination=${written ? encodeURIComponent(destination) : `${item.lat},${item.lng}`}`
 }
 
 export const itemRoute = (item: Item): DirectoryRoute =>
@@ -77,6 +119,14 @@ const isoCountry = (directory: Directory) => (['ENG', 'SCT', 'WLS'].includes(dir
 /** A apresentação que a igreja escreveu, na língua da página quando temos a tradução. */
 const describe = (text: string, directory: Directory, lang: Lang) => descriptionIn(text, lang, writtenLanguage(directory.country.code)).text
 
+/** O logo de uma jurisdição ou diocese, quando temos. */
+const logoOf = (slug: string | undefined, origin: string) => (slug && LOGOS.has(slug) ? { logo: `${origin}/diretorio/logos/${slug}.webp` } : {})
+
+const faqPage = (items: Pair[]) => ({
+  '@type': 'FAQPage',
+  mainEntity: items.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
+})
+
 export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext): Record<string, unknown> {
   const t = textFor(lang)
   const url = origin + pathFor(itemRoute(item), directory.country, lang, directory.regions)
@@ -92,8 +142,9 @@ export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext):
     return {
       '@type': 'Organization',
       '@id': `${url}#diocese`,
-      name: lang === 'en' ? `Diocese of ${item.name}` : `Diocese de ${item.name}`,
+      name: dioceseFullName(item.name, lang),
       url,
+      ...logoOf(item.slug, origin),
       ...(item.regions.length && { areaServed: item.regions.map((code) => ({ '@type': 'AdministrativeArea', name: regionName(directory, code, lang) })) }),
       ...(item.city && {
         address: { '@type': 'PostalAddress', addressLocality: item.city, addressRegion: item.region, addressCountry: isoCountry(directory) },
@@ -171,7 +222,7 @@ export function breadcrumbs(page: PageData, directory: Directory, lang: Lang): C
       const organization = directory.organizations.get(item?.organization ?? directory.payload.dioceses[0]?.organization ?? '')
       if (organization) crumbs.push({ name: organizationShort(organization, lang), path: link({ view: 'organization', slug: organization.slug }) })
     }
-    if (item) crumbs.push({ name: item.name, path: link(route) })
+    if (item) crumbs.push({ name: item.kind === 'diocese' ? dioceseFullName(item.name, lang) : item.name, path: link(route) })
   }
   if (route.view === 'organizations') crumbs.push({ name: t.nav.organizations, path: link(route) })
   return crumbs
@@ -284,13 +335,25 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
         en ? (world ? 'Find an Anglican or Episcopal church near you' : `Anglican churches ${place}`) : `Igrejas anglicanas ${place}: encontre a sua`,
         `${homeSummary(directory, lang)} ${en ? 'Search by city, compare church bodies and take the quiz.' : 'Busque por cidade ou CEP, compare as jurisdições e responda ao quiz.'}`,
         [
-          { '@type': 'WebSite', '@id': `${origin}/#site`, name: site, url: origin + pathFor(route, directory.country, lang), inLanguage: t.lang },
           {
-            '@type': 'FAQPage',
-            mainEntity: homeFaq(directory, lang)
-              .flatMap((group) => group.items)
-              .map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
+            '@type': 'WebSite',
+            '@id': `${origin}/#site`,
+            name: site,
+            url: origin + pathFor(route, directory.country, lang),
+            inLanguage: t.lang,
+            publisher: { '@id': `${origin}/#publisher` },
           },
+          {
+            '@type': 'Organization',
+            '@id': `${origin}/#publisher`,
+            name: site,
+            url: origin + pathFor({ view: 'home' }, directory.country, lang),
+            logo: `${origin}/android-chrome-512x512.png`,
+            publishingPrinciples: origin + globalPaths('policy')[lang],
+            correctionsPolicy: origin + globalPaths('corrections')[lang],
+            contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: CONTACT.email, availableLanguage: ['pt', 'en'] },
+          },
+          faqPage(homeFaq(directory, lang).flatMap((group) => group.items)),
         ],
       )
     }
@@ -317,10 +380,7 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
             name: organizationName(organization, lang),
           })),
         },
-        {
-          '@type': 'FAQPage',
-          mainEntity: t.organizations.questions.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
-        },
+        faqPage(t.organizations.questions as Pair[]),
         crumbList,
       ])
     case 'add':
@@ -338,8 +398,9 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       const items = directory.items
       const total = directory.totals.byOrganization[route.slug] ?? items.length
       const count = directory.byDiocese ? t.common.dioceses(total) : t.common.churches(total)
+      const about = organization ? aboutOrganization(organization, page, directory, lang) : null
       return seo(
-        en ? `${name}: ${directory.byDiocese ? 'dioceses' : 'churches'} ${place}` : `${name}: ${directory.byDiocese ? 'dioceses' : 'igrejas'} ${place}`,
+        `${organizationFull(organization, lang)}: ${directory.byDiocese ? 'dioceses' : en ? 'churches' : 'igrejas'} ${place}`,
         `${organization?.descriptions?.[lang] ?? name} ${total ? `${count}.` : ''}`,
         [
           {
@@ -348,28 +409,25 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
             ...(organization?.acronym && { alternateName: organization.acronym }),
             url: origin + pathFor(route, directory.country, lang),
             ...(organization?.website && { sameAs: [organization.website] }),
+            ...logoOf(organization?.slug, origin),
           },
           ...(items.length ? [list(name, items)] : []),
+          ...(about?.questions.length ? [faqPage(about.questions)] : []),
           crumbList,
         ],
       )
     }
     case 'place': {
-      const region = route.region ? regionName(directory, route.region, lang) : ''
-      const label = page.city ? [page.city, route.region].filter(Boolean).join(', ') : region
-      const items = directory.items.filter((item) => (page.city ? item.city === page.city && (!route.region || item.region === route.region) : true))
-      const timed = items.find((item) => worshipServices(item).some((service) => !service.weeks?.length))
-      const next = timed && nextService(timed, nowIn(timezoneOf(timed, directory.country)))
-      const title = directory.byDiocese
-        ? t.place.dioceseTitle(label)
-        : en
-          ? `Anglican churches in ${label}: times and addresses`
-          : `Igrejas anglicanas em ${label}: horários e endereços`
-      return seo(
-        title,
-        `${directory.byDiocese ? t.place.dioceseSummary(items.length, label) : t.place.summary(items.length, label)}${next ? ` ${timed.name}: ${serviceWhen(next, t)}.` : ''}`,
-        [list(title, items), crumbList],
-      )
+      const at = { region: route.region, city: page.city }
+      const items = itemsIn(at, directory)
+      const where = placeIn(at, directory, lang)
+      const about = aboutPlace(at, directory, lang)
+      const title = directory.byDiocese ? t.place.dioceseTitle(where) : `${churchesKind(items, directory, lang)} ${where}`
+      return seo(directory.byDiocese ? title : `${title}: ${en ? 'service times' : 'horários e endereços'}`, about.description ?? about.lead, [
+        list(title, items),
+        ...(about.questions.length ? [faqPage(about.questions)] : []),
+        crumbList,
+      ])
     }
     case 'church': {
       const item = focusItem(page, directory)!
@@ -379,7 +437,7 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
         .sort((a, b) => a.day - b.day || hourOf(a.time) - hourOf(b.time))
         .map((service) => `${t.days.long[service.day]} ${t.common.clock(service.time)}`)
       const clear = /anglican|episcopal/i.test(item.name)
-      const kind = en ? 'Anglican church' : 'Igreja anglicana'
+      const kind = churchKind(item, directory, lang)
       return seo(
         `${item.name}${where ? (clear ? `, ${where}` : `: ${en ? kind : kind.toLowerCase()} ${en ? 'in' : 'em'} ${where}`) : ''}`,
         [
@@ -399,19 +457,27 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       const diocese = directory.payload.dioceses.find((entry) => entry.slug === route.slug)
       const name = diocese?.names[lang] ?? ''
       const organization = directory.organizations.get(diocese?.organization ?? '')
-      const title = /dioces/i.test(name) ? name : en ? `Diocese of ${name}` : `Diocese de ${name}`
+      const title = dioceseFullName(name, lang)
+      const about = item ? aboutDiocese(item, directory, lang) : null
       return seo(
-        `${title}, ${organizationShort(organization, lang)}`,
+        `${title} (${organizationShort(organization, lang)})${directory.byDiocese ? '' : en ? ': churches and service times' : ': igrejas e horários'}`,
         [
+          about?.lead,
           diocese?.profile?.[lang],
-          diocese?.city && `${t.diocese.see}: ${diocese.city}.`,
-          directory.byDiocese ? '' : `${t.common.churches(directory.items.length)}.`,
-          organizationName(organization, lang) + '.',
-          t.diocese.findParishHint,
+          directory.byDiocese
+            ? t.diocese.findParishHint
+            : en
+              ? 'See each church with its address, map and service times.'
+              : 'Veja cada igreja com endereço, mapa e horário de culto.',
         ]
           .filter(Boolean)
           .join(' '),
-        [...(item ? [itemJsonLd(item, context)] : []), ...(!directory.byDiocese && directory.items.length ? [list(title, directory.items)] : []), crumbList],
+        [
+          ...(item ? [itemJsonLd(item, context)] : []),
+          ...(!directory.byDiocese && directory.items.length ? [list(title, directory.items)] : []),
+          ...(about?.questions.length ? [faqPage(about.questions)] : []),
+          crumbList,
+        ],
       )
     }
     default:

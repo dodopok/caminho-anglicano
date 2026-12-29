@@ -28,6 +28,12 @@ export const icons = {
   history: '<path d="M4 5v5h5"/><path d="M4.6 10A8 8 0 1 1 4 13M12 8v4.5l3 1.8"/>',
   share: '<path d="M12 15V3M8 6.5 12 3l4 3.5M6 11H5v10h14V11h-1"/>',
   next: '<path d="m9 6 6 6-6 6"/>',
+  phone: '<path d="M8.6 4H5.5A1.5 1.5 0 0 0 4 5.6 15 15 0 0 0 18.4 20a1.5 1.5 0 0 0 1.6-1.5v-3.1l-4.3-1.6-1.9 2A12 12 0 0 1 8.2 10.2l2-1.9z"/>',
+  whatsapp: '<path d="M4 20l1.2-4.1A8.3 8.3 0 1 1 8.3 19z"/><path d="M9.3 8.3c-.7 2.6 3 6.6 6.2 6.2l.5-1.6-2-1-.9.9c-1-.4-1.7-1.1-2.1-2.1l.9-.9-1-2z"/>',
+  instagram: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.7"/><path d="M16.6 7.4v.1"/>',
+  facebook: '<circle cx="12" cy="12" r="9"/><path d="M12.2 21v-8.7c0-2.3.9-3.6 3.3-3.5M9.3 13.2h5.7"/>',
+  youtube: '<rect x="3" y="5.5" width="18" height="13" rx="3.8"/><path d="M10.3 9.3v5.4l4.6-2.7z"/>',
+  spotify: '<circle cx="12" cy="12" r="9"/><path d="M7.3 9.5c3.3-.9 6.7-.6 9.6 1M7.9 12.5c2.7-.7 5.5-.4 7.9.9M8.5 15.3c2.1-.5 4.3-.3 6.2.7"/>',
 } as const
 
 export type IconName = keyof typeof icons

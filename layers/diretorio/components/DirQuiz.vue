@@ -8,7 +8,7 @@ import { cityName, placeLabel, type Place } from '../lib/search'
 import { startCities } from '../lib/suggestions'
 
 /** Quiz em tela cheia: o mostrador gira de assunto em assunto e acende o que foi respondido. */
-const { t, lang, directory, cities, loadCities, quiz, link, notify, openSheet, load } = useDirectory()
+const { t, lang, directory, cities, loadCities, quiz, usePlace, link, notify, openSheet, load } = useDirectory()
 const router = useRouter()
 
 const questions = computed(() => questionsFor(directory.value, t))
@@ -128,12 +128,17 @@ function leave() {
 
 /* ---------- lugar ---------- */
 
-const cityText = ref(quiz.value.place ? placeLabel(quiz.value.place, lang) : '')
+const cityText = ref('')
+/** O lugar guardado no aparelho só chega depois que a tela abre. */
+watch(
+  () => quiz.value.place,
+  (place) => place && (cityText.value = placeLabel(place, lang)),
+  { immediate: true },
+)
 const found = ref('')
 const suggestions = computed(() => startCities({ directory: directory.value, cities: cities.value }))
 async function setPlace(place: Place) {
-  quiz.value.place = { name: place.name, region: place.region, lat: place.lat, lng: place.lng, churches: place.churches }
-  cityText.value = placeLabel(place, lang)
+  usePlace(place)
   void lightUp()
   const full = await load().catch(() => null)
   if (full && !full.byDiocese) {

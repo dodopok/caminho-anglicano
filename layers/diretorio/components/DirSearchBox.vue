@@ -102,7 +102,7 @@ function go(filters: Filters, text: string) {
 }
 
 function goAbroad(code: { code: string; slug: string; slugEn: string }, place?: Place) {
-  deviceStorage.write('country', code.code)
+  rememberCountry(code.code)
   const path = pathFor({ view: place ? 'search' : 'home' }, code, lang)
   void router.push(place ? { path, query: filtersToQuery(emptyFilters({ place }), lang) } : path)
 }

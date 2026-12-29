@@ -228,7 +228,7 @@ const fitOf = (marks: OrganizationResult['marks']) => fitCount({ marks })
           </details>
           <p v-if="item.diocese?.profile" class="nota">{{ item.diocese.profile[lang] }}</p>
           <div class="ac">
-            <a v-if="item.kind === 'church'" class="bt p3" target="_blank" rel="noopener" :href="directionsTo(item)"
+            <a v-if="item.kind === 'church'" class="bt p3" target="_blank" rel="noopener" :href="directionsTo(item, directory.country.names[lang])"
               ><DirIcon name="route" />{{ t.church.directions }}</a
             >
             <a class="bt" :class="index ? 'p3' : 'p1'" :href="itemLink(item)" @click="openItem(item, $event)">{{
