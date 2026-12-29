@@ -13,10 +13,10 @@
       <!-- Header -->
       <div class="mb-6">
         <h1 class="text-2xl font-bold text-gray-900">
-          Submissões em Lote
+          Submissões em Lote e Avisos de Erro
         </h1>
         <p class="mt-1 text-sm text-gray-600">
-          Gerencie submissões de múltiplas igrejas
+          Listas com várias igrejas e avisos de erro enviados pelos visitantes
         </p>
       </div>
 
@@ -72,7 +72,7 @@
             <thead class="bg-gray-50">
               <tr>
                 <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  ID
+                  Assunto
                 </th>
                 <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Data de Submissão
@@ -94,8 +94,17 @@
                 :key="submission.id"
                 class="hover:bg-gray-50 transition-colors"
               >
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-mono">
-                  {{ submission.id.substring(0, 8) }}...
+                <td class="px-6 py-4 text-sm text-gray-900 min-w-64">
+                  <template v-if="parseSubmissionNotice(submission.bulk_data)">
+                    <span class="block font-medium">{{ parseSubmissionNotice(submission.bulk_data)?.subject }}</span>
+                    <span class="block text-xs text-amber-700">
+                      Aviso de erro<template v-if="parseSubmissionNotice(submission.bulk_data)?.field">: {{ parseSubmissionNotice(submission.bulk_data)?.field }}</template>
+                    </span>
+                  </template>
+                  <template v-else>
+                    <span class="block font-medium">Lista de igrejas</span>
+                    <span class="block text-xs text-gray-500 font-mono">{{ submission.id.substring(0, 8) }}</span>
+                  </template>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                   {{ formatDate(submission.submitted_at) }}

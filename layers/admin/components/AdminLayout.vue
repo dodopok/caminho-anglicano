@@ -51,7 +51,7 @@
             class="px-4 py-3 text-sm font-medium transition-colors"
             :class="isActive('/portal-do-douglas/bulk-submissions') ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-600 hover:text-gray-900'"
           >
-            Submissões em Lote
+            Lotes e Avisos de Erro
           </NuxtLink>
           <NuxtLink
             to="/portal-do-douglas/churches"

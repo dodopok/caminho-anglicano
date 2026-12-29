@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Church } from '../../../../types/church'
+import { SITE_URL, churchPath, serializeJsonLd } from '../../../../utils/churchPage'
 import { slugify } from '../../../../utils/slug'
 import { getStateName, getStateRegion, isValidStateCode, normalizeStateCode } from '../../../../utils/states'
 
@@ -78,7 +79,7 @@ useHead({
   script: [
     {
       type: 'application/ld+json',
-      innerHTML: () => JSON.stringify({
+      innerHTML: () => serializeJsonLd({
         '@context': 'https://schema.org',
         '@type': 'ItemList',
         name: `Igrejas Anglicanas em ${cityName.value}, ${stateCode}`,
@@ -87,7 +88,7 @@ useHead({
         itemListElement: churches.value.map((church, index) => ({
           '@type': 'ListItem',
           position: index + 1,
-          url: `https://caminhoanglicano.com.br/igrejas/${church.jurisdiction?.slug || 'nao-especificado'}/${church.slug}`,
+          url: `${SITE_URL}${churchPath(church)}`,
           name: church.name
         }))
       })
@@ -195,6 +196,8 @@ useHead({
           </NuxtLink>
         </div>
       </section>
+
+      <ChurchContributionBand v-if="!pending" class="mt-16" />
     </main>
 
     <BaseFooter />

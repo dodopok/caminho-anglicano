@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '~/types/database'
-import type { ChurchWithJurisdiction } from '~/server/types/supabase'
+import { mapChurchRow } from '../../../utils/mapChurch'
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
@@ -39,40 +39,7 @@ export default defineEventHandler(async (event) => {
       throw error
     }
 
-    // Mapear dados para formato consistente
-    const church = data as ChurchWithJurisdiction
-    return {
-      id: church.id,
-      name: church.name,
-      slug: church.slug,
-      jurisdictionId: church.jurisdiction_id,
-      jurisdiction: church.jurisdiction ? {
-        id: church.jurisdiction.id,
-        slug: church.jurisdiction.slug,
-        name: church.jurisdiction.name,
-        fullName: church.jurisdiction.full_name,
-        color: church.jurisdiction.color,
-        description: church.jurisdiction.description,
-        website: church.jurisdiction.website,
-        active: church.jurisdiction.active,
-        displayOrder: church.jurisdiction.display_order,
-        createdAt: church.jurisdiction.created_at,
-        updatedAt: church.jurisdiction.updated_at
-      } : undefined,
-      address: church.address,
-      city: church.city,
-      state: church.state,
-      postalCode: church.postal_code,
-      latitude: parseFloat(church.latitude),
-      longitude: parseFloat(church.longitude),
-      schedules: church.schedules || [],
-      description: church.description,
-      pastors: church.pastors || [],
-      responsibleEmail: church.responsible_email,
-      socialMedia: church.social_media || {},
-      createdAt: church.created_at,
-      updatedAt: church.updated_at
-    }
+    return mapChurchRow(data)
   } catch (error) {
     console.error('Error fetching church by slug:', error)
     if (error && typeof error === 'object' && 'statusCode' in error) {

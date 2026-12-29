@@ -1,20 +1,24 @@
 /**
  * Tipos de notificação suportados pelo bot do Telegram
  */
-type NotificationType = 'church_submission' | 'bulk_submission'
+type NotificationType = 'church_submission' | 'bulk_submission' | 'church_report'
 
 /**
- * Interface para os dados de submissão de igreja
+ * Dados de submissão de igreja: as colunas de `church_submissions`
  */
 export interface ChurchSubmissionData {
   id: string
   name: string
-  city?: string
-  state?: string
-  email?: string
-  phone?: string
-  contact_name?: string
-  created_at?: string
+  jurisdiction?: string | null
+  address?: string | null
+  schedules?: string | null
+  description?: string | null
+  pastors?: string | null
+  responsible_email?: string | null
+  website?: string | null
+  instagram?: string | null
+  youtube?: string | null
+  spotify?: string | null
 }
 
 /**
@@ -81,9 +85,28 @@ export async function sendTelegramNotification(
 }
 
 /**
+ * As mensagens usam parse_mode HTML: um "&" ou "<" no nome de uma igreja faria o
+ * Telegram recusar a mensagem inteira, e a notificação se perderia.
+ */
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+/**
+ * Uma linha da mensagem. Campo vazio não aparece; texto de várias linhas começa na
+ * linha de baixo e é cortado, porque o Telegram aceita até 4096 caracteres por mensagem.
+ */
+function field(label: string, value?: string | null): string {
+  const text = value?.trim()
+  if (!text) return ''
+  const short = text.length > 400 ? `${text.slice(0, 400)}...` : text
+  return `${label}${short.includes('\n') ? '\n' : ' '}${escapeHtml(short)}`
+}
+
+/**
  * Formata a mensagem de acordo com o tipo de notificação
  */
-function formatMessage(
+export function formatMessage(
   type: NotificationType,
   data: ChurchSubmissionData | BulkSubmissionData
 ): string {
@@ -94,24 +117,28 @@ function formatMessage(
   })
 
   if (type === 'church_submission') {
-    const churchData = data as ChurchSubmissionData
+    const church = data as ChurchSubmissionData
+    const links = [church.website, church.instagram, church.youtube, church.spotify].filter(Boolean).join('\n')
 
-    return `
-🏛️ <b>Nova Submissão de Igreja!</b>
-
-📝 <b>Nome:</b> ${churchData.name}
-📍 <b>Localização:</b> ${churchData.city || 'N/A'}, ${churchData.state || 'N/A'}
-
-👤 <b>Contato:</b>
-   • Nome: ${churchData.contact_name || 'N/A'}
-   • Email: ${churchData.email || 'N/A'}
-   • Telefone: ${churchData.phone || 'N/A'}
-
-🆔 <b>ID:</b> ${churchData.id}
-🕐 <b>Data/Hora:</b> ${timestamp}
-
-<i>Acesse o painel admin para revisar e aprovar.</i>
-    `.trim()
+    return [
+      '🏛️ <b>Nova Submissão de Igreja!</b>',
+      '',
+      ...[
+        field('📝 <b>Nome:</b>', church.name),
+        field('⛪ <b>Jurisdição:</b>', church.jurisdiction),
+        field('📍 <b>Endereço:</b>', church.address),
+        field('🕯️ <b>Horários:</b>', church.schedules),
+        field('✝️ <b>Clero:</b>', church.pastors),
+        field('ℹ️ <b>Sobre:</b>', church.description),
+        field('🔗 <b>Links:</b>', links),
+        field('👤 <b>E-mail de quem enviou:</b>', church.responsible_email),
+      ].filter(Boolean),
+      '',
+      `🆔 <b>ID:</b> ${church.id}`,
+      `🕐 <b>Data/Hora:</b> ${timestamp}`,
+      '',
+      '<i>Acesse o painel admin para revisar e aprovar.</i>',
+    ].join('\n')
   }
 
   if (type === 'bulk_submission') {
@@ -124,12 +151,26 @@ function formatMessage(
 📦 <b>Nova Submissão BULK!</b>
 
 👀 <b>Preview:</b>
-${preview}
+${escapeHtml(preview)}
 
 🆔 <b>ID:</b> ${bulkData.id}
 🕐 <b>Data/Hora:</b> ${timestamp}
 
 <i>Acesse o painel admin para revisar e processar.</i>
+    `.trim()
+  }
+
+  if (type === 'church_report') {
+    const report = (data as BulkSubmissionData).bulk_data.split('\n').slice(2).join('\n')
+    // O Telegram aceita até 4096 caracteres por mensagem
+    const text = report.length > 3000 ? `${report.slice(0, 3000)}...` : report
+
+    return `
+⚑ <b>Aviso de erro no site</b>
+
+${escapeHtml(text)}
+
+<i>No painel, está em Lotes e Avisos de Erro.</i>
     `.trim()
   }
 

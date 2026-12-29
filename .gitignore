@@ -37,3 +37,6 @@ lerna-debug.log*
 
 # Worktrees temporários do Claude Code
 .claude/worktrees/
+
+# Cópia dos países grandes, feita no build (layers/diretorio/scripts/sincronizar.ts)
+layers/diretorio/server/snapshots

@@ -1,0 +1,276 @@
+# Diretório mundial de igrejas
+
+`layers/diretorio` é a busca mundial de igrejas anglicanas: `/igrejas` em português e
+`/churches` em inglês. As duas têm textos e endereços próprios, e a mesma busca, o mesmo
+quiz e os mesmos dados. `/widget/**` e o painel não mudaram.
+
+O antigo `/localizador` redireciona para cá (`server/routes/localizador.get.ts`), com a
+jurisdição de `?jurisdicao=`. Os endereços antigos de `/igrejas` são os mesmos; uma cidade que
+não existe leva ao estado (`placeAbove`, em `lib/routes.ts`). As páginas antigas continuam em
+`layers/localizador`: sem `./layers/diretorio` no `extends`, voltam a responder.
+
+## Onde fica cada coisa
+
+| Parte | Lugar |
+| --- | --- |
+| Tabelas (schema `directory`, fora da API pública) | `supabase/migrations/*directory*.sql` |
+| Dados que vivem no repositório | `layers/diretorio/data/*.json` |
+| Regras sem Vue: busca, quiz, horários, endereços, SEO | `layers/diretorio/lib` |
+| Textos | `layers/diretorio/lib/text/{pt,en}.ts` |
+| Páginas | `components/DirPage.vue`, uma só, que lê o endereço |
+| Servidor | `server/api/diretorio`, `server/utils/directory.ts` |
+| Testes | `layers/diretorio/tests` (`pnpm vitest run layers/diretorio`) |
+
+## De onde vêm os dados
+
+- **Igrejas do Brasil:** do cadastro de sempre (`public.churches`). O painel continua
+  gravando lá; a função `directory_refresh()` copia o que mudou, no máximo a cada 10
+  minutos.
+- **Países, jurisdições, dioceses, livros de oração, igrejas de Portugal e fichas de
+  igrejas:** dos arquivos em `data/`, levados ao banco por `pnpm diretorio:sincronizar`.
+- **Correções feitas no banco** com `origin = 'panel'` nunca são sobrescritas pela carga.
+
+`pnpm diretorio:sincronizar` pode rodar quantas vezes for preciso. Na Vercel ele roda antes
+do build (`vercel.json`), em produção e na branch `novo-site`; prévias de outras branches
+não carregam nada.
+
+## Ficha de cada igreja
+
+O que a pesquisa acha fica numa ficha por igreja, em `data/igrejas/` (um arquivo por país, ou por
+estado nos Estados Unidos). A carga leva a
+ficha a `directory.churches.research` e liga a igreja à diocese; se a igreja ainda não existe,
+ela é criada com `origin = 'research'`.
+
+```json
+{
+  "slug": "paroquia-sao-joao-sao-paulo-sp",
+  "country": "BR", "organization": "ieab", "diocese": "dasp", "checked_at": "2026-12-29",
+  "data": {
+    "name": "…", "address": "…", "postalCode": "…", "city": "…", "region": "SP",
+    "lat": 0, "lng": 0, "approximate": false,
+    "links": { "website": "…", "instagram": "…", "facebook": "…", "youtube": "…", "phone": "…", "whatsapp": "…" },
+    "clergy": "…",
+    "services": [{ "day": 0, "time": "10:30", "label": "…", "language": "ja" }],
+    "languages": ["pt", "ja"],
+    "books": ["loc_1928_en"],
+    "features": { "children": true, "access": null, "online": true },
+    "sources": ["https://…"]
+  },
+  "answers": { "worship": { "value": [["solemn"], ["blended"]], "sources": ["https://…"] } },
+  "ids": { "overture": "…" }
+}
+```
+
+- **Quem vale:** entre o cadastro (painel) e a pesquisa, vale o mais novo; o outro só preenche o
+  que falta. `null` quer dizer "não achamos", nunca "não tem".
+- **Sem dado pessoal:** nunca pôr e-mail na ficha. O repositório é público.
+- **Ponto no mapa:** o do Brasil foi conferido com o CNEFE, o cadastro de endereços do Censo 2022
+  (IBGE), por rua, número, CEP e bairro. Sem rua nem número, `approximate` avisa que o ponto é
+  aproximado. O "Como chegar" manda ao Google o nome e o endereço escrito, e o ponto só quando não
+  há número (`directionsTo` em `lib/seo.ts`).
+- **Quem saiu da lista:** depois de cada país, a carga manda os endereços que valem. Igreja que só
+  a pesquisa conhecia e não está mais entre eles deixa de aparecer (`status = 'unknown'`), sem ser
+  apagada.
+- **`books`:** o livro de oração que a própria igreja diz usar, pelo código do Ordo. Vale mais que o da
+  jurisdição no convite do Ordo. Só entra quando está escrito no site dela.
+- **`unchecked`:** a ficha veio só de base aberta, e a página avisa. Sai quando alguém confere no
+  site da igreja.
+- **Bases abertas:** endereço, telefone e redes que vieram do Overture Maps levam o id em
+  `ids.overture`. A licença é CDLA Permissive 2.0, que pede manter o texto da licença com os dados.
+
+### Estados Unidos
+
+As fichas de `data/igrejas/us-*.json` juntam a lista oficial da ACNA, as das igrejas continuantes
+(ACC, APA, APCK, UECNA, EMC, HCCAR e OAC) e o Overture Maps, que é de onde vêm quase todas as da Igreja Episcopal: o
+site dela não publica uma lista que dê para ler. A diocese sai do condado, pelo território de cada
+uma. Cerca de 600 não
+dizem "Episcopal" no nome (Grace Cathedral, Trinity Wall Street): foram achadas pela lista do Anglicans
+Online, por nome e cidade, e em metade delas o endereço do site também bate. Onde o nome diz "Anglican" mas não sabemos a jurisdição, a igreja fica em `unconfirmed-us`,
+marcada com `unconfirmed` em `jurisdicoes.json`: ela aparece na busca, mas não conta como
+jurisdição. O que foi lido no site da própria igreja (culto, livro, línguas) vale mais que a base
+aberta, e a ficha deixa de ser `unchecked`. O horário também pode vir da lista da diocese; o do site da
+igreja vale mais.
+
+Em dezembro de 2026 um programa leu os sites delas (até sete páginas de cada um, respeitando o
+`robots.txt`) e tirou horário, clero, estilo de culto, livro, línguas e o que há para crianças e
+acessibilidade. Só entra o que está escrito, e só quando a página traz o endereço, o telefone ou a
+cidade da igreja. Quando duas páginas do mesmo site discordam, vale a tabela da página inicial; sem
+ela, o horário fica em branco. Site que não existe mais, ou que hoje é de outra coisa, sai da ficha.
+Doutrina (`tradition`, `marriage`) só entra quando a igreja diz isso de si mesma, na primeira pessoa.
+
+O fuso é o do lugar (`lib/timezones.ts`), porque o país tem seis. E enquanto menos de 30% das igrejas de
+um país tiverem horário, os filtros de dia e hora ficam desligados (`ENOUGH_TIMES`): ligados cedo demais,
+eles esconderiam quase todas. Os Estados Unidos já passaram disso. O horário aparece na página de cada igreja que já tem. Com o filtro ligado, a lista conta quantas
+igrejas ficaram de fora por não termos o horário delas, e um toque mostra todas (`countWithoutTimes`).
+
+Os programas e as listas lidas ficam fora do repositório, na pasta da pesquisa do projeto.
+
+### Canadá
+
+A base é a lista nacional da Igreja Anglicana do Canadá (findachurch.ca, com autorização confirmada
+em 29/12/2026), mais as listas que cada diocese publica. O Overture Maps completa telefone, site e
+redes, e o que só existe nele foi conferido à mão: ou é de outra igreja, ou já fechou, ou fica em
+`unconfirmed-ca`. As da ACNA (`anic`) e das continuantes vêm das listas delas. O número da igreja na
+lista nacional fica em `ids.findachurch`.
+
+O horário vem, nesta ordem, do site da igreja, da lista da diocese e da lista nacional. Muitas
+paróquias têm um site só para várias igrejas: aí o horário só entra quando a página diz de qual delas
+é. Do clero entra quem está à frente; honorários e visitantes ficam de fora. "BCP" numa igreja
+canadense é o livro de 1962 e "BAS", o de 1985.
+
+### De onde veio cada dado
+
+`data.sources` lista as páginas lidas, e `data.origins` diz qual delas trouxe cada parte: `place`
+(endereço), `contact`, `services`, `clergy`, `books`, `features` e `languages`. O que veio da base
+aberta aponta para `https://overturemaps.org/`. Cada resposta em `answers` tem as suas `sources`. A
+página da igreja mostra essa fonte embaixo de cada parte. Se o cadastro do site for mais novo que a
+pesquisa, a fonte daquele campo some (`directory.merge_church`).
+
+Os nomes dos países em `data/paises.json` são os de uso comum no Brasil e em inglês, não os oficiais: é
+o que a pessoa digita na busca, e o endereço da página sai deles. Mudar um nome muda o endereço.
+
+### Como responder por uma igreja
+
+| Campo | O que vale como prova |
+| --- | --- |
+| `worship` | A descrição do culto no site ou nas redes: vestes, incenso, órgão, banda. Um valor por estilo de culto que ela mesma oferece |
+| `emphasis`, `tradition` | O que a igreja diz de si. Nunca deduzir pelo nome ou pela foto |
+| `ordination` | Declaração pública, ou mulheres no clero dela |
+| `marriage` | Só declaração pública da própria igreja. Nunca deduzir |
+| `features` | Página de crianças, acessibilidade ou transmissão. Sem página, `null` |
+
+No quiz, a resposta da igreja vem primeiro, depois a da diocese, depois a da jurisdição, e a tela
+diz de onde veio cada uma. Resposta herdada pesa menos que a da própria igreja.
+
+## Níveis de cada país (`coverage`)
+
+| Nível | O que aparece | Hoje |
+| --- | --- | --- |
+| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos e Canadá (nos dois últimos, cerca de metade com horário) |
+| 2 | Dioceses, comparadas entre si | Inglaterra, Irlanda, Austrália e outros |
+| 1 | A província e o site dela | Os demais |
+
+Para abrir um país no nível 3 basta carregar as igrejas dele e mudar `coverage`.
+
+País com mais de 1.500 igrejas vai resumido ao navegador (`lib/brief.ts`): nome, cidade, posição e
+o que o quiz usa. Endereço, contatos e fontes chegam quando a ficha abre
+(`/api/diretorio/igreja/<país>/<igreja>`), e o mapa do início leva só os pontos somados. O que se
+repete (cidade, diocese, horário) viaja uma vez só (`packCountry`). A Vercel não entrega resposta com
+mais de 4,5 MB; assim os Estados Unidos dão 1,4 MB e cabem umas vinte mil igrejas por país.
+
+## Perfis de jurisdições e dioceses
+
+Cada resposta (tradição, culto, ordenação, casamento) tem `status`, fontes e nota:
+
+- `published`: conferida por uma pessoa.
+- `proposed`: pesquisada nas fontes públicas, mas ainda não conferida. Aparece com o aviso
+  "em revisão" no perfil, na lista de jurisdições e no resultado do quiz.
+- sem valor: não achamos posição pública. Isso nunca conta como diferença no quiz.
+
+Quando uma pessoa confere o perfil de uma jurisdição, ponha a data em `reviewed` no
+`data/jurisdicoes.json`. A carga (`directory.review_profiles`) passa as respostas dela para
+`published`, e tirar a data devolve o aviso.
+
+## Perguntas frequentes e Ordo no início
+
+- As perguntas ficam em `home.faqVisit`, `faqFaith`, `faqChurches` (por país; `*` vale para os outros)
+  e `faqSite`, em `lib/text/`. Um teste cobra a mesma quantidade em português e em inglês.
+- "Quais ordenam mulheres?" e "E o casamento entre pessoas do mesmo sexo?" são montadas em
+  `homeFaq` (`lib/seo.ts`) com o que cada jurisdição afirma no banco. Sem perfil conferido, a
+  pergunta não aparece.
+- O convite do Ordo (`DirOrdoShelf.vue`) mostra a oração da hora no livro escolhido. Os números
+  ("30 livros", "9 mil pessoas") vêm de oficio.app e precisam ser atualizados à mão.
+
+## Português e inglês
+
+| O quê | Onde fica a tradução |
+| --- | --- |
+| Textos do site, quiz e formulários | `lib/text/pt.ts` e `lib/text/en.ts` |
+| Países, estados, jurisdições, dioceses e perfis | no banco, na mesma linha: `pt` e `en` |
+| Respostas da ficha (estilo de culto, casamento, livro, língua) | no banco como código; o nome sai dos textos do site |
+| Nome do culto e função do clero ("Holy Eucharist", "Rector", "Estudo bíblico") | no banco como a igreja escreve; `lib/translate.ts` traduz ao mostrar |
+| Apresentação que a igreja escreveu | no banco como ela escreveu; `lib/translate.ts` tem a tradução das que já conferimos |
+
+Nome da igreja, endereço e nome das pessoas ficam sempre no original.
+
+O teste `tests/translate.test.ts` falha quando uma ficha nova traz um nome de culto ou uma
+função do clero sem tradução. A apresentação nova, sem tradução, aparece no original com o
+aviso da língua em que está.
+
+## Países grandes
+
+Os Estados Unidos têm mais de 7 mil igrejas (5 MB), e o banco leva mais de um segundo para
+juntar tudo. Por isso o build guarda uma cópia pronta de cada país com mais de 1.500 igrejas
+(`server/snapshots/`, fora do git, feita por `scripts/sincronizar.ts`). Antes de usar a cópia,
+o servidor compara a versão dela com a do banco (`directory.country_version`): se qualquer
+dado do país mudou, ele lê do banco até o próximo build. O registro da Vercel diz qual dos
+dois foi usado e em quantos milissegundos.
+
+No aparelho, escolher o país já encontra a página pronta: ela é pedida quando a lista abre.
+
+## Logos das jurisdições e das dioceses
+
+Ficam em `public/diretorio/logos/<slug>.webp` (até 192 px, sem sobra em volta), com o nome
+na lista de `lib/logos.ts` e a origem em `data/logos.json`; um teste confere os três. Só
+entra o logo que a própria igreja usa no site dela ou que ela mandou. Quem não tem aparece com a sigla. São
+marcas de cada igreja, usadas só para reconhecê-la: se uma pedir, basta tirar da lista.
+
+## Endereços
+
+Os brasileiros são os mesmos de antes, para não perder o que o Google já indexou. Quem monta
+e lê todos é `lib/routes.ts`; um endereço antigo ou torto recebe um 301 para o certo.
+`/sitemap-diretorio.xml` aponta para `/sitemap-diretorio/1.xml`, `2.xml`…, com 2.000 páginas cada um,
+nos dois idiomas.
+
+O cache da borda (`isr`) ignora a query: por isso só a busca lê a query, e no navegador.
+
+### Um domínio por língua
+
+Em produção o inglês fica em `findanglican.com` e o português em `caminhoanglicano.com.br`, no mesmo
+projeto da Vercel (`directorySites` em `layers/diretorio/nuxt.config.ts`). Nas prévias as duas línguas
+ficam no mesmo endereço. Cada domínio manda ao outro o que não é seu, ainda na borda (`domainRoutes`
+em `lib/entry.ts`): `/churches` no Caminho Anglicano vai para o Find Anglican, e lá só ficam a busca
+em inglês, os arquivos e a API.
+
+### Entrada
+
+Só a entrada procura o país e a língua da pessoa. Página de igreja, cidade, diocese ou jurisdição
+abre exatamente o que o link mostra. O que a pessoa escolheu à mão fica guardado (`rememberCountry`
+e `rememberLanguage`) e vale mais que a detecção.
+
+| Endereço | O que faz |
+| --- | --- |
+| `findanglican.com/` | O servidor leva ao país da conexão e à língua do navegador (`server/middleware/entrada.ts`). Sem o país no site, vale o padrão da língua |
+| `/igrejas` e `/churches` | A página é a mesma para todos, em cache. Um passo no começo dela (`entryScript`) leva ao país escolhido ou ao do fuso do aparelho. Buscadores e prévias de link ficam onde estão |
+| `caminhoanglicano.com.br/` | Continua sendo o portal |
+
+Para testar a primeira linha numa prévia, abra `/entrada`.
+
+## Buscadores e assistentes de IA
+
+`lib/seo.ts` escreve título, descrição e dados estruturados de cada página, e `lib/about.ts`, as
+perguntas e respostas de cidade, estado, diocese e jurisdição, sempre com o que está no banco. As
+perguntas que vão no JSON-LD são as mesmas que aparecem na tela (`DirQuestions`): nunca pôr no
+JSON-LD algo que a pessoa não vê. `/llms.txt` (`lib/llms.ts`) resume o site para assistentes.
+
+## Avisos de erro e cadastros
+
+Todo dado tem um "Está errado?" ao lado. Avisos e cadastros usam os mesmos endpoints do
+localizador (`/api/submissions/report` e `/api/submissions/church`), e chegam ao painel e ao
+Telegram como antes.
+
+## Páginas sobre o site
+
+Sobre os dados, política editorial, correções e termos valem para qualquer país: o endereço que
+vai para o Google é um só, sem o país (`globalPaths` em `lib/routes.ts`). Os textos ficam em
+`lib/info/pt.ts` e `lib/info/en.ts`, com a mesma forma; ao mudar algum, troque também a data em
+`INFO_UPDATED`. O que está ali são promessas: mudou o que o site coleta ou publica, mude o texto.
+
+O formulário de correções usa o mesmo caminho dos avisos de erro e chega ao painel como
+"Pedido: ...". O aviso curto (`DirDataNotice`) aparece nas igrejas, jurisdições e no quiz.
+
+## Voltar atrás
+
+Tirar `./layers/diretorio` do `extends` em `nuxt.config.ts` e `buildCommand` do
+`vercel.json`. As páginas antigas de `/igrejas` continuam no repositório e voltam a
+responder; as tabelas do schema `directory` podem ficar, porque nada do site antigo as lê.

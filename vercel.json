@@ -1,4 +1,5 @@
 {
+  "buildCommand": "pnpm diretorio:sincronizar && pnpm build",
   "headers": [
     {
       "source": "/locs/(.*)",

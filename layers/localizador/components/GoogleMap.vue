@@ -205,6 +205,12 @@ function createInfoWindowContent(church: Church): string {
           Rota
         </a>
       </div>
+      <a
+        href="${churchPageUrl}?avisar"
+        style="display: block; margin-top: 8px; padding: 6px; text-align: center; font-size: 13px; font-weight: 500; color: #4b5563; text-decoration: underline;"
+      >
+        Está errado? Avisar um erro
+      </a>
     </div>
   `
 }

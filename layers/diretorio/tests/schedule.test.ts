@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest'
+import { cleanPayload, cleanServices } from '../lib/clean'
+import { nextDate, nextService, nowIn, scheduleLine } from '../lib/schedule'
+import { createDirectory } from '../lib/directory'
+import { bookFor } from '../lib/ordo'
+import { search, understand } from '../lib/search'
+import { textFor } from '../lib/text'
+import { timezoneOf } from '../lib/timezones'
+import { brazil, church, cities, directory, unitedStates } from './fixtures'
+
+describe('horários do cadastro', () => {
+  it('junta o dia de uma linha com a hora da outra e descarta o que ficou pela metade', () => {
+    expect(cleanServices([{ day: 0 }, { time: '10:00' }, { day: 3 }])).toEqual([{ day: 0, time: '10:00' }])
+  })
+
+  it('não toma por culto o sábado da secretaria', () => {
+    const cleaned = cleanServices([
+      { day: 5, time: '09:00', kind: 'office' },
+      { day: 6, time: '09:00' },
+      { day: 0, time: '09:00' },
+    ])
+    expect(nextService({ services: cleaned }, { day: 4, hour: 12 })?.service.day).toBe(0)
+  })
+
+  it('acha o próximo culto, também quando o de hoje já passou', () => {
+    const { services } = church() as { services: NonNullable<ReturnType<typeof church>['services']> }
+    expect(nextService({ services }, { day: 0, hour: 11 })).toMatchObject({ inDays: 0, service: { time: '18:00' } })
+    expect(nextService({ services }, { day: 0, hour: 20 })).toMatchObject({ inDays: 7, service: { time: '10:00' } })
+    expect(scheduleLine({ services }, textFor('pt'))).toBe('Domingo 10:00 e 18:00')
+    expect(scheduleLine({ services }, textFor('en'))).toBe('Sunday 10 am and 6 pm')
+    expect(['00:15', '08:30', '12:00', '19:05'].map(textFor('en').common.clock)).toEqual(['12:15 am', '8:30 am', '12 pm', '7:05 pm'])
+  })
+
+  it('usa o fuso do país', () => {
+    const date = new Date('2026-12-28T02:00:00Z') // domingo, 23h, em São Paulo
+    expect(nowIn('America/Sao_Paulo', date)).toEqual({ day: 0, hour: 23 })
+    expect(nowIn('Europe/London', date)).toEqual({ day: 1, hour: 2 })
+    expect(nextDate({ day: 0, time: '10:00' }, 'America/Sao_Paulo', date)).toBe('2027-01-03T10:00')
+    expect(nextDate({ day: 0, time: '23:30' }, 'America/Sao_Paulo', date)).toBe('2026-12-27T23:30')
+  })
+
+  it('nos Estados Unidos e no Canadá o fuso é o do lugar, também nos estados cortados em dois', () => {
+    const us = { code: 'US', timezone: 'America/New_York' }
+    expect(timezoneOf({ region: 'NY', lat: 40.7, lng: -74 }, us)).toBe('America/New_York')
+    expect(timezoneOf({ region: 'CA', lat: 34, lng: -118 }, us)).toBe('America/Los_Angeles')
+    expect(timezoneOf({ region: 'FL', lat: 30.4, lng: -87.2 }, us)).toBe('America/Chicago') // Pensacola
+    expect(timezoneOf({ region: 'FL', lat: 25.8, lng: -80.2 }, us)).toBe('America/New_York') // Miami
+    expect(timezoneOf({ region: 'TN', lat: 35.96, lng: -83.9 }, us)).toBe('America/New_York') // Knoxville
+    expect(timezoneOf({ region: 'PE', lat: -8, lng: -34.9 }, brazil.country)).toBe('America/Sao_Paulo')
+    const ca = { code: 'CA', timezone: 'America/Toronto' }
+    expect(timezoneOf({ region: 'BC', lat: 49.3, lng: -123.1 }, ca)).toBe('America/Vancouver')
+    expect(timezoneOf({ region: 'ON', lat: 49.8, lng: -94.5 }, ca)).toBe('America/Winnipeg') // Kenora
+    expect(timezoneOf({ region: 'PE', lat: 46.2, lng: -63.1 }, ca)).toBe('America/Halifax') // Charlottetown
+  })
+
+  it('só liga os filtros de dia e hora quando boa parte das igrejas tem horário', () => {
+    const without = Array.from({ length: 9 }, (_, index) => church({ id: `s${index}`, slug: `sem-${index}`, services: [] }))
+    expect(createDirectory({ ...brazil, churches: [church(), ...without] }, 'pt').hasTimes).toBe(false)
+    expect(createDirectory({ ...brazil, churches: [church(), ...without.slice(0, 2)] }, 'pt').hasTimes).toBe(true)
+    // Com poucos horários, "domingo de manhã" não pode esconder as igrejas de que ainda não sabemos a hora.
+    const few = createDirectory({ ...brazil, churches: [church(), ...without] }, 'pt')
+    const filters = understand('domingo de manhã recife', { directory: few, cities, lang: 'pt' })
+    expect(filters).toMatchObject({ days: [], period: null, text: '', place: { name: 'Recife' } })
+    expect(search(filters, few)).toHaveLength(10)
+    expect(understand('domingo de manhã recife', { directory, cities, lang: 'pt' })).toMatchObject({ days: [0], period: 'morning' })
+  })
+})
+
+describe('arrumação do cadastro', () => {
+  const clean = (over: Parameters<typeof church>[0]) => cleanPayload({ ...brazil, churches: [church(over)] }, [['Recife', 'PE', -8.05, -34.9]]).churches[0]!
+
+  it('tira cidade que na verdade é CEP ou sigla', () => {
+    expect(clean({ city: 'PE' }).city).toBeUndefined()
+    expect(clean({ city: 'CEP' }).city).toBeUndefined()
+    expect(clean({ city: 'Boa Vista - Recife' }).city).toBe('Recife')
+  })
+
+  it('leva para o centro da cidade o ponto que caiu longe dela', () => {
+    expect(clean({ lat: -23.5, lng: -46.6 })).toMatchObject({ lat: -8.05, lng: -34.9, approximate: true })
+    expect(clean({}).approximate).toBeUndefined()
+  })
+})
+
+describe('livro de oração', () => {
+  const books = [
+    { code: 'loc_1928_en', names: { pt: 'LOC 1928', en: 'BCP 1928' } },
+    { code: 'loc_2019_en', names: { pt: 'LOC 2019', en: 'BCP 2019' } },
+  ]
+  const [first] = unitedStates.organizations
+  const american = createDirectory({ ...unitedStates, books, organizations: [{ ...first!, books: ['loc_2019_en'] }] }, 'en')
+
+  it('o que a igreja usa vale mais que o da jurisdição', () => {
+    expect(bookFor(american, first!.slug)).toMatchObject({ fit: 0, book: { code: 'loc_2019_en' } })
+    expect(bookFor(american, first!.slug, ['loc_1928_en'])).toMatchObject({ fit: 0, book: { code: 'loc_1928_en' } })
+    expect(bookFor(american, first!.slug, ['desconhecido'])).toMatchObject({ fit: 0, book: { code: 'loc_2019_en' } })
+  })
+})

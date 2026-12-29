@@ -1,8 +1,8 @@
 <template>
   <BaseModal
     :is-open="isOpen"
-    title="Detalhes da Submissão em Lote"
-    max-width="7xl"
+    :title="title"
+    :max-width="notice ? '2xl' : '7xl'"
     :loading="isLoading"
     loading-text="Processando..."
     @close="handleClose"
@@ -11,7 +11,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-xl font-semibold text-gray-900">
-            Detalhes da Submissão em Lote
+            {{ title }}
           </h2>
           <div class="mt-1 flex items-center gap-3">
             <StatusBadge :status="submission.status" />
@@ -19,6 +19,7 @@
         </div>
         <div class="flex items-center gap-2">
           <button
+            v-if="!notice"
             class="px-3 py-2 text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors flex items-center gap-2"
             @click="showGoogleSearch = true"
           >
@@ -47,8 +48,31 @@
       :message="errorMessage"
     />
 
+    <!-- Aviso de erro: texto para ler e corrigir à mão, não uma lista para importar -->
+    <div v-if="notice" class="space-y-4">
+      <div>
+        <p class="text-lg font-semibold text-gray-900">{{ notice.subject }}</p>
+        <p v-if="notice.field" class="text-sm text-amber-700">{{ notice.field }}</p>
+        <a
+          v-if="notice.url"
+          :href="notice.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-1 inline-block text-sm text-blue-600 hover:text-blue-700 underline break-all"
+        >
+          Abrir a página no site
+        </a>
+      </div>
+      <pre class="text-sm text-gray-800 whitespace-pre-wrap break-words bg-gray-50 border border-gray-200 rounded-lg p-4 font-sans">{{ originalText }}</pre>
+      <p class="text-sm text-gray-600">
+        Corrija a igreja em
+        <NuxtLink to="/portal-do-douglas/churches" class="text-blue-600 hover:text-blue-700 underline">Igrejas</NuxtLink>
+        e depois marque este aviso como resolvido.
+      </p>
+    </div>
+
     <!-- Bulk Data Text -->
-    <div class="space-y-4">
+    <div v-else class="space-y-4">
       <!-- Format Helper -->
       <div class="bg-blue-50 border border-blue-200 rounded-lg overflow-hidden">
         <button
@@ -317,7 +341,7 @@
           :loading="isLoading"
           @click="handleReject"
         >
-          Rejeitar
+          {{ notice ? 'Descartar' : 'Rejeitar' }}
         </BaseButton>
 
         <div class="flex-1" />
@@ -331,15 +355,15 @@
 
         <BaseButton
           v-if="submission.status === 'pending'"
-          variant="secondary"
+          :variant="notice ? 'success' : 'secondary'"
           :loading="isLoading"
           @click="handleApproveNoInsert"
         >
-          Aprovar Sem Criar Igrejas
+          {{ notice ? 'Marcar como resolvido' : 'Aprovar Sem Criar Igrejas' }}
         </BaseButton>
 
         <BaseButton
-          v-if="submission.status === 'pending'"
+          v-if="submission.status === 'pending' && !notice"
           variant="primary"
           :loading="isLoading"
           @click="handleSave"
@@ -348,7 +372,7 @@
         </BaseButton>
 
         <BaseButton
-          v-if="submission.status === 'pending'"
+          v-if="submission.status === 'pending' && !notice"
           variant="success"
           :loading="isLoading"
           @click="handleApprove"
@@ -390,6 +414,9 @@ const emit = defineEmits<{
 }>()
 
 const { getToken } = useAdminAuth()
+
+const notice = computed(() => parseSubmissionNotice(props.submission.bulk_data))
+const title = computed(() => notice.value ? 'Aviso de erro' : 'Detalhes da Submissão em Lote')
 
 const isLoading = ref(false)
 const errorMessage = ref('')
@@ -728,7 +755,9 @@ async function handleApprove() {
 }
 
 async function handleApproveNoInsert() {
-  const reason = prompt('Por que você está aprovando esta submissão sem criar igrejas? (ex: atualizações manuais já feitas)')
+  const reason = notice.value
+    ? 'Aviso resolvido'
+    : prompt('Por que você está aprovando esta submissão sem criar igrejas? (ex: atualizações manuais já feitas)')
 
   if (!reason || reason.trim() === '') {
     return
@@ -754,7 +783,7 @@ async function handleApproveNoInsert() {
     })
 
     toastType.value = 'success'
-    toastMessage.value = 'Submissão aprovada sem criar igrejas!'
+    toastMessage.value = notice.value ? 'Aviso marcado como resolvido!' : 'Submissão aprovada sem criar igrejas!'
     showToast.value = true
     setTimeout(() => {
       emit('success')
@@ -772,7 +801,7 @@ async function handleApproveNoInsert() {
 }
 
 async function handleReject() {
-  const reason = prompt('Por que você está rejeitando esta submissão em lote?')
+  const reason = prompt(notice.value ? 'Por que descartar este aviso?' : 'Por que você está rejeitando esta submissão em lote?')
 
   if (!reason || reason.trim() === '') {
     return

@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '~/types/database'
-import type { ChurchWithJurisdiction } from '~/server/types/supabase'
+import { mapChurchRow } from '../../../utils/mapChurch'
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
@@ -39,26 +39,7 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const church = data as unknown as ChurchWithJurisdiction
-
-    return {
-      id: church.id,
-      name: church.name,
-      jurisdictionId: church.jurisdiction_id,
-      address: church.address,
-      city: church.city,
-      state: church.state,
-      postalCode: church.postal_code,
-      latitude: parseFloat(church.latitude),
-      longitude: parseFloat(church.longitude),
-      schedules: church.schedules || [],
-      description: church.description,
-      pastors: church.pastors || [],
-      responsibleEmail: church.responsible_email,
-      socialMedia: church.social_media || {},
-      createdAt: church.created_at,
-      updatedAt: church.updated_at
-    }
+    return mapChurchRow(data)
   } catch (error) {
     console.error('Error fetching church:', error)
     throw createError({

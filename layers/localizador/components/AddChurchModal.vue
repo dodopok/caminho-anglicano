@@ -1,25 +1,24 @@
 <script setup lang="ts">
 import type { Jurisdiction } from '../types/church'
+import { websiteUrl } from '../utils/churchPage'
 
-interface Props {
+const props = defineProps<{
   isOpen: boolean
-}
+}>()
 
-interface Emits {
+const emit = defineEmits<{
   close: []
-  success: []
-}
+  /** A pessoa tem uma lista com várias igrejas */
+  many: []
+}>()
 
-const props = defineProps<Props>()
-const emit = defineEmits<Emits>()
+const UNKNOWN = 'unknown'
+const OTHER = 'other'
 
 const { submitChurch } = useSubmissions()
 const { fetchJurisdictions } = useJurisdictions()
 
-const jurisdictions = ref<Jurisdiction[]>([])
-const isLoadingJurisdictions = ref(false)
-
-const formData = ref({
+const emptyForm = () => ({
   jurisdictionId: '',
   customJurisdiction: '',
   name: '',
@@ -34,106 +33,77 @@ const formData = ref({
   spotify: ''
 })
 
+const form = ref(emptyForm())
+const jurisdictions = ref<Jurisdiction[]>([])
 const isSubmitting = ref(false)
-const showToast = ref(false)
-const toastType = ref<'success' | 'error'>('success')
-const toastMessage = ref('')
+const isSent = ref(false)
+const errorMessage = ref('')
+const nameInput = ref<HTMLInputElement | null>(null)
 
 async function loadJurisdictions() {
-  isLoadingJurisdictions.value = true
+  if (jurisdictions.value.length) return
   try {
     jurisdictions.value = await fetchJurisdictions()
   } catch (error) {
+    // Sem a lista, ainda dá para escolher "Não sei" ou escrever o nome
     console.error('Error loading jurisdictions:', error)
-  } finally {
-    isLoadingJurisdictions.value = false
   }
 }
 
-function resetForm() {
-  formData.value = {
-    jurisdictionId: '',
-    customJurisdiction: '',
-    name: '',
-    address: '',
-    schedules: '',
-    description: '',
-    pastors: '',
-    responsibleEmail: '',
-    website: '',
-    instagram: '',
-    youtube: '',
-    spotify: ''
-  }
-  showToast.value = false
-  toastType.value = 'success'
-  toastMessage.value = ''
+function start() {
+  form.value = emptyForm()
+  isSent.value = false
+  errorMessage.value = ''
+  nextTick(() => nameInput.value?.focus())
 }
 
-function handleClose() {
-  resetForm()
-  emit('close')
+watch(() => props.isOpen, (isOpen) => {
+  if (!isOpen) return
+  loadJurisdictions()
+  // Quem fechou sem querer encontra o que já tinha escrito
+  if (isSent.value) start()
+  else nextTick(() => nameInput.value?.focus())
+}, { immediate: true })
+
+function jurisdictionName(): string {
+  if (form.value.jurisdictionId === UNKNOWN) return 'Não sei'
+  if (form.value.jurisdictionId === OTHER) return form.value.customJurisdiction.trim()
+  return jurisdictions.value.find(j => j.id === form.value.jurisdictionId)?.name || ''
 }
 
 async function handleSubmit() {
-  if (!formData.value.name || !formData.value.address || !formData.value.responsibleEmail) {
-    toastType.value = 'error'
-    toastMessage.value = 'Por favor, preencha todos os campos obrigatórios.'
-    showToast.value = true
-    return
-  }
-
-  if (!formData.value.jurisdictionId && !formData.value.customJurisdiction) {
-    toastType.value = 'error'
-    toastMessage.value = 'Por favor, selecione uma jurisdição.'
-    showToast.value = true
+  errorMessage.value = ''
+  if (form.value.address.trim().length < 10) {
+    errorMessage.value = 'Escreva o endereço completo, com rua, número e cidade.'
     return
   }
 
   isSubmitting.value = true
-  showToast.value = false
-
   try {
-    const jurisdictionValue = formData.value.jurisdictionId === 'other'
-      ? formData.value.customJurisdiction
-      : jurisdictions.value.find(j => j.id === formData.value.jurisdictionId)?.name || ''
-
     await submitChurch({
-      jurisdiction: jurisdictionValue,
-      name: formData.value.name,
-      address: formData.value.address,
-      schedules: formData.value.schedules,
-      description: formData.value.description,
-      pastors: formData.value.pastors,
-      responsibleEmail: formData.value.responsibleEmail,
-      website: formData.value.website,
-      instagram: formData.value.instagram,
-      youtube: formData.value.youtube,
-      spotify: formData.value.spotify
+      jurisdiction: jurisdictionName(),
+      name: form.value.name,
+      address: form.value.address,
+      schedules: form.value.schedules,
+      description: form.value.description,
+      pastors: form.value.pastors,
+      responsibleEmail: form.value.responsibleEmail,
+      website: websiteUrl(form.value.website),
+      instagram: form.value.instagram,
+      youtube: form.value.youtube,
+      spotify: form.value.spotify
     })
-
-    toastType.value = 'success'
-    toastMessage.value = 'Igreja submetida com sucesso! Ela será revisada em breve.'
-    showToast.value = true
-    setTimeout(() => {
-      emit('success')
-      handleClose()
-    }, 2500)
+    isSent.value = true
   } catch (error: unknown) {
     console.error('Error submitting church:', error)
-    toastType.value = 'error'
-    toastMessage.value = getErrorMessage(error, 'Erro ao enviar a igreja. Por favor, tente novamente.')
-    showToast.value = true
+    errorMessage.value = 'Não conseguimos enviar agora. O que você escreveu continua aqui: tente de novo em instantes.'
   } finally {
     isSubmitting.value = false
   }
 }
 
-watch(() => props.isOpen, (isOpen) => {
-  if (isOpen && jurisdictions.value.length === 0) {
-    loadJurisdictions()
-  }
-})
+const inputClass = 'w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100'
+const labelClass = 'block text-sm font-bold text-slate-900 mb-2'
 </script>
 
 <template>
@@ -141,248 +111,217 @@ watch(() => props.isOpen, (isOpen) => {
     <Transition name="modal">
       <div
         v-if="isOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50"
-        @click.self="handleClose"
+        class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 font-sans"
+        @click.self="emit('close')"
       >
         <div
-          class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+          class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] flex flex-col"
           role="dialog"
           aria-modal="true"
-          aria-labelledby="modal-title"
+          aria-labelledby="add-church-title"
         >
-          <div class="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center">
-            <h2 id="modal-title" class="text-xl font-bold text-gray-900">
-              Adicionar Igreja
-            </h2>
+          <header class="flex items-start justify-between gap-4 px-5 sm:px-7 pt-5 sm:pt-6 pb-4 border-b border-slate-100">
+            <div>
+              <h2 id="add-church-title" class="font-serif text-2xl font-bold text-slate-900 leading-tight">
+                {{ isSent ? 'Igreja recebida' : 'Cadastrar igreja' }}
+              </h2>
+              <p v-if="!isSent" class="mt-1 text-sm text-slate-500">
+                Tem uma lista?
+                <button
+                  type="button"
+                  class="font-semibold text-amber-800 underline underline-offset-2 hover:text-amber-950"
+                  @click="emit('many')"
+                >
+                  Enviar várias de uma vez
+                </button>
+              </p>
+            </div>
             <button
               type="button"
-              class="text-gray-400 hover:text-gray-600 transition-colors"
-              aria-label="Fechar modal"
-              @click="handleClose"
+              class="-mr-2 -mt-1 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+              aria-label="Fechar"
+              @click="emit('close')"
             >
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
-          </div>
+          </header>
 
-          <form class="p-6 space-y-4" @submit.prevent="handleSubmit">
-            <div>
-              <label for="jurisdiction" class="block text-sm font-medium text-gray-700 mb-1">
-                Jurisdição <span class="text-red-500">*</span>
-              </label>
-              <select
-                id="jurisdiction"
-                v-model="formData.jurisdictionId"
-                required
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
-                :disabled="isLoadingJurisdictions"
-              >
-                <option value="" disabled>
-                  {{ isLoadingJurisdictions ? 'Carregando...' : 'Selecione uma jurisdição' }}
-                </option>
-                <option v-for="j in jurisdictions" :key="j.id" :value="j.id">
-                  {{ j.name }} - {{ j.fullName }}
-                </option>
-                <option value="other">
-                  Outra (especifique abaixo)
-                </option>
-              </select>
-            </div>
-
-            <div v-if="formData.jurisdictionId === 'other'">
-              <label for="customJurisdiction" class="block text-sm font-medium text-gray-700 mb-1">
-                Nome da Jurisdição <span class="text-red-500">*</span>
-              </label>
-              <input
-                id="customJurisdiction"
-                v-model="formData.customJurisdiction"
-                type="text"
-                required
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
-                placeholder="Digite o nome da jurisdição"
-              >
-            </div>
-
-            <div>
-              <label for="name" class="block text-sm font-medium text-gray-700 mb-1">
-                Nome da Igreja <span class="text-red-500">*</span>
-              </label>
-              <input
-                id="name"
-                v-model="formData.name"
-                type="text"
-                required
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
-                placeholder="Ex: Igreja Anglicana São Paulo"
-              >
-            </div>
-
-            <div>
-              <label for="address" class="block text-sm font-medium text-gray-700 mb-1">
-                Endereço Completo <span class="text-red-500">*</span>
-              </label>
-              <textarea
-                id="address"
-                v-model="formData.address"
-                required
-                rows="2"
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
-                placeholder="Rua, número, bairro, cidade, estado, CEP"
-              />
-            </div>
-
-            <div>
-              <label for="schedules" class="block text-sm font-medium text-gray-700 mb-1">
-                Horários de Culto
-              </label>
-              <textarea
-                id="schedules"
-                v-model="formData.schedules"
-                rows="3"
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
-                placeholder="Ex: Domingo às 10h e 18h"
-              />
-            </div>
-
-            <div>
-              <label for="description" class="block text-sm font-medium text-gray-700 mb-1">
-                Descrição
-              </label>
-              <textarea
-                id="description"
-                v-model="formData.description"
-                rows="3"
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
-                placeholder="Informações adicionais sobre a igreja"
-              />
-            </div>
-
-            <div>
-              <label for="pastors" class="block text-sm font-medium text-gray-700 mb-1">
-                Pastores Responsáveis
-              </label>
-              <input
-                id="pastors"
-                v-model="formData.pastors"
-                type="text"
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
-                placeholder="Ex: Rev. João Silva, Rev. Maria Santos"
-              >
-            </div>
-
-            <div>
-              <label for="responsibleEmail" class="block text-sm font-medium text-gray-700 mb-1">
-                E-mail do Responsável <span class="text-red-500">*</span>
-              </label>
-              <input
-                id="responsibleEmail"
-                v-model="formData.responsibleEmail"
-                type="email"
-                required
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
-                placeholder="email@exemplo.com"
-              >
-            </div>
-
-            <div class="border-t border-gray-200 pt-4">
-              <h3 class="text-base font-semibold text-gray-900 mb-3">
-                Redes Sociais (Opcional)
-              </h3>
-
-              <div class="space-y-3">
-                <div>
-                  <label for="website" class="block text-sm font-medium text-gray-700 mb-1">
-                    Website
-                  </label>
-                  <input
-                    id="website"
-                    v-model="formData.website"
-                    type="url"
-                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
-                    placeholder="https://exemplo.com"
-                  >
-                </div>
-
-                <div>
-                  <label for="instagram" class="block text-sm font-medium text-gray-700 mb-1">
-                    Instagram
-                  </label>
-                  <input
-                    id="instagram"
-                    v-model="formData.instagram"
-                    type="text"
-                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
-                    placeholder="@usuario ou https://instagram.com/usuario"
-                  >
-                </div>
-
-                <div>
-                  <label for="youtube" class="block text-sm font-medium text-gray-700 mb-1">
-                    YouTube
-                  </label>
-                  <input
-                    id="youtube"
-                    v-model="formData.youtube"
-                    type="text"
-                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
-                    placeholder="https://youtube.com/@canal"
-                  >
-                </div>
-
-                <div>
-                  <label for="spotify" class="block text-sm font-medium text-gray-700 mb-1">
-                    Spotify
-                  </label>
-                  <input
-                    id="spotify"
-                    v-model="formData.spotify"
-                    type="text"
-                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
-                    placeholder="https://open.spotify.com/..."
-                  >
-                </div>
-              </div>
-            </div>
-
-            <div class="flex justify-end gap-3 pt-4 border-t border-gray-200">
+          <div v-if="isSent" class="px-5 sm:px-7 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]" role="status">
+            <p class="text-base text-slate-700 leading-relaxed">
+              Obrigado! Vamos conferir os dados, e ela aparece no site depois da revisão.
+            </p>
+            <div class="mt-5 flex flex-col sm:flex-row gap-3">
               <button
                 type="button"
-                class="px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded transition-colors"
-                @click="handleClose"
+                class="flex-1 min-h-12 px-6 py-3 rounded-xl bg-slate-900 text-white text-base font-bold hover:bg-slate-800 transition-colors"
+                @click="emit('close')"
               >
-                Cancelar
+                Fechar
               </button>
+              <button
+                type="button"
+                class="flex-1 min-h-12 px-6 py-3 rounded-xl border border-slate-300 text-slate-800 text-base font-bold hover:border-amber-500 transition-colors"
+                @click="start"
+              >
+                Cadastrar outra
+              </button>
+            </div>
+          </div>
+
+          <form v-else class="flex flex-col min-h-0" @submit.prevent="handleSubmit">
+            <div class="px-5 sm:px-7 py-5 overflow-y-auto overscroll-contain space-y-5">
+              <div>
+                <label for="church-name" :class="labelClass">Nome da igreja</label>
+                <input
+                  id="church-name"
+                  ref="nameInput"
+                  v-model="form.name"
+                  type="text"
+                  required
+                  minlength="3"
+                  maxlength="200"
+                  :class="inputClass"
+                  placeholder="Ex: Paróquia da Trindade"
+                >
+              </div>
+
+              <div>
+                <label for="church-address" :class="labelClass">Endereço completo</label>
+                <textarea
+                  id="church-address"
+                  v-model="form.address"
+                  required
+                  maxlength="500"
+                  rows="2"
+                  :class="inputClass"
+                  placeholder="Rua, número, bairro, cidade e estado"
+                />
+              </div>
+
+              <div>
+                <label for="church-jurisdiction" :class="labelClass">Jurisdição</label>
+                <select id="church-jurisdiction" v-model="form.jurisdictionId" required :class="inputClass">
+                  <option value="" disabled>Escolha uma</option>
+                  <option v-for="j in jurisdictions" :key="j.id" :value="j.id">{{ j.name }} - {{ j.fullName }}</option>
+                  <option :value="OTHER">Outra</option>
+                  <option :value="UNKNOWN">Não sei</option>
+                </select>
+                <input
+                  v-if="form.jurisdictionId === OTHER"
+                  v-model="form.customJurisdiction"
+                  type="text"
+                  required
+                  minlength="2"
+                  maxlength="200"
+                  class="mt-3"
+                  :class="inputClass"
+                  aria-label="Nome da jurisdição"
+                  placeholder="Nome da jurisdição"
+                >
+              </div>
+
+              <div>
+                <label for="church-schedules" :class="labelClass">
+                  Horários dos cultos <span class="font-normal text-slate-500">(se souber)</span>
+                </label>
+                <textarea
+                  id="church-schedules"
+                  v-model="form.schedules"
+                  maxlength="1000"
+                  rows="2"
+                  :class="inputClass"
+                  placeholder="Ex: domingo às 10h e quarta às 19h30"
+                />
+              </div>
+
+              <div>
+                <label for="church-email" :class="labelClass">E-mail para contato</label>
+                <input
+                  id="church-email"
+                  v-model="form.responsibleEmail"
+                  type="email"
+                  required
+                  maxlength="255"
+                  autocomplete="email"
+                  :class="inputClass"
+                  placeholder="email@exemplo.com"
+                >
+                <p class="mt-1.5 text-xs text-slate-500">
+                  Da igreja ou seu. Só usamos se houver dúvida, e ele não aparece no site.
+                </p>
+              </div>
+
+              <details class="group border border-slate-200 rounded-xl">
+                <summary class="flex items-center justify-between min-h-12 px-4 py-3 text-sm font-bold text-slate-900 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                  Mais detalhes (opcional)
+                  <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
+                  </svg>
+                </summary>
+                <div class="px-4 pb-4 space-y-5">
+                  <div>
+                    <label for="church-pastors" :class="labelClass">Clero</label>
+                    <input id="church-pastors" v-model="form.pastors" type="text" maxlength="500" :class="inputClass" placeholder="Ex: Rev. Maria Santos">
+                  </div>
+                  <div>
+                    <label for="church-description" :class="labelClass">Sobre a igreja</label>
+                    <textarea id="church-description" v-model="form.description" maxlength="2000" rows="3" :class="inputClass" />
+                  </div>
+                  <div>
+                    <label for="church-website" :class="labelClass">Site</label>
+                    <input id="church-website" v-model="form.website" type="text" inputmode="url" autocapitalize="none" :class="inputClass" placeholder="igreja.com.br">
+                  </div>
+                  <div>
+                    <label for="church-instagram" :class="labelClass">Instagram</label>
+                    <input id="church-instagram" v-model="form.instagram" type="text" autocapitalize="none" :class="inputClass" placeholder="@igreja">
+                  </div>
+                  <div>
+                    <label for="church-youtube" :class="labelClass">YouTube</label>
+                    <input id="church-youtube" v-model="form.youtube" type="text" autocapitalize="none" :class="inputClass" placeholder="youtube.com/@igreja">
+                  </div>
+                  <div>
+                    <label for="church-spotify" :class="labelClass">Spotify</label>
+                    <input id="church-spotify" v-model="form.spotify" type="text" autocapitalize="none" :class="inputClass">
+                  </div>
+                </div>
+              </details>
+
+              <p v-if="errorMessage" role="alert" class="px-4 py-3 rounded-xl bg-red-50 text-sm text-red-800">{{ errorMessage }}</p>
+            </div>
+
+            <footer class="px-5 sm:px-7 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] border-t border-slate-100">
               <button
                 type="submit"
                 :disabled="isSubmitting"
-                class="px-6 py-2 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                class="w-full min-h-12 px-6 py-3 rounded-xl bg-amber-700 text-white text-base font-bold hover:bg-amber-800 disabled:opacity-60 disabled:cursor-not-allowed transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
               >
-                {{ isSubmitting ? 'Enviando...' : 'Enviar para Revisão' }}
+                {{ isSubmitting ? 'Enviando...' : 'Enviar igreja' }}
               </button>
-            </div>
+            </footer>
           </form>
         </div>
       </div>
     </Transition>
   </Teleport>
-
-  <BaseToast
-    :show="showToast"
-    :type="toastType"
-    :message="toastMessage"
-    @close="showToast = false"
-  />
 </template>
 
 <style scoped>
 .modal-enter-active,
 .modal-leave-active {
-  transition: opacity 0.3s ease;
+  transition: opacity 0.2s ease;
 }
 
 .modal-enter-from,
 .modal-leave-to {
   opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-enter-active,
+  .modal-leave-active {
+    transition: none;
+  }
 }
 </style>
