@@ -334,7 +334,7 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       const clear = /anglican|episcopal/i.test(item.name)
       const kind = en ? 'Anglican church' : 'Igreja anglicana'
       return seo(
-        `${item.name}${where ? (clear ? `, ${where}` : `: ${kind.toLowerCase()} ${en ? 'in' : 'em'} ${where}`) : ''}`,
+        `${item.name}${where ? (clear ? `, ${where}` : `: ${en ? kind : kind.toLowerCase()} ${en ? 'in' : 'em'} ${where}`) : ''}`,
         [
           `${kind}${where ? ` ${en ? 'in' : 'em'} ${where}` : ''} (${organizationShort(directory.organizations.get(item.organization), lang)})`,
           item.church?.address,

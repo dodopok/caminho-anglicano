@@ -25,6 +25,16 @@ describe('páginas do diretório', () => {
     expect(seo.noindex).toBe(false)
   })
 
+  it('o título em inglês escreve "Anglican" com maiúscula', () => {
+    const churches = [church({ id: 'u1', slug: 'st-john', name: 'St. John', city: 'Albany', region: 'NY', organization: 'tec', lat: 42, lng: -73 })]
+    const { seo } = build(
+      { view: 'church', organization: 'tec', slug: 'st-john' },
+      { ...unitedStates, country: { ...unitedStates.country, coverage: 3 }, churches },
+      'en',
+    )!
+    expect(seo.title).toContain('St. John: Anglican church in Albany')
+  })
+
   it('corrige a jurisdição que veio errada no endereço', () => {
     expect(build({ view: 'church', organization: 'outra', slug: 'sao-paulo-apostolo' }, brazil, 'pt')!.page.route).toMatchObject({ organization: 'ieab' })
   })
