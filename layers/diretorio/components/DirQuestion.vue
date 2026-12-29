@@ -1,9 +1,9 @@
 <script setup lang="ts">
-defineProps<{ question: string }>()
+defineProps<{ question: string; open?: boolean }>()
 </script>
 
 <template>
-  <details>
+  <details :open="open">
     <summary>{{ question }}<DirIcon name="down" /></summary>
     <p><slot /></p>
   </details>

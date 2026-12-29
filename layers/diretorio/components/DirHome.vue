@@ -123,16 +123,7 @@ const othersCount = (entry: CountrySummary) =>
     </div>
   </section>
 
-  <section v-if="searchable" class="band jur">
-    <div class="in">
-      <h2>{{ t.home.organizationsTitle }}</h2>
-      <p class="mut">{{ t.home.organizationsText }}</p>
-    </div>
-    <div class="tri"><DirOrganizationCard v-for="organization in organizations" :key="organization.slug" :organization="organization" /></div>
-    <div class="in">
-      <NuxtLink class="bt p3" :to="link({ view: 'organizations' })">{{ t.home.compare }}</NuxtLink>
-    </div>
-  </section>
+  <DirOrganizationStrip v-if="searchable" :organizations="organizations" />
 
   <DirOrdoShelf />
 
@@ -167,10 +158,7 @@ const othersCount = (entry: CountrySummary) =>
 
   <section class="band soft">
     <div class="in">
-      <h2>{{ t.home.faqTitle }}</h2>
-      <div class="faq">
-        <DirQuestion v-for="[question, answer] in faq" :key="question" :question="question">{{ answer }}</DirQuestion>
-      </div>
+      <DirFaq :groups="faq" />
     </div>
   </section>
 </template>

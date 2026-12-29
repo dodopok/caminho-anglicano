@@ -31,6 +31,8 @@ export const en: Text = {
     organizationsTitle: 'Church bodies',
     organizationsText: 'Each has its own bishops and its own feel. Tap one to understand it in a minute.',
     compare: 'Compare church bodies',
+    previous: 'Previous church bodies',
+    following: 'More church bodies',
     addTitle: 'Is your church here?',
     addText: 'If not, add it. It’s free, in any country.',
     addButton: 'Add a church',
@@ -38,45 +40,156 @@ export const en: Text = {
     elsewhereText: 'Pick a country and the search, quiz and church bodies change with it.',
     allCountries: 'See all countries',
     faqTitle: 'Questions visitors and newcomers ask',
-    faq: [
+    faqText: 'What people ask us most, in a few lines.',
+    faqGroups: { visit: 'First visit', faith: 'Faith and practice', churches: 'The churches', site: 'Using this site' },
+    faqVisit: [
       [
-        'Where in Brazil are most Anglican churches?',
-        (n) =>
-          `In the northeast and the far south. Pernambuco and Rio Grande do Sul have the most among the ${n.i} churches listed here. São Paulo, Paraíba and Rio de Janeiro follow.`,
+        'Do I have to be Anglican to attend?',
+        'No. Visitors are welcome, and there is no need to tell anyone beforehand. Arrive a few minutes early and say it’s your first time: someone will usually show you where to sit and how to follow the book.',
       ],
       [
-        'Are there Anglican services in English in Brazil?',
-        'Yes. Christ Church in Botafogo, Rio de Janeiro, is listed by the Intercontinental Church Society as an English-language Anglican church. Most other churches in this directory worship in Portuguese, so check before you travel.',
+        'What is an Anglican service like?',
+        'It follows the prayer book: Bible readings, a sermon, the creed, prayers and, on many Sundays, communion. If you have been to a Catholic Mass you will recognise the order. The feel varies a lot, from incense and a choir to guitars and coffee.',
       ],
       [
-        'Which Brazilian church belongs to the Anglican Communion?',
-        'The Igreja Episcopal Anglicana do Brasil (IEAB) is the Anglican Communion’s province in Brazil. Other bodies are independent or belong to networks such as Gafcon or the Traditional Anglican Communion.',
+        'How long does it last, and what do I wear?',
+        'Usually an hour to an hour and a half. Come in your everyday clothes. Only the clergy and those helping in the service wear vestments.',
       ],
       [
-        'I’m Episcopalian, or Church of England. Where will I feel at home?',
-        'The IEAB belongs to the same Anglican Communion as both. If you come from ACNA or a Gafcon church, the Igreja Anglicana no Brasil (IAB) is the Gafcon-recognised province.',
+        'Can I receive communion?',
+        'Many churches invite all baptised Christians, and others ask for a conversation first. If you would rather not, stay in your seat, or come forward and cross your arms over your chest to receive a blessing.',
       ],
       [
-        'Can I follow the service without Portuguese?',
-        'Usually, yes. The shape of the service follows the prayer book tradition, so the order of readings, creed, peace and communion will be familiar. Bring your own prayer book or app to follow along.',
+        'Can I bring children?',
+        'Yes. Some churches have something for them during the service, and the church’s page says so when we know. Elsewhere, children stay with their family.',
       ],
+      ['Do I have to give money?', 'No. There is a moment for the offering, and giving is up to you. Nobody expects it from a visitor.'],
       [
-        'Why are there several Anglican churches in Brazil?',
-        (n) =>
-          `Anglicans in Brazil are organised in separate bodies, each with its own bishops. This directory lists ${n.j}. They differ on worship style, women’s ordination and marriage, and we show those differences with sources.`,
+        'I want to get married or have my child baptised. Who do I talk to?',
+        'The priest at the church you choose. They will explain the preparation, the paperwork and the dates. Each church’s page has a phone number and website when we have them.',
       ],
     ],
-    faqDioceses: (_p) => [
+    faqFaith: [
       [
-        'Do I need to know the diocese before I visit?',
-        'No. To visit, choose the closest parish. The diocese helps when ordination, marriage or worship style matter to you.',
+        'Are Anglicans Catholic or Protestant?',
+        'You will hear both words. Anglicans come from the Reformation in England and kept bishops, sacraments and liturgy, so many describe the tradition as both catholic and reformed.',
       ],
       [
-        'Why do dioceses differ from each other?',
-        'Each diocese has its own bishop and synod. In some churches they can decide for themselves on ordaining women or blessing same-sex couples.',
+        'How is the Anglican Church different from the Roman Catholic Church?',
+        'Anglicans are not under the Pope: they are led by their own bishops and synods. Clergy can marry, and worship comes from the Book of Common Prayer. The order of the service, the creeds, baptism and having bishops, priests and deacons are much alike.',
       ],
-      ['I’m moving here from another Anglican church. Where do I fit?', 'Take the quiz. It sets your answers beside each church body here, with sources.'],
-      ['Do I have to be Anglican to attend?', 'No. Visitors are welcome. The rules for receiving communion vary, so ask someone at the door.'],
+      [
+        'Did Henry VIII found the Anglican Church?',
+        'He broke with the Pope in 1534, but the church in England was already many centuries old. Anglican doctrine and worship took shape later, with the first Book of Common Prayer in 1549 and the Thirty-Nine Articles in 1571.',
+      ],
+      ['Can Anglican priests marry?', 'Yes. Anglican deacons, priests and bishops can be married and have children.'],
+      [
+        'Can divorced people marry in an Anglican church?',
+        'In many churches, yes, after talking with the priest and usually with the bishop’s permission. The rule changes from one church to another, so ask before you set a date.',
+      ],
+      [
+        'Do Anglicans baptise babies?',
+        'Yes, and adults too. If you were baptised in another Christian church, with water and in the name of the Father, the Son and the Holy Spirit, you are not usually baptised again.',
+      ],
+      [
+        'What about Mary and the saints?',
+        'Mary is honoured as the mother of Jesus, and the saints are remembered in the calendar. Asking for their prayers is common among Anglo-Catholics and not among Reformed and evangelical Anglicans.',
+      ],
+      [
+        'What do Anglo-Catholic, Reformed, evangelical and charismatic mean?',
+        'They are emphases within Anglicanism. Anglo-Catholics stress the sacraments and solemn liturgy. The Reformed, the theology of the Reformation and the Thirty-Nine Articles. Evangelicals, the Bible and personal conversion. Charismatics, the gifts of the Holy Spirit. Many congregations blend more than one.',
+      ],
+      [
+        'How do I become Anglican?',
+        'Start by coming to worship and talking with the priest. Next comes a time of preparation, then confirmation or reception by the bishop. If you have not been baptised, that comes first.',
+      ],
+    ],
+    faqChurches: {
+      BR: [
+        [
+          'Which Brazilian church belongs to the Anglican Communion?',
+          'The Igreja Episcopal Anglicana do Brasil (IEAB) is the Anglican Communion’s province in Brazil. The Igreja Anglicana no Brasil (IAB) is the province recognised by Gafcon. Others are independent or belong to networks such as the Traditional Anglican Communion.',
+        ],
+        [
+          'Why are there several Anglican churches in Brazil?',
+          (n) =>
+            `Anglicans in Brazil are organised in separate bodies, each with its own bishops. This directory lists ${n.j}. The oldest is the IEAB, which dates its founding to 1890; the others grew out of missions and later separations.`,
+        ],
+        [
+          'I’m Episcopalian, or Church of England. Where will I feel at home?',
+          'The IEAB belongs to the same Anglican Communion as both. If you come from ACNA or a Gafcon church, the IAB is the closest match.',
+        ],
+        [
+          'Are there Anglican services in English in Brazil?',
+          'Yes. Christ Church in Botafogo, Rio de Janeiro, is listed by the Intercontinental Church Society as an English-language Anglican church. Most other churches in this directory worship in Portuguese, so check before you travel.',
+        ],
+        [
+          'Can I follow the service without Portuguese?',
+          'Usually, yes. The service follows the prayer book tradition, so the order of readings, creed, peace and communion will be familiar. Bring your own prayer book or app to follow along.',
+        ],
+      ],
+      US: [
+        [
+          'What is the difference between the Episcopal Church and the ACNA?',
+          'The Episcopal Church (TEC) is the Anglican Communion’s province in the United States. The ACNA was formed in 2009, largely by people who had left it, and is recognised by Gafcon. They disagree on marriage, and in the ACNA the ordination of women varies by diocese.',
+        ],
+        [
+          'What are continuing Anglican churches?',
+          'Churches that left the Episcopal Church from the 1970s on, over the ordination of women and the new prayer book. Most use the 1928 prayer book and ordain only men.',
+        ],
+        [
+          'Is Episcopal the same as Anglican?',
+          'Episcopalians are Anglicans: “Episcopal” means having bishops, and it is the name the Anglican Communion’s church took in the United States. But a few churches with “Episcopal” in the name, such as the African Methodist Episcopal Church, are Methodist.',
+        ],
+        [
+          'Do I need to know the diocese before I visit?',
+          'No. To visit, choose the closest church. The diocese helps when ordination, marriage or worship style matter to you.',
+        ],
+      ],
+      PT: [
+        [
+          'What is the Anglican church in Portugal?',
+          'The Lusitanian Church, the Portuguese diocese of the Anglican Communion. It worships in Portuguese, from its own prayer book of 1991.',
+        ],
+        [
+          'Are there Anglican services in English in Portugal?',
+          'Yes. Church of England chaplaincies, part of the Diocese in Europe, hold services in English in several cities.',
+        ],
+      ],
+      '*': [
+        [
+          'Do I need to know the diocese before I visit?',
+          'No. To visit, choose the closest parish. The diocese helps when ordination, marriage or worship style matter to you.',
+        ],
+        [
+          'Why do dioceses differ from each other?',
+          'Each diocese has its own bishop and synod. In some churches they can decide for themselves on ordaining women or blessing same-sex couples.',
+        ],
+        ['I’m moving here from another Anglican church. Where do I fit?', 'Take the quiz. It sets your answers beside each church body here, with sources.'],
+      ],
+    },
+    faqPositions: {
+      ordination: ['Which Anglican churches ordain women?', 'It depends on the church body.'],
+      marriage: ['What about same-sex marriage?', 'It depends on the church body.'],
+      more: 'The source for each answer is under Church bodies.',
+    },
+    faqSite: [
+      [
+        'How do I find an Anglican church near me?',
+        (n) =>
+          `Type your city or postcode in the search, or tap “Near me”. We show ${n.list ?? 'the churches in the directory'} by distance, with the address and, when we know them, service times.`,
+      ],
+      [
+        'Where does the information come from?',
+        'From each church’s website, the official lists of the church bodies and the people who add churches. Each church’s page shows its source, and says so when something has not been checked yet.',
+      ],
+      ['I found a mistake. How do I tell you?', 'Tap “Is this wrong?” beside the information. No account needed, and we check before changing anything.'],
+      ['My church isn’t here. What now?', 'Tap “Add a church”. It’s free, for any country and any Anglican body. We check before publishing.'],
+      ['Does this site recommend one church body?', 'No. We show them all, with the source for each fact, and you choose.'],
+      [
+        'What is Ordo?',
+        'Our app for praying every day. It brings Morning and Evening Prayer ready to use, with the day’s psalms and readings, from the prayer books of many churches. It’s free, without ads, on iPhone, Android and the web.',
+      ],
     ],
     quizTitle: 'Which church fits you?',
     quizText: '8 questions, 2 minutes. Skip any you like.',
@@ -703,7 +816,17 @@ export const en: Text = {
     book: 'Prayer book',
     prayToday: 'Pray today in Ordo',
     shelfTitle: 'Pray every day with the church',
-    shelfText: 'Ordo is our Daily Office app: today’s psalms, readings and prayers from each church’s own book. Free and without ads.',
+    shelfText: 'Today’s psalms, readings and prayers come ready to pray, from your own church’s book. Just open it and begin.',
+    shelfHint: 'Opens in your browser, nothing to install.',
+    tagline: 'The Anglican Daily Office',
+    reasons: [
+      'Free, no ads, no account needed',
+      '30 prayer books to choose from',
+      'Reminders at prayer time, and the app works offline',
+      'About 9,000 people have used it',
+    ],
+    ios: 'Get it for iPhone',
+    android: 'Get it for Android',
     about: 'About Ordo',
     languages: {
       pt: 'in Portuguese',

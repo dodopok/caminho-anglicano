@@ -1764,9 +1764,6 @@
 .dir .cadb .bt:hover {
   background: #f3e8da;
 }
-.dir .jur .in > .mut {
-  margin-top: 8px;
-}
 .dir .pss {
   display: flex;
   flex-wrap: wrap;
@@ -3533,9 +3530,6 @@
 .dir .rc {
   border: 1px solid var(--line) !important;
   box-shadow: var(--sombra);
-}
-.dir .jur .bt {
-  margin-top: 0;
 }
 .dir .oq {
   margin-top: 34px;
@@ -5567,54 +5561,6 @@
     font-size: 27px;
   }
 }
-.dir .orb .in {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 26px 64px;
-  align-items: start;
-}
-.dir .orh {
-  display: grid;
-  gap: 12px;
-  justify-items: start;
-}
-.dir .lvs a {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0 14px;
-  padding: 13px 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--ink);
-  text-decoration: none;
-  min-height: 64px;
-  transition: padding 0.28s var(--sai);
-}
-.dir .lvs b {
-  font:
-    700 20px/1.25 var(--tit),
-    Georgia,
-    serif;
-}
-.dir .lvs span {
-  grid-column: 1;
-  color: var(--mut);
-  font-size: 15.5px;
-}
-.dir .lvs svg.i {
-  grid-area: 1/2/3/3;
-  color: var(--link);
-}
-@media (hover: hover) {
-  .dir .lvs a:hover {
-    padding-inline-start: 8px;
-  }
-}
-@media (max-width: 900px) {
-  .dir .orb .in {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 @media (max-width: 600px) {
   .dir dialog.curta {
     height: fit-content;
@@ -6068,14 +6014,14 @@ body.dir-locked {
     serif;
 }
 .dir .cjt,
-.dir .jur header {
+.dir .sju header {
   display: flex;
   align-items: center;
   gap: 14px;
   min-width: 0;
 }
-.dir .cjt > :last-child,
-.dir .jur header > :last-child {
+.dir .cjt > div,
+.dir .sju header > :last-child {
   display: grid;
   gap: 7px;
   min-width: 0;
@@ -6097,7 +6043,7 @@ body.dir-locked {
   border-radius: 11px;
 }
 /* "Sobre a jurisdição", na página da igreja. */
-.dir .jur {
+.dir .sju {
   display: grid;
   gap: 14px;
   margin-top: 10px;
@@ -6106,21 +6052,21 @@ body.dir-locked {
   border-radius: 16px;
   background: var(--card);
 }
-.dir .jur h4 {
+.dir .sju h4 {
   margin: 0;
   font:
     700 20px/1.2 var(--tit),
     Georgia,
     serif;
 }
-.dir .jur header > :last-child {
+.dir .sju header > :last-child {
   gap: 3px;
 }
-.dir .jur header p {
+.dir .sju header p {
   margin: 0;
   font-size: 15px;
 }
-.dir .jur > p {
+.dir .sju > p {
   margin: 0;
 }
 .dir .fat {
@@ -6167,7 +6113,7 @@ body.dir-locked {
     grid-column: 3;
   }
 }
-.dir .jur .vai {
+.dir .sju .vai {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -6181,18 +6127,475 @@ body.dir-locked {
   color: var(--link);
   transition: background-color 0.2s;
 }
-.dir .jur .vai:hover {
+.dir .sju .vai:hover {
   background: var(--soft);
 }
-.dir .jur .vai svg {
+.dir .sju .vai svg {
   transition: transform 0.25s var(--e);
 }
-.dir .jur .vai:hover svg {
+.dir .sju .vai:hover svg {
   transform: translateX(3px);
 }
-.dir .jur .tgs i {
+.dir .sju .tgs i {
   background: light-dark(var(--soft), #45301f);
 }
-.dir .jur .vai {
+.dir .sju .vai {
   text-decoration: none;
+}
+
+/* Faixa das jurisdições: título e botões na mesma linha dos cartões, cartões alinhados entre si. */
+.dir .jur {
+  container-type: inline-size;
+}
+.dir .jrg {
+  --pad: max(20px, 3vw, (100cqi - 1240px) / 2 + 3vw);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0 24px;
+  padding-inline: var(--pad);
+}
+.dir .jrt {
+  display: grid;
+  gap: 6px;
+}
+.dir .jur .tri {
+  grid-column: 1/-1;
+  grid-row: 2;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 10px 14px;
+  margin-inline: calc(-1 * var(--pad));
+  padding-inline: var(--pad);
+  padding-block: 22px 26px;
+  scroll-padding-inline: var(--pad);
+}
+.dir .jur .cj,
+.dir .jur .cj .ab {
+  display: grid;
+  grid-row: 1/-1;
+  grid-template-rows: subgrid;
+}
+.dir .jur .cj .ab {
+  align-items: start;
+}
+.dir .cj .cjt {
+  align-items: start;
+}
+.dir .cj .cjt strong {
+  align-self: center;
+  min-width: 0;
+}
+.dir .cj .tgs {
+  margin-top: auto;
+}
+.dir .jur .cj .tgs {
+  align-self: end;
+}
+.dir .jur .cj .pe {
+  margin: 0;
+  padding-top: 0;
+}
+.dir .jrf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dir .set {
+  display: flex;
+  gap: 8px;
+}
+.dir .set button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--link);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    opacity 0.2s;
+}
+.dir .set button:not(:disabled):hover {
+  background: var(--rubb);
+  color: #fff;
+}
+.dir .set button:disabled {
+  opacity: 0.4;
+}
+@media (max-width: 760px) {
+  .dir .jrg {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dir .jrf .bt {
+    flex: 1;
+  }
+  .dir .set {
+    display: none;
+  }
+}
+
+/* O Ordo na página inicial: bloco de caramelo com a oração desta hora em papel claro. */
+.dir .orq {
+  display: grid;
+  grid-template: 'texto folha' auto 'motivos folha' 1fr / minmax(0, 1fr) minmax(0, 480px);
+  gap: 24px clamp(28px, 5vw, 72px);
+  padding: clamp(22px, 4vw, 52px);
+  border-radius: 24px;
+  color: #fff;
+  background:
+    radial-gradient(90% 120% at 100% 0, #c07c3880, transparent 60%),
+    linear-gradient(160deg, #935218, #74400f);
+  box-shadow: 0 24px 50px -28px #2f1d13b3;
+}
+.dir .orh {
+  grid-area: texto;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.dir .orh h2 {
+  max-width: 9.8em;
+  text-wrap: wrap;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.12;
+}
+.dir .orh > p:last-child {
+  max-width: 46ch;
+  font-size: 18.5px;
+  line-height: 1.5;
+  color: #fff4e6;
+}
+.dir .orm {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 6px;
+}
+.dir .orm img {
+  border-radius: 14px;
+  box-shadow: 0 6px 16px -6px #2f1d1399;
+}
+.dir .orm span {
+  display: grid;
+}
+.dir .orm b {
+  font:
+    700 24px/1.1 var(--tit),
+    Georgia,
+    serif;
+}
+.dir .orm small {
+  font-size: 15.5px;
+  color: #ffe9d1;
+}
+.dir .orz {
+  grid-area: motivos;
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+.dir .orz ul {
+  display: grid;
+  gap: 9px;
+}
+.dir .orz li {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  line-height: 1.4;
+}
+.dir .orz li svg {
+  flex: none;
+  margin-top: 2px;
+  color: #ffd3a3;
+}
+.dir .orj {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.dir .orj a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 8px 16px;
+  border: 1.5px solid #ffffff80;
+  border-radius: 10px;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+.dir .orj a:last-child {
+  border-color: transparent;
+  padding-inline: 6px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dir .orj a:hover {
+  background: #ffffff24;
+}
+.dir .orf {
+  grid-area: folha;
+  align-self: center;
+  color-scheme: light;
+  display: grid;
+  gap: 16px;
+  padding: clamp(20px, 2.6vw, 30px);
+  border-radius: 18px;
+  background: #fffcf7;
+  color: #2f1d13;
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 20px 40px -20px #2f1d13cc;
+}
+.dir .ora {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.dir .ora b {
+  color: var(--link);
+}
+.dir .ora time,
+.dir .orw {
+  color: var(--mut);
+  font-size: 15.5px;
+}
+.dir .orv {
+  display: grid;
+  gap: 10px;
+  align-content: center;
+  min-height: 146px;
+  animation: dir-verso 0.45s var(--e);
+}
+@keyframes dir-verso {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.dir .orv blockquote,
+.dir .orn {
+  margin: 0;
+  font:
+    clamp(22px, 2.4vw, 27px) / 1.32 var(--tit),
+    Georgia,
+    serif;
+}
+.dir .orv blockquote p {
+  max-width: none;
+}
+.dir .orl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.dir .orl button {
+  min-height: 44px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  background: var(--soft);
+  font-size: 15.5px;
+  font-weight: 600;
+  text-align: start;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.dir .orl button:hover {
+  background: #eadccb;
+}
+.dir .orl button[aria-pressed='true'] {
+  background: #432817;
+  color: #fff;
+}
+.dir .orf .bt {
+  min-height: 54px;
+  font-size: 18.5px;
+}
+.dir .orf .bt svg {
+  transition: transform 0.25s var(--e);
+}
+.dir .orf .bt:hover svg {
+  transform: translateX(4px);
+}
+.dir .orf > .orw {
+  text-align: center;
+  margin-top: -6px;
+}
+.dir .orq :focus-visible {
+  outline-color: #ffd3a3;
+}
+.dir .orf :focus-visible {
+  outline-color: #935218;
+}
+@media (max-width: 900px) {
+  .dir .orq {
+    grid-template: 'texto' 'folha' 'motivos' / minmax(0, 1fr);
+    gap: 22px;
+  }
+}
+@media (max-width: 600px) {
+  .dir .orb .in {
+    padding-inline: 0;
+  }
+  .dir .orq {
+    padding: 30px 16px;
+    border-radius: 0;
+  }
+  .dir .orh,
+  .dir .orz {
+    padding-inline: 4px;
+  }
+  .dir .orj a:not(:last-child) {
+    flex: 1 1 auto;
+    justify-content: center;
+    white-space: nowrap;
+  }
+}
+
+/* Perguntas frequentes: os assuntos de um lado, as perguntas do outro. */
+.dir .prg {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: 24px clamp(32px, 6vw, 88px);
+  align-items: start;
+}
+.dir .prt {
+  display: grid;
+  gap: 8px;
+  position: sticky;
+  top: 90px;
+}
+.dir .pra {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
+.dir .pra button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 18px;
+  text-align: start;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.dir .pra small {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+.dir .pra button:hover {
+  background: light-dark(#eadccb, #3a2719);
+}
+.dir .pra button[aria-selected='true'] {
+  background: var(--cob);
+  color: #fff;
+}
+.dir .pra button[aria-selected='true'] small {
+  color: #ecd9c4;
+}
+.dir .prp {
+  padding: 4px clamp(16px, 2.4vw, 28px);
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  animation: dir-verso 0.35s var(--e);
+}
+.dir .prp details:not(:last-child) {
+  border-bottom: 1px solid var(--line);
+}
+.dir .prp summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 60px;
+  padding-block: 12px;
+  font-weight: 700;
+  font-size: 18.5px;
+  line-height: 1.3;
+}
+.dir .prp summary svg {
+  flex: none;
+  color: var(--link);
+  transition: transform 0.3s var(--e);
+}
+.dir .prp [open] summary svg {
+  transform: rotate(180deg);
+}
+.dir .prp details p {
+  white-space: pre-line;
+  max-width: 68ch;
+  padding-bottom: 20px;
+  line-height: 1.55;
+  color: light-dark(#4b382b, #e2d2c1);
+}
+@media (max-width: 900px) {
+  .dir .prg {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .dir .prt {
+    position: static;
+  }
+  .dir .pra {
+    display: flex;
+    gap: 8px;
+    margin-inline: calc(-1 * max(20px, 3vw));
+    padding-inline: max(20px, 3vw);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .dir .pra::-webkit-scrollbar {
+    display: none;
+  }
+  .dir .pra button {
+    flex: none;
+    min-height: 46px;
+    background: var(--card);
+    font-size: 16.5px;
+  }
+  .dir .pra small {
+    display: none;
+  }
+}
+
+/* O mesmo caramelo no convite do Ordo dentro das outras páginas. */
+.dir .ordo:not(.cu) {
+  color: #fff;
+  background:
+    radial-gradient(90% 140% at 100% 0, #c07c3880, transparent 60%),
+    linear-gradient(160deg, #935218, #74400f);
+}
+.dir .ordo:not(.cu) .mut,
+.dir .ordo:not(.cu) .err {
+  color: #ffe9d1;
+}
+.dir .ordo:not(.cu) .bt {
+  background: #fffcf7;
+  color: #2f1d13;
+}
+.dir .ordo:not(.cu) .bt:hover {
+  background: #ffe9d1;
+}
+.dir .ordo:not(.cu) :focus-visible {
+  outline-color: #ffd3a3;
 }

@@ -4,7 +4,7 @@ import { countryIn } from './search'
 import { pathFor, type DirectoryRoute } from './routes'
 import type { PageData } from './page'
 import type { Lang, Names } from './types'
-import { textFor, type FaqItem } from './text'
+import { textFor, type FaqItem, type Pair } from './text'
 import { timezoneOf } from './timezones'
 import { descriptionIn, serviceName, writtenLanguage } from './translate'
 
@@ -189,12 +189,48 @@ export function focusItem(page: PageData, directory: Directory): Item | undefine
   return undefined
 }
 
-/** Perguntas do início, com os números do país. */
-export function homeFaq(directory: Directory, lang: Lang): Array<[string, string]> {
+export interface FaqGroup {
+  id: 'visit' | 'faith' | 'churches' | 'site'
+  title: string
+  items: Pair[]
+}
+
+/** "Homens e mulheres podem ser… (IEAB, REB)", na ordem dos textos do site. */
+function positionsFaq(directory: Directory, lang: Lang): Pair[] {
   const t = textFor(lang)
-  const counts = { i: directory.totals.items, j: directory.totals.organizations }
-  const list = directory.country.code === 'BR' ? t.home.faq : (t.home.faqDioceses(countryIn(directory, lang)) as FaqItem[])
-  return list.map(([question, answer]) => [question, typeof answer === 'function' ? answer(counts) : answer])
+  const sentences = { ordination: t.ordinationSentences, marriage: t.marriageSentences } as Record<'ordination' | 'marriage', Record<string, string>>
+  return (['ordination', 'marriage'] as const).flatMap((topic): Pair[] => {
+    const names = new Map<string, string[]>()
+    for (const organization of directory.organizations.values()) {
+      const value = organization.answers?.[topic]?.value
+      if (!value || organization.independent || organization.network) continue
+      names.set(value, [...(names.get(value) ?? []), organizationShort(organization, lang)])
+    }
+    if ([...names.values()].flat().length < 2) return []
+    const lines = Object.keys(sentences[topic]).flatMap((value) =>
+      names.has(value) ? `${names.get(value)!.join(', ')}: ${lowerFirst(sentences[topic][value]!)}` : [],
+    )
+    const [question, opening] = t.home.faqPositions[topic]
+    return [[question, [opening, ...lines, t.home.faqPositions.more].join('\n')]]
+  })
+}
+
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1)
+
+/** Perguntas do início, em grupos, com os números e as igrejas do país. */
+export function homeFaq(directory: Directory, lang: Lang): FaqGroup[] {
+  const t = textFor(lang)
+  const { items, organizations } = directory.totals
+  const { code, coverage } = directory.country
+  const counts = { i: items, j: organizations, list: coverage > 1 ? (directory.byDiocese ? t.common.dioceses(items) : t.common.churches(items)) : undefined }
+  const fill = (list: FaqItem[]): Pair[] => list.map(([question, answer]) => [question, typeof answer === 'function' ? answer(counts) : answer])
+  const groups: Array<[FaqGroup['id'], Pair[]]> = [
+    ['visit', fill(t.home.faqVisit)],
+    ['faith', fill(t.home.faqFaith)],
+    ['churches', [...fill(t.home.faqChurches[code] ?? t.home.faqChurches['*']!), ...positionsFaq(directory, lang)]],
+    ['site', fill(coverage > 1 ? t.home.faqSite : t.home.faqSite.slice(1))],
+  ]
+  return groups.map(([id, list]) => ({ id, title: t.home.faqGroups[id], items: list }))
 }
 
 export function homeSummary(directory: Directory, lang: Lang): string {
@@ -251,7 +287,9 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
           { '@type': 'WebSite', '@id': `${origin}/#site`, name: site, url: origin + pathFor(route, directory.country, lang), inLanguage: t.lang },
           {
             '@type': 'FAQPage',
-            mainEntity: homeFaq(directory, lang).map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
+            mainEntity: homeFaq(directory, lang)
+              .flatMap((group) => group.items)
+              .map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
           },
         ],
       )

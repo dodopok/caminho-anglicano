@@ -39,3 +39,15 @@ export const officeUrl = (book: PrayerBook, office: Office, lang: Lang, medium: 
 
 export const aboutOrdoUrl = (lang: Lang, medium: string, countryCode: string) =>
   `${lang === 'en' ? 'https://www.daily-office.app/en' : 'https://www.oficio.app/'}?${track(medium, countryCode)}`
+
+/** O app nas lojas. A App Store não aceita a origem no link; o Google Play aceita. */
+export const storeUrls = (lang: Lang, medium: string, countryCode: string) => ({
+  ios: `https://apps.apple.com/${lang === 'en' ? '' : 'br/'}app/id6756016908`,
+  android: `https://play.google.com/store/apps/details?id=br.com.caminhoanglicano.ordo&referrer=${encodeURIComponent(track(medium, countryCode))}`,
+})
+
+/** Como a oração desta hora começa no livro; `null` quando ainda não temos o texto. */
+export function versesOf(book: PrayerBook, office: Office) {
+  const lines = book[office] ?? (office === 'evening' && book.language !== 'en' ? book.morning : undefined)
+  return Array.isArray(lines) ? { first: lines[0], second: lines[1], unison: Boolean(book.unison) || office === 'compline' } : null
+}

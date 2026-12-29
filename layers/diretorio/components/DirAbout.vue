@@ -8,7 +8,7 @@ const { t, lang, link, openOrganization } = useDirectory()
 </script>
 
 <template>
-  <article class="jur">
+  <article class="sju">
     <header>
       <DirOrganizationLogo :organization="organization" />
       <div>

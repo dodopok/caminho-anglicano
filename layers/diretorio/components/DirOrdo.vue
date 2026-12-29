@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ReportTarget } from '../lib/report'
-import { bookFor, bookName, officeAt, officeUrl } from '../lib/ordo'
+import { bookFor, bookName, officeAt, officeUrl, versesOf } from '../lib/ordo'
 import { nowIn } from '../lib/schedule'
 
 /** Convite para orar agora no Ordo, no livro da igreja. */
@@ -12,12 +12,7 @@ const found = computed(() => bookFor(directory.value, props.organization, props.
 const hour = computed(() => (mounted.value ? new Date(now.value).getHours() : nowIn(directory.value.country.timezone, new Date(now.value)).hour))
 const office = computed(() => (found.value ? officeAt(hour.value, found.value.book) : 'morning'))
 
-const verse = computed(() => {
-  const book = found.value?.book
-  if (!book || props.short) return null
-  const lines = book[office.value] ?? (office.value === 'evening' && book.language !== 'en' ? book.morning : undefined)
-  return Array.isArray(lines) ? { first: lines[0], second: lines[1], unison: book.unison || office.value === 'compline' } : null
-})
+const verse = computed(() => (found.value && !props.short ? versesOf(found.value.book, office.value) : null))
 const caption = computed(() => {
   if (!found.value) return ''
   const { book, fit } = found.value

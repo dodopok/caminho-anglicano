@@ -25,6 +25,8 @@ export const pt = {
     organizationsTitle: 'Jurisdições',
     organizationsText: 'Cada uma tem seus bispos e seu jeito. Toque para entender em um minuto.',
     compare: 'Comparar jurisdições',
+    previous: 'Jurisdições anteriores',
+    following: 'Próximas jurisdições',
     addTitle: 'Sua igreja está aqui?',
     addText: 'Se não estiver, cadastre. É grátis e vale para qualquer país.',
     addButton: 'Cadastrar igreja',
@@ -32,49 +34,162 @@ export const pt = {
     elsewhereText: 'Escolha um país e a busca, o quiz e as jurisdições mudam junto.',
     allCountries: 'Ver todos os países',
     faqTitle: 'Perguntas de quem está chegando',
-    faq: [
+    faqText: 'O que mais nos perguntam, em poucas linhas.',
+    faqGroups: { visit: 'Primeira visita', faith: 'Fé e costumes', churches: 'As igrejas', site: 'Usar o site' },
+    faqVisit: [
       [
-        'Como encontrar uma igreja anglicana perto de mim?',
-        (n) =>
-          `Digite sua cidade ou CEP na busca, ou toque em “Perto de mim”. Mostramos as ${n.i} igrejas do diretório por distância, com endereço e, quando informado, horário de culto. Pernambuco e Rio Grande do Sul são os estados com mais comunidades.`,
+        'Preciso ser anglicano para participar do culto?',
+        'Não. Visitantes são bem-vindos, e ninguém precisa avisar antes. Chegue uns minutos mais cedo e diga na entrada que é a sua primeira vez: costumam mostrar onde sentar e como acompanhar o livro.',
       ],
       [
-        'Qual igreja anglicana devo visitar?',
-        'A melhor primeira visita costuma ser a mais próxima com horário que caiba na sua semana. Se convicções sobre culto, ordenação de mulheres ou casamento pesam para você, vale comparar as jurisdições antes, porque elas diferem nesses pontos.',
+        'Como é um culto anglicano?',
+        'Ele segue o livro de oração: leituras da Bíblia, sermão, credo, orações e, em muitos domingos, a comunhão. Quem já foi a uma missa católica reconhece a ordem. O jeito muda bastante: há igrejas com incenso e coro, e outras com violão e conversa.',
       ],
       [
-        'Por que existem várias igrejas anglicanas no Brasil?',
-        (n) =>
-          `Porque o anglicanismo brasileiro se organiza em jurisdições independentes entre si, cada uma com seus bispos. Este diretório reúne ${n.j}. A mais antiga é a IEAB, que tem como data de fundação 1890 e é a província da Comunhão Anglicana no país; as outras nasceram de missões e de separações posteriores.`,
+        'Quanto tempo dura e com que roupa eu vou?',
+        'Em geral, de uma hora a uma hora e meia. Vá com a roupa do seu dia a dia. As vestes são só do clero e de quem ajuda no culto.',
+      ],
+      [
+        'Posso receber a comunhão?',
+        'Muitas igrejas convidam todos os cristãos batizados, e outras pedem uma conversa antes. Se preferir não comungar, fique no banco, ou vá à frente e cruze os braços sobre o peito para receber uma bênção.',
+      ],
+      [
+        'Posso levar crianças?',
+        'Pode. Algumas igrejas têm uma atividade para elas durante o culto, e isso aparece na página da igreja quando ela informa. Nas outras, as crianças ficam com a família.',
+      ],
+      ['Preciso dar dinheiro?', 'Não. Há um momento de oferta, e contribuir é livre. Quem visita não precisa dar nada.'],
+      [
+        'Quero me casar ou batizar meu filho. Com quem eu falo?',
+        'Com o pároco da igreja que você escolher. Ele explica a preparação, os documentos e as datas. Na página de cada igreja estão o telefone e o site, quando temos.',
+      ],
+    ] as FaqItem[],
+    faqFaith: [
+      [
+        'Igreja anglicana é católica ou protestante?',
+        'As duas palavras aparecem. Os anglicanos vêm da Reforma na Inglaterra e mantêm bispos, sacramentos e liturgia. Por isso muitos descrevem a tradição como católica e reformada.',
+      ],
+      [
+        'Qual a diferença entre a igreja anglicana e a católica romana?',
+        'Os anglicanos não estão sob a autoridade do papa: são dirigidos por seus bispos e sínodos. O clero pode se casar, e o culto vem do Livro de Oração Comum. A ordem do culto, os credos, o batismo e a existência de bispos, presbíteros e diáconos são parecidos.',
+      ],
+      [
+        'Foi Henrique VIII que fundou a igreja anglicana?',
+        'Ele rompeu com o papa em 1534, mas a igreja na Inglaterra já existia havia muitos séculos. A doutrina e o culto anglicanos ganharam forma depois, com o primeiro Livro de Oração Comum, de 1549, e os 39 Artigos, de 1571.',
+      ],
+      ['Padre anglicano pode se casar?', 'Pode. Diáconos, presbíteros e bispos anglicanos podem ser casados e ter filhos.'],
+      [
+        'Quem é divorciado pode se casar na igreja anglicana?',
+        'Em muitas igrejas, sim, depois de conversar com o pároco e, em geral, com autorização do bispo. A regra muda de uma igreja para outra, então pergunte antes de marcar a data.',
+      ],
+      [
+        'Os anglicanos batizam crianças?',
+        'Sim, e também adultos. Quem já foi batizado em outra igreja cristã, com água e em nome do Pai, do Filho e do Espírito Santo, em geral não é batizado de novo.',
+      ],
+      [
+        'E Maria e os santos?',
+        'Maria é honrada como mãe de Jesus, e os santos são lembrados no calendário. Pedir a intercessão deles é comum entre anglocatólicos e não é entre reformados e evangelicais.',
       ],
       [
         'Qual a diferença entre anglocatólica, reformada, evangelical e carismática?',
         'São ênfases dentro do anglicanismo. A anglocatólica destaca os sacramentos e a liturgia solene. A reformada, a teologia da Reforma e os 39 Artigos. A evangelical, a Bíblia e a conversão pessoal. A carismática, os dons do Espírito Santo. Muitas comunidades misturam mais de uma.',
       ],
       [
-        'Preciso ser anglicano para participar do culto?',
-        'Não. Visitantes são bem-vindos. As regras para receber a comunhão variam, então pergunte a alguém na entrada; ficar no banco ou pedir uma bênção costuma ser sempre possível.',
-      ],
-      [
-        'Igreja anglicana é católica ou protestante?',
-        'As duas palavras aparecem. Os anglicanos vêm da Reforma na Inglaterra e mantêm bispos, sacramentos e liturgia. Por isso muitos descrevem a tradição como católica e reformada.',
+        'Como me torno anglicano?',
+        'Comece indo ao culto e conversando com o pároco. Depois vem um tempo de preparação e a confirmação, ou a recepção, feita pelo bispo. Quem ainda não é batizado recebe o batismo antes.',
       ],
     ] as FaqItem[],
-    faqDioceses: (_p: string) => [
+    /** Perguntas que mudam de país para país; `*` serve para todos os outros. */
+    faqChurches: {
+      BR: [
+        [
+          'Por que existem várias igrejas anglicanas no Brasil?',
+          (n) =>
+            `Porque o anglicanismo brasileiro se organiza em jurisdições independentes entre si, cada uma com seus bispos. Este diretório reúne ${n.j}. A mais antiga é a IEAB, que tem como data de fundação 1890; as outras nasceram de missões e de separações posteriores.`,
+        ],
+        [
+          'Qual delas faz parte da Comunhão Anglicana?',
+          'A IEAB é a província da Comunhão Anglicana no Brasil. A IAB é a província reconhecida pelo Gafcon. As outras são independentes ou ligadas a redes próprias, como a Comunhão Anglicana Tradicional.',
+        ],
+        [
+          'O rei da Inglaterra é o chefe da igreja anglicana?',
+          'Só da Igreja da Inglaterra, de que ele é o governador supremo. No Brasil ele não tem autoridade: cada jurisdição é dirigida por seus bispos e sínodos. O Arcebispo da Cantuária é referência para a Comunhão Anglicana, mas também não governa as igrejas daqui.',
+        ],
+        [
+          'Qual a diferença entre anglicana e episcopal?',
+          'Na tradição, nenhuma. “Episcopal” quer dizer que a igreja tem bispos, e várias igrejas anglicanas usam a palavra no nome. Só que há igrejas chamadas episcopais que não são anglicanas, por isso vale ver a jurisdição.',
+        ],
+        [
+          'Qual igreja anglicana devo visitar?',
+          'A melhor primeira visita costuma ser a mais próxima, com um horário que caiba na sua semana. Se convicções sobre culto, ordenação ou casamento pesam para você, responda ao quiz: ele põe as suas respostas ao lado do que cada jurisdição afirma.',
+        ],
+      ],
+      US: [
+        [
+          'Qual a diferença entre a Igreja Episcopal e a ACNA?',
+          'A Igreja Episcopal (TEC) é a província da Comunhão Anglicana nos Estados Unidos. A ACNA foi formada em 2009, em boa parte por quem saiu dela, e é reconhecida pelo Gafcon. Elas discordam sobre casamento, e a ordenação de mulheres varia por diocese na ACNA.',
+        ],
+        [
+          'O que são igrejas anglicanas continuantes?',
+          'São as que saíram da Igreja Episcopal a partir dos anos 1970, por causa da ordenação de mulheres e do novo livro de oração. Em geral usam o livro de 1928 e ordenam só homens.',
+        ],
+        [
+          'Vou encontrar culto em português?',
+          'Procure a língua do culto na página da igreja. Ainda temos poucas marcadas, então vale perguntar também à diocese.',
+        ],
+        [
+          'Preciso saber a diocese antes de visitar?',
+          'Não. Para visitar, escolha a igreja mais próxima. A diocese ajuda quando ordenação, casamento ou estilo de culto pesam para você.',
+        ],
+      ],
+      PT: [
+        [
+          'Qual é a igreja anglicana de Portugal?',
+          'É a Igreja Lusitana Católica Apostólica Evangélica, diocese portuguesa da Comunhão Anglicana. Celebra em português, com o seu próprio livro de oração, de 1991.',
+        ],
+        [
+          'Há cultos anglicanos em inglês em Portugal?',
+          'Há. As capelanias da Igreja da Inglaterra, da Diocese na Europa, celebram em inglês em várias cidades.',
+        ],
+      ],
+      '*': [
+        [
+          'Preciso saber a diocese antes de visitar?',
+          'Não. Para visitar, escolha a paróquia mais próxima. A diocese ajuda quando ordenação, casamento ou estilo de culto pesam para você.',
+        ],
+        [
+          'Por que as dioceses são diferentes entre si?',
+          'Cada diocese tem seu bispo e seu sínodo. Em algumas igrejas elas podem decidir por conta própria sobre ordenação de mulheres ou bênção a casais do mesmo sexo.',
+        ],
+        ['Vou encontrar culto em português?', 'Pode haver, mas ainda não temos essa informação para todos os países. Pergunte à paróquia ou à diocese.'],
+      ],
+    } as Record<string, FaqItem[]>,
+    /** Respostas montadas com o que cada jurisdição do país afirma; quem não tem posição pública fica de fora. */
+    faqPositions: {
+      ordination: ['Quais igrejas anglicanas ordenam mulheres?', 'Depende da jurisdição.'] as Pair,
+      marriage: ['E o casamento entre pessoas do mesmo sexo?', 'Depende da jurisdição.'] as Pair,
+      more: 'Em Jurisdições está a fonte de cada resposta.',
+    },
+    faqSite: [
       [
-        'Preciso saber a diocese antes de visitar?',
-        'Não. Para visitar, escolha a paróquia mais próxima. A diocese ajuda quando ordenação, casamento ou estilo de culto pesam para você.',
+        'Como encontrar uma igreja anglicana perto de mim?',
+        (n) =>
+          `Digite sua cidade ou CEP na busca, ou toque em “Perto de mim”. Mostramos ${n.list ?? 'as igrejas do diretório'} por distância, com endereço e, quando informado, horário de culto.`,
       ],
       [
-        'Por que as dioceses são diferentes entre si?',
-        'Cada diocese tem seu bispo e seu sínodo. Em algumas igrejas elas podem decidir por conta própria sobre ordenação de mulheres ou bênção a casais do mesmo sexo.',
+        'De onde vêm as informações?',
+        'Do site de cada igreja, das listas oficiais das jurisdições e de quem cadastra. A página da igreja mostra a fonte, e avisa quando um dado ainda não foi conferido.',
       ],
-      ['Vou encontrar culto em português?', 'Pode haver, mas ainda não temos essa informação para todos os países. Pergunte à paróquia ou à diocese.'],
+      ['Achei um erro. Como aviso?', 'Toque em “Está errado?” ao lado da informação. Não precisa de cadastro, e conferimos antes de mudar.'],
       [
-        'Preciso ser anglicano para participar do culto?',
-        'Não. Visitantes são bem-vindos. As regras para receber a comunhão variam, então pergunte a alguém na entrada.',
+        'Minha igreja não está aqui. E agora?',
+        'Toque em “Cadastrar igreja”. É grátis e vale para qualquer país e qualquer jurisdição anglicana. Conferimos antes de publicar.',
       ],
-    ],
+      ['O site recomenda alguma jurisdição?', 'Não. Mostramos todas, com a fonte de cada informação, e quem escolhe é você.'],
+      [
+        'O que é o Ordo?',
+        'É o nosso aplicativo para orar todos os dias. Ele traz a Oração da Manhã e a da Tarde já montadas, com os salmos e as leituras do dia, no livro de várias igrejas. É grátis e sem anúncio, no iPhone, no Android e no navegador.',
+      ],
+    ] as FaqItem[],
     quizTitle: 'Qual igreja combina com você?',
     quizText: '8 perguntas, 2 minutos. Pule o que quiser.',
     quizResume: 'Continuar de onde parei',
@@ -704,7 +819,17 @@ export const pt = {
     book: 'Livro de oração',
     prayToday: 'Orar hoje no Ordo',
     shelfTitle: 'Ore todos os dias com a igreja',
-    shelfText: 'O Ordo é o nosso aplicativo de Ofício Diário: os salmos, as leituras e as orações de hoje, no livro de cada igreja. Grátis e sem anúncio.',
+    shelfText: 'Os salmos, as leituras e as orações de hoje já vêm montados, no livro da sua igreja. É só abrir e orar.',
+    shelfHint: 'Abre no navegador, sem instalar nada.',
+    tagline: 'O Ofício Diário Anglicano',
+    reasons: [
+      'Grátis, sem anúncio e sem cadastro',
+      '30 livros de oração para escolher',
+      'Lembrete na hora de orar, e o app funciona sem internet',
+      'Cerca de 9 mil pessoas já usaram',
+    ],
+    ios: 'Baixar para iPhone',
+    android: 'Baixar para Android',
     about: 'Conhecer o Ordo',
     languages: { pt: '', 'pt-PT': '', en: 'em inglês', es: 'em espanhol', fr: 'em francês', cy: 'em galês', sw: 'em suaíli', 'zh-Hant': 'em chinês' } as Record<
       string,

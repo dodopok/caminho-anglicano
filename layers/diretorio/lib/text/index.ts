@@ -10,6 +10,8 @@ export interface Counts {
   j: number
   /** Há comunidades sem jurisdição entre elas. */
   independents?: boolean
+  /** "342 igrejas", para o meio de uma frase. */
+  list?: string
 }
 
 export type Pair = [string, string]

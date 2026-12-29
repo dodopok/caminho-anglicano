@@ -136,6 +136,16 @@ Cada resposta (tradição, culto, ordenação, casamento) tem `status`, fontes e
 Enquanto os perfis estiverem em `proposed`, o quiz em produção indica igrejas só por
 distância e horário. Conferir os perfis é um passo antes do lançamento.
 
+## Perguntas frequentes e Ordo no início
+
+- As perguntas ficam em `home.faqVisit`, `faqFaith`, `faqChurches` (por país; `*` vale para os outros)
+  e `faqSite`, em `lib/text/`. Um teste cobra a mesma quantidade em português e em inglês.
+- "Quais ordenam mulheres?" e "E o casamento entre pessoas do mesmo sexo?" são montadas em
+  `homeFaq` (`lib/seo.ts`) com o que cada jurisdição afirma no banco. Sem perfil conferido, a
+  pergunta não aparece.
+- O convite do Ordo (`DirOrdoShelf.vue`) mostra a oração da hora no livro escolhido. Os números
+  ("30 livros", "9 mil pessoas") vêm de oficio.app e precisam ser atualizados à mão.
+
 ## Português e inglês
 
 | O quê | Onde fica a tradução |
