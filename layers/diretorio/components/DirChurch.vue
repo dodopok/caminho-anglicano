@@ -53,7 +53,7 @@ const serviceNotes = ({ weeks, label, language }: { weeks?: number[]; label?: st
   [weeksLabel(weeks), serviceName(label, lang), language && languageName(language, lang)].filter(Boolean).join(' · ')
 
 /** Lugares de culto em português; nos outros, o aviso da primeira visita fala da língua. */
-const sameLanguage = computed(() => writtenLanguage(directory.value.country.code) === lang)
+const spoken = computed(() => writtenLanguage(directory.value.country.code))
 const description = computed(() => church.value.description && descriptionIn(church.value.description, lang, writtenLanguage(directory.value.country.code)))
 
 const isConfirmed = computed(() => confirmed.value.includes(props.item.key))
@@ -169,7 +169,7 @@ function shareChurch() {
     <section v-if="!item.closed">
       <h3>{{ t.church.firstVisit }}</h3>
       <ol>
-        <li v-for="tip in t.church.firstVisitTips(sameLanguage)" :key="tip">{{ tip }}</li>
+        <li v-for="tip in t.church.firstVisitTips(spoken)" :key="tip">{{ tip }}</li>
       </ol>
     </section>
 

@@ -302,10 +302,14 @@ export interface SearchContext {
   lang: Lang
 }
 
+const ZIP = { name: 'ZIP', pattern: /^\d{5}(-\d{4})?$/, digits: 5 }
+
 /** Código postal que a busca entende, por país. A distância parte da igreja com o número mais próximo. */
 const POSTAL_CODES: Record<string, { name: string; pattern: RegExp; digits: number; base?: number }> = {
   BR: { name: 'CEP', pattern: /^\d{5}-?\d{3}$/, digits: 8 },
-  US: { name: 'ZIP', pattern: /^\d{5}(-\d{4})?$/, digits: 5 },
+  US: ZIP,
+  PR: ZIP,
+  VI: ZIP,
   // Letras e números; a primeira metade basta.
   CA: { name: '', pattern: /^[a-z]\d[a-z]( ?\d[a-z]\d)?$/i, digits: 6, base: 36 },
 }
@@ -481,19 +485,33 @@ export const countryIn = (directory: Pick<Directory, 'country'>, lang: Lang) => 
 /** Cada país com o seu código postal e a sua medida; onde não buscamos por código, ele sai da frase. */
 export function localWords(text: string, { country }: Pick<Directory, 'country'>, lang: Lang): string {
   const postal = POSTAL_CODES[country.code]
-  const words: Record<string, [string, string]> = { US: ['ZIP code', 'ZIP'], CA: ['postal code', 'código postal'] }
+  const words: Record<string, [string, string]> = {
+    US: ['ZIP code', 'ZIP'],
+    PR: ['ZIP code', 'ZIP'],
+    VI: ['ZIP code', 'ZIP'],
+    CA: ['postal code', 'código postal'],
+  }
   const local = words[country.code]
   const named = !postal ? text.replace(/, (CEP|postcode) (ou|or) /, ' $2 ') : local ? text.replace('postcode', local[0]).replace('CEP', local[1]) : text
   if (!country.miles || lang !== 'en') return named
   return named.replace('50 km', '30 miles').replace('100 km', '60 miles').replace('200 km', '125 miles')
 }
 
-/** No Canadá são províncias, e não estados. */
+/** Como se chama cada parte do país onde não são estados; em português, as duas são femininas. */
+const REGION_WORDS: Record<string, Record<Lang, string>> = { CA: { pt: 'província', en: 'province' }, VI: { pt: 'ilha', en: 'island' } }
+
+const FEMININE: Record<string, string> = { num: 'numa', no: 'na', nos: 'nas', do: 'da', dos: 'das' }
+
+/** No Canadá são províncias, e nas Ilhas Virgens, ilhas. */
 export function regionWord(text: string, directory: Pick<Directory, 'country'>, lang: Lang): string {
-  if (directory.country.code !== 'CA') return text
+  const word = REGION_WORDS[directory.country.code]?.[lang]
+  if (!word) return text
   return lang === 'pt'
-    ? text.replace('num estado', 'numa província').replace('no estado', 'na província').replace('nos estados', 'nas províncias').replace('estado', 'província')
-    : text.replace('a state', 'a province').replace('state', 'province')
+    ? text.replace(/\b(num|nos?|dos?) estado/, (_, before: string) => `${FEMININE[before]} estado`).replace('estado', word)
+    : text
+        .replace('in the state', word === 'island' ? 'on the state' : 'in the state')
+        .replace('a state', `${/^[aeiou]/.test(word) ? 'an' : 'a'} state`)
+        .replace('state', word)
 }
 
 /** O que muda ao tirar cada filtro, quando a busca não achou nada. */

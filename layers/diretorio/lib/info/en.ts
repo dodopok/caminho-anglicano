@@ -57,6 +57,7 @@ export const infoEn: InfoPages = {
           [
             'Places: [Overture Maps Foundation](https://overturemaps.org), with data from Meta, Microsoft and other contributors, [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/) licence. It includes places from Foursquare (Copyright 2024 Foursquare Labs, Inc.), [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) licence.',
             'Canada: [Find a Church](https://findachurch.ca), the national list of the Anglican Church of Canada, and the lists of its dioceses.',
+            'Puerto Rico and the Virgin Islands: the [Episcopal Asset Map](https://www.episcopalassetmap.org) and the Diocese of Puerto Rico’s website.',
             'Cities and postal codes: [GeoNames](https://www.geonames.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence.',
             'Maps: [@svg-maps/brazil](https://github.com/VictorCazanave/svg-maps), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence, and [Natural Earth](https://www.naturalearthdata.com), in the public domain.',
           ],

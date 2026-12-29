@@ -64,7 +64,9 @@ const areas = computed(() =>
       })
     : [],
 )
-const dotSize = computed(() => (country.value.code === 'BR' ? 4.2 : ((frame.value?.width ?? 100) / 110) * (hasRegions.value ? 0.8 : 1.5)))
+const dotSize = computed(() =>
+  country.value.code === 'BR' ? 4.2 : ((frame.value?.width ?? 100) / 110) * (directory.value.totals.items > 100 && hasRegions.value ? 0.8 : 1.5),
+)
 const legend = computed(() => regions.value.find((region) => region.code && region.code === hovered.value)?.label ?? '')
 
 const enter = (code: string) => goSearch(emptyFilters({ region: code }))

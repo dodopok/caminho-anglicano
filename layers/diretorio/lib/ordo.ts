@@ -1,4 +1,5 @@
 import type { Directory } from './directory'
+import type { Text } from './text'
 import type { Lang, PrayerBook } from './types'
 
 /** Ofício do Ordo que combina com a hora da pessoa. */
@@ -16,7 +17,9 @@ export type BookFit = 0 | 1 | 2
 export function bookFor(directory: Directory, organizationSlug?: string, books: string[] = []): { book: PrayerBook; fit: BookFit } | null {
   const organization = organizationSlug ? directory.organizations.get(organizationSlug) : undefined
   const own = [...books, ...(organization?.books ?? [])].map((code) => directory.books.get(code)).find(Boolean)
-  if (own) return { book: own, fit: 0 }
+  // O mesmo livro na língua do país, quando ela vem antes: em Porto Rico, o da Igreja Episcopal em espanhol.
+  const sister = own && !books.includes(own.code) && countryBooks(directory).find((book) => sameBook(book, own))
+  if (own) return { book: sister || own, fit: 0 }
   const usual = countryBooks(directory)[0]
   return usual ? { book: usual, fit: organization?.ownBook ? 2 : 1 } : null
 }
@@ -24,6 +27,14 @@ export function bookFor(directory: Directory, organizationSlug?: string, books: 
 export const countryBooks = (directory: Directory): PrayerBook[] => {
   const listed = (directory.country.books ?? []).flatMap((code) => directory.books.get(code) ?? [])
   return listed.length ? listed : [...directory.books.values()]
+}
+
+const sameBook = (one: PrayerBook, other: PrayerBook) => one.year === other.year && one.names.en === other.names.en
+
+/** Livros para escolher: o que vem em mais de uma língua diz qual é. */
+export function bookChoice(book: PrayerBook, books: PrayerBook[], lang: Lang, t: Pick<Text, 'ordo'>): string {
+  const repeated = books.some((other) => other !== book && sameBook(other, book))
+  return [bookName(book, lang), repeated && t.ordo.languages[book.language]].filter(Boolean).join(', ')
 }
 
 export function bookName(book: PrayerBook, lang: Lang): string {

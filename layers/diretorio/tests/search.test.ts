@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { createDirectory } from '../lib/directory'
-import { countWithoutTimes, emptyFilters, exactName, filtersFromQuery, filtersToQuery, localWords, search, similarCities, understand } from '../lib/search'
+import {
+  countWithoutTimes,
+  emptyFilters,
+  exactName,
+  filtersFromQuery,
+  filtersToQuery,
+  localWords,
+  regionWord,
+  search,
+  similarCities,
+  understand,
+} from '../lib/search'
 import { brazil, church, cities, directory, unitedStates } from './fixtures'
 
 const context = { directory, cities, lang: 'pt' as const }
@@ -51,6 +62,16 @@ describe('busca em uma frase só', () => {
     expect(understand('k1n 6n5', there).place).toMatchObject({ name: 'K1N 6N5', postalCode: true, region: 'ON' })
     expect(understand('V6B', there).place).toMatchObject({ name: 'V6B', region: 'BC' })
     expect(localWords('City, postcode or church name', there.directory, 'en')).toBe('City, postal code or church name')
+  })
+
+  it('chama de ilha o que nas Ilhas Virgens não é estado', () => {
+    const there = { country: { ...unitedStates.country, code: 'VI' } }
+    expect(regionWord('Churches by state', there, 'en')).toBe('Churches by island')
+    expect(regionWord('Tap a state to open it', there, 'en')).toBe('Tap an island to open it')
+    expect(regionWord('in the state of', there, 'en')).toBe('on the island of')
+    expect(regionWord('Toque num estado para abrir', there, 'pt')).toBe('Toque numa ilha para abrir')
+    expect(regionWord('no estado', { country: { ...there.country, code: 'CA' } }, 'pt')).toBe('na província')
+    expect(regionWord('no estado', unitedStates, 'pt')).toBe('no estado')
   })
 
   it('acha "St. Mark\'s" por "saint marks", e a cidade pela metade', () => {

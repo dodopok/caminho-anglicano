@@ -111,7 +111,9 @@ export function dioceseItem(diocese: Diocese, lang: Lang): Item {
 const ENOUGH_TIMES = 0.3
 const MOST_TIMES = 0.6
 
-function countTotals(items: Item[], organizations: Map<string, Organization>): Totals {
+/** As fechadas seguem com página, para avisar quem chega a ela, mas não entram na conta. */
+function countTotals(all: Item[], organizations: Map<string, Organization>): Totals {
+  const items = all.filter((item) => !item.closed)
   const regions: Record<string, number> = {}
   const byOrganization: Record<string, number> = {}
   const cities = new Map<string, [string, string, number]>()

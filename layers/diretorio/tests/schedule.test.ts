@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { cleanPayload, cleanServices } from '../lib/clean'
 import { nextDate, nextService, nowIn, scheduleLine } from '../lib/schedule'
 import { createDirectory } from '../lib/directory'
-import { bookFor } from '../lib/ordo'
+import { bookChoice, bookFor } from '../lib/ordo'
 import { search, understand } from '../lib/search'
 import { textFor } from '../lib/text'
 import { timezoneOf } from '../lib/timezones'
@@ -93,5 +93,21 @@ describe('livro de oração', () => {
     expect(bookFor(american, first!.slug)).toMatchObject({ fit: 0, book: { code: 'loc_2019_en' } })
     expect(bookFor(american, first!.slug, ['loc_1928_en'])).toMatchObject({ fit: 0, book: { code: 'loc_1928_en' } })
     expect(bookFor(american, first!.slug, ['desconhecido'])).toMatchObject({ fit: 0, book: { code: 'loc_2019_en' } })
+  })
+
+  it('em Porto Rico, o da jurisdição vem em espanhol, e a lista diz a língua de cada um', () => {
+    const names = { pt: 'BCP da Igreja Episcopal', en: 'Episcopal Church BCP' }
+    const both = [
+      { code: 'loc_1979_en', names, year: 1979, language: 'en' },
+      { code: 'loc_1979_es', names, year: 1979, language: 'es' },
+    ]
+    const country = { ...unitedStates.country, code: 'PR', books: ['loc_1979_es', 'loc_1979_en'] }
+    const there = createDirectory({ ...unitedStates, country, books: both, organizations: [{ ...first!, books: ['loc_1979_en'] }] }, 'pt')
+    expect(bookFor(there, first!.slug)).toMatchObject({ fit: 0, book: { code: 'loc_1979_es' } })
+    expect(bookFor(there, first!.slug, ['loc_1979_en'])).toMatchObject({ book: { code: 'loc_1979_en' } })
+    expect(both.map((book) => bookChoice(book, both, 'pt', textFor('pt')))).toEqual([
+      'BCP da Igreja Episcopal, 1979, em inglês',
+      'BCP da Igreja Episcopal, 1979, em espanhol',
+    ])
   })
 })

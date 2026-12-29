@@ -31,9 +31,9 @@ export const questionsFor = (directory: Pick<Directory, 'country' | 'lang'>, t: 
     .filter((question) => question.id !== 'when' || directory.country.coverage === 3)
     .map((question) => (question.id === 'needs' ? withLanguage(question, directory, t) : question))
 
-/** O outro idioma que mais se procura em cada país: no Brasil é inglês; fora daqui, o de quem lê o site, ou espanhol. */
+/** O outro idioma que mais se procura em cada país: no Brasil e em Porto Rico é inglês; nos demais, o de quem lê o site, ou espanhol. */
 export function otherLanguage({ country, lang }: Pick<Directory, 'country' | 'lang'>): string {
-  if (['BR', 'PT', 'AO', 'MZ'].includes(country.code)) return 'en'
+  if (['BR', 'PT', 'AO', 'MZ', 'PR'].includes(country.code)) return 'en'
   return lang === 'pt' ? 'pt' : 'es'
 }
 

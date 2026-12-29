@@ -5,8 +5,8 @@ import { prefersStill } from '../lib/motion'
 import type { Result } from '../lib/search'
 
 /**
- * Mapa desenhado com os contornos dos estados: arrasta, aproxima com dois dedos e
- * junta as igrejas próximas num número. Não depende de serviço de mapas.
+ * Mapa desenhado com os contornos dos estados: arrasta, aproxima com a rolagem ou com
+ * dois dedos e junta as igrejas próximas num número. Não depende de serviço de mapas.
  */
 const props = withDefaults(
   defineProps<{ results: Result[]; region?: string | null; active?: string | null; focus?: Array<[number, number]>; minimum?: number }>(),
@@ -70,6 +70,7 @@ function cluster() {
 }
 
 function move(target: { x: number; y: number; width: number }) {
+  goal = null
   cancelAnimationFrame(frame)
   if (prefersStill() || !root.value?.clientWidth) {
     Object.assign(view, target)
@@ -125,6 +126,7 @@ watch(
       cluster()
     })
     if (root.value) observer.observe(root.value)
+    window.addEventListener('wheel', noteGesture, { capture: true, passive: true })
   },
   { flush: 'post' },
 )
@@ -139,6 +141,7 @@ watch(
 defineExpose({ refit })
 onBeforeUnmount(() => {
   observer?.disconnect()
+  window.removeEventListener('wheel', noteGesture, { capture: true })
   cancelAnimationFrame(frame)
 })
 
@@ -150,6 +153,7 @@ let pinch = 0
 let dragged = false
 
 function onPointerDown(event: PointerEvent) {
+  stopWheel()
   fingers.set(event.pointerId, [event.clientX, event.clientY])
   travelled = 0
   pinch = 0
@@ -187,15 +191,70 @@ function onPointerUp(event: PointerEvent) {
   if (travelled > 6) cluster()
   dragged = travelled > 6
 }
-let wheelTimer: ReturnType<typeof setTimeout> | undefined
+
+/* A rolagem aproxima e afasta, em volta do ponto onde está o mouse. */
+const GESTURE_PAUSE = 250
+let lastWheel = 0
+let onMap = false
+let goal: { width: number; anchor: [number, number]; at: [number, number] } | null = null
+let gathered = 0
+
+/** Até onde a rolagem afasta: o país inteiro, com alguma folga. */
+const widest = () => Math.max(wholeCountry().width * 1.2, view.width)
+
+/**
+ * De quem é a rolagem se decide quando ela começa. A que vem da página passa por cima do
+ * mapa sem parar nele; a que começa no mapa com o país inteiro à vista, e afastaria mais, é da página.
+ */
+function noteGesture(event: WheelEvent) {
+  if (event.timeStamp - lastWheel > GESTURE_PAUSE) {
+    const inside = event.target instanceof Node && Boolean(svg.value?.contains(event.target))
+    onMap = inside && !(event.deltaY > 0 && view.width >= wholeCountry().width * 1.19)
+  }
+  lastWheel = event.timeStamp
+}
 function onWheel(event: WheelEvent) {
-  // Rolar a página continua rolando a página; Ctrl ou o gesto de pinça aproximam.
-  if (!event.ctrlKey) return
+  if (!onMap && !event.ctrlKey) return
   event.preventDefault()
-  view.width = limit(view.width * (1 + event.deltaY * 0.01))
+  const area = root.value?.getBoundingClientRect()
+  if (!area || !event.deltaY) return
+  cancelAnimationFrame(frame)
+  settled.value = true
+  // Linhas ou páginas, em alguns navegadores; a pinça do trackpad chega com Ctrl e passos pequenos.
+  const pixels = event.deltaY * (event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? 400 : 1)
+  const step = Math.max(-240, Math.min(240, pixels)) * (event.ctrlKey ? 0.01 : 0.0022)
+  const at: [number, number] = [event.clientX - area.left - area.width / 2, event.clientY - area.top - area.height / 2]
+  const scale = view.width / width()
+  goal = {
+    width: Math.min(widest(), limit((goal?.width ?? view.width) * Math.exp(step))),
+    anchor: [view.x + at[0] * scale, view.y + at[1] * scale],
+    at,
+  }
+  frame = requestAnimationFrame(glide)
+}
+/** Cada quadro anda um pedaço do que falta: o passo seco da roda do mouse vira um movimento só. */
+function glide(now: number) {
+  if (!goal) return
+  const rest = Math.log(goal.width / view.width)
+  const arrived = Math.abs(rest) < 0.004 || prefersStill()
+  view.width = arrived ? goal.width : view.width * Math.exp(rest * 0.22)
+  const scale = view.width / width()
+  view.x = goal.anchor[0] - goal.at[0] * scale
+  view.y = goal.anchor[1] - goal.at[1] * scale
   paint()
-  clearTimeout(wheelTimer)
-  wheelTimer = setTimeout(cluster, 120)
+  unit.value = scale
+  if (arrived) return stopWheel()
+  if (now - gathered > 90) {
+    gathered = now
+    cluster()
+  }
+  frame = requestAnimationFrame(glide)
+}
+function stopWheel() {
+  if (!goal) return
+  goal = null
+  cancelAnimationFrame(frame)
+  cluster()
 }
 function open(group: Cluster) {
   if (dragged) {
