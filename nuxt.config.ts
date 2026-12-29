@@ -28,6 +28,13 @@ export default defineNuxtConfig({
 
   modules: ['@nuxt/eslint', '@nuxtjs/tailwindcss', '@nuxtjs/sitemap'],
 
+  // O CSS vai num arquivo à parte, que o navegador guarda entre uma página e outra. Dentro
+  // de cada HTML (o padrão do Nuxt) ele pesava 88 KB por página, de 120, e vinha de novo a
+  // cada clique; a Vercel também cobra por KB de página guardada.
+  features: {
+    inlineStyles: false
+  },
+
   // Configuração do Tailwind
   tailwindcss: {
     cssPath: '~/assets/css/tailwind.css',

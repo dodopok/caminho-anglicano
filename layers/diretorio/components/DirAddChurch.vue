@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { churchBody, newDraft, validEmail, withService, type ChurchDraft } from '../lib/add-church'
+import { loadText } from '../lib/text'
 import { organizationName, sortedOrganizations } from '../lib/directory'
 import { animate } from '../lib/motion'
 import { commonSundayTimes } from '../lib/search'
@@ -100,7 +101,7 @@ async function submit() {
     const organization = directory.value.organizations.get(draft.value.organization)?.names.pt
     await $fetch('/api/submissions/church', {
       method: 'POST',
-      body: churchBody(draft.value, email.value, { country: country.value.names.pt, organization }, lang),
+      body: churchBody(draft.value, email.value, { country: country.value.names.pt, organization }, lang, await loadText('pt')),
     })
     deviceStorage.write('add', null)
     go(TOTAL)

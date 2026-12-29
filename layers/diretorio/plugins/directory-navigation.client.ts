@@ -1,117 +1,49 @@
-import { enterScreen, prefersStill } from '../lib/motion'
-import { isEntry } from '../lib/entry'
-import { DEFAULT_COUNTRY, languageOf, pathFor } from '../lib/routes'
+import type { RouteLocationNormalized } from 'vue-router'
 
-/** Sem novidade na tela por mais que isto, a página atual esmaece enquanto a próxima carrega. */
-const PATIENCE = 200
-
-/** Espera o navegador desenhar o que já mudou (a aba acesa) antes do trabalho pesado. */
-const painted = () =>
-  new Promise<void>((resolve) => {
-    setTimeout(resolve, 50)
-    requestAnimationFrame(() => setTimeout(resolve))
-  })
+/** `/igrejas` e `/churches`, sem trazer para cá as rotas do diretório. */
+const inDirectory = (path: string) => /^\/(igrejas|churches)(\/|$)/.test(path)
 
 /**
- * Troca de tela dentro do diretório. A aba responde no toque, os dados vêm do aparelho
- * sempre que já chegaram, e só o conteúdo troca. A foto de tela inteira do navegador fica
- * para o quadro do quiz, que cresce: no iPhone ela congela a tela por um instante.
+ * Liga a troca de telas do diretório (`client/navigation.ts`) à navegação do site. Um plugin
+ * roda em todas as páginas; por isso este só baixa o código do diretório quando alguém entra
+ * nele, e o portal e o glossário ficam sem esse peso.
  */
 export default defineNuxtPlugin((nuxtApp) => {
   const router = useRouter()
-  const { heading, morph } = useDirectoryFrame()
-  let arrive: (() => void) | undefined
-  let moved = false
-  let turn = 0
-  /** No iPhone, voltar arrastando já traz a animação do próprio navegador. */
-  let animatedByBrowser = false
-  let still = false
-  addEventListener('popstate', (event) => {
-    animatedByBrowser = event.hasUAVisualTransition ?? false
-    setTimeout(() => (animatedByBrowser = false))
-  })
+  type Navigation = ReturnType<typeof import('../client/navigation').createDirectoryNavigation>
+  let ready: Navigation | undefined
+  let loading: Promise<Navigation> | undefined
+  const load = () =>
+    (loading ??= import('../client/navigation').then(({ createDirectoryNavigation }) => {
+      void nuxtApp.runWithContext(() => {
+        ready = createDirectoryNavigation(useNuxtApp(), router)
+      })
+      return ready!
+    }))
 
   // O dedo encosta uns 100 ms antes do clique: já dá para pedir a página.
   addEventListener(
     'pointerdown',
     (event) => {
       const anchor = (event.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null
-      if (anchor?.origin === location.origin && !anchor.target) warmDirectoryPage(anchor.pathname)
+      if (anchor?.origin !== location.origin || anchor.target || !inDirectory(anchor.pathname)) return
+      void load().then(({ warm }) => warm(anchor.pathname))
     },
     { capture: true, passive: true },
   )
 
-  const waiting = (value: boolean) => document.documentElement.classList.toggle('dir-waiting', value)
-  const inside = (to: string, from: string) => Boolean(languageOf(to) && languageOf(from) && to !== from)
-
-  /** Do portal para a busca, sem recarregar: a entrada também vai ao país da pessoa. */
-  router.beforeEach(async (to, from) => {
-    if (!isEntry(to.path) || !from.matched.length || languageOf(from.path)) return
-    const lang = languageOf(to.path)!
-    const code = deviceStorage.read<string | null>('country', null) ?? countryFromTimezone(lang)
-    if (code === DEFAULT_COUNTRY[lang]) return
-    const country = (await loadCountries().catch(() => [])).find((entry) => entry.code === code)
-    if (country) return { path: pathFor({ view: 'home' }, country, lang), query: to.query, replace: true }
-  })
-
-  router.beforeEach((to, from) => {
-    still = animatedByBrowser
-    if (from.matched.length && inside(to.path, from.path)) heading.value = to.path
-  })
-
-  router.beforeResolve(async (to, from) => {
-    const lang = languageOf(to.path)
-    if (!lang || !from.matched.length || !inside(to.path, from.path)) return
-    const current = ++turn
-    moved = true
-
-    const slow = setTimeout(() => waiting(true), PATIENCE)
-    // Se falhar, a própria página pede de novo e mostra o erro.
-    const response = await fetchDirectoryPage(lang, directorySegments(to.params.rota)).catch(() => null)
-    clearTimeout(slow)
-    if (current !== turn) return
-    waiting(false)
-    if (response) {
-      const address = rightAddress(response, lang, to.path)
-      if (address) return { path: address, query: to.query, hash: to.hash, replace: true }
-      deliverPage(to.path, response)
-    }
-    await painted()
-
-    if (!morph.value || still || !document.startViewTransition || prefersStill()) return
-    arrive?.()
-    const arrived = new Promise<void>((resolve) => (arrive = resolve))
-    await new Promise<void>((leave) => {
-      const transition = document.startViewTransition(() => {
-        leave()
-        return arrived
-      })
-      for (const step of [transition.ready, transition.updateCallbackDone, transition.finished]) step.catch(() => {})
-    })
-  })
-
-  const settle = () => {
-    waiting(false)
-    heading.value = null
-    morph.value = false
-    moved = false
-    arrive?.()
-    arrive = undefined
+  /** Só a troca de uma tela para outra; quem chega direto numa página não espera por este código. */
+  const moving = (to: RouteLocationNormalized, from: RouteLocationNormalized) => {
+    if (!inDirectory(to.path)) return false
+    if (!from.matched.length) void load()
+    return from.matched.length > 0
   }
-  nuxtApp.hook('page:loading:end', () => {
-    if (!moved) return
-    // A rolagem muda junto com a tela; o Nuxt só a mudaria um quadro depois, com um salto.
-    const { left = 0, top = 0 } = (history.state?.scroll as ScrollToOptions | null) ?? {}
-    scrollTo({ left, top, behavior: 'instant' })
-    const app = document.getElementById('app')
-    // Quem usa teclado ou leitor de tela recomeça na página nova, não no botão que sumiu.
-    if (document.activeElement === document.body) app?.focus({ preventScroll: true })
-    if (app && !arrive && !still) enterScreen(app, !top)
-    settle()
+  router.beforeEach(async (to, from) => {
+    if (moving(to, from)) return (ready ?? (await load())).enter(to, from)
   })
-  nuxtApp.hook('vue:error', settle)
-  router.onError(settle)
-  router.afterEach((_to, _from, failure) => {
-    if (failure) settle()
+  // Dentro do diretório o código já chegou, e a aba acende no mesmo toque.
+  router.beforeEach((to, from) => void (inDirectory(to.path) && ready?.head(to, from)))
+  router.beforeResolve(async (to, from) => {
+    if (moving(to, from)) return (ready ?? (await load())).resolve(to, from)
   })
 })

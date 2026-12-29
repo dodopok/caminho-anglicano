@@ -8,14 +8,14 @@ const item = directory.items[0]!
 
 describe('aviso de erro', () => {
   it('liga o aviso à igreja que existe no painel', () => {
-    const body = reportBody({ field: 'schedule', item, reason: 'time', detail: 'domingo, 19:00' }, '/igrejas/iab/x', 'pt')
+    const body = reportBody({ field: 'schedule', item, reason: 'time', detail: 'domingo, 19:00' }, '/igrejas/iab/x', 'pt', textFor('pt'))
     expect(body).toMatchObject({ churchId: 'c1', field: 'horarios', page: '/igrejas/iab/x', website: '' })
     expect(body.message).toContain('domingo, 19:00')
   })
 
   it('diz de quem é quando a igreja não está no painel', () => {
     const outside = { ...item, church: { ...item.church!, fromSite: false } }
-    const body = reportBody({ field: 'address', item: outside, reason: 'moved' }, '/x', 'en')
+    const body = reportBody({ field: 'address', item: outside, reason: 'moved' }, '/x', 'en', textFor('pt'))
     expect(body.churchId).toBeNull()
     expect(body.message).toContain(`Sobre: ${item.name}`)
     expect(body.message).toContain('versão em inglês')
@@ -46,7 +46,7 @@ describe('cadastro de igreja', () => {
       website: 'https://instagram.com/stjames',
       services: withService(withService([], 3, '19:00'), 0, '11:00'),
     }
-    const body = churchBody(draft, ' a@b.pt ', { country: 'Portugal' }, 'en')
+    const body = churchBody(draft, ' a@b.pt ', { country: 'Portugal' }, 'en', textFor('pt'))
     expect(body).toMatchObject({
       name: 'St James',
       address: 'Largo da Maternidade, Porto, Portugal',
@@ -61,7 +61,7 @@ describe('cadastro de igreja', () => {
   it('leva o nome da jurisdição que não está na lista', () => {
     const draft = { ...newDraft('US', 'en'), name: 'Christ Church', city: 'New Orleans', organization: 'other' }
     const jurisdictionOf = (otherOrganization: string) =>
-      churchBody({ ...draft, otherOrganization }, 'a@b.us', { country: 'Estados Unidos' }, 'en').jurisdiction
+      churchBody({ ...draft, otherOrganization }, 'a@b.us', { country: 'Estados Unidos' }, 'en', textFor('pt')).jurisdiction
     expect(jurisdictionOf(' Diocese of the Living Word ')).toBe('Outra: Diocese of the Living Word')
     expect(jurisdictionOf('')).toBe('Outra')
   })

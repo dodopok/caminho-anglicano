@@ -6,7 +6,7 @@ import { bookFor, bookName } from '../lib/ordo'
 import { currentText, detailFor, reasonsFor, reportBody, reportId, subjectOf, type ReportTarget } from '../lib/report'
 import { byDay } from '../lib/schedule'
 import { focusItem } from '../lib/seo'
-import { textFor } from '../lib/text'
+import { loadText } from '../lib/text'
 import type { Organization } from '../lib/types'
 
 /** Avisar um erro em dois toques: o campo e o motivo. O detalhe vem depois e é opcional. */
@@ -121,7 +121,7 @@ async function send(value: string, extra: { detail?: string; contact?: string } 
   sending.value = true
   failed.value = false
   try {
-    await $fetch('/api/submissions/report', { method: 'POST', body: reportBody({ ...about.value!, reason: value, ...extra }, address.value, lang) })
+    await $fetch('/api/submissions/report', { method: 'POST', body: reportBody({ ...about.value!, reason: value, ...extra }, address.value, lang, await loadText('pt')) })
     return true
   } catch {
     failed.value = true
@@ -145,7 +145,6 @@ async function choose(value: string) {
 
 /* ---------- o detalhe, opcional ---------- */
 
-const pt = textFor('pt')
 const days = computed(() => (about.value?.item ? [...new Set(byDay(about.value.item).map((entry) => entry.day))] : []))
 const detail = computed(() => {
   const kind = about.value && reason.value ? detailFor(reason.value, about.value.field) : null
@@ -173,14 +172,16 @@ const choices = computed<Array<{ value: string | number; label: string }>>(() =>
 watch(detail, (kind) => {
   if (kind === 'time') detailChoice.value = days.value[0] ?? 0
 })
+/** Os dias em português: o primeiro aviso, que sempre vem antes do detalhe, já os trouxe. */
+const DAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
 /** O detalhe em palavras, em português, que é como a equipe lê. */
 const answer = computed(() => {
   const choice = detailChoice.value
   switch (detail.value) {
     case 'time':
-      return time.value && typeof choice === 'number' ? `${pt.days.long[choice]} às ${time.value}` : ''
+      return time.value && typeof choice === 'number' ? `${DAYS[choice]} às ${time.value}` : ''
     case 'day':
-      return typeof choice === 'number' ? pt.days.long[choice]! : ''
+      return typeof choice === 'number' ? DAYS[choice]! : ''
     case 'organization':
       return organizationName(directory.value.organizations.get(String(choice)), 'pt')
     case 'book': {

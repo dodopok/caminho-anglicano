@@ -1,12 +1,11 @@
 import { CONTACT } from './info/contact'
 import { INFO_UPDATED } from './info'
 import { globalPaths, INFO_VIEWS, pathFor } from './routes'
-import { textFor } from './text'
+import { en as t } from './text/en'
 import type { CountrySummary, Lang } from './types'
 
 /** `/llms.txt`: o que o site tem e onde, para assistentes de IA (llmstxt.org). Em inglês, com o endereço em português ao lado. */
 export function renderLlms(countries: CountrySummary[], sites: Record<Lang, string>): string {
-  const t = textFor('en')
   const url = (country: CountrySummary, lang: Lang, view: 'home' | 'quiz' | 'organizations' | 'add' = 'home') => sites[lang] + pathFor({ view }, country, lang)
   const by = (coverage: number) => countries.filter((country) => country.coverage === coverage)
   const churches = by(3).sort((a, b) => (b.churches ?? 0) - (a.churches ?? 0))

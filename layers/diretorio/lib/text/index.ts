@@ -1,6 +1,5 @@
 import type { Lang } from '../types'
-import { en } from './en'
-import { pt } from './pt'
+import type { pt } from './pt'
 
 /** Números de um país, para os textos. */
 export interface Counts {
@@ -39,6 +38,21 @@ export interface Question {
 
 export type Text = typeof pt
 
-const texts: Record<Lang, Text> = { pt, en }
+/**
+ * Cada página traz só os textos do idioma dela: `/igrejas` os de `pt.ts`, `/churches` os de
+ * `en.ts` (`provideText`, nas duas páginas). Quem precisa do outro idioma depois, como o aviso
+ * de erro, que sempre segue em português para a equipe, pede com `loadText`.
+ */
+const texts: Partial<Record<Lang, Text>> = {}
 
-export const textFor = (lang: Lang): Text => texts[lang]
+export const provideText = (lang: Lang, text: Text) => void (texts[lang] = text)
+
+export function textFor(lang: Lang): Text {
+  const text = texts[lang]
+  if (!text) throw new Error(`Os textos de "${lang}" ainda não foram carregados (provideText ou loadText).`)
+  return text
+}
+
+export async function loadText(lang: Lang): Promise<Text> {
+  return (texts[lang] ??= lang === 'pt' ? (await import('./pt')).pt : (await import('./en')).en)
+}

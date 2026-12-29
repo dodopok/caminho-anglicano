@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { requestBody, type RequestKind } from '../lib/report'
+import { loadText } from '../lib/text'
 
 /** Pedido de correção ou retirada, de qualquer pessoa. Chega ao painel junto dos avisos de erro. */
 const { t, lang } = useDirectory()
@@ -19,7 +20,7 @@ async function send() {
   if (missing.value) return field.value?.focus()
   status.value = 'sending'
   try {
-    await $fetch('/api/submissions/report', { method: 'POST', body: requestBody(draft.value, route.path, lang) })
+    await $fetch('/api/submissions/report', { method: 'POST', body: requestBody(draft.value, route.path, lang, await loadText('pt')) })
     status.value = 'done'
     draft.value = empty()
     void nextTick(() => heading.value?.focus())

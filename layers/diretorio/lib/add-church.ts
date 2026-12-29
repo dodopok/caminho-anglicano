@@ -1,4 +1,4 @@
-import { textFor } from './text'
+import type { Text } from './text'
 import type { Lang } from './types'
 
 /** Rascunho do cadastro, guardado no aparelho sem o e-mail. */
@@ -48,10 +48,10 @@ const LINKS = [
 
 /**
  * Corpo de `POST /api/submissions/church`, o mesmo cadastro que o painel já recebe. País,
- * idioma e quem escreveu não têm campo lá: vão no endereço e na descrição, em português.
+ * idioma e quem escreveu não têm campo lá: vão no endereço e na descrição, em português
+ * (`pt`, de `loadText`).
  */
-export function churchBody(draft: ChurchDraft, email: string, names: { country: string; organization?: string }, lang: Lang) {
-  const { add, days } = textFor('pt')
+export function churchBody(draft: ChurchDraft, email: string, names: { country: string; organization?: string }, lang: Lang, { add, days }: Text) {
   const link = draft.website.trim()
   const network = LINKS.find(([, pattern]) => pattern.test(link))?.[0] ?? 'website'
   const place = `${draft.city.trim()}, ${names.country}`
