@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import type { NuxtPage } from 'nuxt/schema'
 
 /**
@@ -29,6 +30,13 @@ export default defineNuxtConfig({
   },
 
   hooks: {
+    // Cópias feitas no build por scripts/sincronizar.ts; sem elas, o site lê do banco. A
+    // configuração de uma camada é lida mais de uma vez, e a pasta só pode entrar uma.
+    'nitro:config'(config) {
+      const assets = (config.serverAssets ??= [])
+      if (assets.some((asset) => asset.baseName === 'diretorio')) return
+      assets.push({ baseName: 'diretorio', dir: fileURLToPath(new URL('./server/snapshots', import.meta.url)) })
+    },
     // As páginas antigas de /igrejas ficam no repositório, mas quem responde por esses
     // endereços agora é a página do diretório. Para voltar atrás, basta tirar esta
     // camada do `extends` em nuxt.config.ts.

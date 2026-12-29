@@ -20,7 +20,10 @@ const hasChaplaincies = computed(() => organization.value?.answers.marriage?.val
           ><i>{{ t.province.label }}</i
           ><i>{{ t.families.communion }}</i></span
         >
-        <h3>{{ organizationName(organization, lang) || directory.country.names[lang] }}</h3>
+        <div class="cjt">
+          <DirOrganizationLogo v-if="organization" :organization="organization" />
+          <h3>{{ organizationName(organization, lang) || directory.country.names[lang] }}</h3>
+        </div>
         <p>{{ t.province.text }}</p>
         <p v-if="hasChaplaincies">{{ t.province.chaplaincies }}</p>
         <DirPositions v-if="organization" :organization="organization" />

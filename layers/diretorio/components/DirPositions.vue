@@ -1,34 +1,34 @@
 <script setup lang="ts">
-import { traditionText } from '../lib/report'
 import type { Organization } from '../lib/types'
 
-/** Resumo das posições de uma jurisdição, em três linhas. */
+/** As posições de uma jurisdição, uma por linha, cada uma com a fonte do lado. */
 const props = defineProps<{ organization: Organization }>()
 const { t } = useDirectory()
 
-const lines = computed(() => {
-  const { answers } = props.organization
-  const tradition = traditionText(answers, t)
-  return [
-    {
-      label: t.filters.tradition,
-      value: tradition || t.ordination.unknown,
-      note: tradition && !answers.tradition?.sources?.length ? t.common.ourReading.toLowerCase() : '',
-      sources: answers.tradition?.sources,
-    },
-    { label: t.topics.columns[2], value: t.ordination[answers.ordination?.value ?? 'unknown'], sources: answers.ordination?.sources },
-    { label: t.topics.columns[3], value: t.marriageLong[answers.marriage?.value ?? 'unknown'], sources: answers.marriage?.sources },
-  ]
-})
+const answers = computed(() => props.organization.answers)
+const traditions = computed(() => answers.value.tradition?.value?.flat() ?? [])
+const lines = computed(() => [
+  { label: t.topics.columns[2], value: t.ordination[answers.value.ordination?.value ?? 'unknown'], sources: answers.value.ordination?.sources },
+  { label: t.topics.columns[3], value: t.marriageLong[answers.value.marriage?.value ?? 'unknown'], sources: answers.value.marriage?.sources },
+])
 </script>
 
 <template>
-  <ul class="pts">
-    <li v-for="line in lines" :key="line.label">
-      <span>
-        <span class="mut">{{ line.label }}:</span> {{ line.value }}<span v-if="line.note" class="mut">{{ ` (${line.note})` }}</span
-        ><DirSource :sources="line.sources" />
-      </span>
-    </li>
-  </ul>
+  <dl class="fat">
+    <slot />
+    <div>
+      <dt>{{ t.filters.tradition }}</dt>
+      <dd v-if="traditions.length" class="tgs">
+        <i v-for="value in traditions" :key="value">{{ t.traditions[value] }}</i>
+      </dd>
+      <dd v-else>{{ t.ordination.unknown }}</dd>
+      <dd v-if="answers.tradition?.sources?.length" class="ft"><DirSource :sources="answers.tradition.sources" /></dd>
+      <dd v-else-if="traditions.length" class="ft">{{ t.common.ourReading }}</dd>
+    </div>
+    <div v-for="line in lines" :key="line.label">
+      <dt>{{ line.label }}</dt>
+      <dd>{{ line.value }}</dd>
+      <dd v-if="line.sources?.length" class="ft"><DirSource :sources="line.sources" /></dd>
+    </div>
+  </dl>
 </template>

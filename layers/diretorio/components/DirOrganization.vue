@@ -54,6 +54,7 @@ const dioceses = computed(() =>
         ><i v-if="organization.family">{{ t.families[organization.family] }}</i></span
       ></template
     >
+    <template #mark><DirOrganizationLogo :organization="organization" /></template>
     <template #title>{{ name }}</template>
     <p>{{ organization.descriptions?.[lang] }}</p>
   </DirSheetHeader>

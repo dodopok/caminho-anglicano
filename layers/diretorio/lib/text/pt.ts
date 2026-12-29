@@ -280,7 +280,7 @@ export const pt = {
     traditionsTitle: 'As cinco ênfases, em uma frase',
     description: 'O que cada uma afirma em público sobre tradição, ordenação e casamento, com a fonte. Onde não achamos uma posição, dizemos isso.',
     disclaimer:
-      'Estilo de culto, ênfase e o que aparece como “leitura nossa” são interpretação, não declaração oficial. Uma jurisdição não descreve cada comunidade.',
+      'Estilo de culto, ênfase e o que aparece como “leitura nossa” são interpretação, não declaração oficial. Uma jurisdição não descreve cada comunidade. O logo é de cada igreja e serve só para reconhecê-la.',
     title: (p: string) => `Jurisdições anglicanas ${p}`,
     text: 'Cada jurisdição é um grupo de igrejas com os mesmos bispos. Toque para entender, ou marque duas ou três para comparar.',
     all: 'Todas',
@@ -289,6 +289,7 @@ export const pt = {
     compareOneMore: 'Escolha mais uma',
     clear: 'Limpar',
     understand: 'Entender',
+    understandThis: 'Entender esta jurisdição',
     questions: [
       [
         'O que é uma jurisdição?',

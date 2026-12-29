@@ -6,7 +6,7 @@ import { countryIn, emptyFilters, regionWord, understand } from '../lib/search'
 import type { CountrySummary } from '../lib/types'
 
 /** Início: achar uma igreja, responder ao quiz, entender as jurisdições e cadastrar. */
-const { t, lang, page, directory, cities, link, loadCities, goSearch, goCountry, openSheet, report } = useDirectory()
+const { t, lang, page, directory, cities, link, loadCities, goSearch, goCountry, warmCountry, openSheet, report } = useDirectory()
 
 const country = computed(() => directory.value.country)
 const searchable = computed(() => country.value.coverage > 1)
@@ -55,7 +55,9 @@ const othersCount = (entry: CountrySummary) =>
         <h1>{{ t.home.title }}</h1>
         <p v-if="suggested" class="dir-country">
           {{ t.country.elsewhere }}
-          <button type="button" class="lk" @click="goCountry(suggested)"><DirIcon name="world" />{{ t.country.switchTo(suggested.names[lang]) }}</button>
+          <button type="button" class="lk" @pointerdown="warmCountry(suggested)" @click="goCountry(suggested)">
+            <DirIcon name="world" />{{ t.country.switchTo(suggested.names[lang]) }}
+          </button>
         </p>
         <div class="bsc">
           <button

@@ -196,6 +196,8 @@ export interface CountrySummary {
   coverage: 1 | 2 | 3
   churches?: number
   dioceses?: number
+  /** Só nos países grandes: muda quando qualquer dado do país muda. */
+  version?: string
 }
 
 /** [nome, código do estado, latitude, longitude], como nos arquivos de `public/diretorio/cidades`. */

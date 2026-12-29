@@ -18,7 +18,7 @@ const props = defineProps<{
   /** Endereço e contatos ainda estão a caminho. */ waiting?: boolean
 }>()
 const emit = defineEmits<{ close: [] }>()
-const { t, lang, directory, now, link, openOrganization, openItem } = useDirectory()
+const { t, lang, directory, now, link } = useDirectory()
 const { confirmed, confirm } = useChurchConfirmation()
 const share = useShare()
 
@@ -164,18 +164,7 @@ function shareChurch() {
 
     <section v-if="organization">
       <DirSectionTitle :target="target('organization')">{{ t.church.about }}</DirSectionTitle>
-      <p>
-        <strong>{{ organizationName(organization, lang) }}</strong>. {{ organization.descriptions?.[lang] }}
-      </p>
-      <p v-if="diocese">
-        {{ t.diocese.label }}: <a :href="link({ view: 'diocese', slug: diocese.slug })" @click="openItem(diocese, $event)">{{ diocese.name }}</a>
-      </p>
-      <template v-if="!organization.independent">
-        <DirPositions :organization="organization" />
-        <a class="lk" :href="link({ view: 'organization', slug: organization.slug })" @click="openOrganization(organization.slug, $event)"
-          >{{ t.organizations.understand }} <DirIcon name="arrow"
-        /></a>
-      </template>
+      <DirAbout :organization="organization" :diocese="diocese" />
     </section>
 
     <DirNearby :item="item" />

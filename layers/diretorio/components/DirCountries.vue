@@ -6,7 +6,7 @@ import type { CountrySummary } from '../lib/types'
 
 /** Escolher o país: pelo nome ou tocando no mapa-múndi. */
 const emit = defineEmits<{ close: [] }>()
-const { t, lang, directory, goCountry } = useDirectory()
+const { t, lang, directory, goCountry, warmCountry } = useDirectory()
 
 const countries = shallowRef<CountrySummary[]>([])
 const world = shallowRef<WorldFile | null>(null)
@@ -23,6 +23,8 @@ async function start() {
   failed.value = false
   try {
     countries.value = await loadCountries()
+    // Os países com igrejas são os mais escolhidos: a página deles já fica pronta.
+    for (const country of countries.value) if (country.coverage === 3) warmCountry(country)
   } catch {
     failed.value = true
   }
@@ -112,7 +114,7 @@ function tapMap(code: string) {
         <h3>{{ group.title }}</h3>
         <ul>
           <li v-for="country in group.countries" :key="country.code">
-            <button type="button" :aria-current="country.code === current.code ? 'true' : undefined" @click="pick(country)">
+            <button type="button" :aria-current="country.code === current.code ? 'true' : undefined" @pointerdown="warmCountry(country)" @click="pick(country)">
               {{ country.names[lang] }}<DirIcon v-if="country.code === current.code" name="check" />
             </button>
           </li>

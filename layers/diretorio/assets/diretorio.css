@@ -6040,3 +6040,158 @@ body.dir-locked {
 .dir #app:focus-visible {
   outline: 0;
 }
+/* Logo de uma jurisdição. O quadro é sempre claro: os logos foram feitos para papel. */
+.dir .lgj {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: #2f1d13;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.dir .lgj img {
+  width: 100%;
+  height: 100%;
+  padding: 11%;
+  object-fit: contain;
+}
+.dir .lgj b {
+  font:
+    700 calc(108cqi / var(--n)) / 1 var(--tit),
+    Georgia,
+    serif;
+}
+.dir .cjt,
+.dir .jur header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.dir .cjt > :last-child,
+.dir .jur header > :last-child {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.dir .fcab > .lgj {
+  width: 68px;
+  height: 68px;
+  border: 0;
+  margin-block: 4px 6px;
+}
+.dir .cmpt .cab strong {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.dir .cmpt .cab .lgj {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+}
+/* "Sobre a jurisdição", na página da igreja. */
+.dir .jur {
+  display: grid;
+  gap: 14px;
+  margin-top: 10px;
+  padding: 18px 18px 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+.dir .jur h4 {
+  margin: 0;
+  font:
+    700 20px/1.2 var(--tit),
+    Georgia,
+    serif;
+}
+.dir .jur header > :last-child {
+  gap: 3px;
+}
+.dir .jur header p {
+  margin: 0;
+  font-size: 15px;
+}
+.dir .jur > p {
+  margin: 0;
+}
+.dir .fat {
+  margin: 0;
+  display: grid;
+  container-type: inline-size;
+}
+/* O nome da linha e a fonte em cima, a resposta embaixo com a largura toda. */
+.dir .fat > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 14px;
+  align-items: baseline;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+.dir .fat dt {
+  color: var(--mut);
+  font-size: 15px;
+}
+.dir .fat dd {
+  margin: 0;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.dir .fat dd.ft {
+  grid-column: 2;
+  grid-row: 1;
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--mut);
+}
+@container (min-width: 520px) {
+  .dir .fat > div {
+    grid-template-columns: 190px 1fr auto;
+  }
+  .dir .fat dd {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .dir .fat dd.ft {
+    grid-column: 3;
+  }
+}
+.dir .jur .vai {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  margin-inline: -18px;
+  padding-inline: 18px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 15px 15px;
+  font-weight: 600;
+  color: var(--link);
+  transition: background-color 0.2s;
+}
+.dir .jur .vai:hover {
+  background: var(--soft);
+}
+.dir .jur .vai svg {
+  transition: transform 0.25s var(--e);
+}
+.dir .jur .vai:hover svg {
+  transform: translateX(3px);
+}
+.dir .jur .tgs i {
+  background: light-dark(var(--soft), #45301f);
+}
+.dir .jur .vai {
+  text-decoration: none;
+}

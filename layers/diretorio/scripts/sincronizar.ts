@@ -1,6 +1,9 @@
 import 'dotenv/config'
-import { readdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
+import { cleanPayload } from '../lib/clean'
+import { packSnapshot, snapshotFile } from '../lib/snapshot'
+import type { CountryPayload, CountrySummary } from '../lib/types'
 
 /**
  * Leva para o banco os dados que vivem no repositório (layers/diretorio/data) e copia
@@ -73,4 +76,23 @@ for (const [country, slugs] of valid) {
     process.exit(1)
   }
   console.log(`Fichas de ${country} que saíram da lista:`, JSON.stringify(retired))
+}
+
+/**
+ * Cópia dos países grandes, para o site não esperar o banco. A versão é lida antes dos
+ * dados: se algo mudar no meio, ela não confere e o site lê do banco.
+ */
+const folder = new URL('../server/snapshots/', import.meta.url)
+rmSync(folder, { recursive: true, force: true })
+mkdirSync(folder)
+const drafts = VERCEL_ENV !== 'production'
+const { data: countries } = await supabase.rpc('directory_countries')
+for (const { code, version } of (countries ?? []) as CountrySummary[]) {
+  if (!version) continue
+  const { data: payload } = await supabase.rpc('directory_country', { p_code: code, p_drafts: drafts })
+  // Sem a cópia o site funciona igual, só que mais devagar.
+  if (!payload?.country) continue
+  const file = packSnapshot({ version, drafts, payload: cleanPayload(payload as CountryPayload) })
+  writeFileSync(new URL(snapshotFile(code), folder), file)
+  console.log(`Cópia de ${code}: ${Math.round(file.length / 1024)} KB`)
 }

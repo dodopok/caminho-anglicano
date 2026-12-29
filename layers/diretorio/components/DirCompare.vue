@@ -48,7 +48,9 @@ const rows = computed(() => {
   </DirSheetHeader>
   <div class="fc cmpt" :style="{ '--n': organizations.length }">
     <div class="cab">
-      <strong v-for="organization in organizations" :key="organization.slug">{{ organizationName(organization, lang) }}</strong>
+      <strong v-for="organization in organizations" :key="organization.slug"
+        ><DirOrganizationLogo :organization="organization" />{{ organizationName(organization, lang) }}</strong
+      >
     </div>
     <section v-for="row in rows" :key="row.title">
       <h3>{{ row.title }}</h3>

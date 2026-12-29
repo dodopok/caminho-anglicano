@@ -39,6 +39,8 @@ export interface DirectoryContext {
   searchLink: (filters: Filters) => string
   goSearch: (filters: Filters, typed?: string) => void
   goCountry: (country: Pick<CountrySummary, 'code' | 'slug' | 'slugEn'>) => void
+  /** Pede a página do país antes do clique, para a troca ser na hora. */
+  warmCountry: (country: Pick<CountrySummary, 'code' | 'slug' | 'slugEn'>) => void
   sheet: ShallowRef<Sheet | null>
   openSheet: (sheet: Sheet) => void
   closeSheet: () => void
@@ -184,13 +186,18 @@ export function provideDirectory(lang: Lang, first: DirectoryPage): DirectoryCon
     rememberSearch(directory.value.country.code, typed, filters)
     void router.push(searchLink(filters))
   }
-  const goCountry = (country: Pick<CountrySummary, 'code' | 'slug' | 'slugEn'>) => {
-    deviceStorage.write('country', country.code)
+  /** A mesma tela no outro país, quando ela existe lá; senão, o início. */
+  const countryPath = (country: Pick<CountrySummary, 'code' | 'slug' | 'slugEn'>) => {
     const view = page.value.route.view
     const target: DirectoryRoute = view === 'quiz' || view === 'organizations' || view === 'add' || view === 'search' ? { view } : { view: 'home' }
+    return pathFor(target, country, lang)
+  }
+  const warmCountry = (country: Pick<CountrySummary, 'code' | 'slug' | 'slugEn'>) => warmDirectoryPage(countryPath(country))
+  const goCountry = (country: Pick<CountrySummary, 'code' | 'slug' | 'slugEn'>) => {
+    deviceStorage.write('country', country.code)
     delete quiz.value.place
     if (quiz.value.done) Object.assign(quiz.value, { done: false, step: 0 })
-    void router.push(pathFor(target, country, lang))
+    void router.push(countryPath(country))
   }
 
   const notify = (message: string) => {
@@ -306,6 +313,7 @@ export function provideDirectory(lang: Lang, first: DirectoryPage): DirectoryCon
     searchLink,
     goSearch,
     goCountry,
+    warmCountry,
     sheet,
     openSheet,
     closeSheet,

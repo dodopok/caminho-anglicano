@@ -22,10 +22,15 @@ const count = computed(() => {
 <template>
   <article class="cj">
     <a class="ab" :href="link({ view: 'organization', slug: organization.slug })" @click="openOrganization(organization.slug, $event)">
-      <span class="tgs"
-        ><i v-for="tag in tags" :key="tag">{{ tag }}</i></span
-      >
-      <strong>{{ organizationName(organization, lang) }}</strong>
+      <span class="cjt">
+        <DirOrganizationLogo :organization="organization" />
+        <span>
+          <strong>{{ organizationName(organization, lang) }}</strong>
+          <span class="tgs"
+            ><i v-for="tag in tags" :key="tag">{{ tag }}</i></span
+          >
+        </span>
+      </span>
       <span class="mut">{{ organization.descriptions?.[lang] }}</span>
       <span v-if="!comparable" class="pe">{{ count }}</span>
       <DirIcon name="next" />

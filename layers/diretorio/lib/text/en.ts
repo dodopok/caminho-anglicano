@@ -283,7 +283,7 @@ export const en: Text = {
     traditionsTitle: 'The five emphases in one line',
     description: 'What each one states publicly about tradition, ordination and marriage, with the source. Where we found no position, we say so.',
     disclaimer:
-      'Worship style, emphasis and anything marked “our reading” are interpretation, not official statements. A church body does not describe every congregation.',
+      'Worship style, emphasis and anything marked “our reading” are interpretation, not official statements. A church body does not describe every congregation. Logos belong to each church and are here only to help you recognise it.',
     title: (p) => `Anglican churches ${p}`,
     text: 'Each one is a group of churches under the same bishops. Tap to understand it, or mark two or three to compare.',
     all: 'All',
@@ -292,6 +292,7 @@ export const en: Text = {
     compareOneMore: 'Pick one more',
     clear: 'Clear',
     understand: 'Understand',
+    understandThis: 'Understand this church body',
     questions: [
       [
         'What is a church body?',
