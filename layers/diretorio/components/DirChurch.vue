@@ -117,6 +117,7 @@ function shareChurch() {
       </ul>
       <p v-if="officeTimes.length" class="mut peq">{{ officeTimes.map(t.common.clock).join(', ') }}: {{ t.church.officeHours }}</p>
       <p v-for="note in notes" :key="note" class="mut peq">{{ note }}</p>
+      <DirOrigin :url="church.origins?.services" />
     </section>
 
     <section>
@@ -125,6 +126,7 @@ function shareChurch() {
         <template v-if="church.address">{{ church.address }}<br /></template>{{ place }}<template v-if="church.postalCode"> · {{ church.postalCode }}</template>
       </p>
       <p v-if="church.approximate" class="mut peq">{{ t.church.approximate }}</p>
+      <DirOrigin :url="church.origins?.place" />
     </section>
 
     <section>
@@ -141,7 +143,9 @@ function shareChurch() {
           <a :href="entry.url" :rel="entry.kind === 'whatsapp' ? 'noopener' : undefined">{{ entry.label }}</a></template
         >
       </p>
+      <DirOrigin v-if="!church.clergy?.length || church.origins?.contact !== church.origins?.clergy" :url="church.origins?.contact" />
       <p v-if="church.clergy?.length" class="mut">{{ t.church.clergy }}: {{ clergyLine(church.clergy, lang) }}</p>
+      <DirOrigin v-if="church.clergy?.length" :url="church.origins?.clergy" />
       <p v-if="waiting" class="mut">{{ t.church.waiting }}</p>
       <p v-else-if="!links.length && !phones.length && !church.clergy?.length" class="mut">{{ t.church.nothing }}</p>
     </section>

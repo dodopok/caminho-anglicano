@@ -109,6 +109,14 @@ paróquias têm um site só para várias igrejas: aí o horário só entra quand
 é. Do clero entra quem está à frente; honorários e visitantes ficam de fora. "BCP" numa igreja
 canadense é o livro de 1962 e "BAS", o de 1985.
 
+### De onde veio cada dado
+
+`data.sources` lista as páginas lidas, e `data.origins` diz qual delas trouxe cada parte: `place`
+(endereço), `contact`, `services`, `clergy`, `books`, `features` e `languages`. O que veio da base
+aberta aponta para `https://overturemaps.org/`. Cada resposta em `answers` tem as suas `sources`. A
+página da igreja mostra essa fonte embaixo de cada parte. Se o cadastro do site for mais novo que a
+pesquisa, a fonte daquele campo some (`directory.merge_church`).
+
 ### Como responder por uma igreja
 
 | Campo | O que vale como prova |

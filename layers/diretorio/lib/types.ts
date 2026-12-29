@@ -101,6 +101,8 @@ export interface Church {
   checkedAt?: string
   /** Páginas de onde vieram os dados. */
   sources?: string[]
+  /** Qual delas trouxe cada parte da ficha. */
+  origins?: Partial<Record<'place' | 'contact' | 'services' | 'clergy' | 'books' | 'features' | 'languages', string>>
   /** Existe em `public.churches`, e por isso tem `id` lá. */
   fromSite?: boolean
   services?: Service[]
