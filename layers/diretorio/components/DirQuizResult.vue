@@ -214,8 +214,8 @@ const fitOf = (marks: OrganizationResult['marks']) => fitCount({ marks })
             </div>
           </div>
           <p class="dt">
-            <template v-if="item.anywhere">{{ t.diocese.anywhere }}</template><template v-else
-              ><template v-if="distance != null"><DirNeedle :from="place" :to="item" :distance="distance" /> · </template
+            <template v-if="item.anywhere && item.kind === 'diocese'">{{ t.diocese.anywhere }}</template><template v-else
+              ><template v-if="distance != null && !item.anywhere"><DirNeedle :from="place" :to="item" :distance="distance" /> · </template
               >{{ cityLabel(item, directory, t.church.cityUnknown) }}</template
             >
           </p>
@@ -228,7 +228,12 @@ const fitOf = (marks: OrganizationResult['marks']) => fitCount({ marks })
           </details>
           <p v-if="item.diocese?.profile" class="nota">{{ item.diocese.profile[lang] }}</p>
           <div class="ac">
-            <a v-if="item.kind === 'church'" class="bt p3" target="_blank" rel="noopener" :href="directionsTo(item, directory.country.names[lang])"
+            <a
+              v-if="item.kind === 'church' && (!item.anywhere || item.church?.address)"
+              class="bt p3"
+              target="_blank"
+              rel="noopener"
+              :href="directionsTo(item, directory.country.names[lang])"
               ><DirIcon name="route" />{{ t.church.directions }}</a
             >
             <a class="bt" :class="index ? 'p3' : 'p1'" :href="itemLink(item)" @click="openItem(item, $event)">{{

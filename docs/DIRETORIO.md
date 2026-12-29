@@ -73,6 +73,12 @@ ela é criada com `origin = 'research'`.
   apagada.
 - **`books`:** o livro de oração que a própria igreja diz usar, pelo código do Ordo. Vale mais que o da
   jurisdição no convite do Ordo. Só entra quando está escrito no site dela.
+- **`unplaced`:** não sabemos o ponto, só a cidade ou o departamento. `lat` e `lng` são do centro da
+  cidade ou da sede do departamento, porque o banco exige um ponto, mas nem o mapa nem a distância os
+  usam: a igreja aparece na lista, depois das outras. `area` guarda o povoado ou o bairro quando a
+  fonte não diz a rua.
+- **`listedIn`:** ano da página de onde vieram os dados, quando ela é antiga e não achamos nada mais
+  novo. A ficha avisa.
 - **`unchecked`:** a ficha veio só de base aberta, e a página avisa. Sai quando alguém confere no
   site da igreja.
 - **Bases abertas:** endereço, telefone e redes que vieram do Overture Maps levam o id em
@@ -182,11 +188,19 @@ o que a pessoa digita na busca, e o endereço da página sai deles. Mudar um nom
 No quiz, a resposta da igreja vem primeiro, depois a da diocese, depois a da jurisdição, e a tela
 diz de onde veio cada uma. Resposta herdada pesa menos que a da própria igreja.
 
+### Argentina
+
+As igrejas das duas dioceses da Igreja Anglicana da América do Sul no país, tiradas do site delas
+(anglicana.org.ar) e conferidas uma a uma. Das 172, só 24 são urbanas, com endereço e quase sempre com
+horário. As 148 rurais, no norte, têm só o nome, o departamento e o clero, e entram com `unplaced` e
+`listedIn`. O ponto das urbanas é o do lugar marcado no mapa da página de cada uma. O contorno das províncias é do
+Natural Earth 1:10m (domínio público).
+
 ## Níveis de cada país (`coverage`)
 
 | Nível | O que aparece | Hoje |
 | --- | --- | --- |
-| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá e Inglaterra |
+| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, Inglaterra e Argentina |
 | 2 | Dioceses, comparadas entre si | Irlanda, Austrália e outros |
 | 1 | A província e o site dela | Os demais |
 

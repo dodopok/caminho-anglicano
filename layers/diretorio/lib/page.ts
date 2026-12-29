@@ -23,8 +23,26 @@ export interface PageData {
 }
 
 /** Só o que um cartão mostra. */
-function cardChurch({ id, fromSite, slug, name, number, city, region, address, lat, lng, organization, diocese, services, closed, languages }: Church): Church {
-  return { id, fromSite, slug, name, number, city, region, address, lat, lng, organization, diocese, services, closed, languages }
+function cardChurch({
+  id,
+  fromSite,
+  slug,
+  name,
+  number,
+  city,
+  region,
+  address,
+  lat,
+  lng,
+  organization,
+  diocese,
+  services,
+  closed,
+  unplaced,
+  area,
+  languages,
+}: Church): Church {
+  return { id, fromSite, slug, name, number, city, region, address, lat, lng, organization, diocese, services, closed, unplaced, area, languages }
 }
 
 const cardDiocese = ({ slug, organization, names, city, lat, lng, region, regions, anywhere, answers }: Diocese): Diocese => ({

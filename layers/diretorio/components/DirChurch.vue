@@ -133,9 +133,10 @@ function shareChurch() {
     <section>
       <DirSectionTitle :target="target('address')">{{ t.church.address }}</DirSectionTitle>
       <p>
-        <template v-if="church.address">{{ church.address }}<br /></template>{{ placeLine }}
+        <template v-if="church.address || church.area">{{ church.address || church.area }}<br /></template>{{ placeLine }}
       </p>
-      <p v-if="church.approximate" class="mut peq">{{ t.church.approximate }}</p>
+      <p v-if="church.unplaced" class="mut peq">{{ church.address ? t.church.notOnMap : t.church.unplaced }}</p>
+      <p v-else-if="church.approximate" class="mut peq">{{ t.church.approximate }}</p>
       <DirOrigin :url="church.origins?.place" />
     </section>
 
@@ -188,6 +189,7 @@ function shareChurch() {
     <section class="conf">
       <h3>{{ isConfirmed ? t.church.updated.replace(/ em$/, '') : t.church.confirmTitle }}</h3>
       <p v-if="isConfirmed">{{ t.church.confirmed }}</p>
+      <p v-else-if="church.listedIn" class="mut">{{ t.church.listedIn(church.listedIn) }}<DirSource :sources="church.sources" /></p>
       <p v-else-if="church.unchecked" class="mut">{{ t.church.unchecked }}<DirSource :sources="church.sources" /></p>
       <p v-else-if="checkedAt" class="mut">
         {{ t.church.updated }} {{ checkedAt.text }}.<template v-if="checkedAt.old">{{ ` ${t.church.stale}` }}</template
@@ -204,6 +206,8 @@ function shareChurch() {
   <div class="pef tr">
     <button type="button" class="bt p3 so" :aria-label="t.common.share" @click="shareChurch"><DirIcon name="share" /></button>
     <DirReportAction class="bt p3" :target="target('church')">{{ t.report.short }}</DirReportAction>
-    <a class="bt p1" target="_blank" rel="noopener" :href="directions"><DirIcon name="route" />{{ t.church.directions }}</a>
+    <a v-if="!item.anywhere || church.address" class="bt p1" target="_blank" rel="noopener" :href="directions"
+      ><DirIcon name="route" />{{ t.church.directions }}</a
+    >
   </div>
 </template>

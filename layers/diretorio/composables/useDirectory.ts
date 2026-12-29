@@ -125,7 +125,7 @@ export const loadedCountries = () => loaded.get('countries') as CountrySummary[]
 /** Arquivos de `public/diretorio`: mapas, cidades e planisfério. */
 export const loadFile = <T>(path: string) => once(path, () => $fetch<T>(`/diretorio/${path}.json`, { responseType: 'json' }))
 
-const CITY_FILES = ['AO', 'AU', 'BR', 'CA', 'ENG', 'IE', 'MZ', 'NZ', 'PT', 'SCT', 'US', 'WLS', 'ZA']
+const CITY_FILES = ['AO', 'AR', 'AU', 'BR', 'CA', 'ENG', 'IE', 'MZ', 'NZ', 'PT', 'SCT', 'US', 'WLS', 'ZA']
 
 async function loadCityRows(code: string): Promise<CityRow[]> {
   if (CITY_FILES.includes(code)) return loadFile<CityRow[]>(`cidades/${code}`)

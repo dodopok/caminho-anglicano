@@ -91,10 +91,10 @@ export function churchPhones(item: Item): Array<{ kind: 'phone' | 'whatsapp'; la
  * número, vale o ponto, a não ser que ele seja só aproximado.
  */
 export function directionsTo(item: Item, countryName = ''): string {
-  const { approximate, address = '', postalCode } = item.church ?? {}
+  const { approximate, unplaced, address = '', postalCode } = item.church ?? {}
   // "7X5G+PW" é um código do próprio Google: junto do nome da igreja ele se perde.
   const plusCode = /^[2-9C-X]{4,8}\+[2-9C-X]{2,3}\b/i.test(address)
-  const written = /\d/.test(address) || (approximate && address)
+  const written = /\d/.test(address) || ((approximate || unplaced) && address)
   // O CEP escrito no endereço vale mais que o do campo, que às vezes é de outra rua.
   const code = /\b\d{5}-\d{3}\b/.test(address) ? '' : postalCode?.replace(/^0+-?0*$/, '')
   const parts = [plusCode ? '' : item.name, address, item.city, item.region, code, countryName]
@@ -156,7 +156,7 @@ export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext):
   const church = item.church!
   const address = {
     '@type': 'PostalAddress',
-    streetAddress: church.address,
+    streetAddress: church.address ?? church.area,
     addressLocality: item.city,
     addressRegion: item.region,
     postalCode: church.postalCode,
@@ -173,7 +173,7 @@ export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext):
     url,
     ...(church.description && { description: describe(church.description, directory, lang) }),
     address,
-    geo: { '@type': 'GeoCoordinates', latitude: item.lat, longitude: item.lng },
+    ...(!item.anywhere && { geo: { '@type': 'GeoCoordinates', latitude: item.lat, longitude: item.lng } }),
     ...(sameAs.length && { sameAs }),
     ...(phone && { telephone: phone }),
     ...parent,

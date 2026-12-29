@@ -191,6 +191,7 @@ const ROLES: Record<string, string> = {
   missioner: 'missionário(a)',
   minister: 'ministro(a)',
   'team leader': 'líder da equipe',
+  'pastoral team': 'equipe pastoral',
   'rector and dean': 'reitor(a) e deão ou deã',
   'incumbent and dean': 'responsável pela paróquia e deão ou deã',
   'dean and rector': 'deão ou deã e reitor(a)',
@@ -253,8 +254,9 @@ const DESCRIPTIONS: Array<[string, string]> = [
 ]
 const ENGLISH_DESCRIPTIONS = new Map(DESCRIPTIONS.map(([written, english]) => [key(written), english]))
 
-/** Língua em que as igrejas de um país escrevem e cultuam: português no Brasil e em Portugal, espanhol em Porto Rico, inglês nos demais. */
-export const writtenLanguage = (country: string): Lang | 'es' => (['BR', 'PT'].includes(country) ? 'pt' : country === 'PR' ? 'es' : 'en')
+/** Língua em que as igrejas de um país escrevem e cultuam: português no Brasil e em Portugal, espanhol em Porto Rico e na América hispânica, inglês nos demais. */
+const SPANISH = new Set('PR AR BO CL CO CR CU DO EC ES GQ GT HN MX NI PA PE PY SV UY VE'.split(' '))
+export const writtenLanguage = (country: string): Lang | 'es' => (['BR', 'PT'].includes(country) ? 'pt' : SPANISH.has(country) ? 'es' : 'en')
 
 /** O texto da igreja na língua da página; `original` diz que ele ficou na língua dela. */
 export function descriptionIn(text: string, lang: Lang, writtenIn: Lang | 'es'): { text: string; translated: boolean; original: boolean } {

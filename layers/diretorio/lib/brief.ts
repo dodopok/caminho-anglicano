@@ -27,6 +27,7 @@ const briefChurch = ({
   features,
   answers,
   closed,
+  unplaced,
 }: Church): Church => ({
   slug,
   name,
@@ -44,6 +45,7 @@ const briefChurch = ({
   features,
   answers: briefAnswers(answers),
   closed,
+  unplaced,
 })
 
 export const briefPayload = (payload: CountryPayload): CountryPayload =>
@@ -51,7 +53,7 @@ export const briefPayload = (payload: CountryPayload): CountryPayload =>
 
 /** Campos que quase nunca se repetem vão em cada linha; os outros, uma vez só em `pool`. */
 const OWN = ['slug', 'name', 'number', 'postalCode', 'lat', 'lng'] as const
-const SHARED = ['city', 'region', 'organization', 'diocese', 'languages', 'features', 'answers', 'closed'] as const
+const SHARED = ['city', 'region', 'organization', 'diocese', 'languages', 'features', 'answers', 'closed', 'unplaced'] as const
 
 type OwnValue = string | number | null
 
@@ -115,8 +117,8 @@ export function unpackCountry(country: CountryPayload | PackedCountry): CountryP
 /** Igrejas somadas por quadrado do mapa: [latitude, longitude, quantas]. */
 export function gridPoints(churches: Church[], size = 1): Array<[number, number, number]> {
   const cells = new Map<string, [number, number, number]>()
-  for (const { lat, lng, closed } of churches) {
-    if (closed) continue
+  for (const { lat, lng, closed, unplaced } of churches) {
+    if (closed || unplaced) continue
     const id = `${Math.floor(lat / size)}|${Math.floor(lng / size)}`
     const cell = cells.get(id) ?? [0, 0, 0]
     cells.set(id, [cell[0] + lat, cell[1] + lng, cell[2] + 1])

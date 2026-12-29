@@ -18,9 +18,9 @@ const crumbs = computed(() => breadcrumbs(page.value, directory.value, lang))
 const here = computed(() => itemsIn(at.value, directory.value))
 const around = computed(() => {
   const first = here.value[0]
-  if (!city.value || !first) return []
+  if (!city.value || !first || first.anywhere) return []
   return directory.value.items
-    .filter((item) => !here.value.includes(item) && !item.closed)
+    .filter((item) => !here.value.includes(item) && !item.closed && !item.anywhere)
     .map((item) => ({ item, distance: distanceKm(first, item) }))
     .filter((entry) => entry.distance <= 100)
     .sort((a, b) => a.distance - b.distance)
@@ -32,13 +32,21 @@ const title = computed(() => {
 })
 const about = computed(() => aboutPlace(at.value, directory.value, lang))
 
+/** De nenhuma delas sabemos o endereço: vêm depois das outras, e não há o que ver no mapa. */
+const unplaced = (items: Item[]) => items.every((item) => item.kind === 'church' && item.anywhere)
 const groups = computed(() => {
   if (city.value || directory.value.byDiocese) return [{ city: '', items: here.value }]
   const byCity = new Map<string, Item[]>()
   for (const item of here.value) byCity.set(item.city ?? '', [...(byCity.get(item.city ?? '') ?? []), item])
   return [...byCity]
-    .map(([name, items]) => ({ city: name, items }))
-    .sort((a, b) => Number(!a.city) - Number(!b.city) || b.items.length - a.items.length || a.city.localeCompare(b.city))
+    .map(([name, items]) => ({ city: name, items: items.sort((a, b) => Number(a.anywhere) - Number(b.anywhere)) }))
+    .sort(
+      (a, b) =>
+        Number(!a.city) - Number(!b.city) ||
+        Number(unplaced(a.items)) - Number(unplaced(b.items)) ||
+        b.items.length - a.items.length ||
+        a.city.localeCompare(b.city),
+    )
 })
 
 /** Estado grande (o Texas tem 538 igrejas): primeiro as cidades, depois umas poucas igrejas das maiores. O resto está na página de cada cidade. */
@@ -69,11 +77,11 @@ const onMap = computed(() => {
       <h1>{{ title }}</h1>
       <p style="margin-top: 12px">{{ about.lead }}</p>
       <div class="ac" style="margin-top: 18px">
-        <NuxtLink class="bt p1" :to="onMap" :prefetch="false"><DirIcon name="map" />{{ t.place.onMap }}</NuxtLink>
+        <NuxtLink v-if="!unplaced(here)" class="bt p1" :to="onMap" :prefetch="false"><DirIcon name="map" />{{ t.place.onMap }}</NuxtLink>
         <NuxtLink class="bt p3" :to="link({ view: 'quiz' })"><DirIcon name="compass" />{{ t.home.quizTitle }}</NuxtLink>
       </div>
       <div v-if="cities.length" class="dir-cities">
-        <h2>{{ boroughWords(t.place.cities, at) }}</h2>
+        <h2>{{ boroughWords(t.place.cities, at, directory) }}</h2>
         <ul class="ests" :class="{ cur: !allCities }">
           <li v-for="group in cities" :key="group.city">
             <NuxtLink :to="cityLink(group.city)" :prefetch="false"
@@ -81,8 +89,10 @@ const onMap = computed(() => {
             >
           </li>
         </ul>
-        <button v-if="!allCities" type="button" class="bt p3 mt" @click="allCities = true">{{ boroughWords(t.place.allCities(cities.length), at) }}</button>
-        <h2>{{ boroughWords(t.place.churchesInRegion, at) }}</h2>
+        <button v-if="!allCities" type="button" class="bt p3 mt" @click="allCities = true">
+          {{ boroughWords(t.place.allCities(cities.length), at, directory) }}
+        </button>
+        <h2>{{ boroughWords(t.place.churchesInRegion, at, directory) }}</h2>
       </div>
       <div class="res dir-place">
         <template v-for="group in shown" :key="group.city">

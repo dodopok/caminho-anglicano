@@ -300,5 +300,7 @@
   {"slug":"iama-lebombo","parent":"iama","names":{"pt":"Lebombo","en":"Lebombo"},"kind":"diocese","countries":["MZ"],"see":"Maputo","latitude":-25.966,"longitude":32.583},
   {"slug":"iama-nampula","parent":"iama","names":{"pt":"Nampula","en":"Nampula"},"kind":"diocese","countries":["MZ"],"see":"Nampula","latitude":-15.116,"longitude":39.267},
   {"slug":"iama-tete","parent":"iama","names":{"pt":"Tete","en":"Tete"},"kind":"diocese","countries":["MZ"],"see":"Tete","latitude":-16.156,"longitude":33.587},
-  {"slug":"iama-inhambane","parent":"iama","names":{"pt":"Inhambane","en":"Inhambane"},"kind":"diocese","countries":["MZ"],"see":"Inhambane","latitude":-23.865,"longitude":35.383}
+  {"slug":"iama-inhambane","parent":"iama","names":{"pt":"Inhambane","en":"Inhambane"},"kind":"diocese","countries":["MZ"],"see":"Inhambane","latitude":-23.865,"longitude":35.383},
+  {"slug":"iasa-argentina","parent":"anglican-church-of-south-america","names":{"pt":"Argentina","en":"Argentina"},"kind":"diocese","countries":["AR"],"regions":["Buenos Aires","CABA","Córdoba","Mendoza","Santa Fe"],"website":"https://anglicana.org.ar/","see":"Buenos Aires","latitude":-34.6047,"longitude":-58.3733},
+  {"slug":"iasa-norte-argentino","parent":"anglican-church-of-south-america","names":{"pt":"Norte da Argentina","en":"Northern Argentina"},"kind":"diocese","countries":["AR"],"regions":["Chaco","Formosa","Jujuy","Salta","Tucumán"],"website":"https://anglicana.org.ar/iglesias-urbanas/","see":"Salta","latitude":-24.7859,"longitude":-65.4117}
 ]

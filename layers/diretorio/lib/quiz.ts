@@ -3,6 +3,7 @@ import { answersOf, type Directory, type Item } from './directory'
 import { distanceKm } from './geo'
 import type { Place } from './search'
 import { hourOf, worshipServices } from './schedule'
+import { writtenLanguage } from './translate'
 import type { Question, Text } from './text'
 
 /** Pontos em que uma igreja pode combinar com a pessoa. */
@@ -31,9 +32,9 @@ export const questionsFor = (directory: Pick<Directory, 'country' | 'lang'>, t: 
     .filter((question) => question.id !== 'when' || directory.country.coverage === 3)
     .map((question) => (question.id === 'needs' ? withLanguage(question, directory, t) : question))
 
-/** O outro idioma que mais se procura em cada país: no Brasil e em Porto Rico é inglês; nos demais, o de quem lê o site, ou espanhol. */
+/** O outro idioma que mais se procura em cada país: inglês onde se fala português ou espanhol; nos demais, o de quem lê o site, ou espanhol. */
 export function otherLanguage({ country, lang }: Pick<Directory, 'country' | 'lang'>): string {
-  if (['BR', 'PT', 'AO', 'MZ', 'PR'].includes(country.code)) return 'en'
+  if (['AO', 'MZ'].includes(country.code) || writtenLanguage(country.code) !== 'en') return 'en'
   return lang === 'pt' ? 'pt' : 'es'
 }
 
@@ -233,7 +234,14 @@ export function recommend(directory: Directory, state: QuizState): QuizResult {
         needs.reduce((sum, { has }) => sum + (has === null ? 0 : has ? 0.15 : -0.2), 0) / (needs.length || 1) +
         (evaluation.marks.when == null ? 0 : evaluation.marks.when ? 0.07 : -0.07)
       const value = evaluation.score - penalty + practical + (item.services.length ? 0.03 : 0)
-      return { item, distance, evaluation, needs, near: item.anywhere || (serves && item.kind === 'diocese') || (distance ?? 0) <= reach, value }
+      return {
+        item,
+        distance,
+        evaluation,
+        needs,
+        near: (item.anywhere && item.kind === 'diocese') || (serves && (item.kind === 'diocese' || item.anywhere)) || (distance ?? Infinity) <= reach,
+        value,
+      }
     })
 
   const allowed = candidates.filter((candidate) => !candidate.evaluation.vetoed).sort((a, b) => b.value - a.value)

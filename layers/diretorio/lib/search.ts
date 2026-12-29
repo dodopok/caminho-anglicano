@@ -136,6 +136,8 @@ export function search(filters: Filters, directory: Directory, saved: ReadonlySe
     ({ item: a }, { item: b }) =>
       Number(named.has(b)) - Number(named.has(a)) ||
       Number(!a.city) - Number(!b.city) ||
+      // De quem só se sabe a região não há como chegar: vem depois.
+      Number(a.anywhere) - Number(b.anywhere) ||
       inCity[cityId(b)]! - inCity[cityId(a)]! ||
       (a.city ?? '').localeCompare(b.city ?? '') ||
       (a.region ?? '').localeCompare(b.region ?? '') ||
@@ -149,13 +151,15 @@ export function search(filters: Filters, directory: Directory, saved: ReadonlySe
 export const placeLabel = (place: Pick<Place, 'name' | 'region'>, lang: Lang) =>
   place.region && place.region !== place.name ? `${cityName(place.name, lang, place.region)}, ${cityName(place.region, lang)}` : cityName(place.name, lang)
 
+/** Londres é o condado inteiro: as igrejas dali estão nos distritos (Camden, Croydon). Salta e Formosa são cidades dentro de províncias de mesmo nome. */
+const wholeRegion = ({ name, region }: { name: string; region: string }) => name === 'London' && region === name
+
 export function citiesFrom(rows: CityRow[], directory: Directory): City[] {
   const churches = new Map(directory.totals.cities.map(([city, region, count]) => [normalize(city) + region, count]))
   const inRegion = (code: string) => directory.totals.cities.reduce((sum, [, region, count]) => sum + (region === code ? count : 0), 0)
   return rows.map(([name, region, lat, lng]) => {
     const key = normalize(name)
-    // Londres é o condado inteiro: as igrejas dali estão nos distritos (Camden, Croydon).
-    return { name, region, lat, lng, key, churches: churches.get(key + region) ?? (name === region ? inRegion(region) : 0) }
+    return { name, region, lat, lng, key, churches: churches.get(key + region) ?? (wholeRegion({ name, region }) ? inRegion(region) : 0) }
   })
 }
 
@@ -511,11 +515,12 @@ const REGION_WORDS: Record<string, Record<Lang, string>> = {
   CA: { pt: 'província', en: 'province' },
   VI: { pt: 'ilha', en: 'island' },
   ENG: { pt: 'condado', en: 'county' },
+  AR: { pt: 'província', en: 'province' },
 }
 
 const FEMININE: Record<string, string> = { num: 'numa', no: 'na', nos: 'nas', do: 'da', dos: 'das' }
 
-/** No Canadá são províncias; nas Ilhas Virgens, ilhas; na Inglaterra, condados. */
+/** No Canadá e na Argentina são províncias; nas Ilhas Virgens, ilhas; na Inglaterra, condados. */
 export function regionWord(text: string, directory: Pick<Directory, 'country'>, lang: Lang): string {
   const word = REGION_WORDS[directory.country.code]?.[lang]
   if (!word) return text
@@ -634,8 +639,8 @@ export function groupResults(results: Result[], filters: Filters, directory: Dir
   }
   if (place) {
     const sameCity = (item: Item) =>
-      !place.postalCode && (item.region ?? '') === place.region && (place.name === place.region || normalize(item.city) === normalize(place.name))
-    const level = ({ item, distance }: Result) => (sameCity(item) ? 0 : (distance ?? 0) <= 50 ? 1 : (distance ?? 0) <= 200 ? 2 : 3)
+      !place.postalCode && (item.region ?? '') === place.region && (wholeRegion(place) || normalize(item.city) === normalize(place.name))
+    const level = ({ item, distance }: Result) => (sameCity(item) ? 0 : item.anywhere ? 3 : (distance ?? 0) <= 50 ? 1 : (distance ?? 0) <= 200 ? 2 : 3)
     for (const wanted of [0, 1, 2, 3])
       for (const result of results)
         if (level(result) === wanted)

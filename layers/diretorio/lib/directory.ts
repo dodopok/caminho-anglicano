@@ -79,12 +79,12 @@ export function churchItem(church: Church): Item {
     lng: church.lng,
     organization: church.organization,
     services: (church.services ?? []).filter((service) => service.kind !== 'note'),
-    anywhere: false,
+    anywhere: Boolean(church.unplaced),
     closed: Boolean(church.closed),
     english: church.languages?.includes('en') ?? false,
     church,
     nameKey: normalize(church.name),
-    haystack: normalize([church.name, church.address, church.city].join(' ')),
+    haystack: normalize([church.name, church.address, church.area, church.city].join(' ')),
   }
 }
 
