@@ -2,8 +2,8 @@ import 'dotenv/config'
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
 import { cleanPayload } from '../lib/clean'
-import { packSnapshot, snapshotFile } from '../lib/snapshot'
-import type { CountryPayload, CountrySummary } from '../lib/types'
+import { COUNTRIES_FILE, pack, snapshotFile, type Snapshot } from '../lib/snapshot'
+import type { CityRow, CountryPayload, CountrySummary } from '../lib/types'
 
 /**
  * Leva para o banco os dados que vivem no repositório (layers/diretorio/data) e copia
@@ -87,19 +87,32 @@ for (const [country, slugs] of valid) {
 }
 
 /**
- * Cópia dos países grandes, para o site não esperar o banco. A versão é lida antes dos
- * dados: se algo mudar no meio, ela não confere e o site lê do banco.
+ * Cópia de cada país com igrejas, para o site não esperar o banco. A versão é lida antes dos
+ * dados: se algo mudar no meio, ela não confere, e o site busca o que mudou desde `at`. A folga
+ * de um minuto cobre uma gravação que tenha começado antes da cópia e terminado depois.
  */
+async function readForCopy<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    const { data, error } = await supabase.rpc(name, args)
+    if (!error && data) return data as T
+    console.error(`Cópia: ${name} ${JSON.stringify(args)} falhou (tentativa ${attempt}).`, error?.message)
+    // Sem a cópia, a Inglaterra levaria segundos para abrir: melhor não publicar.
+    if (attempt === 4) process.exit(1)
+    await new Promise((done) => setTimeout(done, attempt * 5000))
+  }
+}
+
 const folder = new URL('../server/snapshots/', import.meta.url)
 rmSync(folder, { recursive: true, force: true })
 mkdirSync(folder)
-const { data: countries } = await supabase.rpc('directory_countries')
-for (const { code, version } of (countries ?? []) as CountrySummary[]) {
+const at = new Date(Date.now() - 60_000).toISOString()
+const countries = await readForCopy<CountrySummary[]>('directory_countries')
+writeFileSync(new URL(COUNTRIES_FILE, folder), pack(countries))
+const brazilianCities = JSON.parse(readFileSync(new URL('../public/diretorio/cidades/BR.json', import.meta.url), 'utf8')) as CityRow[]
+for (const { code, version } of countries) {
   if (!version) continue
-  const { data: payload } = await supabase.rpc('directory_country', { p_code: code, p_drafts: true })
-  // Sem a cópia o site funciona igual, só que mais devagar.
-  if (!payload?.country) continue
-  const file = packSnapshot({ version, payload: cleanPayload(payload as CountryPayload) })
+  const payload = await readForCopy<CountryPayload>('directory_country', { p_code: code, p_drafts: true })
+  const file = pack({ version, at, payload: cleanPayload(payload, code === 'BR' ? brazilianCities : []) } satisfies Snapshot)
   writeFileSync(new URL(snapshotFile(code), folder), file)
   console.log(`Cópia de ${code}: ${Math.round(file.length / 1024)} KB`)
 }
