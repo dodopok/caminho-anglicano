@@ -154,6 +154,10 @@ export const placeLabel = (place: Pick<Place, 'name' | 'region'>, lang: Lang) =>
 /** Londres é o condado inteiro: as igrejas dali estão nos distritos (Camden, Croydon). Salta e Formosa são cidades dentro de províncias de mesmo nome. */
 const wholeRegion = ({ name, region }: { name: string; region: string }) => name === 'London' && region === name
 
+/** Lugares que não são cidade, mas que a pessoa procura pelo nome: as igrejas ficam nas cidades em volta. */
+const AREAS = new Set(['Algarve', 'Madeira'])
+export const isArea = ({ name, region }: Pick<Place, 'name' | 'region'>) => !region && AREAS.has(name)
+
 export function citiesFrom(rows: CityRow[], directory: Directory): City[] {
   const churches = new Map(directory.totals.cities.map(([city, region, count]) => [normalize(city) + region, count]))
   const inRegion = (code: string) => directory.totals.cities.reduce((sum, [, region, count]) => sum + (region === code ? count : 0), 0)
@@ -516,16 +520,19 @@ const REGION_WORDS: Record<string, Record<Lang, string>> = {
   VI: { pt: 'ilha', en: 'island' },
   ENG: { pt: 'condado', en: 'county' },
   AR: { pt: 'província', en: 'province' },
+  CL: { pt: 'região', en: 'region' },
+  UY: { pt: 'departamento', en: 'department' },
 }
 
+const MASCULINE = new Set(['condado', 'departamento'])
 const FEMININE: Record<string, string> = { num: 'numa', no: 'na', nos: 'nas', do: 'da', dos: 'das' }
 
-/** No Canadá e na Argentina são províncias; nas Ilhas Virgens, ilhas; na Inglaterra, condados. */
+/** No Canadá e na Argentina são províncias; no Chile, regiões; no Uruguai, departamentos; nas Ilhas Virgens, ilhas; na Inglaterra, condados. */
 export function regionWord(text: string, directory: Pick<Directory, 'country'>, lang: Lang): string {
   const word = REGION_WORDS[directory.country.code]?.[lang]
   if (!word) return text
   return lang === 'pt'
-    ? text.replace(/\b(num|nos?|dos?) estado/, (_, before: string) => `${word === 'condado' ? before : FEMININE[before]} estado`).replace('estado', word)
+    ? text.replace(/\b(num|nos?|dos?) estado/, (_, before: string) => `${MASCULINE.has(word) ? before : FEMININE[before]} estado`).replace('estado', word)
     : text
         .replace('in the state', word === 'island' ? 'on the state' : 'in the state')
         .replace('a state', `${/^[aeiou]/.test(word) ? 'an' : 'a'} state`)

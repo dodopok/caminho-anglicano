@@ -66,7 +66,6 @@ async function load() {
     organizations: [...read('jurisdicoes'), ...read('dioceses')],
     prayer_books: read('livros-de-oracao'),
     questions: read('perguntas'),
-    churches: read('igrejas-portugal'),
   }
 
   const { data, error } = await supabase.rpc('directory_load', { p_seed: seed })

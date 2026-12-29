@@ -67,6 +67,10 @@ const TO_PORTUGUESE: Record<string, string> = {
   "lord's supper": 'Ceia do Senhor',
   'online worship': 'Culto on-line',
   'worship in spanish': 'Culto em espanhol',
+  'two sundays a month at 11:00. ask the church for the dates.': 'Dois domingos por mês, às 11h. Pergunte as datas à igreja.',
+  'two sundays a month at 10:30. ask the church for the dates.': 'Dois domingos por mês, às 10h30. Pergunte as datas à igreja.',
+  'the cathedral is being restored. check with the church where the service will be.': 'A catedral está em obras. Confirme com a igreja onde será o culto.',
+  'morning service with bible study': 'Culto da manhã com estudo bíblico',
   'low mass with healing': 'Missa sem música, com oração por cura',
   'healing and holy eucharist': 'Santa Eucaristia com oração por cura',
   'healing and the holy eucharist': 'Santa Eucaristia com oração por cura',
@@ -109,6 +113,7 @@ const TO_ENGLISH: Record<string, string> = {
   'grupo de oração': 'Prayer group',
   'estudo bíblico': 'Bible study',
   'estudo bíblico e oração': 'Bible study and prayer',
+  'estudo bíblico, louvor e oração': 'Bible study, praise and prayer',
   'círculos bíblicos temáticos': 'Themed Bible circles',
   ebd: 'Sunday school',
   'escola bíblica dominical': 'Sunday school',
@@ -129,6 +134,10 @@ const TO_ENGLISH: Record<string, string> = {
   'celebrações no 2º e no 4º domingo do mês': 'Services on the 2nd and 4th Sundays of the month',
   'celebrações a cada quinze dias, presenciais e on-line; confirme data e local antes de ir.':
     'Services every two weeks, in person and online. Check the date and place before you go.',
+  'oração da tarde no último sábado do mês. a página não diz a hora: confirme antes de ir.':
+    'Evening Prayer on the last Saturday of the month. The page does not give the time: check before you go.',
+  'santa comunhão uma vez por mês. confirme a data e o local com a capelania anglicana de lisboa.':
+    'Holy Communion once a month. Check the date and place with the Anglican chaplaincy in Lisbon.',
   'sem horário definido por enquanto': 'No set time for now',
   'entrar em contato.': 'Get in touch.',
   'entrar em contato via whatsapp': 'Get in touch on WhatsApp',
@@ -190,6 +199,15 @@ const ROLES: Record<string, string> = {
   'associate rector': 'reitor(a) associado(a)',
   curate: 'coadjutor(a)',
   chaplain: 'capelão ou capelã',
+  // Chile
+  'lay minister': 'ministro(a) leigo(a)',
+  'assistant pastor': 'pastor(a) auxiliar',
+  'pastoral assistant': 'auxiliar pastoral',
+  // Portugal
+  'associate chaplain': 'capelão ou capelã auxiliar',
+  'licensed lay minister': 'ministério leigo licenciado',
+  'mission coordinator': 'coordenação da missão',
+  'pastoral support': 'apoio pastoral',
   missioner: 'missionário(a)',
   minister: 'ministro(a)',
   'team leader': 'líder da equipe',

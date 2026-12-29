@@ -28,8 +28,7 @@ não existe leva ao estado (`placeAbove`, em `lib/routes.ts`). As páginas antig
 - **Igrejas do Brasil:** do cadastro de sempre (`public.churches`). O painel continua
   gravando lá; a função `directory_refresh()` copia o que mudou, no máximo a cada 10
   minutos.
-- **Países, jurisdições, dioceses, livros de oração, igrejas de Portugal e fichas de
-  igrejas:** dos arquivos em `data/`, levados ao banco por `pnpm diretorio:sincronizar`.
+- **Países, jurisdições, dioceses, livros de oração e fichas de igrejas:** dos arquivos em `data/`, levados ao banco por `pnpm diretorio:sincronizar`.
 - **Correções feitas no banco** com `origin = 'panel'` nunca são sobrescritas pela carga.
 
 `pnpm diretorio:sincronizar` pode rodar quantas vezes for preciso. Na Vercel ele roda antes
@@ -198,11 +197,28 @@ horário. As 148 rurais, no norte, têm só o nome, o departamento e o clero, e 
 `listedIn`. O ponto das urbanas é o do lugar marcado no mapa da página de cada uma. O contorno das províncias é do
 Natural Earth 1:10m (domínio público).
 
+### Chile e Uruguai
+
+`cl.json`: 83 igrejas da Igreja Anglicana do Chile em quatro dioceses, 43 com horário. Na Araucanía a única lista
+é uma imagem de julho de 2020, com nome e localidade: 36 fichas saem com `listedIn` 2020 e sem ponto. A Igreja
+Episcopal Anglicana do Chile (`ieach`) só publica nomes de lugares, sem endereço: aparece como jurisdição, sem fichas.
+`uy.json`: 4 igrejas da diocese do Uruguai; das outras sete da lista de 2005, quatro constam como fechadas e três não
+têm fonte recente. As regiões do Chile e os departamentos do Uruguai vêm do Natural Earth 1:10m (sem a Ilha de
+Páscoa), e parte dos pontos, do OpenStreetMap.
+
+### Portugal
+
+26 igrejas, conferidas uma a uma em 29/12/2026 (`pt.json`): 15 da Igreja Lusitana, 9 da Diocese na Europa
+(Igreja da Inglaterra) e 2 da ACE. As da Igreja Lusitana guardam o endereço de página que já tinham. O país fica
+sem regiões, para não mudar esses endereços; Algarve e Madeira entram na lista de cidades, para a busca achar.
+Oito pontos vêm do OpenStreetMap, com crédito em "Sobre os dados". Quatro igrejas sem ponto conhecido
+levam `unplaced`. O contorno do mapa é do Natural Earth 1:10m: o continente e a Madeira.
+
 ## Níveis de cada país (`coverage`)
 
 | Nível | O que aparece | Hoje |
 | --- | --- | --- |
-| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, Inglaterra e Argentina |
+| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, Inglaterra, Argentina, Chile e Uruguai |
 | 2 | Dioceses, comparadas entre si | Irlanda, Austrália e outros |
 | 1 | A província e o site dela | Os demais |
 

@@ -59,6 +59,7 @@ export const infoPt: InfoPages = {
             'Canadá: [Find a Church](https://findachurch.ca), a lista nacional da Igreja Anglicana do Canadá, e as listas das dioceses.',
             'Inglaterra: [A Church Near You](https://www.achurchnearyou.com), o buscador oficial da Igreja da Inglaterra. Condados e códigos postais: contém dados da Ordnance Survey, © Crown copyright and database right 2026, e do Royal Mail, © Royal Mail copyright and database right 2026, licença [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).',
             'Estados Unidos, Porto Rico e Ilhas Virgens: [mapa da Igreja Episcopal](https://www.episcopalassetmap.org), as listas das outras jurisdições e das dioceses, e os sites das igrejas.',
+            'Pontos no mapa de algumas igrejas de Portugal, do Chile e do Uruguai: © participantes do [OpenStreetMap](https://www.openstreetmap.org/copyright), licença [ODbL](https://opendatacommons.org/licenses/odbl/).',
             'Cidades e códigos postais: [GeoNames](https://www.geonames.org), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br).',
             'Mapas: [@svg-maps/brazil](https://github.com/VictorCazanave/svg-maps), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br), e [Natural Earth](https://www.naturalearthdata.com), em domínio público.',
           ],

@@ -186,8 +186,8 @@ export const organizationName = (organization: Organization | undefined, lang: L
 const WITH_THE =
   /^(arctic|carolinas|central gulf|central states|great lakes|free state|living word|mid-atlantic|northern territory|rio grande|rocky|south$|southeast \(|southwest$|upper midwest|western gulf)/i
 const MASCULINE =
-  /^(alabama|alasca|arizona|arkansas|ártico|centro|colorado|estado|havaí|kansas|kentucky|leste|maine|mississippi|missouri|noroeste|norte|oeste|rio|sudeste|sudoeste|sul|tennessee|texas|yukon)/i
-const FEMININE = /^(califórnia|carolina|colúmbia|flórida|geórgia|luisiana|pensilvânia|tasmânia|virgínia)/i
+  /^(alabama|alasca|arizona|arkansas|ártico|centro|colorado|estado|havaí|kansas|kentucky|leste|maine|mississippi|missouri|noroeste|norte|oeste|rio|sudeste|sudoeste|sul|tennessee|texas|uruguai|yukon)/i
+const FEMININE = /^(araucanía|argentina|califórnia|carolina|colúmbia|flórida|geórgia|luisiana|pensilvânia|tasmânia|virgínia)/i
 
 /** "Diocese do Recife" já diz tudo; de "Oxford" sozinho ninguém saberia que é uma diocese. */
 export function dioceseFullName(name: string, lang: Lang): string {

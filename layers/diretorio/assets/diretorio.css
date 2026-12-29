@@ -3462,6 +3462,11 @@
 .dir .mpa.so .vit .cont {
   fill: light-dark(#ead8c1, #4d3524);
 }
+.dir .vit .qd {
+  fill: none;
+  stroke: light-dark(#ead8c1, #4d3524);
+  stroke-width: calc(var(--sw) * 1.2px);
+}
 .dir .ag .dnt {
   background: var(--card);
   border: 1px solid var(--line);

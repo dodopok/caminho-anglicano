@@ -11,6 +11,7 @@ import {
   filtersToQuery,
   groupResults,
   hasFilters,
+  isArea,
   localWords,
   placeLabel,
   search,
@@ -119,6 +120,7 @@ const note = computed(() => {
   if (place.value.postalCode) return localWords(t.results.postalCodeNote, directory.value, lang)
   const first = nearest.value
   if (place.value.churches || !first || activeCount.value || filters.value.text) return ''
+  if (isArea(place.value) && first.distance! < 60) return ''
   return t.results.noneInCity(
     fromHere.value,
     cityLabel(first.item, directory.value, t.church.cityUnknown),

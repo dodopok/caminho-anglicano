@@ -7,6 +7,7 @@ import {
   exactName,
   filtersFromQuery,
   filtersToQuery,
+  isArea,
   localWords,
   regionWord,
   search,
@@ -104,6 +105,13 @@ describe('busca em uma frase só', () => {
     expect(regionWord('Toque num estado para abrir', there, 'pt')).toBe('Toque numa ilha para abrir')
     expect(regionWord('no estado', { country: { ...there.country, code: 'CA' } }, 'pt')).toBe('na província')
     expect(regionWord('no estado', unitedStates, 'pt')).toBe('no estado')
+    expect(regionWord('Toque num estado para abrir', { country: { ...there.country, code: 'UY' } }, 'pt')).toBe('Toque num departamento para abrir')
+    expect(regionWord('Toque num estado para abrir', { country: { ...there.country, code: 'CL' } }, 'pt')).toBe('Toque numa região para abrir')
+  })
+
+  it('sabe que o Algarve é uma área, e não uma cidade sem igreja', () => {
+    expect(isArea({ name: 'Algarve', region: '' })).toBe(true)
+    expect(isArea({ name: 'Lisboa', region: '' })).toBe(false)
   })
 
   it('acha "St. Mark\'s" por "saint marks", e a cidade pela metade', () => {

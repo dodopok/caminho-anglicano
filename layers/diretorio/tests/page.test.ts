@@ -30,6 +30,8 @@ describe('páginas do diretório', () => {
     expect(dioceseFullName('Bath and Wells', 'pt')).toBe('Diocese de Bath e Wells')
     expect(dioceseFullName('Flórida', 'pt')).toBe('Diocese da Flórida')
     expect(dioceseFullName('Oeste do Texas', 'pt')).toBe('Diocese do Oeste do Texas')
+    expect(dioceseFullName('Uruguai', 'pt')).toBe('Diocese do Uruguai')
+    expect(dioceseFullName('Araucanía', 'pt')).toBe('Diocese da Araucanía')
     expect(dioceseFullName('Oxford', 'en')).toBe('Diocese of Oxford')
     expect(dioceseFullName('Rio Grande', 'en')).toBe('Diocese of the Rio Grande')
   })
