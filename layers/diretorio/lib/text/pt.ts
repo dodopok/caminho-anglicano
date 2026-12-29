@@ -363,9 +363,9 @@ export const pt = {
     unchecked: 'Estes dados vieram de uma base pública e ainda não foram conferidos com a igreja. Confirme antes de ir.',
     directions: 'Como chegar',
     firstVisit: 'Antes da primeira visita',
-    firstVisitTips: (sameLanguage: boolean) => [
+    firstVisitTips: (spoken: 'pt' | 'en' | 'es') => [
       'Chegue uns 10 minutos antes e diga na entrada que é a sua primeira vez.',
-      sameLanguage
+      spoken === 'pt'
         ? 'Muitas comunidades seguem o livro de oração ou projetam a liturgia. Se se perder, é só acompanhar.'
         : 'O culto costuma ser na língua do país, a não ser que a ficha diga outra coisa.',
       'Não há traje obrigatório. Vá como você se sentir bem.',

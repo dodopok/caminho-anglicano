@@ -227,11 +227,11 @@ const DESCRIPTIONS: Array<[string, string]> = [
 ]
 const ENGLISH_DESCRIPTIONS = new Map(DESCRIPTIONS.map(([written, english]) => [key(written), english]))
 
-/** Língua em que as igrejas de um país escrevem: só Brasil e Portugal usam o português. */
-export const writtenLanguage = (country: string): Lang => (['BR', 'PT'].includes(country) ? 'pt' : 'en')
+/** Língua em que as igrejas de um país escrevem e cultuam: português no Brasil e em Portugal, espanhol em Porto Rico, inglês nos demais. */
+export const writtenLanguage = (country: string): Lang | 'es' => (['BR', 'PT'].includes(country) ? 'pt' : country === 'PR' ? 'es' : 'en')
 
 /** O texto da igreja na língua da página; `original` diz que ele ficou na língua dela. */
-export function descriptionIn(text: string, lang: Lang, writtenIn: Lang): { text: string; translated: boolean; original: boolean } {
+export function descriptionIn(text: string, lang: Lang, writtenIn: Lang | 'es'): { text: string; translated: boolean; original: boolean } {
   const english = lang === 'en' ? ENGLISH_DESCRIPTIONS.get(key(text)) : undefined
   // Só símbolos, sem palavras: serve para qualquer língua.
   const wordless = !/\p{L}{2}/u.test(text)

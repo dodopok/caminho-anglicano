@@ -31,8 +31,8 @@ não existe leva ao estado (`placeAbove`, em `lib/routes.ts`). As páginas antig
 - **Correções feitas no banco** com `origin = 'panel'` nunca são sobrescritas pela carga.
 
 `pnpm diretorio:sincronizar` pode rodar quantas vezes for preciso. Na Vercel ele roda antes
-do build (`vercel.json`), em produção e na branch `novo-site`; prévias de outras branches
-não carregam nada.
+do build (`vercel.json`), mas só o de produção carrega: a prévia de uma branch velha traria
+dados velhos de volta.
 
 ## Ficha de cada igreja
 
@@ -117,6 +117,14 @@ O horário vem, nesta ordem, do site da igreja, da lista da diocese e da lista n
 paróquias têm um site só para várias igrejas: aí o horário só entra quando a página diz de qual delas
 é. Do clero entra quem está à frente; honorários e visitantes ficam de fora. "BCP" numa igreja
 canadense é o livro de 1962 e "BAS", o de 1985.
+
+### Porto Rico e Ilhas Virgens
+
+A base é o mapa da Igreja Episcopal (episcopalassetmap.org, com autorização confirmada em
+29/12/2026), com o horário do site da Diocese de Porto Rico onde o mapa não traz. Hospital, hospice,
+colégio e escritórios ficaram de fora. Em Porto Rico as igrejas cultuam em espanhol
+(`writtenLanguage`), e o livro da jurisdição aparece na edição em espanhol. As Ilhas Virgens
+Britânicas são da mesma diocese que as Americanas. Os mapas vêm do Censo dos EUA e do Natural Earth.
 
 ### De onde veio cada dado
 

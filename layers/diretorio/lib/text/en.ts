@@ -365,13 +365,13 @@ export const en: Text = {
     unchecked: 'These details come from a public database and nobody has checked them with the church yet. Please confirm before you go.',
     directions: 'Directions',
     firstVisit: 'Before your first visit',
-    firstVisitTips: (sameLanguage: boolean) => [
-      sameLanguage
+    firstVisitTips: (spoken: 'pt' | 'en' | 'es') => [
+      spoken === 'en'
         ? 'Arrive about 10 minutes early and say at the door that it is your first time.'
-        : 'Arrive about 10 minutes early and say it is your first time. A simple “É a minha primeira vez aqui” goes a long way.',
-      sameLanguage
+        : `Arrive about 10 minutes early and say it is your first time. A simple “${spoken === 'es' ? 'Es mi primera vez aquí' : 'É a minha primeira vez aqui'}” goes a long way.`,
+      spoken === 'en'
         ? 'Many churches follow the prayer book or a printed service sheet. If you get lost, just follow along.'
-        : 'Expect the service in Portuguese unless the listing says otherwise.',
+        : `Expect the service in ${spoken === 'es' ? 'Spanish' : 'Portuguese'} unless the listing says otherwise.`,
       'There is no dress code. Wear what you feel comfortable in.',
     ],
     about: 'About this church body',

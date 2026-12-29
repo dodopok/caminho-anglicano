@@ -185,6 +185,7 @@ export const LOGOS: ReadonlySet<string> = new Set([
   'tec-oklahoma',
   'tec-olympia',
   'tec-pittsburgh',
+  'tec-puerto-rico',
   'tec-rhode-island',
   'tec-rio-grande',
   'tec-san-diego',

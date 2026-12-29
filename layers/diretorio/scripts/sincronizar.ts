@@ -10,16 +10,13 @@ import type { CountryPayload, CountrySummary } from '../lib/types'
  * as igrejas do cadastro de hoje. Pode rodar quantas vezes quiser: só atualiza o que
  * veio daqui, e nunca o que foi corrigido no painel (`origin = 'panel'`).
  *
- * Roda antes de cada build da Vercel (vercel.json). Prévias de outras branches não
- * carregam nada: uma branch velha traria dados velhos de volta.
+ * Roda antes de cada build da Vercel (vercel.json), mas só o de produção carrega: a
+ * prévia de uma branch velha traria dados velhos de volta.
  */
-const { VERCEL, VERCEL_ENV, VERCEL_GIT_COMMIT_REF, NUXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_KEY } = process.env
+const { VERCEL, VERCEL_ENV, NUXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_KEY } = process.env
 
-/** Branch em que o site novo está em teste; depois do lançamento, só produção carrega. */
-const TEST_BRANCH = 'novo-site'
-
-if (VERCEL && VERCEL_ENV !== 'production' && VERCEL_GIT_COMMIT_REF !== TEST_BRANCH) {
-  console.log('Diretório: prévia de outra branch, nada a carregar.')
+if (VERCEL && VERCEL_ENV !== 'production') {
+  console.log('Diretório: prévia, nada a carregar.')
   process.exit(0)
 }
 if (!NUXT_PUBLIC_SUPABASE_URL || !SUPABASE_SERVICE_KEY) {

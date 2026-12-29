@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { organizationName } from '../lib/directory'
-import { aboutOrdoUrl, bookName, countryBooks, officeAt, officeUrl, storeUrls, versesOf } from '../lib/ordo'
+import { aboutOrdoUrl, bookChoice, bookName, countryBooks, officeAt, officeUrl, storeUrls, versesOf } from '../lib/ordo'
 import { nowIn } from '../lib/schedule'
 
 /** O Ordo na página inicial: a oração desta hora, já aberta no livro que a pessoa escolher. */
@@ -61,7 +61,7 @@ const stores = computed(() => storeUrls(lang, 'inicio', directory.value.country.
           </div>
           <div v-if="books.length > 1" class="orl" role="group" :aria-label="t.ordo.book">
             <button v-for="entry in books" :key="entry.code" type="button" :aria-pressed="entry.code === book.code" @click="chosen = entry.code">
-              {{ bookName(entry, lang) }}
+              {{ bookChoice(entry, books, lang, t) }}
             </button>
           </div>
           <a class="bt p1" :href="url" target="_blank" rel="noopener">{{ t.ordo.pray(t.ordo.hours[office]) }}<DirIcon name="arrow" /></a>
