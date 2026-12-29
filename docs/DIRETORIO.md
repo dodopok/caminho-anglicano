@@ -74,10 +74,13 @@ ela é criada com `origin = 'research'`.
 As fichas de `data/igrejas/us-*.json` juntam a lista oficial da ACNA, as das igrejas continuantes
 (ACC, APA, APCK, UECNA, EMC, HCCAR e OAC) e o Overture Maps, que é de onde vêm quase todas as da Igreja Episcopal: o
 site dela não publica uma lista que dê para ler. A diocese sai do condado, pelo território de cada
-uma. Onde o nome diz "Anglican" mas não sabemos a jurisdição, a igreja fica em `unconfirmed-us`,
+uma. Cerca de 600 não
+dizem "Episcopal" no nome (Grace Cathedral, Trinity Wall Street): foram achadas pela lista do Anglicans
+Online e conferidas pelo site de cada uma. Onde o nome diz "Anglican" mas não sabemos a jurisdição, a igreja fica em `unconfirmed-us`,
 marcada com `unconfirmed` em `jurisdicoes.json`: ela aparece na busca, mas não conta como
 jurisdição. O que foi lido no site da própria igreja (culto, livro, línguas) vale mais que a base
-aberta, e a ficha deixa de ser `unchecked`.
+aberta, e a ficha deixa de ser `unchecked`. O horário também pode vir da lista da diocese; o do site da
+igreja vale mais.
 
 O fuso é o do lugar (`lib/timezones.ts`), porque o país tem seis. E enquanto menos de 30% das igrejas de
 um país tiverem horário, os filtros de dia e hora ficam desligados (`ENOUGH_TIMES`): ligados cedo demais,
