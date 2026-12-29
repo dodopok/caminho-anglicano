@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { answersOf, cityLabel, organizationName } from '../lib/directory'
 import { distanceKm, distanceLabel } from '../lib/geo'
+import { directionsTo } from '../lib/seo'
 import { isCompact } from '../lib/motion'
-import { CRITERIA, fitCount, newQuiz, recommend, spokesOf, type Mark, type OrganizationResult } from '../lib/quiz'
+import { CRITERIA, fitCount, newQuiz, questionsFor, recommend, spokesOf, type Mark, type OrganizationResult } from '../lib/quiz'
 import { cityName, emptyFilters, placeLabel } from '../lib/search'
 import type { Organization } from '../lib/types'
 
@@ -53,18 +54,30 @@ const farNote = computed(() => {
   return directory.value.byDiocese ? t.result.dioceseFar : t.result.far(where.value, distanceLabel(first.distance ?? 0, lang, directory.value.country.miles))
 })
 const intro = computed(() => (directory.value.byDiocese ? t.result.dioceseText : coverage.value === 1 ? t.province.text : t.result.text))
-const moment = computed(() => {
-  const answer = quiz.value.answers.moment
-  return typeof answer === 'string' ? t.result.tips[answer as keyof typeof t.result.tips] : ''
-})
 /** Onde só há dioceses, antes delas vem a jurisdição que mais combina. */
 const bestPath = computed(() => {
   if (coverage.value === 3 || !hasCriteria.value || result.value.organizations.length < 2) return undefined
   const best = result.value.organizations.find((entry) => !entry.unknown && !entry.vetoed && entry.marks.ordination !== 0 && entry.marks.marriage !== 0)
   return best && directory.value.organizations.get(best.slug)
 })
-const questions = computed(() => CRITERIA.filter((criterion) => quiz.value.answers[criterion] != null || criterion === 'worship').slice(0, 4))
-const questionLabel = (id: string) => t.quiz.questions.find((question) => question.id === id)?.label
+/** Primeiro o que a pessoa precisa e não sabemos; depois o que a própria igreja ainda não respondeu. */
+const questions = computed(() => {
+  const first = suggestions.value[0]
+  const answers = first && answersOf(first.item, directory.value)
+  const wanted = quiz.value.answers.needs
+  const needs = first?.needs.length
+    ? first.needs.filter(({ has }) => has === null).map(({ id }) => id)
+    : coverage.value < 3 && Array.isArray(wanted)
+      ? wanted
+      : []
+  const criteria = CRITERIA.filter((criterion) => quiz.value.answers[criterion] != null && answers?.[criterion]?.level !== 'church')
+  const ids = [...needs, ...criteria]
+  return (ids.length ? ids : ['worship', 'emphasis']).slice(0, 4)
+})
+const questionLabel = (id: string) => {
+  const all = questionsFor(directory.value, t)
+  return all.find((question) => question.id === id)?.label ?? all.flatMap((question) => question.options ?? []).find((option) => option.value === id)?.label
+}
 
 /* ---------- jurisdições ---------- */
 
@@ -127,7 +140,7 @@ const shareResult = () =>
     ],
     link({ view: 'quiz' }),
   )
-const directions = (point: { lat: number; lng: number }) => `https://www.google.com/maps/dir/?api=1&destination=${point.lat},${point.lng}`
+const hasMarks = (marks: OrganizationResult['marks']) => Object.keys(marks).length > 0
 const fitOf = (marks: OrganizationResult['marks']) => fitCount({ marks })
 </script>
 
@@ -159,8 +172,7 @@ const fitOf = (marks: OrganizationResult['marks']) => fitCount({ marks })
               :aria-label="`${spoke.label}: ${spoke.answer}. ${t.quiz.change}`"
               @click="edit(index + offset)"
             >
-              <small>{{ spoke.label }}</small
-              ><span>{{ spoke.answer }}</span>
+              <small>{{ spoke.label }}</small><span>{{ spoke.answer }}</span>
             </button>
           </div>
         </div>
@@ -186,36 +198,35 @@ const fitOf = (marks: OrganizationResult['marks']) => fitCount({ marks })
       </a>
       <div class="tres">
         <article
-          v-for="({ item, distance, evaluation }, index) in suggestions"
+          v-for="({ item, distance, evaluation, needs }, index) in suggestions"
           :key="item.key"
           class="rc ig"
           :class="{ pri: !index }"
           :style="{ '--k': index }"
         >
           <div class="rch">
-            <DirMatch v-if="evaluation.weight" :marks="evaluation.marks" />
+            <DirMatch v-if="hasMarks(evaluation.marks)" :marks="evaluation.marks" />
             <div>
               <p class="sel">{{ index ? t.result.also : t.result.first }}</p>
               <h3>{{ item.name }}</h3>
             </div>
           </div>
           <p class="dt">
-            <template v-if="item.anywhere">{{ t.diocese.anywhere }}</template
-            ><template v-else
+            <template v-if="item.anywhere">{{ t.diocese.anywhere }}</template><template v-else
               ><template v-if="distance != null"><DirNeedle :from="place" :to="item" :distance="distance" /> · </template
               >{{ cityLabel(item, directory, t.church.cityUnknown) }}</template
             >
           </p>
           <p class="dt">{{ organizationName(directory.organizations.get(item.organization), lang) }}</p>
           <DirScheduleLine v-if="item.kind === 'church'" :item="item" />
-          <details v-if="evaluation.weight" class="pq">
+          <details v-if="hasMarks(evaluation.marks)" class="pq">
             <summary>{{ t.result.fits(...fitOf(evaluation.marks)) }}<DirIcon name="down" /></summary>
-            <DirMarks :marks="evaluation.marks" :answers="answersOf(item, directory)" />
+            <DirMarks :marks="evaluation.marks" :answers="answersOf(item, directory)" :needs="needs" />
             <DirReportButton :target="{ field: 'quiz', item }" />
           </details>
           <p v-if="item.diocese?.profile" class="nota">{{ item.diocese.profile[lang] }}</p>
           <div class="ac">
-            <a v-if="item.kind === 'church'" class="bt p3" target="_blank" rel="noopener" :href="directions(item)"
+            <a v-if="item.kind === 'church'" class="bt p3" target="_blank" rel="noopener" :href="directionsTo(item)"
               ><DirIcon name="route" />{{ t.church.directions }}</a
             >
             <a class="bt" :class="index ? 'p3' : 'p1'" :href="itemLink(item)" @click="openItem(item, $event)">{{
@@ -226,7 +237,6 @@ const fitOf = (marks: OrganizationResult['marks']) => fitCount({ marks })
         </article>
       </div>
       <p class="mut">{{ intro }}</p>
-      <p v-if="moment" class="nota">{{ moment }}</p>
       <div class="ac">
         <button v-if="coverage > 1" type="button" class="bt p2" @click="seeOnMap"><DirIcon name="map" />{{ t.result.seeOnMap }}</button>
         <button type="button" class="bt p3" @click="shareResult"><DirIcon name="share" />{{ t.result.share }}</button>
@@ -272,9 +282,13 @@ const fitOf = (marks: OrganizationResult['marks']) => fitCount({ marks })
         <ul class="cinco">
           <li v-for="id in questions" :key="id">
             <h3>{{ questionLabel(id) }}</h3>
-            <p>{{ t.result.ask[id] }}</p>
+            <p>{{ t.result.ask[id as keyof typeof t.result.ask] }}</p>
           </li>
         </ul>
+        <h2 class="sep">{{ t.result.tipsTitle }}</h2>
+        <div class="faq">
+          <DirQuestion v-for="[who, tip] in t.result.tips" :key="who" :question="who">{{ tip }}</DirQuestion>
+        </div>
       </div>
     </section>
   </template>

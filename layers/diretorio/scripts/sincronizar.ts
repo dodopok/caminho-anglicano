@@ -1,5 +1,5 @@
 import 'dotenv/config'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
 
 /**
@@ -41,3 +41,21 @@ if (error) {
   process.exit(1)
 }
 console.log('Diretório carregado:', JSON.stringify(data))
+
+/** Fichas da pesquisa, em lotes: o banco junta cada uma ao cadastro na hora de ler. */
+const BATCH = 200
+for (const file of readdirSync(new URL('../data/igrejas/', import.meta.url)).sort()) {
+  const records = read(`igrejas/${file.replace(/\.json$/, '')}`)
+  const total = { created: 0, matched: 0, skipped: [] as string[] }
+  for (let start = 0; start < records.length; start += BATCH) {
+    const { data: batch, error: failure } = await supabase.rpc('directory_load', { p_seed: { records: records.slice(start, start + BATCH) } })
+    if (failure) {
+      console.error(`Fichas de ${file}: o lote que começa em ${start} falhou.`, failure.message)
+      process.exit(1)
+    }
+    total.created += batch.created
+    total.matched += batch.matched
+    total.skipped.push(...batch.skipped)
+  }
+  console.log(`Fichas de ${file}:`, JSON.stringify(total))
+}

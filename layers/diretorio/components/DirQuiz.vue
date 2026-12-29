@@ -236,7 +236,7 @@ const isDecisive = computed(() => Boolean(quiz.value.decisive[question.value.id]
           <div class="qb">
             <button id="qc" type="button" class="bt" :class="hasAnswer ? 'p1' : 'cl'" @click="next">
               <template v-if="hasAnswer">{{ isLast ? t.quiz.finish : t.quiz.next }}<DirIcon name="arrow" /></template>
-              <template v-else>{{ t.quiz.skip }}</template>
+              <template v-else>{{ question.skip }}</template>
             </button>
           </div>
         </div>

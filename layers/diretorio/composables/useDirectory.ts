@@ -1,7 +1,7 @@
 import type { InjectionKey, Ref, ShallowRef } from 'vue'
 import { createDirectory, fullDirectory, type Directory, type Item } from '../lib/directory'
 import type { PageData } from '../lib/page'
-import { newQuiz, type QuizState } from '../lib/quiz'
+import { newQuiz, restoreQuiz, type QuizState } from '../lib/quiz'
 import { normalize, without } from '../lib/normalize'
 import { TIMEZONE_COUNTRIES } from '../lib/timezones'
 import type { PageResponse } from '../lib/response'
@@ -275,7 +275,7 @@ export function provideDirectory(lang: Lang, first: DirectoryPage): DirectoryCon
     now.value = Date.now()
     saved.value = new Set(deviceStorage.read<string[]>('saved', []))
     const kept = deviceStorage.read<QuizState | null>('quiz', null)
-    if (kept?.answers) quiz.value = { ...newQuiz(), ...kept }
+    if (kept?.answers) quiz.value = restoreQuiz(kept, t)
     watch(quiz, (value) => deviceStorage.write('quiz', value), { deep: true })
     window.addEventListener('popstate', onPopState)
   })

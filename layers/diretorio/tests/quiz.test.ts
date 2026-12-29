@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { evaluate, markFor, newQuiz, recommend } from '../lib/quiz'
-import { cities, directory } from './fixtures'
+import { answersOf, createDirectory } from '../lib/directory'
+import { evaluate, markFor, newQuiz, questionsFor, recommend, restoreQuiz } from '../lib/quiz'
+import { textFor } from '../lib/text'
+import type { Answers, Church } from '../lib/types'
+import { brazil, church, cities, directory, unitedStates } from './fixtures'
 
 const recife = cities[0]!
 const iab = directory.organizations.get('iab')!.answers
@@ -39,5 +42,115 @@ describe('quiz', () => {
   it('funciona com todas as perguntas puladas', () => {
     const { suggestions } = recommend(directory, { ...newQuiz(), place: null, answers: { tradition: null, marriage: null } })
     expect(suggestions.length).toBeGreaterThan(0)
+  })
+
+  it('no culto, o vizinho na escala combina em parte', () => {
+    const traditional: Answers = { worship: { value: [['traditional'], []], status: 'published' } }
+    expect(markFor('worship', traditional, 'traditional')).toBe(2)
+    expect(markFor('worship', traditional, 'solemn')).toBe(1)
+    expect(markFor('worship', traditional, 'blended')).toBe(1)
+    expect(markFor('worship', traditional, 'informal')).toBe(0)
+  })
+
+  it('na ordenação, a nota cai com a distância entre as posições', () => {
+    const only = (value: 'men' | 'deacons' | 'priests' | 'all' | 'varies'): Answers => ({ ordination: { value, status: 'published' } })
+    expect(markFor('ordination', only('men'), 'men')).toBe(2)
+    expect(markFor('ordination', only('deacons'), 'men')).toBe(1)
+    expect(markFor('ordination', only('all'), 'priests')).toBe(1)
+    expect(markFor('ordination', only('deacons'), 'all')).toBe(0)
+    expect(markFor('ordination', only('varies'), 'men')).toBe(1)
+  })
+})
+
+describe('quiz, igreja por igreja', () => {
+  const near = { lat: -8.06, lng: -34.89, organization: 'ieab', services: [{ day: 0, time: '10:00' }] }
+  const withChurches = (...churches: Array<Partial<Church>>) =>
+    createDirectory(
+      {
+        ...brazil,
+        dioceses: [
+          {
+            slug: 'ieab-dar',
+            organization: 'ieab',
+            names: { pt: 'Recife', en: 'Recife' },
+            answers: { marriage: { value: 'discerning', status: 'published' } },
+          },
+        ],
+        churches: churches.map((over, index) => church({ ...near, id: `x${index}`, slug: `igreja-${index}`, name: `Igreja ${index}`, ...over })),
+      },
+      'pt',
+    )
+  const solemn: Answers = { worship: { value: [['solemn'], []], status: 'published' } }
+
+  it('vale a resposta da igreja, depois a da diocese, depois a da jurisdição', () => {
+    const local = withChurches({ answers: solemn, diocese: 'ieab-dar' })
+    const answers = answersOf(local.items[0]!, local)
+    expect(answers.worship).toMatchObject({ level: 'church' })
+    expect(answers.marriage).toMatchObject({ value: 'discerning', level: 'diocese' })
+    expect(answers.ordination).toMatchObject({ value: 'all', level: 'organization' })
+  })
+
+  it('duas igrejas da mesma jurisdição podem ter notas diferentes', () => {
+    const local = withChurches({}, { answers: solemn })
+    const { suggestions } = recommend(local, { ...newQuiz(), place: recife, answers: { worship: 'solemn' } })
+    expect(suggestions[0]!.item.slug).toBe('igreja-1')
+    expect(suggestions[0]!.evaluation.score).toBeGreaterThan(suggestions[1]!.evaluation.score)
+  })
+
+  it('a posição da jurisdição pesa menos do que a da própria igreja', () => {
+    const own = withChurches({ answers: { ordination: { value: 'all', status: 'published' } } })
+    const inherited = withChurches({})
+    const state = { ...newQuiz(), answers: { ordination: 'all' } }
+    const score = (local: typeof own) => recommend(local, state).suggestions[0]!.evaluation.score
+    expect(score(own)).toBeGreaterThan(score(inherited))
+  })
+
+  it('ter o que a pessoa precisa ajuda, e não saber não tira pontos', () => {
+    const state = { ...newQuiz(), place: recife, answers: { needs: ['children', 'language'] } }
+    const local = withChurches({ features: { children: false } }, {}, { features: { children: true }, languages: ['pt', 'en'] })
+    const { suggestions } = recommend(local, state)
+    expect(suggestions.map(({ item }) => item.slug)).toEqual(['igreja-2', 'igreja-1'])
+    expect(suggestions[0]!.needs).toEqual([
+      { id: 'children', has: true },
+      { id: 'language', has: true },
+    ])
+    expect(suggestions[0]!.evaluation.marks.needs).toBe(2)
+    expect(suggestions[1]!.evaluation.marks.needs).toBeNull()
+  })
+})
+
+describe('perguntas do quiz', () => {
+  it('são oito onde há igrejas e sete onde só há dioceses', () => {
+    expect(questionsFor(directory, textFor('pt'))).toHaveLength(8)
+    expect(questionsFor(createDirectory(unitedStates, 'en'), textFor('en')).map(({ id }) => id)).not.toContain('when')
+  })
+
+  it('o outro idioma muda com o país e com o idioma do site', () => {
+    const label = (local: typeof directory, lang: 'pt' | 'en') =>
+      questionsFor(local, textFor(lang))
+        .find(({ id }) => id === 'needs')!
+        .options!.find(({ value }) => value === 'language')!.label
+    expect(label(directory, 'pt')).toBe('Culto em inglês')
+    expect(label(createDirectory(unitedStates, 'en'), 'en')).toBe('A service in Spanish')
+    expect(label(createDirectory(unitedStates, 'pt'), 'pt')).toBe('Culto em português')
+  })
+
+  it('casamento entre homem e mulher é a primeira opção', () => {
+    for (const lang of ['pt', 'en'] as const) {
+      expect(
+        textFor(lang)
+          .quiz.questions.find(({ id }) => id === 'marriage')!
+          .options!.map(({ value }) => value),
+      ).toEqual(['man-woman', 'inclusive'])
+    }
+  })
+
+  it('respostas guardadas de uma versão anterior voltam a ficar em aberto', () => {
+    const t = textFor('pt')
+    const old = restoreQuiz({ step: 5, done: true, answers: { worship: 'liturgical', moment: 'new', marriage: 'man-woman', tradition: null } }, t)
+    expect(old.answers).toEqual({ marriage: 'man-woman', tradition: null })
+    expect(old).toMatchObject({ step: 0, done: false })
+    const current = { ...newQuiz(), step: 8, done: true, answers: { worship: 'solemn', needs: ['children'] } }
+    expect(restoreQuiz(current, t)).toMatchObject(current)
   })
 })

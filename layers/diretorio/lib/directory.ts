@@ -38,12 +38,14 @@ export interface Totals {
 
 export interface Directory {
   payload: CountryPayload
+  lang: Lang
   country: CountryPayload['country']
   regions: Region[]
   /** Onde não há igrejas cadastradas, os itens são as dioceses. */
   byDiocese: boolean
   items: Item[]
   organizations: Map<string, Organization>
+  dioceses: Map<string, Diocese>
   books: Map<string, PrayerBook>
   totals: Totals
   /** Só tem os dados de uma página, e não os do país inteiro. */
@@ -127,11 +129,13 @@ export function createDirectory(payload: CountryPayload, lang: Lang, totals?: To
   }
   return {
     payload,
+    lang,
     country: payload.country,
     regions: payload.regions,
     byDiocese,
     items,
     organizations,
+    dioceses: new Map(payload.dioceses.map((diocese) => [diocese.slug, diocese])),
     books: new Map(payload.books.map((book) => [book.code, book])),
     totals: totals ?? countTotals(items, organizations),
     partial: Boolean(totals),
@@ -164,18 +168,21 @@ export function cityLabel(item: Pick<Item, 'city' | 'region'>, directory: Direct
 }
 
 /**
- * Respostas de um item. A diocese responde por si onde tem resposta própria; no
- * resto vale a da igreja a que pertence, menos quando essa é "varia por diocese":
- * aí não sabemos, e dizemos que não sabemos.
+ * Respostas de um item, da mais próxima para a mais geral: a própria igreja, a
+ * diocese e a jurisdição, sempre dizendo de quem é. Quando a jurisdição responde
+ * "varia por diocese" e sabemos a diocese, não sabemos a resposta, e dizemos isso.
  */
 export function answersOf(item: Item, directory: Directory): Answers {
-  const own = item.diocese?.answers ?? {}
+  const diocese = item.diocese ?? directory.dioceses.get(item.church?.diocese ?? '')
   const general = directory.organizations.get(item.organization)?.answers ?? {}
-  if (item.kind === 'church') return general
   const pick = <T extends Topic>(topic: T): Answers[T] => {
-    if (own[topic]) return own[topic]
+    const own = item.church?.answers?.[topic]
+    if (own?.value) return { ...own, level: 'church' }
+    const local = diocese?.answers?.[topic]
+    if (local) return { ...local, level: 'diocese' }
     const inherited = general[topic]
-    return inherited && 'value' in inherited && inherited.value === 'varies' ? undefined : inherited
+    if (!inherited || (diocese && inherited.value === 'varies')) return undefined
+    return { ...inherited, level: 'organization' }
   }
   return {
     tradition: pick('tradition'),

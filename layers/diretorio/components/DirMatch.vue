@@ -5,7 +5,7 @@ import type { Evaluation } from '../lib/quiz'
 const props = defineProps<{ marks: Evaluation['marks'] }>()
 
 /** Ordem das pontas no mostrador do quiz. */
-const SPOKES = ['place', 'moment', 'worship', 'emphasis', 'tradition', 'ordination', 'marriage', 'when']
+const SPOKES = ['place', 'worship', 'emphasis', 'tradition', 'ordination', 'marriage', 'needs', 'when']
 const ORDER = [1, 3, 5, 7, 0, 2, 4, 6]
 const points = computed(() =>
   ORDER.map((index) => {

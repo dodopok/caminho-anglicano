@@ -34,9 +34,29 @@ export function churchLinks(item: Item, websiteWord: string): Array<{ name: stri
   return [
     { name: websiteWord, url: externalLink(links.website, 'https://') },
     { name: 'Instagram', url: externalLink(links.instagram, 'https://www.instagram.com/') },
+    { name: 'Facebook', url: externalLink(links.facebook, 'https://www.facebook.com/') },
     { name: 'YouTube', url: externalLink(links.youtube, 'https://www.youtube.com/') },
     { name: 'Spotify', url: externalLink(links.spotify, 'https://open.spotify.com/') },
   ].filter((link): link is { name: string; url: string } => Boolean(link.url))
+}
+
+/** Número para `tel:` e WhatsApp: só dígitos, com o código do país que a igreja publicou. */
+const digits = (value: string | undefined) => value?.replace(/\D/g, '') || ''
+
+/** Telefone e WhatsApp, prontos para tocar. */
+export function churchPhones(item: Item): Array<{ kind: 'phone' | 'whatsapp'; label: string; url: string }> {
+  const { phone, whatsapp } = item.church?.links ?? {}
+  return [
+    { kind: 'phone' as const, label: phone ?? '', url: digits(phone) && `tel:+${digits(phone)}` },
+    { kind: 'whatsapp' as const, label: whatsapp ?? '', url: digits(whatsapp) && `https://wa.me/${digits(whatsapp)}` },
+  ].filter((entry) => entry.url)
+}
+
+/** Caminho no Google Maps. Com o ponto aproximado, vale o endereço escrito, se tiver número. */
+export function directionsTo(item: Item): string {
+  const { approximate, address } = item.church ?? {}
+  const written = approximate && address && /\d/.test(address) ? [address, item.city, item.region].filter(Boolean).join(', ') : ''
+  return `https://www.google.com/maps/dir/?api=1&destination=${written ? encodeURIComponent(written) : `${item.lat},${item.lng}`}`
 }
 
 export const itemRoute = (item: Item): DirectoryRoute =>
@@ -88,6 +108,7 @@ export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext):
   }
   const events = worshipServices(item).filter((service) => !service.weeks?.length)
   const sameAs = churchLinks(item, t.common.website).map((link) => link.url)
+  const { phone } = church.links ?? {}
   return {
     '@type': 'Church',
     '@id': `${url}#igreja`,
@@ -97,6 +118,7 @@ export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext):
     address,
     geo: { '@type': 'GeoCoordinates', latitude: item.lat, longitude: item.lng },
     ...(sameAs.length && { sameAs }),
+    ...(phone && { telephone: phone }),
     ...parent,
     ...(events.length &&
       !item.closed && {

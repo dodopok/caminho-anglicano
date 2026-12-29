@@ -4,7 +4,8 @@ import { capitalize } from '../lib/normalize'
 import type { ReportField, ReportTarget } from '../lib/report'
 import { nextService, nowIn, serviceIn, serviceWhen } from '../lib/schedule'
 import type { Place } from '../lib/search'
-import { churchLinks } from '../lib/seo'
+import { languageName } from '../lib/quiz'
+import { churchLinks, churchPhones, directionsTo } from '../lib/seo'
 
 /** Tudo sobre uma igreja: na folha, por cima da busca, ou na página própria. */
 const props = defineProps<{ item: Item; page?: boolean; from?: Place | null; distance?: number | null }>()
@@ -19,6 +20,7 @@ const place = computed(() => cityLabel(props.item, directory.value, t.church.cit
 const clock = computed(() => nowIn(directory.value.country.timezone, new Date(now.value)))
 const next = computed(() => nextService(props.item, clock.value))
 const links = computed(() => churchLinks(props.item, t.common.website))
+const phones = computed(() => churchPhones(props.item))
 const notes = computed(() => (church.value.services ?? []).filter((service) => service.kind === 'note').map((service) => service.label))
 const officeTimes = computed(() => [...new Set(props.item.services.filter((service) => service.kind === 'office').map((service) => service.time))])
 
@@ -30,6 +32,9 @@ const week = computed(() =>
 )
 const weeksLabel = (weeks?: number[]) =>
   weeks?.length ? weeks.map((week) => (lang === 'en' ? ['1st', '2nd', '3rd', '4th', '5th'][week - 1] : `${week}º`)).join(', ') : ''
+/** "em japonês", quando o culto não é no idioma de costume. */
+const serviceNotes = ({ weeks, label, language }: { weeks?: number[]; label?: string; language?: string }) =>
+  [weeksLabel(weeks), label, language && languageName(language, lang)].filter(Boolean).join(' · ')
 
 const isConfirmed = computed(() => confirmed.value.includes(props.item.key))
 const checkedAt = computed(() => {
@@ -40,7 +45,7 @@ const checkedAt = computed(() => {
     old: now.value - date.getTime() > 365 * 864e5,
   }
 })
-const directions = computed(() => `https://www.google.com/maps/dir/?api=1&destination=${props.item.lat},${props.item.lng}`)
+const directions = computed(() => directionsTo(props.item))
 const target = (field: ReportField): ReportTarget => ({ field, item: props.item })
 
 function shareChurch() {
@@ -92,10 +97,7 @@ function shareChurch() {
           >
           <b
             ><template v-for="(service, index) in entry.services" :key="index"
-              ><br v-if="index" />{{ service.time
-              }}<small v-if="service.label || service.weeks">{{
-                ` ${[weeksLabel(service.weeks), service.label].filter(Boolean).join(' · ')}`
-              }}</small></template
+              ><br v-if="index" />{{ service.time }}<small v-if="serviceNotes(service)">{{ ` ${serviceNotes(service)}` }}</small></template
             ></b
           >
         </li>
@@ -119,15 +121,20 @@ function shareChurch() {
           ><template v-if="index"> · </template><a :href="entry.url" target="_blank" rel="noopener">{{ entry.name }}</a></template
         >
       </p>
+      <p v-if="phones.length">
+        <template v-for="(entry, index) in phones" :key="entry.url"
+          ><template v-if="index"> · </template>{{ entry.kind === 'whatsapp' ? 'WhatsApp' : t.church.call }}:
+          <a :href="entry.url" :rel="entry.kind === 'whatsapp' ? 'noopener' : undefined">{{ entry.label }}</a></template
+        >
+      </p>
       <p v-if="church.clergy?.length" class="mut">{{ t.church.clergy }}: {{ church.clergy.join(', ') }}</p>
-      <p v-if="!links.length && !church.clergy?.length" class="mut">{{ t.church.nothing }}</p>
+      <p v-if="!links.length && !phones.length && !church.clergy?.length" class="mut">{{ t.church.nothing }}</p>
     </section>
+
+    <DirChurchProfile v-if="!item.closed" :item="item" />
 
     <section v-if="church.description">
       <p>“{{ church.description }}”</p>
-    </section>
-    <section v-if="item.english">
-      <p class="nota">{{ t.filters.inEnglish }}.</p>
     </section>
 
     <section v-if="!item.closed">
@@ -142,8 +149,7 @@ function shareChurch() {
     <section v-if="organization">
       <DirSectionTitle :target="target('organization')">{{ t.church.about }}</DirSectionTitle>
       <p>
-        <strong>{{ organizationName(organization, lang) }}</strong
-        >. {{ organization.descriptions?.[lang] }}
+        <strong>{{ organizationName(organization, lang) }}</strong>. {{ organization.descriptions?.[lang] }}
       </p>
       <template v-if="!organization.independent">
         <DirPositions :organization="organization" />
@@ -159,7 +165,8 @@ function shareChurch() {
       <h3>{{ isConfirmed ? t.church.updated.replace(/ em$/, '') : t.church.confirmTitle }}</h3>
       <p v-if="isConfirmed">{{ t.church.confirmed }}</p>
       <p v-else-if="checkedAt" class="mut">
-        {{ t.church.updated }} {{ checkedAt.text }}.<template v-if="checkedAt.old">{{ ` ${t.church.stale}` }}</template>
+        {{ t.church.updated }} {{ checkedAt.text }}.<template v-if="checkedAt.old">{{ ` ${t.church.stale}` }}</template
+        ><DirSource :sources="church.sources" />
       </p>
       <div class="ac">
         <button v-if="!isConfirmed" type="button" class="bt p3" @click="confirm(item)"><DirIcon name="check" />{{ t.church.confirmYes }}</button>

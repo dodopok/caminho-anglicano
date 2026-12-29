@@ -21,13 +21,57 @@ quiz e os mesmos dados. `/localizador`, `/widget/**`, a home e o painel não mud
 - **Igrejas do Brasil:** do cadastro de sempre (`public.churches`). O painel continua
   gravando lá; a função `directory_refresh()` copia o que mudou, no máximo a cada 10
   minutos.
-- **Países, jurisdições, dioceses, livros de oração e igrejas de Portugal:** dos arquivos
-  em `data/`, levados ao banco por `pnpm diretorio:sincronizar`.
+- **Países, jurisdições, dioceses, livros de oração, igrejas de Portugal e fichas de
+  igrejas:** dos arquivos em `data/`, levados ao banco por `pnpm diretorio:sincronizar`.
 - **Correções feitas no banco** com `origin = 'panel'` nunca são sobrescritas pela carga.
 
 `pnpm diretorio:sincronizar` pode rodar quantas vezes for preciso. Na Vercel ele roda antes
 do build (`vercel.json`), em produção e na branch `novo-site`; prévias de outras branches
 não carregam nada.
+
+## Ficha de cada igreja
+
+O que a pesquisa acha fica numa ficha por igreja, em `data/igrejas/<país>.json`. A carga leva a
+ficha a `directory.churches.research` e liga a igreja à diocese; se a igreja ainda não existe,
+ela é criada com `origin = 'research'`.
+
+```json
+{
+  "slug": "paroquia-sao-joao-sao-paulo-sp",
+  "country": "BR", "organization": "ieab", "diocese": "dasp", "checked_at": "2026-12-29",
+  "data": {
+    "name": "…", "address": "…", "postalCode": "…", "city": "…", "region": "SP",
+    "lat": 0, "lng": 0, "approximate": false,
+    "links": { "website": "…", "instagram": "…", "facebook": "…", "youtube": "…", "phone": "…", "whatsapp": "…" },
+    "clergy": "…",
+    "services": [{ "day": 0, "time": "10:30", "label": "…", "language": "ja" }],
+    "languages": ["pt", "ja"],
+    "features": { "children": true, "access": null, "online": true },
+    "sources": ["https://…"]
+  },
+  "answers": { "worship": { "value": [["solemn"], ["blended"]], "sources": ["https://…"] } },
+  "ids": { "overture": "…" }
+}
+```
+
+- **Quem vale:** entre o cadastro (painel) e a pesquisa, vale o mais novo; o outro só preenche o
+  que falta. `null` quer dizer "não achamos", nunca "não tem".
+- **Sem dado pessoal:** nunca pôr e-mail na ficha. O repositório é público.
+- **Bases abertas:** endereço, telefone e redes que vieram do Overture Maps levam o id em
+  `ids.overture`. A licença é CDLA Permissive 2.0, que pede manter o texto da licença com os dados.
+
+### Como responder por uma igreja
+
+| Campo | O que vale como prova |
+| --- | --- |
+| `worship` | A descrição do culto no site ou nas redes: vestes, incenso, órgão, banda. Um valor por estilo de culto que ela mesma oferece |
+| `emphasis`, `tradition` | O que a igreja diz de si. Nunca deduzir pelo nome ou pela foto |
+| `ordination` | Declaração pública, ou mulheres no clero dela |
+| `marriage` | Só declaração pública da própria igreja. Nunca deduzir |
+| `features` | Página de crianças, acessibilidade ou transmissão. Sem página, `null` |
+
+No quiz, a resposta da igreja vem primeiro, depois a da diocese, depois a da jurisdição, e a tela
+diz de onde veio cada uma. Resposta herdada pesa menos que a da própria igreja.
 
 ## Níveis de cada país (`coverage`)
 

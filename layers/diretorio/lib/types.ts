@@ -7,7 +7,9 @@ export type Lang = 'pt' | 'en'
 export type Names = Record<Lang, string>
 
 export type Tradition = 'anglo-catholic' | 'reformed' | 'evangelical' | 'charismatic' | 'broad'
-export type Worship = 'solemn' | 'liturgical' | 'contemporary'
+/** Do mais solene ao mais informal: a ordem é uma escala, e o vizinho combina em parte. */
+export const WORSHIP_SCALE = ['solemn', 'traditional', 'blended', 'informal'] as const
+export type Worship = (typeof WORSHIP_SCALE)[number]
 export type Emphasis = 'eucharist' | 'bible' | 'spirit' | 'service'
 export type Ordination = 'all' | 'priests' | 'deacons' | 'men' | 'varies'
 export type Marriage = 'inclusive' | 'blessings' | 'man-woman' | 'two-teachings' | 'discerning' | 'varies'
@@ -20,6 +22,8 @@ export interface Answer<V> {
   status: string
   sources?: string[]
   note?: string
+  /** De quem é a resposta. Só o site preenche, em `answersOf`; ausente = de quem está sendo mostrado. */
+  level?: 'church' | 'diocese' | 'organization'
 }
 
 export interface Answers {
@@ -38,6 +42,8 @@ export interface Service {
   /** `HH:MM`, no fuso do país. */
   time: string
   label?: string
+  /** Código do idioma, quando não é o do país. */
+  language?: string
   /** Semanas do mês (1 a 5); ausente = toda semana. */
   weeks?: number[]
   /**
@@ -50,9 +56,18 @@ export interface Service {
 export interface ChurchLinks {
   website?: string
   instagram?: string
+  facebook?: string
   youtube?: string
   spotify?: string
+  /** Com código do país, como a igreja publica: "+55 11 3667-8161". */
+  phone?: string
+  whatsapp?: string
 }
+
+/** O que a igreja tem. Ausente = não sabemos, que não é o mesmo que não ter. */
+export const NEED_FEATURES = ['children', 'access', 'online'] as const
+export type Feature = (typeof NEED_FEATURES)[number]
+export type Features = Partial<Record<Feature, boolean>>
 
 export interface Church {
   id?: string
@@ -70,11 +85,18 @@ export interface Church {
   description?: string
   clergy?: string[]
   links?: ChurchLinks
+  /** Idiomas do culto, quando a igreja diz quais são. */
   languages?: string[]
+  features?: Features
+  /** O que a própria igreja afirma; no resto vale a diocese e a jurisdição. */
+  answers?: Answers
   closed?: boolean
   organization: string
+  /** Slug da diocese. */
   diocese?: string
   checkedAt?: string
+  /** Páginas de onde vieram os dados. */
+  sources?: string[]
   /** Existe em `public.churches`, e por isso tem `id` lá. */
   fromSite?: boolean
   services?: Service[]

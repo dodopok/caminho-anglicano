@@ -24,6 +24,8 @@ export interface Question {
   label: string
   title: string
   hint?: string
+  /** O que diz o botão de quem não quer responder. */
+  skip?: string
   /** Quantas respostas dá para marcar; ausente = uma. */
   max?: number
   /** A pessoa pode dizer que este ponto decide. */
