@@ -273,10 +273,10 @@ const heading = computed(() => capitalize(title.value))
               <template v-if="place"> · {{ place.postalCode ? t.results.byDistance : t.results.fromCentre(fromHere) }}</template>
               <template v-else-if="!directory.byDiocese"> · {{ t.results.byCity }}</template>
             </p>
-            <p v-if="withoutTimes" class="mut">
-              {{ t.results.withoutTimes(withoutTimes) }}
+            <div v-if="withoutTimes" class="mut">
+              <p>{{ t.results.withoutTimes(withoutTimes) }}</p>
               <button type="button" class="lk" @click="showWithoutTimes">{{ t.results.showThem }}</button>
-            </p>
+            </div>
             <template v-for="group in groups" :key="group.title">
               <h2 class="gh">
                 {{ group.title }}<span>{{ group.total }}</span>
