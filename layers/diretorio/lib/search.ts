@@ -1,0 +1,554 @@
+import type { City, CityRow, Lang, Marriage, Tradition } from './types'
+import { answersOf, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
+import { distanceKm, type Point } from './geo'
+import { normalize } from './normalize'
+import { hourOf, nowIn, periodOf, worshipServices, type Period } from './schedule'
+import type { Text } from './text'
+
+/* ---------- filtros ---------- */
+
+export interface Place extends Point {
+  name: string
+  region: string
+  /** Quantas igrejas o diretório tem nesta cidade. */
+  churches?: number
+  postalCode?: boolean
+}
+
+export interface Filters {
+  place: Place | null
+  region: string | null
+  days: number[]
+  period: Period | null
+  organization: string | null
+  tradition: Tradition | null
+  women: 'yes' | 'no' | null
+  marriage: Marriage | null
+  english: boolean
+  withTimes: boolean
+  saved: boolean
+  text: string
+}
+
+export const emptyFilters = (over: Partial<Filters> = {}): Filters => ({
+  place: null,
+  region: null,
+  days: [],
+  period: null,
+  organization: null,
+  tradition: null,
+  women: null,
+  marriage: null,
+  english: false,
+  withTimes: false,
+  saved: false,
+  text: '',
+  ...over,
+})
+
+export const hasFilters = (filters: Filters) =>
+  Boolean(
+    filters.days.length ||
+    filters.period ||
+    filters.organization ||
+    filters.tradition ||
+    filters.women ||
+    filters.marriage ||
+    filters.english ||
+    filters.withTimes ||
+    filters.saved ||
+    filters.region ||
+    filters.text,
+  )
+
+export function matches(item: Item, filters: Filters, directory: Directory, saved: ReadonlySet<string>): boolean {
+  if (filters.region && !item.regions.includes(filters.region)) return false
+  if (filters.organization && item.organization !== filters.organization) return false
+  if (filters.english && !item.english) return false
+  if (filters.saved && !saved.has(item.key)) return false
+  if (filters.tradition || filters.women || filters.marriage) {
+    const answers = answersOf(item, directory)
+    if (filters.tradition && !answers.tradition?.value?.flat().includes(filters.tradition)) return false
+    const ordination = answers.ordination?.value
+    if (filters.women === 'yes' && ordination !== 'all' && ordination !== 'priests') return false
+    if (filters.women === 'no' && ordination !== 'deacons' && ordination !== 'men') return false
+    if (filters.marriage && answers.marriage?.value !== filters.marriage) return false
+  }
+  if (filters.withTimes && !item.services.length) return false
+  if (filters.days.length || filters.period) {
+    const fits = worshipServices(item).some(
+      (service) => (!filters.days.length || filters.days.includes(service.day)) && (!filters.period || periodOf(service.time) === filters.period),
+    )
+    if (!fits) return false
+  }
+  if (
+    filters.text &&
+    !normalize(filters.text)
+      .split(' ')
+      .every((word) => item.haystack.includes(word))
+  )
+    return false
+  return true
+}
+
+export interface Result {
+  item: Item
+  /** Distância até o lugar buscado; `null` sem lugar, ou para quem não tem sede no mapa. */
+  distance: number | null
+}
+
+/** Do mais perto para o mais longe, ou por cidade quando não há um lugar de partida. */
+export function search(filters: Filters, directory: Directory, saved: ReadonlySet<string> = new Set()): Result[] {
+  const place = filters.place
+  const results = directory.items
+    .filter((item) => matches(item, filters, directory, saved))
+    .map((item) => ({ item, distance: place && !item.anywhere ? distanceKm(place, item) : null }))
+  if (place) return results.sort((a, b) => (a.distance ?? 1e6) - (b.distance ?? 1e6))
+  const cityId = (item: Item) => `${item.city ?? ''}|${item.region ?? ''}`
+  const inCity: Record<string, number> = {}
+  for (const { item } of results) inCity[cityId(item)] = (inCity[cityId(item)] ?? 0) + 1
+  return results.sort(
+    ({ item: a }, { item: b }) =>
+      Number(!a.city) - Number(!b.city) ||
+      inCity[cityId(b)]! - inCity[cityId(a)]! ||
+      (a.city ?? '').localeCompare(b.city ?? '') ||
+      (a.region ?? '').localeCompare(b.region ?? '') ||
+      Number(b.services.length > 0) - Number(a.services.length > 0) ||
+      a.name.localeCompare(b.name),
+  )
+}
+
+/* ---------- cidades ---------- */
+
+/** Nomes que em português se escrevem de outro jeito. */
+const PORTUGUESE_CITY_NAMES: Record<string, string> = {
+  London: 'Londres',
+  Edinburgh: 'Edimburgo',
+  'New York': 'Nova York',
+  'Cape Town': 'Cidade do Cabo',
+  Johannesburg: 'Joanesburgo',
+}
+
+export const cityName = (name: string, lang: Lang) => (lang === 'pt' && PORTUGUESE_CITY_NAMES[name]) || name
+
+export const placeLabel = (place: Pick<Place, 'name' | 'region'>, lang: Lang) =>
+  place.region ? `${cityName(place.name, lang)}, ${place.region}` : cityName(place.name, lang)
+
+export function citiesFrom(rows: CityRow[], directory: Directory): City[] {
+  const churches = new Map(directory.totals.cities.map(([city, region, count]) => [normalize(city) + region, count]))
+  return rows.map(([name, region, lat, lng]) => {
+    const key = normalize(name)
+    return { name, region, lat, lng, key, churches: churches.get(key + region) ?? 0 }
+  })
+}
+
+export function findCity(cities: City[], key: string, region?: string): City | undefined {
+  let best: City | undefined
+  for (const city of cities) if (city.key === key && (!region || city.region === region) && (!best || city.churches > best.churches)) best = city
+  return best
+}
+
+export function nearestCity(cities: City[], point: Point): { city: City; distance: number } | null {
+  let best: { city: City; distance: number } | null = null
+  for (const city of cities) {
+    const distance = distanceKm(point, city)
+    if (!best || distance < best.distance) best = { city, distance }
+  }
+  return best
+}
+
+/** Distância entre duas grafias, contando letras trocadas de lugar. */
+export function spellingDistance(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1
+  let beforePrevious: number[] = []
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index)
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i]
+    let lowest = i
+    for (let j = 1; j <= b.length; j++) {
+      let value = Math.min(previous[j]! + 1, row[j - 1]! + 1, previous[j - 1]! + Number(a[i - 1] !== b[j - 1]))
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) value = Math.min(value, beforePrevious[j - 2]! + 1)
+      row[j] = value
+      lowest = Math.min(lowest, value)
+    }
+    if (lowest > max) return max + 1
+    beforePrevious = previous
+    previous = row
+  }
+  return previous[b.length]!
+}
+
+/** "Recfie" → Recife. */
+export function similarCities(cities: City[], typed: string): City[] {
+  if (typed.length < 4) return []
+  const max = typed.length > 6 ? 2 : 1
+  return cities
+    .filter((city) => city.key[0] === typed[0])
+    .map((city) => ({ city, distance: spellingDistance(typed, city.key, max) }))
+    .filter((entry) => entry.distance <= max)
+    .sort((a, b) => a.distance - b.distance || b.city.churches - a.city.churches)
+    .slice(0, 3)
+    .map((entry) => entry.city)
+}
+
+export function matchingCities(cities: City[], typed: string, lang: Lang, limit: number): City[] {
+  const plain = normalize(typed)
+  const key = translateCity(plain)
+  return cities
+    .filter(
+      (city) =>
+        city.key.startsWith(key) ||
+        (lang === 'pt' && PORTUGUESE_CITY_NAMES[city.name] && normalize(PORTUGUESE_CITY_NAMES[city.name]).startsWith(plain)) ||
+        (key.length > 3 && city.key.includes(` ${key}`)),
+    )
+    .sort(
+      (a, b) =>
+        Number(b.key === key) - Number(a.key === key) ||
+        Number(b.churches > 0) - Number(a.churches > 0) ||
+        b.churches - a.churches ||
+        a.key.localeCompare(b.key),
+    )
+    .slice(0, limit)
+}
+
+/* ---------- entender a frase digitada ---------- */
+
+const DAYS: Array<[RegExp, number]> = [
+  [/\b(domingos?|sundays?)\b/, 0],
+  [/\b(segundas?|mondays?)( feiras?)?\b/, 1],
+  [/\b(tercas?|tuesdays?)( feiras?)?\b/, 2],
+  [/\b(quartas?|wednesdays?)( feiras?)?\b/, 3],
+  [/\b(quintas?|thursdays?)( feiras?)?\b/, 4],
+  [/\b(sextas?|fridays?)( feiras?)?\b/, 5],
+  [/\b(sabados?|saturdays?)\b/, 6],
+]
+
+const TRADITIONS: Array<[RegExp, Tradition]> = [
+  [/\b(anglo ?catolic[ao]s?|anglo catholic|high church|igreja alta)\b/, 'anglo-catholic'],
+  [/\b(reformad[ao]s?|reformed|calvinistas?)\b/, 'reformed'],
+  [/\b(evangelica(l|is)?|evangelicals?|low church|igreja baixa)\b/, 'evangelical'],
+  [/\b(carismatic[ao]s?|charismatic)\b/, 'charismatic'],
+  [/\b(broad church|igreja ampla)\b/, 'broad'],
+]
+
+/** Como se escreve em português ou em inglês → como está na lista de cidades. */
+const CITY_ALIASES: Record<string, string> = {
+  londres: 'london',
+  edimburgo: 'edinburgh',
+  'nova york': 'new york',
+  'nova iorque': 'new york',
+  filadelfia: 'philadelphia',
+  'cidade do cabo': 'cape town',
+  joanesburgo: 'johannesburg',
+  lisbon: 'lisboa',
+  oporto: 'porto',
+  'sao francisco': 'san francisco',
+}
+
+export function translateCity(typed: string): string {
+  let text = typed
+  for (const [from, to] of Object.entries(CITY_ALIASES)) if (text.includes(from)) text = text.replace(from, to)
+  return text
+}
+
+const NOISE =
+  /\b(igrejas?|anglican[ao]s?|episcopa(l|is)|cultos?|missas?|churches|church|anglicans?|dioceses?|services?|perto|proxim[ao]s?|near|uma?|the|find|quero|encontrar)\b/g
+
+const trimPrepositions = (text: string) =>
+  text
+    .replace(/^((em|no|na|nos|nas|de|do|da|in|at|around|on) )+/, '')
+    .replace(/( (em|no|na|de|do|da|a|in|on|at))+$/, '')
+    .trim()
+
+export interface SearchContext {
+  directory: Directory
+  cities: City[]
+  lang: Lang
+}
+
+/** "culto em inglês domingo de manhã no Recife" → filtros. */
+export function understand(typed: string, { directory, cities }: SearchContext, now = nowIn(directory.country.timezone)): Filters {
+  const filters = emptyFilters()
+
+  if (directory.country.code === 'BR' && /^\s*\d{5}-?\d{3}\s*$/.test(typed)) {
+    const digits = (code: string) => Number(code.replace(/\D/g, ''))
+    const target = digits(typed)
+    const nearest = directory.items
+      .filter((item) => item.church?.postalCode)
+      .sort((a, b) => Math.abs(digits(a.church!.postalCode!) - target) - Math.abs(digits(b.church!.postalCode!) - target))[0]
+    if (nearest) filters.place = { name: `CEP ${typed.trim()}`, region: nearest.region ?? '', lat: nearest.lat, lng: nearest.lng, postalCode: true }
+    return filters
+  }
+
+  let text = ` ${translateCity(normalize(typed))} `
+  const take = (pattern: RegExp, apply: (match: RegExpMatchArray) => void) => {
+    const match = text.match(pattern)
+    if (!match) return
+    apply(match)
+    text = text.replace(pattern, ' ')
+  }
+
+  take(/\b((culto|missa|igreja)s? em ingles|(services? |worship )?in english|english( speaking| services?)?|ingles)\b/, () => (filters.english = true))
+  take(/\b(hoje|today)\b/, () => filters.days.push(now.day))
+  take(/\b(amanha|tomorrow)\b/, () => filters.days.push((now.day + 1) % 7))
+  for (const [pattern, day] of DAYS) take(pattern, () => filters.days.push(day))
+  take(/\b((de|pela|da|in the|on) )?(manha|mornings?)\b/, () => (filters.period = 'morning'))
+  take(/\b((a|de|da|in the) )?(tarde|afternoons?)\b/, () => (filters.period = 'afternoon'))
+  take(/\b((a|de|da|in the) )?(noite|evenings?|nights?)\b/, () => (filters.period = 'evening'))
+  for (const [pattern, tradition] of TRADITIONS) take(pattern, () => (filters.tradition = tradition))
+
+  for (const organization of directory.organizations.values()) {
+    if (organization.independent) continue
+    for (const name of [normalize(organization.names.en), normalize(organization.names.pt)]) {
+      if (!name || !text.includes(` ${name} `)) continue
+      filters.organization = organization.slug
+      text = text.replace(name, ' ')
+    }
+  }
+  for (const organization of directory.organizations.values()) {
+    const acronym = normalize(organization.acronym)
+    if (acronym.length > 1) take(new RegExp(`\\b${acronym}\\b`), () => (filters.organization = organization.slug))
+  }
+
+  text = text.replace(NOISE, ' ').replace(/\s+/g, ' ').trim()
+  const afterPreposition = ` ${text}`.match(/ (em|no|na|in|near) (.+)$/)
+  text = trimPrepositions(text)
+  if (!text) return filters
+
+  const regions = directory.regions.map((region) => ({
+    code: region.code,
+    keys: [normalize(region.names.pt), normalize(region.names.en), region.code.toLowerCase()],
+  }))
+  const locate = (key: string): Pick<Filters, 'place'> | Pick<Filters, 'region'> | null => {
+    const withRegion = key.match(/^(.+) ([a-z]{2,3})$/)
+    if (withRegion && regions.some((region) => region.code === withRegion[2]!.toUpperCase())) {
+      const city = findCity(cities, withRegion[1]!, withRegion[2]!.toUpperCase())
+      if (city) return { place: city }
+    }
+    const region = regions.find((entry) => entry.keys.includes(key))
+    const city = findCity(cities, key)
+    // "São Paulo" é cidade e estado: a cidade vence quando tem igreja.
+    if (city && (!region || city.churches)) return { place: city }
+    if (region) return { region: region.code }
+    return null
+  }
+  const known = (place: ReturnType<typeof locate>) => Boolean(place && ('region' in place || (place.place as City).churches))
+
+  if (afterPreposition) {
+    const tail = trimPrepositions(afterPreposition[2]!)
+    const place = locate(tail)
+    if (place) {
+      Object.assign(filters, place)
+      filters.text = trimPrepositions(` ${text} `.replace(new RegExp(` ?(em|no|na|in|near)? ?${tail} $`), ' ').trim())
+      return filters
+    }
+  }
+
+  const place = locate(text)
+  if (place && (known(place) || directory.byDiocese || !directory.items.some((item) => normalize(item.name).includes(text))))
+    return Object.assign(filters, place)
+
+  // "catedral recife": o fim é um lugar e o começo aparece no nome de alguma igreja.
+  const words = text.split(' ')
+  for (let size = Math.min(5, words.length - 1); size > 0; size--) {
+    const tail = locate(words.slice(-size).join(' '))
+    if (!known(tail)) continue
+    const rest = trimPrepositions(words.slice(0, -size).join(' '))
+    if (!rest || directory.items.some((item) => normalize(`${item.name} ${item.church?.address ?? ''}`).includes(rest)))
+      return Object.assign(filters, tail, { text: rest })
+  }
+  filters.text = text
+  return filters
+}
+
+/* ---------- filtros em palavras ---------- */
+
+export interface Tag {
+  id: string
+  label: string
+  /** Filtro de verdade, e não o lugar ou o texto buscado. */
+  filter: boolean
+  remove: (filters: Filters) => void
+}
+
+export function tagsOf(filters: Filters, directory: Directory, t: Text, lang: Lang): Tag[] {
+  const tags: Tag[] = []
+  const add = (id: string, label: string, remove: Tag['remove'], filter = true) => tags.push({ id, label, remove, filter })
+  if (filters.place) add('place', filters.place.postalCode ? filters.place.name : placeLabel(filters.place, lang), (f) => (f.place = null), false)
+  if (filters.region) add('region', regionName(directory, filters.region, lang), (f) => (f.region = null), false)
+  if (filters.text) add('text', `“${filters.text}”`, (f) => (f.text = ''), false)
+  for (const day of [...filters.days].sort()) add(`day-${day}`, t.days.long[day]!, (f) => (f.days = f.days.filter((other) => other !== day)))
+  if (filters.period) add('period', t.filters[filters.period], (f) => (f.period = null))
+  if (filters.organization) add('organization', organizationShort(directory.organizations.get(filters.organization), lang), (f) => (f.organization = null))
+  if (filters.tradition) add('tradition', t.traditions[filters.tradition], (f) => (f.tradition = null))
+  if (filters.women) add('women', filters.women === 'yes' ? t.filters.womenYes : t.filters.womenNo, (f) => (f.women = null))
+  if (filters.marriage) add('marriage', `${t.filters.marriage}: ${t.marriage[filters.marriage].toLowerCase()}`, (f) => (f.marriage = null))
+  if (filters.withTimes) add('withTimes', t.filters.withTimes, (f) => (f.withTimes = false))
+  if (filters.english) add('english', t.filters.inEnglish, (f) => (f.english = false))
+  if (filters.saved) add('saved', t.filters.saved, (f) => (f.saved = false))
+  return tags
+}
+
+const itemsWord = (directory: Directory, t: Text) => (directory.byDiocese ? t.common.diocesesTitle : t.search.churches)
+
+/** "Igrejas em Recife, domingo de manhã". */
+export function phraseOf(filters: Filters, directory: Directory, t: Text, lang: Lang): string {
+  const what = [
+    itemsWord(directory, t),
+    filters.organization && organizationShort(directory.organizations.get(filters.organization), lang),
+    filters.tradition && `(${t.traditions[filters.tradition].toLowerCase()})`,
+    filters.text && `“${filters.text}”`,
+    filters.english && t.filters.inEnglish.toLowerCase(),
+    filters.place && (filters.place.postalCode ? `${t.results.nearPostalCode} ${filters.place.name}` : `${t.results.in} ${cityName(filters.place.name, lang)}`),
+    filters.region && `${t.results.inRegion} ${regionName(directory, filters.region, lang)}`,
+  ]
+  const when = [filters.days.map((day) => t.days.long[day]).join(', '), filters.period && t.periods[filters.period]]
+  return [what.filter(Boolean).join(' '), when.filter(Boolean).join(' ')].filter(Boolean).join(', ')
+}
+
+export function titleOf(filters: Filters, directory: Directory, t: Text, lang: Lang): string {
+  const items = itemsWord(directory, t)
+  if (filters.place) return `${items} ${filters.place.postalCode ? t.results.nearPostalCode : t.results.near} ${cityName(filters.place.name, lang)}`
+  if (filters.region) return `${items} ${regionWord(t.results.inRegion, directory, lang)} ${regionName(directory, filters.region, lang)}`
+  if (filters.text) return t.results.resultsFor(filters.text)
+  if (filters.organization) return `${items}: ${organizationShort(directory.organizations.get(filters.organization), lang)}`
+  return `${items} ${countryIn(directory, lang)}`
+}
+
+/** "no Brasil", "in Brazil". */
+export const countryIn = (directory: Pick<Directory, 'country'>, lang: Lang) => directory.country.in?.[lang] ?? `(${directory.country.names[lang]})`
+
+/** No Canadá são províncias, e não estados. */
+export function regionWord(text: string, directory: Pick<Directory, 'country'>, lang: Lang): string {
+  if (directory.country.code !== 'CA') return text
+  return lang === 'pt'
+    ? text.replace('num estado', 'numa província').replace('no estado', 'na província').replace('nos estados', 'nas províncias').replace('estado', 'província')
+    : text.replace('a state', 'a province').replace('state', 'province')
+}
+
+/** O que muda ao tirar cada filtro, quando a busca não achou nada. */
+export function wayOut(filters: Filters, directory: Directory, t: Text, lang: Lang, saved: ReadonlySet<string>): Array<{ tag: Tag; count: number }> {
+  return tagsOf(filters, directory, t, lang)
+    .filter((tag) => tag.id !== 'place')
+    .map((tag) => {
+      const without = cloneFilters(filters)
+      tag.remove(without)
+      return { tag, count: hasFilters(without) || without.place ? directory.items.filter((item) => matches(item, without, directory, saved)).length : 0 }
+    })
+    .filter((entry) => entry.count)
+}
+
+export const cloneFilters = (filters: Filters): Filters => ({ ...filters, days: [...filters.days] })
+
+/* ---------- filtros no endereço da página ---------- */
+
+type Query = Record<string, unknown>
+
+export function filtersToQuery(filters: Filters, lang: Lang): Record<string, string> {
+  const query: Record<string, string> = {}
+  const place = filters.place
+  const label = place ? (place.postalCode ? place.name.replace('CEP ', '') : placeLabel(place, lang)) : ''
+  const typed = [filters.text, label].filter(Boolean).join(' ')
+  if (typed) query.q = typed
+  if (place && !place.postalCode) query.at = `${place.lat.toFixed(3)},${place.lng.toFixed(3)}`
+  if (filters.region) query.region = filters.region
+  if (filters.days.length) query.day = [...filters.days].sort().join(',')
+  if (filters.period) query.time = filters.period
+  if (filters.organization) query.org = filters.organization
+  if (filters.tradition) query.tradition = filters.tradition
+  if (filters.women) query.women = filters.women
+  if (filters.marriage) query.marriage = filters.marriage
+  if (filters.english) query.english = '1'
+  if (filters.withTimes) query.times = '1'
+  if (filters.saved) query.saved = '1'
+  return query
+}
+
+const TRADITION_VALUES = ['anglo-catholic', 'reformed', 'evangelical', 'charismatic', 'broad']
+const MARRIAGE_VALUES = ['inclusive', 'blessings', 'man-woman', 'two-teachings', 'discerning']
+
+export function filtersFromQuery(query: Query, context: SearchContext): Filters {
+  const read = (name: string) => {
+    const value = query[name]
+    return typeof value === 'string' ? value : ''
+  }
+  const oneOf = <T extends string>(name: string, values: readonly string[]) => (values.includes(read(name)) ? (read(name) as T) : null)
+  const typed = read('q')
+  const filters = typed ? understand(typed, context) : emptyFilters()
+  const at = read('at').match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/)
+  if (at) {
+    const point = { lat: Number(at[1]), lng: Number(at[2]) }
+    const near = nearestCity(context.cities, point)
+    // O ponto pode ser o da pessoa ("Perto de mim"), e não o centro da cidade.
+    if (near && near.distance < 120) filters.place = { ...near.city, ...point }
+  }
+  if (context.directory.regions.some((region) => region.code === read('region'))) filters.region = read('region')
+  const days = read('day')
+    .split(',')
+    .filter((day) => /^[0-6]$/.test(day))
+    .map(Number)
+  if (days.length) filters.days = days
+  filters.period = oneOf<Period>('time', ['morning', 'afternoon', 'evening']) ?? filters.period
+  if (context.directory.organizations.has(read('org'))) filters.organization = read('org')
+  filters.tradition = oneOf<Tradition>('tradition', TRADITION_VALUES) ?? filters.tradition
+  filters.women = oneOf<'yes' | 'no'>('women', ['yes', 'no'])
+  filters.marriage = oneOf<Marriage>('marriage', MARRIAGE_VALUES)
+  filters.english = read('english') === '1' || filters.english
+  filters.withTimes = read('times') === '1'
+  filters.saved = read('saved') === '1'
+  return filters
+}
+
+/* ---------- lista agrupada ---------- */
+
+export interface ResultGroup {
+  title: string
+  results: Result[]
+}
+
+/** Agrupa por distância quando há um lugar de partida; senão, por cidade ou jurisdição. */
+export function groupResults(results: Result[], filters: Filters, directory: Directory, t: Text, lang: Lang): ResultGroup[] {
+  const place = filters.place
+  const groups = new Map<string, ResultGroup>()
+  const put = (id: string, title: string, result: Result) => {
+    if (!groups.has(id)) groups.set(id, { title, results: [] })
+    groups.get(id)!.results.push(result)
+  }
+  if (directory.byDiocese) {
+    const nearest = Math.min(...results.flatMap((result) => (result.distance == null ? [] : [result.distance])))
+    const level = ({ item, distance }: Result) =>
+      item.anywhere ? 3 : place?.region && item.regions.includes(place.region) ? 0 : (distance ?? 0) <= Math.max(120, nearest * 1.7) ? 1 : 2
+    if (!place) {
+      const byName = [...results].sort((a, b) => a.item.organization.localeCompare(b.item.organization) || a.item.name.localeCompare(b.item.name))
+      for (const result of byName) put(result.item.organization, organizationName(directory.organizations.get(result.item.organization), lang), result)
+      return [...groups.values()]
+    }
+    const region = place.region ? regionName(directory, place.region, lang) : ''
+    for (const wanted of [0, 1, 2, 3])
+      for (const result of results) if (level(result) === wanted) put(String(wanted), t.results.dioceseGroups[wanted]!(region), result)
+    return [...groups.values()]
+  }
+  if (place) {
+    const sameCity = (item: Item) => !place.postalCode && normalize(item.city) === normalize(place.name) && (item.region ?? '') === place.region
+    const level = ({ item, distance }: Result) => (sameCity(item) ? 0 : (distance ?? 0) <= 50 ? 1 : (distance ?? 0) <= 200 ? 2 : 3)
+    for (const wanted of [0, 1, 2, 3])
+      for (const result of results) if (level(result) === wanted) put(String(wanted), t.results.groups[wanted]!(cityName(place.name, lang)), result)
+    return [...groups.values()]
+  }
+  for (const result of results) {
+    const { city, region } = result.item
+    const title = [city ?? t.church.cityUnknown, region].filter(Boolean).join(', ')
+    put(title, title, result)
+  }
+  return [...groups.values()]
+}
+
+/** Horários de domingo mais comuns, para o cadastro. */
+export function commonSundayTimes(directory: Directory, limit = 4): string[] {
+  const count: Record<string, number> = {}
+  for (const item of directory.items) for (const service of worshipServices(item)) if (service.day === 0) count[service.time] = (count[service.time] ?? 0) + 1
+  return Object.keys(count)
+    .sort((a, b) => count[b]! - count[a]!)
+    .slice(0, limit)
+    .sort((a, b) => hourOf(a) - hourOf(b))
+}

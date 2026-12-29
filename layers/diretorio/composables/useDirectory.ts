@@ -1,0 +1,302 @@
+import type { InjectionKey, Ref, ShallowRef } from 'vue'
+import { createDirectory, type Directory, type Item } from '../lib/directory'
+import type { PageData } from '../lib/page'
+import { newQuiz, type QuizState } from '../lib/quiz'
+import { normalize, without } from '../lib/normalize'
+import { TIMEZONE_COUNTRIES } from '../lib/timezones'
+import { DEFAULT_COUNTRY, pathFor, type DirectoryRoute } from '../lib/routes'
+import type { ReportTarget } from '../lib/report'
+import { citiesFrom, filtersToQuery, type Filters, type Place } from '../lib/search'
+import { itemRoute } from '../lib/seo'
+import { textFor, type Text } from '../lib/text'
+import type { City, CityRow, CountryPayload, CountrySummary, Lang } from '../lib/types'
+
+/** O que está aberto na folha, por cima da página. */
+export type Sheet =
+  { kind: 'item'; key: string } | { kind: 'organization'; slug: string } | { kind: 'countries' } | { kind: 'filters' } | { kind: 'compare'; slugs: string[] }
+
+export interface DirectoryContext {
+  lang: Lang
+  t: Text
+  page: Ref<PageData>
+  paths: Ref<Record<Lang, string>>
+  /** Começa com os dados da página e passa a ter o país inteiro depois de `load()`. */
+  directory: ShallowRef<Directory>
+  load: () => Promise<Directory>
+  cities: ShallowRef<City[]>
+  loadCities: () => Promise<City[]>
+  /** Lugar buscado, para a folha dizer a distância e o lado. */
+  origin: ShallowRef<Place | null>
+  /** Momento usado nos textos ("hoje", "amanhã"); o do servidor até a página abrir. */
+  now: Ref<number>
+  mounted: Ref<boolean>
+  saved: Ref<Set<string>>
+  toggleSaved: (item: Item) => void
+  quiz: Ref<QuizState>
+  link: (route: DirectoryRoute) => string
+  itemLink: (item: Item) => string
+  searchLink: (filters: Filters) => string
+  goSearch: (filters: Filters, typed?: string) => void
+  goCountry: (country: Pick<CountrySummary, 'code' | 'slug' | 'slugEn'>) => void
+  sheet: ShallowRef<Sheet | null>
+  openSheet: (sheet: Sheet) => void
+  closeSheet: () => void
+  openItem: (item: Item, event?: MouseEvent) => void
+  openOrganization: (slug: string, event?: MouseEvent) => void
+  report: ShallowRef<ReportTarget | 'find' | null>
+  toast: Ref<string>
+  notify: (message: string) => void
+}
+
+const KEY: InjectionKey<DirectoryContext> = Symbol('directory')
+
+export function useDirectory(): DirectoryContext {
+  const context = inject(KEY)
+  if (!context) throw new Error('useDirectory() só funciona dentro de DirPage')
+  return context
+}
+
+/* ---------- guardado no aparelho ---------- */
+
+/** Leitura e escrita no aparelho; em janela anônima pode falhar, e tudo segue sem guardar. */
+export const deviceStorage = {
+  read<T>(name: string, fallback: T): T {
+    try {
+      return (JSON.parse(localStorage.getItem(`dir-${name}`) ?? 'null') as T | null) ?? fallback
+    } catch {
+      return fallback
+    }
+  },
+  write(name: string, value: unknown) {
+    try {
+      if (value === null) localStorage.removeItem(`dir-${name}`)
+      else localStorage.setItem(`dir-${name}`, JSON.stringify(value))
+    } catch {
+      // Sem espaço ou sem permissão: a página funciona igual.
+    }
+  },
+}
+
+/* ---------- dados do país inteiro, uma vez por visita ---------- */
+
+const loading = new Map<string, Promise<unknown>>()
+
+/** Guarda o resultado; se falhar, a próxima chamada tenta de novo. */
+function once<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const current = loading.get(key) as Promise<T> | undefined
+  if (current) return current
+  const promise = load()
+  loading.set(key, promise)
+  promise.catch(() => loading.delete(key))
+  return promise
+}
+
+export const loadCountry = (code: string) => once(`country-${code}`, () => $fetch<CountryPayload>(`/api/diretorio/pais/${code}`))
+export const loadCountries = () => once('countries', () => $fetch<CountrySummary[]>('/api/diretorio/paises'))
+/** O que já foi pedido nesta visita, sem começar um pedido novo. */
+export const loadedCountry = async (code: string) => ((await loading.get(`country-${code}`)?.catch(() => null)) ?? null) as CountryPayload | null
+export const loadedCountries = async () => ((await loading.get('countries')?.catch(() => null)) ?? null) as CountrySummary[] | null
+/** Arquivos de `public/diretorio`: mapas, cidades e planisfério. */
+export const loadFile = <T>(path: string) => once(path, () => $fetch<T>(`/diretorio/${path}.json`, { responseType: 'json' }))
+
+const CITY_FILES = ['AO', 'AU', 'BR', 'CA', 'ENG', 'IE', 'MZ', 'NZ', 'PT', 'SCT', 'US', 'WLS', 'ZA']
+
+async function loadCityRows(code: string): Promise<CityRow[]> {
+  if (CITY_FILES.includes(code)) return loadFile<CityRow[]>(`cidades/${code}`)
+  return (await loadFile<Record<string, CityRow[]>>('cidades/outros'))[code] ?? []
+}
+
+/* ---------- contexto da página ---------- */
+
+export function provideDirectory(lang: Lang, page: Ref<PageData>, paths: Ref<Record<Lang, string>>): DirectoryContext {
+  const router = useRouter()
+  const t = textFor(lang)
+  const code = page.value.payload.country.code
+  const directory = shallowRef(createDirectory(page.value.payload, lang, page.value.totals))
+  const cities = shallowRef<City[]>([])
+  const origin = shallowRef<Place | null>(null)
+  const now = useState('directory-now', () => Date.now())
+  const mounted = ref(false)
+  const saved = useState('directory-saved', () => new Set<string>())
+  const quiz = useState<QuizState>('directory-quiz', newQuiz)
+  const sheet = shallowRef<Sheet | null>(null)
+  const report = shallowRef<ReportTarget | 'find' | null>(null)
+  const toast = ref('')
+  let toastTimer: ReturnType<typeof setTimeout> | undefined
+
+  const load = async () => {
+    if (directory.value.partial) directory.value = createDirectory(await loadCountry(code), lang)
+    return directory.value
+  }
+  const loadCities = async () => {
+    if (!cities.value.length) {
+      const [rows, full] = await Promise.all([loadCityRows(code), load()])
+      cities.value = citiesFrom(rows, full)
+    }
+    return cities.value
+  }
+
+  const link = (route: DirectoryRoute) => pathFor(route, directory.value.country, lang, directory.value.regions)
+  const itemLink = (item: Item) => link(itemRoute(item))
+  const searchLink = (filters: Filters) => {
+    const query = new URLSearchParams(filtersToQuery(filters, lang)).toString()
+    return link({ view: 'search' }) + (query ? `?${query}` : '')
+  }
+  const goSearch = (filters: Filters, typed = '') => {
+    rememberSearch(code, typed, filters)
+    void router.push(searchLink(filters))
+  }
+  const goCountry = (country: Pick<CountrySummary, 'code' | 'slug' | 'slugEn'>) => {
+    deviceStorage.write('country', country.code)
+    const view = page.value.route.view
+    const target: DirectoryRoute = view === 'quiz' || view === 'organizations' || view === 'add' || view === 'search' ? { view } : { view: 'home' }
+    delete quiz.value.place
+    if (quiz.value.done) Object.assign(quiz.value, { done: false, step: 0 })
+    void router.push(pathFor(target, country, lang))
+  }
+
+  const notify = (message: string) => {
+    toast.value = message
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => (toast.value = ''), 2400)
+  }
+  const toggleSaved = (item: Item) => {
+    const next = new Set(saved.value)
+    if (next.has(item.key)) next.delete(item.key)
+    else next.add(item.key)
+    saved.value = next
+    deviceStorage.write('saved', [...next])
+    notify(next.has(item.key) ? t.common.saved : t.common.unsaved)
+  }
+
+  /*
+   * A folha de uma igreja muda o endereço para o dela, sem sair da página: o botão
+   * Voltar fecha a folha, e recarregar ou compartilhar abre a página da igreja. De uma
+   * folha para outra o endereço é trocado, para Voltar sempre fechar.
+   */
+  const addressOf = (target: Sheet): string | null => {
+    if (target.kind === 'organization') return link({ view: 'organization', slug: target.slug })
+    const item = target.kind === 'item' && directory.value.items.find((entry) => entry.key === target.key)
+    return item ? itemLink(item) : null
+  }
+  const openSheet = (next: Sheet) => {
+    const address = addressOf(next)
+    if (address) {
+      const state = history.state ?? {}
+      if (state.sheet) history.replaceState({ ...state, current: address }, '', address)
+      else
+        history.pushState(
+          { ...state, back: state.current ?? null, current: address, forward: null, position: (state.position ?? 0) + 1, sheet: true },
+          '',
+          address,
+        )
+    }
+    sheet.value = next
+  }
+  const closeSheet = () => {
+    if (history.state?.sheet) history.back()
+    else sheet.value = null
+  }
+  /** Saiu do endereço da folha: ela fecha. Avançar de novo abre a página da igreja, pela rota. */
+  const onPopState = () => {
+    sheet.value = null
+  }
+
+  /** Clique com Ctrl, com o botão do meio ou sem JavaScript segue o link de verdade. */
+  const intercepts = (event?: MouseEvent) => {
+    if (event && (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return false
+    event?.preventDefault()
+    return true
+  }
+  const openItem = (item: Item, event?: MouseEvent) => {
+    if (!intercepts(event)) return
+    void load().then(
+      () => openSheet({ kind: 'item', key: item.key }),
+      () => router.push(itemLink(item)),
+    )
+  }
+  const openOrganization = (slug: string, event?: MouseEvent) => {
+    if (!intercepts(event)) return
+    void load().then(
+      () => openSheet({ kind: 'organization', slug }),
+      () => router.push(link({ view: 'organization', slug })),
+    )
+  }
+
+  onMounted(() => {
+    mounted.value = true
+    now.value = Date.now()
+    saved.value = new Set(deviceStorage.read<string[]>('saved', []))
+    const kept = deviceStorage.read<QuizState | null>('quiz', null)
+    if (kept?.answers) quiz.value = { ...newQuiz(), ...kept }
+    watch(quiz, (value) => deviceStorage.write('quiz', value), { deep: true })
+    window.addEventListener('popstate', onPopState)
+  })
+  onBeforeUnmount(() => {
+    clearTimeout(toastTimer)
+    window.removeEventListener('popstate', onPopState)
+  })
+
+  const context: DirectoryContext = {
+    lang,
+    t,
+    page,
+    paths,
+    directory,
+    load,
+    cities,
+    loadCities,
+    origin,
+    now,
+    mounted,
+    saved,
+    toggleSaved,
+    quiz,
+    link,
+    itemLink,
+    searchLink,
+    goSearch,
+    goCountry,
+    sheet,
+    openSheet,
+    closeSheet,
+    openItem,
+    openOrganization,
+    report,
+    toast,
+    notify,
+  }
+  provide(KEY, context)
+  return context
+}
+
+/* ---------- buscas recentes ---------- */
+
+export interface RecentSearch {
+  label: string
+  filters: Filters
+}
+
+export const recentSearches = (code: string) => deviceStorage.read<Record<string, RecentSearch[]>>('recent', {})[code] ?? []
+
+function rememberSearch(code: string, typed: string, filters: Filters) {
+  const label = typed.trim()
+  if (!label || filters.place?.postalCode) return
+  const all = deviceStorage.read<Record<string, RecentSearch[]>>('recent', {})
+  all[code] = [{ label, filters }, ...(all[code] ?? []).filter((entry) => normalize(entry.label) !== normalize(label))].slice(0, 4)
+  deviceStorage.write('recent', all)
+}
+
+export function forgetSearches(code: string) {
+  const all = deviceStorage.read<Record<string, RecentSearch[]>>('recent', {})
+  deviceStorage.write('recent', without(all, code))
+}
+
+/** Fuso do aparelho → país onde a busca começa. */
+export function countryFromTimezone(lang: Lang): string {
+  try {
+    return TIMEZONE_COUNTRIES[Intl.DateTimeFormat().resolvedOptions().timeZone] ?? DEFAULT_COUNTRY[lang]
+  } catch {
+    return DEFAULT_COUNTRY[lang]
+  }
+}

@@ -1,0 +1,176 @@
+<script setup lang="ts">
+import { cityLabel, organizationName, type Item } from '../lib/directory'
+import { capitalize } from '../lib/normalize'
+import type { ReportField, ReportTarget } from '../lib/report'
+import { nextService, nowIn, serviceIn, serviceWhen } from '../lib/schedule'
+import type { Place } from '../lib/search'
+import { churchLinks } from '../lib/seo'
+
+/** Tudo sobre uma igreja: na folha, por cima da busca, ou na página própria. */
+const props = defineProps<{ item: Item; page?: boolean; from?: Place | null; distance?: number | null }>()
+const emit = defineEmits<{ close: [] }>()
+const { t, lang, directory, now, link, openOrganization } = useDirectory()
+const { confirmed, confirm } = useChurchConfirmation()
+const share = useShare()
+
+const church = computed(() => props.item.church!)
+const organization = computed(() => directory.value.organizations.get(props.item.organization))
+const place = computed(() => cityLabel(props.item, directory.value, t.church.cityUnknown))
+const clock = computed(() => nowIn(directory.value.country.timezone, new Date(now.value)))
+const next = computed(() => nextService(props.item, clock.value))
+const links = computed(() => churchLinks(props.item, t.common.website))
+const notes = computed(() => (church.value.services ?? []).filter((service) => service.kind === 'note').map((service) => service.label))
+const officeTimes = computed(() => [...new Set(props.item.services.filter((service) => service.kind === 'office').map((service) => service.time))])
+
+/** A semana inteira, com o nome de cada horário; os de dias úteis repetidos vão na nota. */
+const week = computed(() =>
+  t.days.long
+    .map((name, day) => ({ name: capitalize(name), day, services: props.item.services.filter((service) => service.day === day && service.kind !== 'office') }))
+    .filter((entry) => entry.services.length),
+)
+const weeksLabel = (weeks?: number[]) =>
+  weeks?.length ? weeks.map((week) => (lang === 'en' ? ['1st', '2nd', '3rd', '4th', '5th'][week - 1] : `${week}º`)).join(', ') : ''
+
+const isConfirmed = computed(() => confirmed.value.includes(props.item.key))
+const checkedAt = computed(() => {
+  if (!church.value.checkedAt) return null
+  const date = new Date(`${church.value.checkedAt}T12:00:00Z`)
+  return {
+    text: date.toLocaleDateString(lang === 'pt' ? 'pt-BR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
+    old: now.value - date.getTime() > 365 * 864e5,
+  }
+})
+const directions = computed(() => `https://www.google.com/maps/dir/?api=1&destination=${props.item.lat},${props.item.lng}`)
+const target = (field: ReportField): ReportTarget => ({ field, item: props.item })
+
+function shareChurch() {
+  void share(
+    props.item.name,
+    [
+      props.item.name,
+      organizationName(organization.value, lang),
+      [church.value.address, place.value].filter(Boolean).join(', '),
+      next.value ? `${t.church.next}: ${serviceWhen(next.value, t)}` : t.church.noTimes,
+    ],
+    link({ view: 'church', organization: props.item.organization, slug: props.item.slug }),
+  )
+}
+</script>
+
+<template>
+  <DirSheetHeader :page="page" @close="emit('close')">
+    <template #label>{{ organizationName(organization, lang) }}</template>
+    <template #actions><DirHeart :item="item" /></template>
+    <template #title>{{ item.name }}</template>
+    <p>
+      {{ place }}<template v-if="distance != null && from"> · <DirNeedle :from="from" :to="item" :distance="distance" /></template>
+    </p>
+  </DirSheetHeader>
+
+  <div v-if="item.closed" class="pcul nt">
+    <span>{{ t.church.closedTitle }}</span>
+    <p>{{ t.church.closedText }}</p>
+  </div>
+  <div v-else class="pcul" :class="{ n: !next }">
+    <template v-if="next"
+      ><span>{{ t.church.next }}</span
+      ><strong>{{ serviceWhen(next, t) }} · {{ serviceIn(next, t) }}</strong></template
+    >
+    <template v-else>
+      <span>{{ t.church.noTimes }}</span>
+      <DirReportButton v-if="!item.services.length" :target="target('schedule')" :label="t.report.youKnow" />
+    </template>
+  </div>
+
+  <div class="fc">
+    <section v-if="(week.length || officeTimes.length || notes.length) && !item.closed">
+      <DirSectionTitle :target="target('schedule')">{{ t.church.times }}</DirSectionTitle>
+      <ul v-if="week.length" class="hd">
+        <li v-for="entry in week" :key="entry.day">
+          <span
+            >{{ entry.name }} <i v-if="entry.day === clock.day">{{ t.common.today }}</i></span
+          >
+          <b
+            ><template v-for="(service, index) in entry.services" :key="index"
+              ><br v-if="index" />{{ service.time
+              }}<small v-if="service.label || service.weeks">{{
+                ` ${[weeksLabel(service.weeks), service.label].filter(Boolean).join(' · ')}`
+              }}</small></template
+            ></b
+          >
+        </li>
+      </ul>
+      <p v-if="officeTimes.length" class="mut peq">{{ officeTimes.join(', ') }}: {{ t.church.officeHours }}</p>
+      <p v-for="note in notes" :key="note" class="mut peq">{{ note }}</p>
+    </section>
+
+    <section>
+      <DirSectionTitle :target="target('address')">{{ t.church.address }}</DirSectionTitle>
+      <p>
+        {{ church.address }}<br />{{ place }}<template v-if="church.postalCode"> · {{ church.postalCode }}</template>
+      </p>
+      <p v-if="church.approximate" class="mut peq">{{ t.church.approximate }}</p>
+    </section>
+
+    <section>
+      <DirSectionTitle :target="target('contact')">{{ t.church.contact }}</DirSectionTitle>
+      <p v-if="links.length">
+        <template v-for="(entry, index) in links" :key="entry.url"
+          ><template v-if="index"> · </template><a :href="entry.url" target="_blank" rel="noopener">{{ entry.name }}</a></template
+        >
+      </p>
+      <p v-if="church.clergy?.length" class="mut">{{ t.church.clergy }}: {{ church.clergy.join(', ') }}</p>
+      <p v-if="!links.length && !church.clergy?.length" class="mut">{{ t.church.nothing }}</p>
+    </section>
+
+    <section v-if="church.description">
+      <p>“{{ church.description }}”</p>
+    </section>
+    <section v-if="item.english">
+      <p class="nota">{{ t.filters.inEnglish }}.</p>
+    </section>
+
+    <section v-if="!item.closed">
+      <h3>{{ t.church.firstVisit }}</h3>
+      <ol>
+        <li v-for="tip in t.church.firstVisitTips" :key="tip">{{ tip }}</li>
+      </ol>
+    </section>
+
+    <DirOrdo v-if="!item.closed" :organization="item.organization" medium="igreja" :target="target('book')" />
+
+    <section v-if="organization">
+      <DirSectionTitle :target="target('organization')">{{ t.church.about }}</DirSectionTitle>
+      <p>
+        <strong>{{ organizationName(organization, lang) }}</strong
+        >. {{ organization.descriptions?.[lang] }}
+      </p>
+      <template v-if="!organization.independent">
+        <DirPositions :organization="organization" />
+        <a class="lk" :href="link({ view: 'organization', slug: organization.slug })" @click="openOrganization(organization.slug, $event)"
+          >{{ t.organizations.understand }} <DirIcon name="arrow"
+        /></a>
+      </template>
+    </section>
+
+    <DirNearby :item="item" />
+
+    <section class="conf">
+      <h3>{{ isConfirmed ? t.church.updated.replace(/ em$/, '') : t.church.confirmTitle }}</h3>
+      <p v-if="isConfirmed">{{ t.church.confirmed }}</p>
+      <p v-else-if="checkedAt" class="mut">
+        {{ t.church.updated }} {{ checkedAt.text }}.<template v-if="checkedAt.old">{{ ` ${t.church.stale}` }}</template>
+      </p>
+      <div class="ac">
+        <button v-if="!isConfirmed" type="button" class="bt p3" @click="confirm(item)"><DirIcon name="check" />{{ t.church.confirmYes }}</button>
+        <DirReportAction class="bt p3" :target="target('church')">{{ t.church.confirmNo }}</DirReportAction>
+      </div>
+    </section>
+  </div>
+
+  <div class="pef tr">
+    <button type="button" class="bt p3 so" :aria-label="t.common.share" @click="shareChurch"><DirIcon name="share" /></button>
+    <DirReportAction class="bt p3" :target="target('church')">{{ t.report.short }}</DirReportAction>
+    <a class="bt p1" target="_blank" rel="noopener" :href="directions"><DirIcon name="route" />{{ t.church.directions }}</a>
+  </div>
+</template>

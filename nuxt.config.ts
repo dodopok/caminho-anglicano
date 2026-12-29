@@ -15,7 +15,8 @@ export default defineNuxtConfig({
     './layers/admin',
     './layers/doacoes',
     './layers/ordo',
-    './layers/episcopado'
+    './layers/episcopado',
+    './layers/diretorio'
   ],
 
   // O vue-tsc não roda mais dentro do `nuxt build` (custava ~40 s por deploy e
@@ -50,8 +51,8 @@ export default defineNuxtConfig({
       '/episcopado',
       '/episcopado/**'
     ],
-    // Igrejas, jurisdições, estados e cidades ficam em /sitemap-igrejas.xml, montado
-    // na hora do pedido (layers/localizador/server/routes); este aqui sai do build.
+    // Igrejas, jurisdições, dioceses e lugares ficam em /sitemap-diretorio.xml, montado
+    // na hora do pedido (layers/diretorio/server/routes); este aqui sai do build.
     urls: async () => {
       // Importar dinamicamente os termos do glossário
       const { glossaryTerms } = await import('./layers/glossario/data/terms')

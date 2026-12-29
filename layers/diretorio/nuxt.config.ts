@@ -1,0 +1,39 @@
+import type { NuxtPage } from 'nuxt/schema'
+
+/**
+ * Diretório mundial de igrejas anglicanas: `/igrejas` em português e `/churches` em
+ * inglês, com a mesma busca e os mesmos dados (docs/DIRETORIO.md).
+ */
+export default defineNuxtConfig({
+  runtimeConfig: {
+    /** Mostra os perfis de jurisdições que ainda não foram conferidos. Só na prévia. */
+    directoryDrafts: process.env.VERCEL_ENV !== 'production',
+    public: {
+      /** Endereço de cada idioma. O inglês passa para findanglican.com quando o domínio existir. */
+      directorySites: {
+        pt: 'https://caminhoanglicano.com.br',
+        en: 'https://caminhoanglicano.com.br',
+      },
+    },
+  },
+
+  routeRules: {
+    // `isr`, e não `swr`, pelo mesmo motivo de layers/localizador/nuxt.config.ts.
+    // O cache da borda ignora a query: por isso nenhuma destas rotas depende dela.
+    '/igrejas': { isr: 3600, prerender: false },
+    '/churches': { isr: 3600, prerender: false },
+    '/churches/**': { isr: 3600, prerender: false },
+    '/api/diretorio/**': { isr: 600 },
+    '/sitemap-diretorio.xml': { isr: 3600 },
+  },
+
+  hooks: {
+    // As páginas antigas de /igrejas ficam no repositório, mas quem responde por esses
+    // endereços agora é a página do diretório. Para voltar atrás, basta tirar esta
+    // camada do `extends` em nuxt.config.ts.
+    'pages:extend'(pages: NuxtPage[]) {
+      const old = pages.filter((page) => page.file?.includes('/layers/localizador/pages/igrejas/'))
+      for (const page of old) pages.splice(pages.indexOf(page), 1)
+    },
+  },
+})

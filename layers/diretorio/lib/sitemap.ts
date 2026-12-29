@@ -1,0 +1,60 @@
+import { createDirectory } from './directory'
+import { citySlug, DEFAULT_COUNTRY, pathFor, type DirectoryRoute } from './routes'
+import { itemRoute } from './seo'
+import type { CountryPayload, CountrySummary, Lang } from './types'
+
+export interface SitemapUrl {
+  /** O mesmo conteúdo em cada idioma. */
+  paths: Record<Lang, string>
+  lastmod?: string
+}
+
+/** Endereços de um país com igrejas ou dioceses: cada uma, mais as jurisdições e os lugares. */
+function countryUrls(payload: CountryPayload): SitemapUrl[] {
+  const { country, regions } = payload
+  const directory = createDirectory(payload, 'pt')
+  const routes: Array<[DirectoryRoute, string?]> = [
+    [{ view: 'home' }],
+    [{ view: 'organizations' }],
+    [{ view: 'quiz' }],
+    [{ view: 'add' }],
+    ...payload.organizations.map((organization): [DirectoryRoute] => [{ view: 'organization', slug: organization.slug }]),
+    ...directory.items.map((item): [DirectoryRoute, string?] => [itemRoute(item), item.church?.checkedAt]),
+  ]
+  const places = new Map<string, DirectoryRoute>()
+  for (const item of directory.items) {
+    for (const region of item.regions) places.set(region, { view: 'place', region })
+    if (!directory.byDiocese && item.city) places.set(`${item.region ?? ''}/${citySlug(item.city)}`, { view: 'place', region: item.region, city: item.city })
+  }
+  for (const route of places.values()) routes.push([route])
+  return routes.map(([route, lastmod]) => ({ paths: { pt: pathFor(route, country, 'pt', regions), en: pathFor(route, country, 'en', regions) }, lastmod }))
+}
+
+/** Países em que só mostramos a província têm uma página cada, no início. */
+export function sitemapUrls(countries: CountrySummary[], payloads: CountryPayload[]): SitemapUrl[] {
+  const detailed = new Set(payloads.map((payload) => payload.country.code))
+  const provinces = countries
+    .filter((country) => !detailed.has(country.code))
+    .map((country): SitemapUrl => ({ paths: { pt: pathFor({ view: 'home' }, country, 'pt'), en: pathFor({ view: 'home' }, country, 'en') } }))
+  return [
+    ...payloads.sort((a, b) => Number(b.country.code === DEFAULT_COUNTRY.pt) - Number(a.country.code === DEFAULT_COUNTRY.pt)).flatMap(countryUrls),
+    ...provinces,
+  ]
+}
+
+/** Uma entrada por idioma, cada uma dizendo onde está a outra. */
+export function renderSitemap(urls: SitemapUrl[], sites: Record<Lang, string>): string {
+  const address = (path: string, lang: Lang) => `${sites[lang]}${encodeURI(path)}`.replace(/&/g, '&amp;')
+  const entries = urls.flatMap(({ paths, lastmod }) => {
+    const alternates = `<xhtml:link rel="alternate" hreflang="pt-BR" href="${address(paths.pt, 'pt')}"/><xhtml:link rel="alternate" hreflang="en" href="${address(paths.en, 'en')}"/>`
+    return (['pt', 'en'] as const).map(
+      (lang) => `<url><loc>${address(paths[lang], lang)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}${alternates}</url>`,
+    )
+  })
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    ...entries,
+    '</urlset>',
+  ].join('\n')
+}

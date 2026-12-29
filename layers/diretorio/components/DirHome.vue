@@ -1,0 +1,170 @@
+<script setup lang="ts">
+import { sortedOrganizations } from '../lib/directory'
+import { pathFor } from '../lib/routes'
+import { homeFaq, homeSummary } from '../lib/seo'
+import { countryIn, emptyFilters, regionWord, understand } from '../lib/search'
+import type { CountrySummary } from '../lib/types'
+
+/** Início: achar uma igreja, responder ao quiz, entender as jurisdições e cadastrar. */
+const { t, lang, page, directory, cities, link, loadCities, goSearch, goCountry, openSheet, report } = useDirectory()
+
+const country = computed(() => directory.value.country)
+const searchable = computed(() => country.value.coverage > 1)
+const examples = computed(() => (country.value.code === 'BR' ? t.home.examples : (country.value.examples?.[lang] ?? country.value.cities?.slice(0, 4) ?? [])))
+const summary = computed(() => homeSummary(directory.value, lang))
+const faq = computed(() => homeFaq(directory.value, lang))
+const organizations = computed(() => sortedOrganizations(directory.value).filter((organization) => !organization.independent))
+const regions = computed(() =>
+  directory.value.regions
+    .map((region) => ({ code: region.code, name: region.names[lang], count: directory.value.totals.regions[region.code] ?? 0 }))
+    .filter((region) => region.count)
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+)
+const mapTitle = computed(() => {
+  if (!searchable.value) return country.value.names[lang]
+  if (!regions.value.length) return `${directory.value.byDiocese ? t.common.diocesesTitle : t.search.churches} ${countryIn(directory.value, lang)}`
+  return regionWord(directory.value.byDiocese ? t.home.dioceseRegions : t.home.regions, directory.value, lang)
+})
+/** Dioceses com algo que as distingue das outras. */
+const distinct = computed(() => directory.value.items.filter((item) => item.diocese?.profile))
+const allRegions = ref(false)
+
+const near = useNearMe()
+
+async function tryExample(example: string) {
+  await loadCities()
+  goSearch(understand(example, { directory: directory.value, cities: cities.value, lang }), example)
+}
+
+/** O aparelho está em outro país: oferece trocar, sem trocar sozinho. */
+const suggested = shallowRef<CountrySummary | null>(null)
+onMounted(async () => {
+  const code = deviceStorage.read<string | null>('country', null) ?? countryFromTimezone(lang)
+  if (code === country.value.code) return
+  suggested.value = (await loadCountries().catch(() => [])).find((entry) => entry.code === code) ?? null
+})
+const countryHome = (entry: CountrySummary) => pathFor({ view: 'home' }, entry, lang)
+const othersCount = (entry: CountrySummary) =>
+  entry.coverage === 3 ? t.common.churches(entry.churches ?? 0) : entry.coverage === 2 ? t.common.dioceses(entry.dioceses ?? 0) : ''
+</script>
+
+<template>
+  <section class="hero">
+    <div class="in">
+      <div class="tx">
+        <h1>{{ t.home.title }}</h1>
+        <p v-if="suggested" class="dir-country">
+          {{ t.country.elsewhere }}
+          <button type="button" class="lk" @click="goCountry(suggested)"><DirIcon name="world" />{{ t.country.switchTo(suggested.names[lang]) }}</button>
+        </p>
+        <div class="bsc">
+          <button
+            type="button"
+            class="onde"
+            :aria-label="`${t.country.searchingIn} ${country.names[lang]}. ${t.country.change}`"
+            @click="openSheet({ kind: 'countries' })"
+          >
+            <DirIcon name="world" /><strong>{{ country.names[lang] }}</strong
+            ><span>{{ t.country.change }}</span>
+          </button>
+          <DirSearchBox v-if="searchable" />
+        </div>
+        <template v-if="searchable">
+          <div class="ex">
+            <button type="button" class="per" @click="near.start()"><DirIcon name="target" />{{ t.search.nearMe }}</button>
+            <button v-for="example in examples" :key="example" type="button" @click="tryExample(example)">{{ example }}</button>
+          </div>
+          <DirNearMe :status="near.status.value" @choose="goSearch(emptyFilters({ place: $event }))" />
+        </template>
+      </div>
+      <DirQuizCard />
+      <div class="dois">
+        <NuxtLink class="bt p3" :to="link({ view: 'add' })"><DirIcon name="plus" />{{ t.home.addButton }}</NuxtLink>
+        <DirReportAction class="bt p3">{{ t.report.title }}</DirReportAction>
+      </div>
+    </div>
+  </section>
+
+  <DirProvince v-if="!searchable" />
+
+  <section class="band mpa" :class="{ so: !regions.length || !searchable }">
+    <div class="in">
+      <div class="mt1">
+        <h2>{{ mapTitle }}</h2>
+        <p class="mut">{{ summary }}</p>
+      </div>
+      <DirHomeMap />
+      <div v-if="searchable && regions.length" class="mt2">
+        <ul class="ests" :class="{ cur: regions.length > 6 && !allRegions }">
+          <li v-for="region in regions" :key="region.code">
+            <NuxtLink :to="link({ view: 'place', region: region.code })" :prefetch="false"
+              >{{ region.name }} <span>{{ region.count }}</span></NuxtLink
+            >
+          </li>
+        </ul>
+        <button v-if="regions.length > 6 && !allRegions" type="button" class="bt p3 mt" @click="allRegions = true">
+          {{ t.home.showAll }} ({{ regions.length }})
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section v-if="distinct.length" class="band ag">
+    <div class="in">
+      <h2>{{ t.organizations.dioceseProfiles }}</h2>
+      <DirDioceseList :items="distinct.slice(0, 4)" />
+      <NuxtLink v-if="distinct.length > 4" class="lk" :to="link({ view: 'organizations' })">{{ t.home.allDioceses }}</NuxtLink>
+    </div>
+  </section>
+
+  <section v-if="searchable" class="band jur">
+    <div class="in">
+      <h2>{{ t.home.organizationsTitle }}</h2>
+      <p class="mut">{{ t.home.organizationsText }}</p>
+    </div>
+    <div class="tri"><DirOrganizationCard v-for="organization in organizations" :key="organization.slug" :organization="organization" /></div>
+    <div class="in">
+      <NuxtLink class="bt p3" :to="link({ view: 'organizations' })">{{ t.home.compare }}</NuxtLink>
+    </div>
+  </section>
+
+  <DirOrdoShelf />
+
+  <section class="band cadb">
+    <div class="in">
+      <div>
+        <h2>{{ t.home.addTitle }}</h2>
+        <p>{{ t.home.addText }}</p>
+      </div>
+      <div class="ac">
+        <NuxtLink class="bt p2" :to="link({ view: 'add' })"><DirIcon name="plus" />{{ t.home.addButton }}</NuxtLink>
+        <button type="button" class="bt vz2" @click="report = 'find'"><DirIcon name="flag" />{{ t.report.title }}</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="in">
+      <h2>{{ t.home.elsewhereTitle }}</h2>
+      <p class="mut" style="margin-top: 6px">{{ t.home.elsewhereText }}</p>
+      <ul class="pss pz">
+        <li v-for="entry in page.elsewhere ?? []" :key="entry.code">
+          <NuxtLink :to="countryHome(entry)" @click="deviceStorage.write('country', entry.code)"
+            ><b>{{ entry.names[lang] }}</b
+            ><small>{{ othersCount(entry) }}</small></NuxtLink
+          >
+        </li>
+      </ul>
+      <button type="button" class="bt p3 tdp" @click="openSheet({ kind: 'countries' })"><DirIcon name="world" />{{ t.home.allCountries }}</button>
+    </div>
+  </section>
+
+  <section class="band soft">
+    <div class="in">
+      <h2>{{ t.home.faqTitle }}</h2>
+      <div class="faq">
+        <DirQuestion v-for="[question, answer] in faq" :key="question" :question="question">{{ answer }}</DirQuestion>
+      </div>
+    </div>
+  </section>
+</template>
