@@ -205,9 +205,11 @@ Natural Earth 1:10m (domínio público).
 
 ### Chile e Uruguai
 
-`cl.json`: 83 igrejas da Igreja Anglicana do Chile em quatro dioceses, 43 com horário. Na Araucanía a única lista
-é uma imagem de julho de 2020, com nome e localidade: 36 fichas saem com `listedIn` 2020 e sem ponto. A Igreja
-Episcopal Anglicana do Chile (`ieach`) só publica nomes de lugares, sem endereço: aparece como jurisdição, sem fichas.
+`cl.json`: 126 igrejas, 58 com horário, refeitas em 30/12/2026 com a planilha nova: 88 da Igreja Anglicana do Chile em
+quatro dioceses, 34 da Igreja Episcopal Anglicana do Chile (`ieach`) e 4 independentes. Na Araucanía a única lista é uma
+imagem de julho de 2020, com nome e localidade: as 21 sem sinal mais novo saem com `listedIn` 2020 e `unchecked`. Da `ieach`
+só entram as comunidades com atividade recente, quase todas sem endereço (`unplaced`); as outras 27 da lista dela são só nomes
+de lugares e ficam de fora.
 `uy.json`: 4 igrejas da diocese do Uruguai; das outras sete da lista de 2005, quatro constam como fechadas e três não
 têm fonte recente. As regiões do Chile e os departamentos do Uruguai vêm do Natural Earth 1:10m (sem a Ilha de
 Páscoa), e parte dos pontos, do OpenStreetMap.
@@ -233,22 +235,23 @@ levam `unplaced`. O contorno do mapa é do Natural Earth 1:10m: o continente e a
 
 ### Gales, Irlanda, Nova Zelândia, África do Sul, Austrália e México
 
-Conferidos em 29 e 30/12/2026, a partir das listas oficiais de cada diocese e dos sites das igrejas. Horário só entra
+Conferidos em 29 e 30/12/2026, a partir das listas oficiais de cada diocese e dos sites das igrejas (a Irlanda, com uma
+planilha nova em 30/12). Horário só entra
 quando está numa página da igreja ou da diocese; culto que não é de toda semana leva `weeks`, e o que não cabe em dia
 e hora vira nota (`kind: "note"`), traduzida em `lib/notes.ts`.
 
 | Arquivo | Igrejas | Com horário | Regiões |
 | --- | --- | --- | --- |
 | `wls.json` | 1.220 | 396 | os 22 condados |
-| `ie.json` | 1.092 | 661 | os condados das duas partes da ilha, numa página só, como a Church of Ireland |
+| `ie.json` | 1.101 | 963 | os condados das duas partes da ilha, numa página só, como a Church of Ireland |
 | `nz.json` | 595 | 370 | as 16 regiões e as ilhas Chatham |
 | `za.json` | 868 | 259 | as 9 províncias |
-| `au.json` | 2.163 | 1.523 | os 8 estados e territórios |
+| `au.json` | 2.164 | 1.523 | os 8 estados e territórios |
 | `mx.json` | 168 | 41 | os estados |
 
 - **Cidade e bairro:** nas cidades grandes `city` é a cidade (Sydney, Auckland, Cape Town) e o subúrbio vai em `area`.
 - **Sem ponto:** onde só se sabe a localidade, a ficha leva `unplaced` e coordenadas com duas casas. São muitas na
-  Irlanda (474) e na África do Sul (577). Ponto de rua com o mesmo nome em outro bairro não serve: a ficha fica sem ponto.
+  Irlanda (350) e na África do Sul (577). Ponto de rua com o mesmo nome em outro bairro não serve: a ficha fica sem ponto.
 - **Endereço da página:** o `slug` é único no mundo inteiro. Quando já existe em outro país, ganha a região no fim
   (`st-johns-mansfield-vic`); `tests/sheets.test.ts` acusa a repetição, que a carga descartaria sem avisar.
 - **Jurisdições fora da província:** REACH-SA, a Diocese do Cruzeiro do Sul, a TAC, a ACC, a Free Church of England, a
@@ -350,14 +353,16 @@ São 859 igrejas em 50 países e territórios, conferidas em 30/12/2026; 48 têm
 - **Chipre:** a ilha inteira, com as igrejas dos dois lados.
 - **Contornos:** Natural Earth 1:10m. No Equador, os nomes de Napo e Tungurahua vêm trocados na base, e o importador desfaz a troca.
 
-### África, Pacífico e Índia
+### África, Pacífico, Índia e Paquistão
 
-São 1.869 igrejas em 34 países e territórios, conferidas em 30/12/2026; 12 têm horário, 889 têm clero e 970 estão sem ponto.
+São 1.995 igrejas em 36 países e territórios, conferidas em 30/12/2026; 12 têm horário, 981 têm clero e 1.037 estão sem ponto.
 
 | Arquivos | Igrejas | De onde vêm |
 | --- | --- | --- |
 | `ke` | 727 | listas das dioceses de Kitale, Butere, Thika, Kirinyaga, Bondo e Embu; nas outras, base aberta |
 | `in` | 473 | listas das dioceses de Kerala Central e Karnataka Central; nas outras, base aberta |
+| `pk` | 123 | listas das dioceses de Faisalabad, Peshawar e Hyderabad; as nove de Lahore, Karachi, Sialkot, Multan e Raiwind, de fontes abertas (`unchecked`) |
+| `sd` | 3 | notícias de 2026 sobre as igrejas do país |
 | `tz` | 194 | listas das dioceses de Kagera, Kondoa, Masasi e Zanzibar; nas outras, base aberta |
 | `ng` | 124 | a Diocese de Lagos |
 | `gh`, `mw` | 165 | a Diocese de Sekondi, a do Lago Maláui e base aberta |
@@ -365,7 +370,7 @@ São 1.869 igrejas em 34 países e territórios, conferidas em 30/12/2026; 12 t�
 | `fj`, `to`, `ws`, `as`, `gu`, `mp`, `vu`, `sb`, `pg` | 43 | o ciclo de oração da Diocese da Polinésia, os sites das igrejas e base aberta |
 
 - **Muita coisa falta:** na Nigéria, em Uganda, na Índia e na Papua-Nova Guiné só uma ou poucas dioceses publicam uma lista que abra.
-- **Regiões:** no Quênia (condados), na Tanzânia, na Nigéria, em Gana, no Maláui, em Uganda, na Zâmbia, no Zimbábue e na Índia. Em Gana e na
+- **Regiões:** no Quênia (condados), na Tanzânia, na Nigéria, em Gana, no Maláui, em Uganda, na Zâmbia, no Zimbábue, na Índia e no Paquistão. Em Gana e na
   Tanzânia, o contorno (Natural Earth 1:10m) é de antes das divisões de 2019 e de 2016, e as regiões divididas ficam numa só.
 - **Paróquia sem endereço:** a lista só dá o nome do lugar. Se o GeoNames o tem perto das vizinhas do mesmo decanato, o ponto é o dele, marcado
   como aproximado; se não, a ficha leva `unplaced`.
@@ -373,14 +378,15 @@ São 1.869 igrejas em 34 países e territórios, conferidas em 30/12/2026; 12 t�
 - **Língua:** as igrejas da Diocese de Kerala Central levam `languages: ["ml"]`, menos quando a lista diz outra.
 - **Igreja do Sul da Índia fora da Índia:** 19 congregações da lista da Diocese de Kerala Central, nos arquivos de cada país. Quase todas sem
   endereço; as que a diocese não atualiza desde 2025 levam `unchecked`.
-- **De fora:** Paquistão e Sudão, por segurança dos cristãos e por falta de fonte oficial.
+- **Paquistão e Sudão:** são igrejas públicas, e a ficha só traz o que a própria diocese ou a imprensa publica. No Paquistão, a aldeia
+  com número (Chak 365/J.B) tem o ponto da aldeia no GeoNames quando ele fica perto da cidade.
 - **Nomes de cidade:** o GeoNames traz a transliteração com sinais (Kalyān, ‘Ibrī); nos países do sul da Ásia e do Oriente Médio eles saem.
 
 ## Níveis de cada país (`coverage`)
 
 | Nível | O que aparece | Hoje |
 | --- | --- | --- |
-| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, México, Inglaterra, Escócia, País de Gales, Irlanda, Ilha de Man, Jersey, Guernsey, 33 países da Europa e vizinhos, Austrália, Nova Zelândia, África do Sul, Moçambique, Angola, Sri Lanka, Malásia, Singapura, Taiwan, Japão, Coreia do Sul, Hong Kong, Macau, Filipinas, Argentina, Chile, Uruguai, Jamaica, Bermudas, Ilhas Cayman os 50 da seção "América Latina, Caribe, Ásia, Oriente Médio e Norte da África" e os 34 da seção "África, Pacífico e Índia" |
+| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, México, Inglaterra, Escócia, País de Gales, Irlanda, Ilha de Man, Jersey, Guernsey, 33 países da Europa e vizinhos, Austrália, Nova Zelândia, África do Sul, Moçambique, Angola, Sri Lanka, Malásia, Singapura, Taiwan, Japão, Coreia do Sul, Hong Kong, Macau, Filipinas, Argentina, Chile, Uruguai, Jamaica, Bermudas, Ilhas Cayman, os 50 da seção "América Latina, Caribe, Ásia, Oriente Médio e Norte da África" e os 36 da seção "África, Pacífico, Índia e Paquistão" |
 | 2 | Dioceses, comparadas entre si | Nenhum, por enquanto |
 | 1 | A província e o site dela | Os demais |
 

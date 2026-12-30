@@ -657,6 +657,7 @@ const REGION_WORDS: Record<string, Record<Lang, string>> = {
   UG: { pt: 'região', en: 'region' },
   ZM: { pt: 'província', en: 'province' },
   ZW: { pt: 'província', en: 'province' },
+  PK: { pt: 'província', en: 'province' },
   // Em Mianmar, metade são "regiões" e metade, "estados".
   MM: { pt: 'região', en: 'region' },
 }
@@ -664,7 +665,7 @@ const REGION_WORDS: Record<string, Record<Lang, string>> = {
 const MASCULINE = new Set(['condado', 'departamento', 'distrito'])
 const FEMININE: Record<string, string> = { num: 'numa', no: 'na', nos: 'nas', do: 'da', dos: 'das' }
 
-/** No Canadá, na Argentina, na África do Sul, em Angola, em Moçambique, no Sri Lanka, no Japão, na Coreia do Sul, nas Filipinas, na Indonésia, na Costa Rica, em Cuba, no Equador, na República Dominicana, na Zâmbia e no Zimbábue são províncias; no Chile, na Nova Zelândia, na Tanzânia, em Gana, no Maláui e em Uganda, regiões; no Uruguai, na Colômbia, em Honduras e no Haiti, departamentos; nas Ilhas Virgens, nas Bahamas e em Trindade e Tobago, ilhas; na Inglaterra, em Gales, na Irlanda e no Quênia, condados; na Escócia, as áreas de conselho. */
+/** No Canadá, na Argentina, na África do Sul, em Angola, em Moçambique, no Sri Lanka, no Japão, na Coreia do Sul, nas Filipinas, na Indonésia, na Costa Rica, em Cuba, no Equador, na República Dominicana, no Paquistão, na Zâmbia e no Zimbábue são províncias; no Chile, na Nova Zelândia, na Tanzânia, em Gana, no Maláui e em Uganda, regiões; no Uruguai, na Colômbia, em Honduras e no Haiti, departamentos; nas Ilhas Virgens, nas Bahamas e em Trindade e Tobago, ilhas; na Inglaterra, em Gales, na Irlanda e no Quênia, condados; na Escócia, as áreas de conselho. */
 export function regionWord(text: string, directory: Pick<Directory, 'country'>, lang: Lang): string {
   const word = REGION_WORDS[directory.country.code]?.[lang]
   if (!word) return text

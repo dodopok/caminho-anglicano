@@ -487,5 +487,15 @@
   {"slug":"csi-coimbatore","parent":"church-of-south-india","names":{"pt":"Coimbatore","en":"Coimbatore"},"kind":"diocese","countries":["IN"],"regions":["Tamil Nadu"],"see":"Coimbatore"},
   {"slug":"cni-calcutta","parent":"church-of-north-india","names":{"pt":"Calcutá","en":"Calcutta"},"kind":"diocese","countries":["IN"],"regions":["West Bengal"],"see":"Kolkata","latitude":22.544,"longitude":88.347},
   {"slug":"cni-mumbai","parent":"church-of-north-india","names":{"pt":"Mumbai","en":"Mumbai"},"kind":"diocese","countries":["IN"],"regions":["Maharashtra"],"see":"Mumbai","latitude":18.932,"longitude":72.834},
-  {"slug":"cni-amritsar","parent":"church-of-north-india","names":{"pt":"Amritsar","en":"Amritsar"},"kind":"diocese","countries":["IN"],"regions":["Himachal Pradesh","Punjab"],"see":"Amritsar"}
+  {"slug":"cni-amritsar","parent":"church-of-north-india","names":{"pt":"Amritsar","en":"Amritsar"},"kind":"diocese","countries":["IN"],"regions":["Himachal Pradesh","Punjab"],"see":"Amritsar"},
+  {"slug":"cop-faisalabad","parent":"church-of-pakistan","names":{"pt":"Faisalabad","en":"Faisalabad"},"kind":"diocese","countries":["PK"],"regions":["Punjab"],"see":"Faisalabad","website":"https://dofcop.org/"},
+  {"slug":"cop-peshawar","parent":"church-of-pakistan","names":{"pt":"Peshawar","en":"Peshawar"},"kind":"diocese","countries":["PK"],"regions":["Khyber Pakhtunkhwa"],"see":"Peshawar","website":"https://peshawardiocese.org/"},
+  {"slug":"cop-hyderabad","parent":"church-of-pakistan","names":{"pt":"Hyderabad","en":"Hyderabad"},"kind":"diocese","countries":["PK"],"regions":["Sindh"],"see":"Hyderabad","website":"https://dohcop.org/"},
+  {"slug":"cop-lahore","parent":"church-of-pakistan","names":{"pt":"Lahore","en":"Lahore"},"kind":"diocese","countries":["PK"],"regions":["Punjab"],"see":"Lahore"},
+  {"slug":"cop-karachi","parent":"church-of-pakistan","names":{"pt":"Karachi","en":"Karachi"},"kind":"diocese","countries":["PK"],"regions":["Sindh"],"see":"Karachi"},
+  {"slug":"cop-sialkot","parent":"church-of-pakistan","names":{"pt":"Sialkot","en":"Sialkot"},"kind":"diocese","countries":["PK"],"regions":["Punjab"],"see":"Sialkot"},
+  {"slug":"cop-multan","parent":"church-of-pakistan","names":{"pt":"Multan","en":"Multan"},"kind":"diocese","countries":["PK"],"regions":["Punjab"],"see":"Multan"},
+  {"slug":"cop-raiwind","parent":"church-of-pakistan","names":{"pt":"Raiwind","en":"Raiwind"},"kind":"diocese","countries":["PK"],"regions":["Punjab"],"see":"Raiwind","website":"https://dorcop.org/"},
+  {"slug":"ecs-khartoum","parent":"episcopal-church-of-sudan","names":{"pt":"Cartum","en":"Khartoum"},"kind":"diocese","countries":["SD"],"see":"Khartoum","website":"https://episcopalchurchsudan.org/en/dioceses/khartoum"},
+  {"slug":"ecs-port-sudan","parent":"episcopal-church-of-sudan","names":{"pt":"Porto Sudão","en":"Port Sudan"},"kind":"diocese","countries":["SD"],"see":"Port Sudan","website":"https://episcopalchurchsudan.org/en/dioceses/port-sudan"}
 ]

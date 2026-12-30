@@ -301,6 +301,7 @@ const SENTENCES: Array<[string, string]> = [
   ['Evensong once a month, on a Sunday at {T1}.', 'Oração da Tarde cantada uma vez por mês, num domingo, {T1}.'],
   ['Taizé prayer four times a year, on a Sunday at {T1}.', 'Oração de Taizé quatro vezes por ano, num domingo, {T1}.'],
   ['Service every other Sunday at {T1}.', 'Culto domingo sim, domingo não, {T1}.'],
+  ['Every other Sunday at {T1}.', 'Domingo sim, domingo não, {T1}.'],
   ['Services every two weeks on Sundays at {T1}.', 'Culto domingo sim, domingo não, {T1}.'],
   ['Services every two months, on a Sunday at {T1}.', 'Culto a cada dois meses, num domingo, {T1}.'],
   ['Services every two months, {O1}, at {T1}.', 'Culto a cada dois meses, {O1}, {T1}.'],

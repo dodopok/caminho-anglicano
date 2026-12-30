@@ -34,7 +34,7 @@ export const questionsFor = (directory: Pick<Directory, 'country' | 'lang'>, t: 
 
 /** Países de outra língua, em que o culto em inglês é o que mais se procura. */
 const OTHER_LANGUAGE_COUNTRIES = new Set(
-  'AO AW BD BH BI CD CI CY DZ EG ET HK HT ID IL IN IQ JO JP KH KR LA LB LK MG MM MO MZ OM PS QA RW SN TH TN TO TW TZ VN WS'.split(' '),
+  'AO AW BD BH BI CD CI CY DZ EG ET HK HT ID IL IN IQ JO JP KH KR LA LB LK MG MM MO MZ OM PK PS QA RW SD SN TH TN TO TW TZ VN WS'.split(' '),
 )
 
 /** Onde o culto em inglês é o comum, a língua do lugar que mais se ouve nas igrejas. */
