@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { briefPayload } from '../lib/brief'
-import { createDirectory, dioceseFullName } from '../lib/directory'
+import countryFile from '../data/paises.json'
+import { byCountryName, createDirectory, dioceseFullName } from '../lib/directory'
 import { buildPage } from '../lib/page'
 import type { DirectoryRoute } from '../lib/routes'
 import { seoFor } from '../lib/seo'
@@ -23,6 +24,15 @@ describe('páginas do diretório', () => {
     expect(seo.title).toContain('Recife')
     expect(JSON.stringify(seo.jsonLd)).toContain('"startTime":"10:00"')
     expect(seo.noindex).toBe(false)
+  })
+
+  it('os países vêm em ordem alfabética na língua da página', () => {
+    const inOrder = (lang: Lang) => {
+      const listed = countryFile.filter((country) => ['ZA', 'DE', 'BR', 'AT', 'US', 'ENG'].includes(country.code))
+      return listed.sort(byCountryName(lang)).map((country) => country.names[lang])
+    }
+    expect(inOrder('pt')).toEqual(['África do Sul', 'Alemanha', 'Áustria', 'Brasil', 'Estados Unidos', 'Inglaterra'])
+    expect(inOrder('en')).toEqual(['Austria', 'Brazil', 'England', 'Germany', 'South Africa', 'United States'])
   })
 
   it('o nome da diocese diz que é uma diocese, sem repetir', () => {

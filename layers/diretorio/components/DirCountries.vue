@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { byCountryName } from '../lib/directory'
 import type { WorldFile } from '../lib/map-shapes'
 import { prefersStill } from '../lib/motion'
 import { normalize } from '../lib/normalize'
@@ -58,16 +59,10 @@ const groups = computed(() => {
     )
   }
   return ([3, 2, 1] as const)
-    .map((level) => {
-      const found = countries.value.filter((country) => country.coverage === level && matches(country))
-      return {
-        title: britain ? t.country.unitedKingdom : t.country.groups[3 - level],
-        countries:
-          level === 1
-            ? found.sort((a, b) => a.names[lang].localeCompare(b.names[lang]))
-            : found.sort((a, b) => (b.churches ?? b.dioceses ?? 0) - (a.churches ?? a.dioceses ?? 0)),
-      }
-    })
+    .map((level) => ({
+      title: britain ? t.country.unitedKingdom : t.country.groups[3 - level],
+      countries: countries.value.filter((country) => country.coverage === level && matches(country)).sort(byCountryName(lang)),
+    }))
     .filter((group) => group.countries.length)
 })
 
