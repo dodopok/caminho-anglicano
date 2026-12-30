@@ -139,7 +139,7 @@ onMounted(() => directory.value.dioceseItems.length && directory.value.partial &
       </div>
     </section>
 
-    <section v-if="distinct.length" class="band">
+    <section v-if="distinct.length" id="dioceses" class="band">
       <div class="in">
         <h2>{{ t.organizations.dioceseProfiles }}</h2>
         <DirDioceseList :items="distinct" />

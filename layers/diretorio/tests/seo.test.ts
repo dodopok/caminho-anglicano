@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { aboutOrganization, aboutPlace } from '../lib/about'
 import { createDirectory } from '../lib/directory'
-import { churchLinks, directionsTo } from '../lib/seo'
+import { churchLinks, directionsTo, homeSummary } from '../lib/seo'
 import type { Church } from '../lib/types'
 import { brazil, church } from './fixtures'
 
@@ -63,5 +63,17 @@ describe('perguntas de cada página', () => {
     expect(a.questions.length).toBe(b.questions.length)
     expect(a.questions[0]![0]).toContain('Igreja Anglicana no Brasil (IAB)')
     expect(b.questions[0]![0]).toContain('Anglican Church in Brazil (IAB)')
+  })
+})
+
+describe('resumo do início', () => {
+  it('traz o trecho das jurisdições, que vira link para elas', () => {
+    for (const lang of ['pt', 'en'] as const) {
+      for (const payload of [brazil, { ...brazil, churches: [church()] }]) {
+        const { text, organizations } = homeSummary(createDirectory(payload, lang), lang)
+        expect(text.split(organizations)).toHaveLength(2)
+      }
+    }
+    expect(homeSummary(createDirectory(brazil, 'pt'), 'pt').organizations).toMatch(/^\d+ jurisdições$/)
   })
 })
