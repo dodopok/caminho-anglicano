@@ -37,6 +37,9 @@ jobs:
       - name: Prepare Nuxt
         run: pnpm nuxt prepare
 
+      - name: Prepare Ordo playground
+        run: pnpm nuxt prepare layers/ordo/.playground
+
       - name: Run unit tests
         run: pnpm test:run
 

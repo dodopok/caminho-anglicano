@@ -154,7 +154,7 @@ describe('BaseNavigationCard', () => {
     })
 
     const card = wrapper.find('a')
-    expect(card.classes()).toContain('hover:shadow-xl')
+    expect(card.classes()).toContain('hover:shadow-2xl')
     expect(card.classes()).toContain('transition-all')
   })
 
