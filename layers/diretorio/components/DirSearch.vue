@@ -161,7 +161,7 @@ const quick = computed(() => {
         })
     if (directory.value.hasTimes && !days.length) {
       list.push({ id: 'sunday', label: t.filters.sunday, pressed: false, toggle: (next) => (next.days = [0]) })
-      if (today.value) list.push({ id: 'today', label: t.filters.today, pressed: false, toggle: (next) => (next.days = [today.value]) })
+      if (mounted.value && today.value) list.push({ id: 'today', label: t.filters.today, pressed: false, toggle: (next) => (next.days = [today.value]) })
     }
     if (!english && lang === 'en' && directory.value.country.code === 'BR')
       list.push({ id: 'english', label: t.filters.inEnglish, pressed: false, toggle: (next) => (next.english = true) })

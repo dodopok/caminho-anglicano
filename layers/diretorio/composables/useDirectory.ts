@@ -155,7 +155,8 @@ export function provideDirectory(lang: Lang, first: DirectoryPage): DirectoryCon
   const directory = shallowRef(directoryOf(first.page, lang))
   const cities = shallowRef<City[]>([])
   const origin = shallowRef<Place | null>(null)
-  const now = useState('directory-now', () => Date.now())
+  // O HTML compartilhado não leva o instante da geração. O relógio começa em onMounted.
+  const now = ref(0)
   const mounted = ref(false)
   const saved = useState('directory-saved', () => new Set<string>())
   const quiz = useState<QuizState>('directory-quiz', newQuiz)

@@ -1,4 +1,4 @@
-import { buildPage, completePage, type PageData } from '../../../../../lib/page'
+import { buildPage, compactChurchPage, completePage, type PageData } from '../../../../../lib/page'
 import { parseRest, pathFor, placeAbove, splitCountry, type DirectoryRoute } from '../../../../../lib/routes'
 import type { PageResponse } from '../../../../../lib/response'
 import type { CountryPayload, Lang } from '../../../../../lib/types'
@@ -22,7 +22,7 @@ export default defineEventHandler(async (event): Promise<PageResponse> => {
 
   const route = parseRest(rest, lang, countryCode, payload.regions)
   const page = route && buildPage(route, { payload, countries, lang })
-  if (page) return respond(await completePage(page, country.complete), page.route as DirectoryRoute, payload)
+  if (page) return respond(compactChurchPage(await completePage(page, country.complete), lang), page.route as DirectoryRoute, payload)
 
   // A igreja existe com outra jurisdição ou em outro país: leva para a página certa.
   if (route?.view === 'church') {

@@ -17,7 +17,7 @@ const outside = computed(() => props.organization.finder ?? props.organization.w
 const book = computed(() => {
   const found = bookFor(directory.value, props.organization.slug)
   if (found?.fit !== 0) return null
-  const office = officeAt(new Date(now.value).getUTCHours(), found.book)
+  const office = officeAt(now.value ? new Date(now.value).getUTCHours() : 9, found.book)
   return {
     name: bookName(found.book, lang),
     language: t.ordo.languages[found.book.language],

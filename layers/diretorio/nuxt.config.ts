@@ -35,7 +35,7 @@ export default defineNuxtConfig({
     // O cache da borda ignora a query: por isso nenhuma destas rotas depende dela.
     '/igrejas': { isr: 86400, prerender: false },
     '/churches': { isr: 86400, prerender: false },
-    '/churches/**': { isr: 86400, prerender: false },
+    '/churches/**': { isr: 604800, prerender: false },
     '/api/diretorio/**': { isr: 600 },
     '/sitemap-diretorio.xml': { isr: 86400 },
     '/llms.txt': { isr: 86400 },

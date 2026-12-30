@@ -19,7 +19,7 @@ const props = defineProps<{
   /** Endereço e contatos ainda estão a caminho. */ waiting?: boolean
 }>()
 const emit = defineEmits<{ close: [] }>()
-const { t, lang, directory, now, link } = useDirectory()
+const { t, lang, directory, now, mounted, link } = useDirectory()
 const { confirmed, confirm } = useChurchConfirmation()
 const share = useShare()
 
@@ -34,7 +34,7 @@ const placeLine = computed(() => {
   return said(props.item.city) && said(postalCode) ? '' : [place.value, postalCode].filter(Boolean).join(' · ')
 })
 const clock = computed(() => nowIn(timezoneOf(props.item, directory.value.country), new Date(now.value)))
-const next = computed(() => nextService(props.item, clock.value))
+const next = computed(() => mounted.value ? nextService(props.item, clock.value) : null)
 const links = computed(() => churchLinks(props.item, t.common.website))
 const phones = computed(() => churchPhones(props.item))
 const notes = computed(() => (church.value.services ?? []).filter((service) => service.kind === 'note').map((service) => serviceName(service.label, lang)))
@@ -96,7 +96,7 @@ function shareChurch() {
     <span>{{ t.church.closedTitle }}</span>
     <p>{{ t.church.closedText }}</p>
   </div>
-  <div v-else class="pcul" :class="{ n: !next }">
+  <div v-else-if="mounted || !item.services.length" class="pcul" :class="{ n: !next }">
     <template v-if="next"
       ><span>{{ t.church.next }}</span
       ><strong>{{ serviceWhen(next, t) }} · {{ serviceIn(next, t) }}</strong></template
@@ -113,7 +113,7 @@ function shareChurch() {
       <ul v-if="week.length" class="hd">
         <li v-for="entry in week" :key="entry.day">
           <span
-            >{{ entry.name }} <i v-if="entry.day === clock.day">{{ t.common.today }}</i></span
+            >{{ entry.name }} <i v-if="mounted && entry.day === clock.day">{{ t.common.today }}</i></span
           >
           <b
             ><template v-for="(service, index) in entry.services" :key="index"
