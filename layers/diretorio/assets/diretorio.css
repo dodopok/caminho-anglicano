@@ -675,7 +675,27 @@
   user-select: none;
   -webkit-user-select: none;
 }
+.dir .mapa .chao {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.dir .mapa .chao canvas {
+  position: absolute;
+  inset: 0;
+}
+.dir .mapa.ruas .chao {
+  opacity: 1;
+}
+.dir .mapa .ter {
+  transition: opacity 0.35s;
+}
+.dir .mapa.ruas .ter {
+  opacity: 0;
+}
 .dir .mapa svg.mp {
+  position: relative;
   width: 100%;
   height: 100%;
   display: block;
@@ -696,6 +716,23 @@
 }
 .dir .pin {
   cursor: pointer;
+}
+/* O contorno do navegador é medido no desenho, e não na tela: de perto, 3px cobriam o mapa inteiro. */
+.dir .mapa .pin:focus,
+.dir .mapa .pin:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+.dir .mapa .pin .alvo {
+  fill: transparent;
+  stroke: none;
+}
+.dir .mapa .pin:focus-visible .alvo {
+  stroke: var(--rub);
+  stroke-width: 3;
+}
+.dir .mp .cid .jur {
+  font-weight: 400;
 }
 .dir .pin circle {
   fill: var(--rubb);
@@ -757,6 +794,14 @@
   font-size: 13px;
   color: var(--mut);
   background: color-mix(in srgb, var(--terra) 84%, transparent);
+}
+.dir .esq small {
+  float: right;
+  font-size: 12px;
+  line-height: 20px;
+}
+.dir .esq a {
+  color: inherit;
 }
 .dir .gh {
   font-size: 20px;

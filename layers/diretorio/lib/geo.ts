@@ -30,7 +30,23 @@ export function distanceLabel(km: number, lang: Lang, miles = false): string {
 }
 
 /** Mercator, calibrada sobre os contornos dos estados em `public/diretorio/mapas`. */
+const MAP = { perLng: 15.6122, left: 1155.4126, perLat: 15.5105, top: 82.2106 }
+
 export function project({ lat, lng }: Point): [number, number] {
   const mercator = (180 / Math.PI) * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))
-  return [15.6122 * lng + 1155.4126, -15.5105 * mercator + 82.2106]
+  return [MAP.perLng * lng + MAP.left, -MAP.perLat * mercator + MAP.top]
 }
+
+/** O contrário de `project`. */
+export function unproject([x, y]: [number, number]): Point {
+  const mercator = (MAP.top - y) / MAP.perLat
+  return { lat: (Math.atan(Math.exp(mercator * RAD)) / RAD) * 2 - 90, lng: (x - MAP.left) / MAP.perLng }
+}
+
+/** Os contornos são um pouco mais baixos que a Mercator exata: a altura do desenho compensa, para bater com as ruas. */
+export const MAP_ASPECT = MAP.perLat / MAP.perLng
+
+/** Zoom do mapa de ruas (azulejos de 512) em que um pixel vale `unit` unidades do desenho. */
+export const streetZoom = (unit: number) => Math.log2((360 * MAP.perLng) / unit / 512)
+/** O contrário: quanto vale um pixel num zoom do mapa de ruas. */
+export const unitAtZoom = (zoom: number) => (360 * MAP.perLng) / (512 * 2 ** zoom)
