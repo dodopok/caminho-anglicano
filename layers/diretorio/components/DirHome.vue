@@ -2,6 +2,7 @@
 import { sortedOrganizations } from '../lib/directory'
 import { entryLanguage } from '../lib/entry'
 import { pathFor } from '../lib/routes'
+import { prefersStill } from '../lib/motion'
 import { homeFaq, homeSummary } from '../lib/seo'
 import { countryIn, emptyFilters, regionWord, understand } from '../lib/search'
 import type { CountrySummary, Lang } from '../lib/types'
@@ -12,7 +13,17 @@ const { t, lang, page, directory, cities, link, loadCities, goSearch, goCountry,
 const country = computed(() => directory.value.country)
 const searchable = computed(() => country.value.coverage > 1)
 const examples = computed(() => (country.value.code === 'BR' ? t.home.examples : (country.value.examples?.[lang] ?? country.value.cities?.slice(0, 4) ?? [])))
-const summary = computed(() => homeSummary(directory.value, lang))
+/** O resumo em três partes: a do meio, "10 jurisdições", desce até elas. */
+const summary = computed(() => {
+  const { text, organizations: phrase } = homeSummary(directory.value, lang)
+  const at = searchable.value ? text.indexOf(phrase) : -1
+  return at < 0 ? [text] : [text.slice(0, at), phrase, text.slice(at + phrase.length)]
+})
+function showOrganizations() {
+  const strip = document.getElementById('jurisdicoes')
+  strip?.focus({ preventScroll: true })
+  strip?.scrollIntoView({ block: 'start', behavior: prefersStill() ? 'auto' : 'smooth' })
+}
 const faq = computed(() => homeFaq(directory.value, lang))
 const organizations = computed(() => sortedOrganizations(directory.value).filter((organization) => !organization.independent))
 const regions = computed(() =>
@@ -28,6 +39,8 @@ const mapTitle = computed(() => {
 })
 /** Dioceses com algo que as distingue das outras. */
 const distinct = computed(() => directory.value.dioceseItems.filter((item) => item.diocese?.profile))
+/** Só linhas completas: são três por linha na tela larga. */
+const shownDioceses = computed(() => distinct.value.slice(0, distinct.value.length < 6 ? 3 : 6))
 const allRegions = ref(false)
 
 const near = useNearMe()
@@ -102,7 +115,10 @@ const othersCount = (entry: CountrySummary) =>
     <div class="in">
       <div class="mt1">
         <h2>{{ mapTitle }}</h2>
-        <p class="mut">{{ summary }}</p>
+        <p class="mut">
+          {{ summary[0] }}<a v-if="summary[1]" class="dsc" href="#jurisdicoes" @click.prevent="showOrganizations">{{ summary[1] }}</a
+          >{{ summary[2] }}
+        </p>
       </div>
       <DirHomeMap />
       <div v-if="searchable && regions.length" class="mt2">
@@ -128,12 +144,12 @@ const othersCount = (entry: CountrySummary) =>
   <section v-if="distinct.length" class="band ag">
     <div class="in">
       <h2>{{ t.organizations.dioceseProfiles }}</h2>
-      <DirDioceseList :items="distinct.slice(0, 4)" />
-      <NuxtLink v-if="distinct.length > 4" class="lk" :to="link({ view: 'organizations' })">{{ t.home.allDioceses }}</NuxtLink>
+      <DirDioceseList :items="shownDioceses" />
+      <NuxtLink v-if="distinct.length > shownDioceses.length" class="lk" :to="`${link({ view: 'organizations' })}#dioceses`">{{ t.home.allDioceses }}</NuxtLink>
     </div>
   </section>
 
-  <DirOrganizationStrip v-if="searchable" :organizations="organizations" />
+  <DirOrganizationStrip v-if="searchable" id="jurisdicoes" tabindex="-1" :organizations="organizations" />
 
   <DirOrdoShelf />
 

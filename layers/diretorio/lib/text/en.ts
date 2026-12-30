@@ -1,5 +1,6 @@
 import type { Text } from './index'
 
+const churchBodies = (n: number) => (n === 1 ? '1 church body' : `${n} church bodies`)
 const thousands = (n: number) => n.toLocaleString('en-US')
 
 /** "17:30" → "5:30 pm". */
@@ -26,7 +27,7 @@ export const en: Text = {
     otherLanguage: 'Ver esta página em português',
     title: 'Find your Anglican church',
     summary: [
-      (n, p) => `${thousands(n.i)} churches ${p}, from ${n.j} church bodies${n.independents ? ' and independents' : ''}.`,
+      (n, p) => `${thousands(n.i)} churches ${p}, from ${churchBodies(n.j)}${n.independents ? ' and independents' : ''}.`,
       (n, p) => `${n.i} dioceses ${p}, and what changes from one to the next.`,
       () => 'For now we show the province. Churches appear as they are added.',
     ],
@@ -332,6 +333,7 @@ export const en: Text = {
     date: (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
     churches: (n) => (n === 1 ? '1 church' : `${thousands(n)} churches`),
     dioceses: (n) => (n === 1 ? '1 diocese' : `${n} dioceses`),
+    organizations: churchBodies,
     diocesesTitle: 'Dioceses',
     and: ' and ',
     choose: 'Choose',

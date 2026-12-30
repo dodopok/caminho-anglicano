@@ -3,6 +3,7 @@ import { inCity, ofCity } from '../portuguese'
 import type { Counts, FaqItem, Pair, Question } from './index'
 
 const thousands = (n: number) => n.toLocaleString('pt-BR')
+const jurisdictions = (n: number) => (n === 1 ? '1 jurisdição' : `${n} jurisdições`)
 const joinAnd = (parts: string[]) => (parts.length > 1 ? `${parts.slice(0, -1).join(', ')} e ${parts.at(-1)}` : (parts[0] ?? ''))
 
 /** De segunda a sexta os dias são femininos: "1ª quarta", "1º domingo"; -1 é o último do mês. */
@@ -23,7 +24,7 @@ export const pt = {
     otherLanguage: 'See this page in English',
     title: 'Encontre sua igreja anglicana',
     summary: [
-      (n, p) => `${thousands(n.i)} igrejas ${p}, de ${n.j} jurisdições${n.independents ? ' e independentes' : ''}.`,
+      (n, p) => `${thousands(n.i)} igrejas ${p}, de ${jurisdictions(n.j)}${n.independents ? ' e independentes' : ''}.`,
       (n, p) => `${n.i} dioceses ${p}, com o que muda de uma para outra.`,
       () => 'Por enquanto mostramos a província. As igrejas entram conforme são cadastradas.',
     ] as Array<(n: Counts, place: string) => string>,
@@ -334,6 +335,7 @@ export const pt = {
     date: (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
     churches: (n: number) => (n === 1 ? '1 igreja' : `${thousands(n)} igrejas`),
     dioceses: (n: number) => (n === 1 ? '1 diocese' : `${n} dioceses`),
+    organizations: jurisdictions,
     diocesesTitle: 'Dioceses',
     and: ' e ',
     choose: 'Escolher',

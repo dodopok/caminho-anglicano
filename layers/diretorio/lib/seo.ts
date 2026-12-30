@@ -286,7 +286,8 @@ export function homeFaq(directory: Directory, lang: Lang): FaqGroup[] {
   return groups.map(([id, list]) => ({ id, title: t.home.faqGroups[id], items: list }))
 }
 
-export function homeSummary(directory: Directory, lang: Lang): string {
+/** "7.848 igrejas nos Estados Unidos, de 10 jurisdições.": o trecho das jurisdições vem à parte, para virar link. */
+export function homeSummary(directory: Directory, lang: Lang): { text: string; organizations: string } {
   const { items, organizations, byOrganization } = directory.totals
   const independents = [...directory.organizations.values()].some((organization) => organization.independent && !organization.unconfirmed)
   const t = textFor(lang)
@@ -294,11 +295,11 @@ export function homeSummary(directory: Directory, lang: Lang): string {
   const only = organizations === 1 ? directory.organizations.get(Object.keys(byOrganization)[0] ?? '') : undefined
   if (directory.country.coverage === 3 && only) {
     const place = countryIn(directory, lang)
-    return lang === 'en'
-      ? `${t.common.churches(items)} ${place}, of the ${only.short?.en ?? only.names.en}.`
-      : `${t.common.churches(items)} ${place}, da ${only.short?.pt ?? only.names.pt}.`
+    const name = only.short?.[lang] ?? only.names[lang]
+    return { text: `${t.common.churches(items)} ${place}, ${lang === 'en' ? 'of the' : 'da'} ${name}.`, organizations: name }
   }
-  return t.home.summary[3 - directory.country.coverage]!({ i: items, j: organizations, independents }, countryIn(directory, lang))
+  const text = t.home.summary[3 - directory.country.coverage]!({ i: items, j: organizations, independents }, countryIn(directory, lang))
+  return { text, organizations: t.common.organizations(organizations) }
 }
 
 export function seoFor(page: PageData, context: SeoContext): Seo {
@@ -336,7 +337,7 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       const world = en && directory.country.code === 'US'
       return seo(
         en ? (world ? 'Find an Anglican or Episcopal church near you' : `Anglican churches ${place}`) : `Igrejas anglicanas ${place}: encontre a sua`,
-        `${homeSummary(directory, lang)} ${en ? 'Search by city, compare church bodies and take the quiz.' : 'Busque por cidade ou CEP, compare as jurisdições e responda ao quiz.'}`,
+        `${homeSummary(directory, lang).text} ${en ? 'Search by city, compare church bodies and take the quiz.' : 'Busque por cidade ou CEP, compare as jurisdições e responda ao quiz.'}`,
         [
           {
             '@type': 'WebSite',
@@ -361,7 +362,12 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       )
     }
     case 'search':
-      return seo(`${t.search.submit}: ${directory.byDiocese ? t.common.diocesesTitle : t.search.churches} ${place}`, homeSummary(directory, lang), [], true)
+      return seo(
+        `${t.search.submit}: ${directory.byDiocese ? t.common.diocesesTitle : t.search.churches} ${place}`,
+        homeSummary(directory, lang).text,
+        [],
+        true,
+      )
     case 'quiz':
       return seo(
         en ? 'Which Anglican church fits you? A short quiz' : 'Qual igreja anglicana combina com você? Responda ao quiz',

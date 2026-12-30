@@ -3524,13 +3524,34 @@
   stroke: light-dark(#ead8c1, #4d3524);
   stroke-width: calc(var(--sw) * 1.2px);
 }
+/* São 3 ou 6 dioceses: as colunas mudam de número só quando dá para fechar todas as linhas. */
 .dir .ag .dnt {
+  grid-template-columns: minmax(0, 1fr);
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 18px;
   box-shadow: var(--sombra);
-  padding: 6px 20px 12px;
+  padding: 6px 20px;
   margin-top: 12px;
+}
+.dir .ag .dnt li:last-child a {
+  border: 0;
+}
+@media (min-width: 760px) {
+  .dir .ag .dnt:has(li:last-child:nth-child(even)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dir .ag .dnt:has(li:last-child:nth-child(even)) li:nth-last-child(-n + 2) a {
+    border: 0;
+  }
+}
+@media (min-width: 1080px) {
+  .dir .ag .dnt:has(li:last-child:nth-child(3n)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dir .ag .dnt:has(li:last-child:nth-child(3n)) li:nth-last-child(-n + 3) a {
+    border: 0;
+  }
 }
 .dir .ag {
   background: var(--soft);
@@ -6145,6 +6166,16 @@ body.dir-locked {
 }
 .dir .peso {
   scroll-margin-block: 90px 120px;
+}
+.dir #jurisdicoes {
+  outline: 0;
+}
+.dir .dsc {
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding-block: 12px;
 }
 .dir :where(input)::placeholder {
   color: var(--mut);
