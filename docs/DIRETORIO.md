@@ -31,8 +31,7 @@ não existe leva ao estado (`placeAbove`, em `lib/routes.ts`). As páginas antig
   minutos.
 - **Países, jurisdições, dioceses, livros de oração, igrejas de Portugal e fichas de
   igrejas:** dos arquivos em `data/`, levados ao banco por `pnpm diretorio:sincronizar`.
-- **Correções feitas no painel** ficam com `origin = 'panel'` e nunca são sobrescritas pela carga.
-  Cada uma pode ser desfeita (`directory.panel_events`).
+- **Correções feitas no banco** com `origin = 'panel'` nunca são sobrescritas pela carga.
 
 `pnpm diretorio:sincronizar` pode rodar quantas vezes for preciso. Na Vercel ele roda antes
 do build (`vercel.json`), mas só o de produção carrega: a prévia de uma branch velha traria
@@ -367,6 +366,7 @@ Todo dado tem um "Está errado?" ao lado. Avisos e cadastros usam os mesmos endp
 localizador (`/api/submissions/report` e `/api/submissions/church`), e chegam ao painel e ao
 Telegram como antes.
 
+Toda correção do painel fica com `origin = 'panel'` e pode ser desfeita (`directory.panel_events`).
 Quando o painel publica, só a página daquela igreja é refeita na hora: `/api/admin/refresh` chama
 a página com o cabeçalho de `lib/refresh.ts`, e a Vercel troca a cópia guardada. O resto segue o
 prazo de sempre.
