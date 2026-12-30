@@ -77,6 +77,76 @@ const TO_PORTUGUESE: Record<string, string> = {
   'holy communion or morning prayer': 'Santa Comunhão ou Oração da Manhã',
   'evening prayer and holy communion': 'Oração da Tarde e Santa Comunhão',
   'tiospaye wakan (native american service)': 'Tiospaye Wakan (culto indígena)',
+  // Escócia
+  'all age worship': 'Culto para todas as idades',
+  'all age morning service': 'Culto da manhã para todas as idades',
+  'alternative worship': 'Culto alternativo',
+  'bible and prayer': 'Bíblia e oração',
+  'café church with informal holy communion': 'Culto em clima de café, com Santa Comunhão informal',
+  'communion from the reserved sacrament': 'Comunhão com o sacramento reservado',
+  'compline and prayers for healing': 'Oração da Noite e orações por cura',
+  'compline mass': 'Missa com Oração da Noite',
+  'evening service': 'Culto da noite',
+  'family eucharist or service of the word': 'Eucaristia em família ou Culto da Palavra',
+  gathering: 'Encontro',
+  'high mass or sung mass': 'Missa solene ou cantada',
+  'holy communion or evensong': 'Santa Comunhão ou Oração da Tarde cantada',
+  'holy communion or matins': 'Santa Comunhão ou Matinas',
+  'holy communion or service of the word': 'Santa Comunhão ou Culto da Palavra',
+  'holy eucharist or lay-led service': 'Santa Eucaristia ou culto conduzido por leigos',
+  'holy hour': 'Hora Santa',
+  'matins and holy communion': 'Matinas e Santa Comunhão',
+  'messy church': 'Messy Church (culto para famílias)',
+  'morning praise': 'Louvor da manhã',
+  'morning prayer and holy communion': 'Oração da Manhã e Santa Comunhão',
+  'morning service': 'Culto da manhã',
+  'night prayer and meditation': 'Oração da Noite e meditação',
+  prayers: 'Orações',
+  'rosary mass': 'Missa com o rosário',
+  'solemn mass and benediction': 'Missa solene e Bênção do Santíssimo',
+  'taizé eucharist': 'Eucaristia no estilo de Taizé',
+  'taizé prayer': 'Oração de Taizé',
+  'worship and holy communion': 'Culto com Santa Comunhão',
+  'check the date and time with the church before you go.': 'Confirme a data e a hora com a igreja antes de ir.',
+  'services are irregular and advertised locally.': 'Os cultos não têm data fixa e são anunciados na região.',
+  'no services at the moment.': 'Sem cultos no momento.',
+  'no service in january.': 'Não há culto em janeiro.',
+  'the service is held in the church of scotland building.': 'O culto é no templo da Igreja da Escócia.',
+  "the congregation worships at st serf's, shettleston.": 'A comunidade se reúne em St Serf’s, em Shettleston.',
+  'the 10.30am service is held at balerno high school.': 'O culto das 10h30 é na Balerno High School.',
+  'services are being held at the inverkeithing civic centre, 10 queen street.': 'Os cultos estão sendo no Inverkeithing Civic Centre, na 10 Queen Street.',
+  'communion on the 3rd sunday and all age praise on the last sunday of the month, also at 10.30am.':
+    'Comunhão no 3º domingo e louvor para todas as idades no último domingo do mês, também às 10h30.',
+  "on the 5th sunday of the month the churches of the group worship together. check the church's website for the place and time.":
+    'No 5º domingo do mês as igrejas do grupo cultuam juntas. Veja o lugar e a hora no site da igreja.',
+  "on the 5th sunday of the month the service changes. check the church's website.": 'No 5º domingo do mês o culto muda. Veja no site da igreja.',
+  "on the 5th sunday of the month the service alternates with st ninian's, castle douglas.":
+    'No 5º domingo do mês o culto alterna com St Ninian’s, em Castle Douglas.',
+  'on the 5th sunday of the month there is a joint service with the church of scotland.': 'No 5º domingo do mês o culto é junto com a Igreja da Escócia.',
+  "two services a month, usually on a tuesday or a sunday. the church's facebook page gives the dates.":
+    'Dois cultos por mês, em geral numa terça ou num domingo. As datas estão no Facebook da igreja.',
+  "in winter the services are combined with st laurence, laurencekirk. the church's facebook page gives the times.":
+    'No inverno os cultos são junto com St Laurence, em Laurencekirk. Os horários estão no Facebook da igreja.',
+  'morning worship on the 2nd sunday of the month, at 10.15am or 2pm. check the time with the church before you go.':
+    'Culto no 2º domingo do mês, às 10h15 ou às 14h. Confirme a hora com a igreja antes de ir.',
+  'from april to october there is also a eucharist on the 1st sunday of the month at 11am.':
+    'De abril a outubro há também Eucaristia no 1º domingo do mês, às 11h.',
+  'evensong on the 3rd sunday of the month: 5.30pm from april to october, 3.30pm from november to march.':
+    'Oração da Tarde cantada no 3º domingo do mês: às 17h30 de abril a outubro e às 15h30 de novembro a março.',
+  'eucharist on the 2nd sunday of the month at 2.30pm, from easter to october.': 'Eucaristia no 2º domingo do mês, às 14h30, da Páscoa a outubro.',
+  'choral evensong on the 2nd sunday of the month at 4.30pm, from april to september.':
+    'Oração da Tarde com coro no 2º domingo do mês, às 16h30, de abril a setembro.',
+  "choral evensong on sundays and wednesdays at 5.30pm in st salvador's chapel, during term.":
+    'Oração da Tarde com coro aos domingos e às quartas, às 17h30, na St Salvador’s Chapel, durante o período letivo.',
+  'holy eucharist on wednesdays at 1.10pm during university semesters, at the chaplaincy centre in potterrow.':
+    'Santa Eucaristia às quartas, às 13h10, durante o semestre da universidade, no Chaplaincy Centre, em Potterrow.',
+  'no choral evensong in july, august and december.': 'Em julho, agosto e dezembro não há Oração da Tarde com coro.',
+  'holy communion every second wednesday at 10am. check the dates with the church.':
+    'Santa Comunhão quarta sim, quarta não, às 10h. Confirme as datas com a igreja.',
+  'eucharist every second wednesday at 10.15am. check the dates with the church.':
+    'Eucaristia quarta sim, quarta não, às 10h15. Confirme as datas com a igreja.',
+  'holy communion at 10.30am, from october to march. check the dates with the church.':
+    'Santa Comunhão às 10h30, de outubro a março. Confirme as datas com a igreja.',
   misa: 'Missa',
   'santa misa': 'Santa Missa',
   eucaristía: 'Eucaristia',
@@ -203,6 +273,10 @@ const ROLES: Record<string, string> = {
   'lay minister': 'ministro(a) leigo(a)',
   'assistant pastor': 'pastor(a) auxiliar',
   'pastoral assistant': 'auxiliar pastoral',
+  // Escócia
+  'lay leader': 'líder leigo(a)',
+  'lay reader': 'leitor(a) leigo(a)',
+  'rector and lead pastor': 'reitor(a) e pastor(a) titular',
   // Portugal
   'associate chaplain': 'capelão ou capelã auxiliar',
   'licensed lay minister': 'ministério leigo licenciado',

@@ -160,9 +160,9 @@ da Inglaterra no site: o código do condado é o nome dele em inglês.
   cuidados dos bispos de Fulham, Richborough, Beverley ou Oswestry, leva `ordination: "deacons"`, com a
   página como fonte.
 - **Código postal:** a busca aceita "SW1A", "SW1A 1AA" e põe as igrejas mais perto na frente
-  (`POSTAL_CODES.ENG` em `lib/search.ts`).
+  (`BRITISH` em `lib/search.ts`, que vale também na Escócia).
 
-Condados e códigos postais têm dados da Ordnance Survey e do Royal Mail (Open Government Licence v3.0),
+Condados e códigos postais têm dados da Ordnance Survey, do Royal Mail e do ONS (Open Government Licence v3.0),
 com o crédito na página "Sobre os dados".
 
 ### De onde veio cada dado
@@ -206,6 +206,18 @@ Episcopal Anglicana do Chile (`ieach`) só publica nomes de lugares, sem endere�
 têm fonte recente. As regiões do Chile e os departamentos do Uruguai vêm do Natural Earth 1:10m (sem a Ilha de
 Páscoa), e parte dos pontos, do OpenStreetMap.
 
+### Escócia
+
+`sct.json`: 302 igrejas, 295 da Igreja Episcopal Escocesa e 7 da Rede Anglicana na Europa (`anie`), 267 com horário.
+A fonte é o Church Finder da SEC. Metade das páginas dele não é editada desde dezembro de 2016: a ficha cujo
+horário veio de uma dessas leva `listedIn` 2016, e a página avisa. Culto de só uma parte do ano ("da Páscoa a
+outubro") entra como nota, não como horário. Nas ilhas, `city` é o nome da ilha, que é o que se procura.
+Congregação que se reúne em casa de família aparece só com o nome da ilha.
+
+As regiões são as 32 áreas de conselho: a de cada igreja sai do código postal (GeoNames), e o contorno, do Natural
+Earth 1:10m, com a Ilha de Arran devolvida a North Ayrshire e sem Saint Kilda. As Shetland ficam no lugar verdadeiro,
+sem quadro ao lado: na Escócia isso é tema sensível, e a lei pede assim nos mapas públicos.
+
 ### Portugal
 
 26 igrejas, conferidas uma a uma em 29/12/2026 (`pt.json`): 15 da Igreja Lusitana, 9 da Diocese na Europa
@@ -218,7 +230,7 @@ levam `unplaced`. O contorno do mapa é do Natural Earth 1:10m: o continente e a
 
 | Nível | O que aparece | Hoje |
 | --- | --- | --- |
-| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, Inglaterra, Argentina, Chile e Uruguai |
+| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, Inglaterra, Escócia, Argentina, Chile e Uruguai |
 | 2 | Dioceses, comparadas entre si | Irlanda, Austrália e outros |
 | 1 | A província e o site dela | Os demais |
 

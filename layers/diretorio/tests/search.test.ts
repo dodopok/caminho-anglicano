@@ -107,6 +107,7 @@ describe('busca em uma frase só', () => {
     expect(regionWord('no estado', unitedStates, 'pt')).toBe('no estado')
     expect(regionWord('Toque num estado para abrir', { country: { ...there.country, code: 'UY' } }, 'pt')).toBe('Toque num departamento para abrir')
     expect(regionWord('Toque num estado para abrir', { country: { ...there.country, code: 'CL' } }, 'pt')).toBe('Toque numa região para abrir')
+    expect(regionWord('Tap a state to open it', { country: { ...there.country, code: 'SCT' } }, 'en')).toBe('Tap a council area to open it')
   })
 
   it('sabe que o Algarve é uma área, e não uma cidade sem igreja', () => {

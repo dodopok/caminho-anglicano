@@ -299,27 +299,36 @@ export interface SearchContext {
   lang: Lang
 }
 
-const ZIP = { name: 'ZIP', pattern: /^\d{5}(-\d{4})?$/, digits: 5 }
+interface PostalCode {
+  name: string
+  pattern: RegExp
+  digits: number
+  base?: number
+  spread?: (code: string) => string
+}
+const ZIP: PostalCode = { name: 'ZIP', pattern: /^\d{5}(-\d{4})?$/, digits: 5 }
+/** "SW1A 1AA": área, distrito e final têm tamanhos diferentes, e cada parte ganha o seu lugar fixo. */
+const BRITISH: PostalCode = {
+  name: '',
+  pattern: /^[a-z]{1,2}\d[a-z\d]?( ?\d[a-z]{2})?$/i,
+  digits: 8,
+  base: 36,
+  spread: (code) => {
+    const [, area = '', number = '', letter = '', end = ''] = /^([a-z]+)(\d+?)([a-z]?)(\d[a-z]{2})?$/i.exec(code.replace(/ /g, '')) ?? []
+    return area.padEnd(2, '0') + number.padStart(2, '0') + letter.padEnd(1, '0') + end
+  },
+}
 
 /** Código postal que a busca entende, por país. A distância parte da igreja com o número mais próximo. */
-const POSTAL_CODES: Record<string, { name: string; pattern: RegExp; digits: number; base?: number; spread?: (code: string) => string }> = {
+const POSTAL_CODES: Record<string, PostalCode> = {
   BR: { name: 'CEP', pattern: /^\d{5}-?\d{3}$/, digits: 8 },
   US: ZIP,
   PR: ZIP,
   VI: ZIP,
   // Letras e números; a primeira metade basta.
   CA: { name: '', pattern: /^[a-z]\d[a-z]( ?\d[a-z]\d)?$/i, digits: 6, base: 36 },
-  // "SW1A 1AA": área, distrito e final têm tamanhos diferentes, e cada parte ganha o seu lugar fixo.
-  ENG: {
-    name: '',
-    pattern: /^[a-z]{1,2}\d[a-z\d]?( ?\d[a-z]{2})?$/i,
-    digits: 8,
-    base: 36,
-    spread: (code) => {
-      const [, area = '', number = '', letter = '', end = ''] = /^([a-z]+)(\d+?)([a-z]?)(\d[a-z]{2})?$/i.exec(code.replace(/ /g, '')) ?? []
-      return area.padEnd(2, '0') + number.padStart(2, '0') + letter.padEnd(1, '0') + end
-    },
-  },
+  ENG: BRITISH,
+  SCT: BRITISH,
 }
 
 /** "culto em inglês domingo de manhã no Recife" → filtros. */
@@ -519,6 +528,7 @@ const REGION_WORDS: Record<string, Record<Lang, string>> = {
   CA: { pt: 'província', en: 'province' },
   VI: { pt: 'ilha', en: 'island' },
   ENG: { pt: 'condado', en: 'county' },
+  SCT: { pt: 'região', en: 'council area' },
   AR: { pt: 'província', en: 'province' },
   CL: { pt: 'região', en: 'region' },
   UY: { pt: 'departamento', en: 'department' },
@@ -527,7 +537,7 @@ const REGION_WORDS: Record<string, Record<Lang, string>> = {
 const MASCULINE = new Set(['condado', 'departamento'])
 const FEMININE: Record<string, string> = { num: 'numa', no: 'na', nos: 'nas', do: 'da', dos: 'das' }
 
-/** No Canadá e na Argentina são províncias; no Chile, regiões; no Uruguai, departamentos; nas Ilhas Virgens, ilhas; na Inglaterra, condados. */
+/** No Canadá e na Argentina são províncias; no Chile, regiões; no Uruguai, departamentos; nas Ilhas Virgens, ilhas; na Inglaterra, condados; na Escócia, as áreas de conselho. */
 export function regionWord(text: string, directory: Pick<Directory, 'country'>, lang: Lang): string {
   const word = REGION_WORDS[directory.country.code]?.[lang]
   if (!word) return text
