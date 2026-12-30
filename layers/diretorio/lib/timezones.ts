@@ -91,6 +91,7 @@ export const COUNTRY_TIMEZONES: Record<string, string> = {
   WS: 'Pacific/Apia',
   CK: 'Pacific/Rarotonga',
   JM: 'America/Jamaica',
+  KY: 'America/Cayman',
   BB: 'America/Barbados',
   TT: 'America/Port_of_Spain',
   BS: 'America/Nassau',

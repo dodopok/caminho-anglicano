@@ -63,7 +63,7 @@ export interface Directory {
 
 /** Onde o culto em inglês é o comum: dizer isso em algumas igrejas faria parecer que as outras não têm. */
 const ENGLISH_SPEAKING = new Set(
-  'US CA ENG SCT WLS NIR IE GI AU NZ VI VG AG AI BB BM BS BZ DM FK GD GY JM KN KY LC MS TC TT VC GH GM LR NG SL KE UG ZA ZM ZW BW MW NA SH FJ SB IM JE GG'.split(
+  'US CA ENG SCT WLS NIR IE GI AU NZ VI VG AG AI BB BM BS BZ DM FK GD GY JM KN KY LC MS TC TT VC GH GM LR NG SL KE UG ZA ZM ZW BW MW NA SH FJ SB IM JE GG SG'.split(
     ' ',
   ),
 )
@@ -213,6 +213,7 @@ const PORTUGUESE_CITY_NAMES: Record<string, string> = {
   'New York': 'Nova York',
   'Cape Town': 'Cidade do Cabo',
   Johannesburg: 'Joanesburgo',
+  'Kingston and St. Andrew': 'Kingston e St. Andrew',
   Pretoria: 'Pretória',
   'Ciudad de México': 'Cidade do México',
   'Marseille, Provence-Alpes-Côte d’Azur': 'Marselha',
@@ -223,6 +224,7 @@ const PORTUGUESE_CITY_NAMES: Record<string, string> = {
   'Madrid, Madrid': 'Madri',
   'Seville, Andalucía': 'Sevilha',
   'Mallorca, Illes Balears': 'Maiorca',
+  'Melaka, Melaka': 'Malaca',
 }
 
 /** Só nos países sem regiões: Rome da Geórgia, Naples da Flórida e Moscow do Idaho ficam como estão. */
@@ -281,6 +283,7 @@ const PORTUGUESE_CAPITALS: Record<string, string> = {
   Valletta: 'Valeta',
   Monaco: 'Mônaco',
   Reykjavík: 'Reykjavik',
+  Singapore: 'Singapura',
 }
 
 /** Como o lugar se chama na língua dali, para quem digita assim. */
@@ -322,6 +325,18 @@ const LOCAL_CITY_NAMES: Record<string, string> = {
   'Mallorca, Illes Balears': 'Majorca',
   'Menorca, Illes Balears': 'Minorca',
   'Seville, Andalucía': 'Sevilla',
+  'George Town, Penang': 'Penang Pinang',
+  'Melaka, Melaka': 'Malacca',
+  'Mbanza Kongo, Zaire': 'Mbanza-Congo',
+  Taipei: 'Taibei',
+  'New Taipei': 'Xinbei',
+  Keelung: 'Jilong',
+  Zhubei: 'Hsinchu',
+  Taichung: 'Taizhong',
+  Chiayi: 'Jiayi',
+  Kaohsiung: 'Gaoxiong',
+  Pingtung: 'Pingdong',
+  Hualien: 'Hualian',
 }
 
 const portugueseCity = (name: string, region?: string) =>
@@ -345,9 +360,25 @@ export function cityAliases(name: string, region?: string): string[] {
   return [...(portuguese === name ? [] : [portuguese]), ...local].map(normalize)
 }
 
+/** Regiões que ninguém escreve depois da cidade: as províncias do Sri Lanka ("Colombo, Western") e a capital que é uma província só dela. */
+const SILENT_REGIONS = new Set([
+  'Central',
+  'Eastern',
+  'North Central',
+  'North Western',
+  'Northern',
+  'Sabaragamuwa',
+  'Southern',
+  'Uva',
+  'Western',
+  'Cidade de Maputo',
+])
+
+/** A região como vem depois da cidade. "London" é cidade e condado, e Kingston fica em "Kingston and St. Andrew": o nome não se repete. */
+export const regionAfter = (city = '', region = '') => (city && (region === city || region.startsWith(`${city} `) || SILENT_REGIONS.has(region)) ? '' : region)
+
 export function cityLabel(item: Pick<Item, 'city' | 'region'>, directory: Directory, unknown: string): string {
-  // "London" é cidade e condado: o nome não se repete.
-  const region = item.region && item.region !== directory.country.code && item.region !== item.city ? item.region : ''
+  const region = item.region === directory.country.code ? '' : regionAfter(item.city, item.region)
   if (!item.city) return [region, unknown].filter(Boolean).join(' · ')
   const city = cityName(item.city, directory.lang, item.region)
   return region ? `${city}, ${cityName(region, directory.lang)}` : city

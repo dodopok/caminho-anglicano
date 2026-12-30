@@ -122,6 +122,18 @@ const SENTENCES: Array<[string, string]> = [
   ['Check the date with the church.', 'Confirme a data com a igreja.'],
   ['Check the time with the church.', 'Confirme a hora com a igreja.'],
   ['Check the times with the church.', 'Confirme os horários com a igreja.'],
+  // Singapura, Taiwan, Bermudas e Jamaica
+  ['There are services in other languages too: check the times with the church.', 'Também há cultos em outras línguas: confirme os horários com a igreja.'],
+  [
+    'There is also a Sunday service at {T1} at COOS @ Jurong (Perennial Business City).',
+    'Aos domingos há também um culto {T1} no COOS @ Jurong (Perennial Business City).',
+  ],
+  ['On the last Sunday of the month, the {T1} service is bilingual.', 'No último domingo do mês, o culto {T1} é bilíngue.'],
+  ['The Thursday service is held in the Chapel of Ease Hall.', 'O culto de quinta-feira é no salão da Chapel of Ease.'],
+  ['Holy Eucharist at {T1}.', 'Santa Eucaristia {T1}.'],
+  ['The page does not say the day: check with the church.', 'A página não diz o dia: confirme com a igreja.'],
+  ['Christmas and Easter services are at {T1}.', 'Os cultos de Natal e de Páscoa são {T1}.'],
+  ['In Lent there is also a service at {T1}.', 'Na Quaresma há também um culto {T1}.'],
   ['Check the times for the 4th Sunday with the church.', 'Confirme com a igreja os horários do 4º domingo.'],
   ['Check the day with the church.', 'Confirme o dia com a igreja.'],
   ['Check the place before you go.', 'Confirme o lugar antes de ir.'],

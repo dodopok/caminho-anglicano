@@ -36,6 +36,11 @@ não existe leva ao estado (`placeAbove`, em `lib/routes.ts`). As páginas antig
 do build (`vercel.json`), mas só o de produção carrega: a prévia de uma branch velha traria
 dados velhos de volta.
 
+**Uma publicação por vez.** Dois pull requests mesclados em seguida viram duas publicações, e em 30/12/2026
+duas cargas ao mesmo tempo derrubaram o banco. Por isso cada build pede a vez antes de carregar e copiar
+(`scripts/turn.ts`, tabela `directory.turn`) e espera a outra devolver. A vez vence sozinha em 3 minutos sem
+renovação. O build de um commit mais velho que o último carregado só faz as cópias; `DIRETORIO_CARGA=tudo` força.
+
 ## Ficha de cada igreja
 
 O que a pesquisa acha fica numa ficha por igreja, em `data/igrejas/` (um arquivo por país, ou por
@@ -268,12 +273,40 @@ A base é a parte de fora da Inglaterra do A Church Near You; as da Igreja Episc
 - **Mapa:** Natural Earth 1:10m. Em Mônaco, em Gibraltar e nas ilhas o desenho é tão pequeno que os pontos do início
   usam três casas decimais (`DirHomeMap.vue`).
 
+### Moçambique, Angola, Sri Lanka, Malásia, Singapura, Taiwan, Bermudas, Jamaica e Ilhas Cayman
+
+São 883 igrejas, conferidas em 30/12/2026 nas listas das dioceses; 133 têm horário, e quase todas as outras só têm o
+que a diocese publica.
+
+| Arquivo | Igrejas | Com horário | Sem ponto | Regiões |
+| --- | --- | --- | --- | --- |
+| `mz.json` | 126 | 0 | 50 | as províncias |
+| `ao.json` | 103 | 0 | 73 | as províncias, com o arcediagado em `area` |
+| `lk.json` | 121 | 58 | 7 | as províncias |
+| `my.json` | 179 | 1 | 21 | os estados |
+| `sg.json` | 27 | 22 | 3 | nenhuma |
+| `tw.json` | 19 | 18 | 1 | nenhuma |
+| `bm.json` | 12 | 11 | 0 | nenhuma |
+| `jm.json` | 295 | 23 | 27 | os distritos (*parishes*) |
+| `ky.json` | 1 | 0 | 0 | nenhuma |
+
+- **Moçambique e Angola:** a fonte é a ALMA, a ligação da Diocese de Londres com os dois países. Em Cabo Delgado, onde há
+  conflito armado, a ficha não traz o clero.
+- **Sem ponto:** quando só se sabe a cidade e ela tem mais de 200 mil pessoas, a ficha leva `unplaced`, porque o centro não
+  diz onde a igreja fica. Em cidade menor, o ponto é o do centro, marcado como aproximado.
+- **Jamaica:** *parish* é o distrito civil, não a paróquia. Kingston e St. Andrew são uma região só, porque são governados
+  juntos e a cidade ocupa os dois. Muitos lugares têm nome repetido na ilha; o ponto só entra
+  quando cai no distrito certo.
+- **Taiwan:** o nome da igreja vai em inglês e em chinês, e o do clero em chinês, como a diocese escreve. A língua
+  do culto é `cmn` (mandarim) ou `nan` (taiwanês).
+- **Contornos:** Natural Earth 1:10m.
+
 ## Níveis de cada país (`coverage`)
 
 | Nível | O que aparece | Hoje |
 | --- | --- | --- |
-| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, México, Inglaterra, Escócia, País de Gales, Irlanda, Ilha de Man, Jersey, Guernsey, 33 países da Europa e vizinhos, Austrália, Nova Zelândia, África do Sul, Argentina, Chile e Uruguai |
-| 2 | Dioceses, comparadas entre si | Angola e Moçambique |
+| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, México, Inglaterra, Escócia, País de Gales, Irlanda, Ilha de Man, Jersey, Guernsey, 33 países da Europa e vizinhos, Austrália, Nova Zelândia, África do Sul, Moçambique, Angola, Sri Lanka, Malásia, Singapura, Taiwan, Argentina, Chile, Uruguai, Jamaica, Bermudas e Ilhas Cayman |
+| 2 | Dioceses, comparadas entre si | Nenhum, por enquanto |
 | 1 | A província e o site dela | Os demais |
 
 Para abrir um país no nível 3 basta carregar as igrejas dele e mudar `coverage`.

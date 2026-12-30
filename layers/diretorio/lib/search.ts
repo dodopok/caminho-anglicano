@@ -1,5 +1,16 @@
 import type { City, CityRow, Lang, Marriage, Tradition } from './types'
-import { answersOf, cityAliases, cityLabel, cityName, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
+import {
+  answersOf,
+  cityAliases,
+  cityLabel,
+  cityName,
+  organizationName,
+  organizationShort,
+  regionAfter,
+  regionName,
+  type Directory,
+  type Item,
+} from './directory'
 import { distanceKm, type Point } from './geo'
 import { hasWords, normalize } from './normalize'
 import { hourOf, nowIn, periodOf, worshipServices, type Period } from './schedule'
@@ -149,7 +160,7 @@ export function search(filters: Filters, directory: Directory, saved: ReadonlySe
 /* ---------- cidades ---------- */
 
 export const placeLabel = (place: Pick<Place, 'name' | 'region'>, lang: Lang) =>
-  place.region && place.region !== place.name ? `${cityName(place.name, lang, place.region)}, ${cityName(place.region, lang)}` : cityName(place.name, lang)
+  [cityName(place.name, lang, place.region), cityName(regionAfter(place.name, place.region), lang)].filter(Boolean).join(', ')
 
 /** Londres é o condado inteiro: as igrejas dali estão nos distritos (Camden, Croydon). Salta e Formosa são cidades dentro de províncias de mesmo nome. */
 const wholeRegion = ({ name, region }: { name: string; region: string }) => name === 'London' && region === name
@@ -364,6 +375,8 @@ const POSTAL_CODES: Record<string, PostalCode> = {
   NZ: fourDigits('postcode'),
   ZA: fourDigits('postal code'),
   MX: FIVE_DIGITS,
+  MY: FIVE_DIGITS,
+  SG: { name: { pt: 'código postal', en: 'postal code' }, pattern: /^\d{6}$/, digits: 6 },
   IM: BRITISH,
   JE: BRITISH,
   GG: BRITISH,
@@ -451,6 +464,8 @@ export function understand(typed: string, { directory, cities, lang }: SearchCon
   const regions = directory.regions.map((region) => ({
     code: region.code,
     keys: [normalize(region.names.pt), normalize(region.names.en), region.code.toLowerCase()],
+    // "St. Andrew" acha "Kingston and St. Andrew", e "Labrador", "Newfoundland and Labrador".
+    halves: region.names.en.includes(' and ') ? [region.names.pt.split(' e '), region.names.en.split(' and ')].flat().map(normalize) : [],
   }))
   const locate = (key: string): Pick<Filters, 'place'> | Pick<Filters, 'region'> | null => {
     // "Recife PE", "Reigate, Surrey"
@@ -464,8 +479,8 @@ export function understand(typed: string, { directory, cities, lang }: SearchCon
     const city = findCity(cities, key)
     // "São Paulo" é cidade e estado: a cidade vence quando tem igreja.
     if (city && (!region || city.churches)) return { place: city }
-    if (region) return { region: region.code }
-    return null
+    const half = region ?? regions.find((entry) => entry.halves.includes(key))
+    return half ? { region: half.code } : null
   }
   const known = (place: ReturnType<typeof locate>) => Boolean(place && ('region' in place || (place.place as City).churches))
 
@@ -543,7 +558,10 @@ export function phraseOf(filters: Filters, directory: Directory, t: Text, lang: 
 /** "no estado Bahia", "na província Gauteng". A Cidade do México é um estado, mas ninguém a chama assim. */
 function inRegion(code: string, directory: Directory, t: Text, lang: Lang): string {
   const name = regionName(directory, code, lang)
-  return /^(Cidade d|Mexico City)/.test(name) ? t.results.in(name) : `${regionWord(t.results.inRegion, directory, lang)} ${name}`
+  if (/^(Cidade d|Kuala Lumpur|Labuan|Putrajaya)|^(Mexico|Maputo) City$/.test(name)) return t.results.in(name)
+  // "na Província Ocidental", "in Western Province": o nome já diz o que é.
+  if (/^Província| Province$/.test(name)) return lang === 'pt' ? `na ${name}` : `in ${name}`
+  return `${regionWord(t.results.inRegion, directory, lang)} ${name}`
 }
 
 export function titleOf(filters: Filters, directory: Directory, t: Text, lang: Lang): string {
@@ -572,6 +590,8 @@ export function localWords(text: string, { country }: Pick<Directory, 'country'>
     NZ: ['postcode', 'código postal'],
     ZA: ['postal code', 'código postal'],
     MX: ['postal code', 'código postal'],
+    MY: ['postcode', 'código postal'],
+    SG: ['postal code', 'código postal'],
     ...Object.fromEntries(['AT', 'BE', 'CH', 'DE', 'ES', 'FR', 'IT', 'NL'].map((code) => [code, ['postal code', 'código postal']])),
     ...Object.fromEntries(['ENG', 'SCT', 'WLS', 'IM', 'JE', 'GG'].map((code) => [code, ['postcode', 'código postal']])),
   }
@@ -596,12 +616,17 @@ const REGION_WORDS: Record<string, Record<Lang, string>> = {
   UY: { pt: 'departamento', en: 'department' },
   ES: { pt: 'região', en: 'region' },
   FR: { pt: 'região', en: 'region' },
+  AO: { pt: 'província', en: 'province' },
+  MZ: { pt: 'província', en: 'province' },
+  LK: { pt: 'província', en: 'province' },
+  // "Paróquia", aqui, faria pensar na igreja.
+  JM: { pt: 'distrito', en: 'parish' },
 }
 
-const MASCULINE = new Set(['condado', 'departamento'])
+const MASCULINE = new Set(['condado', 'departamento', 'distrito'])
 const FEMININE: Record<string, string> = { num: 'numa', no: 'na', nos: 'nas', do: 'da', dos: 'das' }
 
-/** No Canadá, na Argentina e na África do Sul são províncias; no Chile e na Nova Zelândia, regiões; no Uruguai, departamentos; nas Ilhas Virgens, ilhas; na Inglaterra, em Gales e na Irlanda, condados; na Escócia, as áreas de conselho. */
+/** No Canadá, na Argentina, na África do Sul, em Angola, em Moçambique e no Sri Lanka são províncias; no Chile e na Nova Zelândia, regiões; no Uruguai, departamentos; nas Ilhas Virgens, ilhas; na Inglaterra, em Gales e na Irlanda, condados; na Escócia, as áreas de conselho. */
 export function regionWord(text: string, directory: Pick<Directory, 'country'>, lang: Lang): string {
   const word = REGION_WORDS[directory.country.code]?.[lang]
   if (!word) return text

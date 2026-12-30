@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cityLabel, cityName, createDirectory } from '../lib/directory'
+import { cityLabel, cityName, createDirectory, regionAfter } from '../lib/directory'
 import { textFor } from '../lib/text'
 import type { City } from '../lib/types'
 import {
@@ -23,6 +23,28 @@ import { brazil, church, cities, directory, unitedStates } from './fixtures'
 const context = { directory, cities, lang: 'pt' as const }
 const wednesday = { day: 3, hour: 9 }
 const slugs = (typed: string) => search(understand(typed, context, wednesday), directory).map(({ item }) => item.slug)
+
+describe('a região depois da cidade', () => {
+  it('sai quando repete a cidade ou quando ninguém a escreve', () => {
+    expect(regionAfter('London', 'London')).toBe('')
+    expect(regionAfter('Kingston', 'Kingston and St. Andrew')).toBe('')
+    expect(regionAfter('Colombo', 'Western')).toBe('')
+    expect(regionAfter('Stony Hill', 'Kingston and St. Andrew')).toBe('Kingston and St. Andrew')
+    expect(regionAfter('', 'Western')).toBe('Western')
+    expect(regionAfter('York', 'North Yorkshire')).toBe('North Yorkshire')
+  })
+})
+
+describe('região de nome composto', () => {
+  it('é achada por qualquer das metades, mas a cidade vem antes', () => {
+    const joined = { code: 'Kingston and St. Andrew', names: { pt: 'Kingston e St. Andrew', en: 'Kingston and St. Andrew' } }
+    const jamaica = { ...context, directory: { ...directory, regions: [...directory.regions, joined] } }
+    expect(understand('St Andrew', jamaica).region).toBe('Kingston and St. Andrew')
+    expect(understand('Kingston e St. Andrew', jamaica).region).toBe('Kingston and St. Andrew')
+    const kingston = { ...cities[0]!, key: 'kingston', name: 'Kingston', region: joined.code, aliases: undefined }
+    expect(understand('Kingston', { ...jamaica, cities: [...cities, kingston] }).place?.name).toBe('Kingston')
+  })
+})
 
 describe('busca em uma frase só', () => {
   it('entende dia, período e cidade', () => {

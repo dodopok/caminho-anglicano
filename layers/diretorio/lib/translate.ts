@@ -188,6 +188,13 @@ const TO_PORTUGUESE: Record<string, string> = {
   eucaristía: 'Eucaristia',
   'santa eucaristía': 'Santa Eucaristia',
   'culto en español': 'Culto em espanhol',
+  // Sri Lanka, Singapura e Jamaica
+  'bilingual service': 'Culto bilíngue',
+  'combined service in sinhala, tamil and english': 'Culto conjunto em cingalês, tâmil e inglês',
+  'prayer meeting and bible study': 'Reunião de oração e estudo bíblico',
+  'service in sinhala and english': 'Culto em cingalês e inglês',
+  'service in sinhala and tamil': 'Culto em cingalês e tâmil',
+  'service in sinhala, tamil and english': 'Culto em cingalês, tâmil e inglês',
 }
 
 function toPortuguese(label: string): string | undefined {
@@ -401,6 +408,12 @@ const ROLES: Record<string, string> = {
   archbishop: 'arcebispo(a)',
   bishop: 'bispo(a)',
   'assistant bishop': 'bispo(a) auxiliar',
+  // Moçambique, Angola, Singapura, Taiwan e Jamaica
+  'auxiliary priest': 'presbítero(a) auxiliar',
+  'bishop of singapore': 'bispo(a) de Singapura',
+  'dean of the diocese': 'deão ou deã da diocese',
+  evangelist: 'evangelista',
+  'resident priest': 'presbítero(a) residente',
   'covering the vacancy': 'atende enquanto não há titular',
 }
 const ROLE_STYLES: Array<[RegExp, string]> = [

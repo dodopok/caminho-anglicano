@@ -34,16 +34,18 @@ export const questionsFor = (directory: Pick<Directory, 'country' | 'lang'>, t: 
 
 /** O outro idioma que mais se procura em cada país: inglês onde se fala português ou espanhol; nos demais, o de quem lê o site, ou espanhol. */
 export function otherLanguage({ country, lang }: Pick<Directory, 'country' | 'lang'>): string {
-  if (['AO', 'MZ'].includes(country.code) || writtenLanguage(country.code) !== 'en') return 'en'
+  if (['MY', 'SG'].includes(country.code)) return 'cmn'
+  if (['AO', 'LK', 'MZ', 'TW'].includes(country.code) || writtenLanguage(country.code) !== 'en') return 'en'
   return lang === 'pt' ? 'pt' : 'es'
 }
 
-/** Línguas de igrejas da Austrália que o navegador não sabe dizer, ou só diz "chinês". */
+/** Línguas de igrejas da Austrália e da Ásia que o navegador não sabe dizer, ou só diz "chinês". */
 const LANGUAGE_NAMES: Record<string, Record<Lang, string>> = {
   aii: { pt: 'assírio', en: 'Assyrian' },
   bfa: { pt: 'bari', en: 'Bari' },
   cmn: { pt: 'mandarim', en: 'Mandarin' },
   kar: { pt: 'karen', en: 'Karen' },
+  nan: { pt: 'taiwanês', en: 'Taiwanese' },
 }
 
 export function languageName(code: string, lang: Lang): string {
