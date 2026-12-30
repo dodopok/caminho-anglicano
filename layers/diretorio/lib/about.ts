@@ -227,7 +227,7 @@ export function aboutPlace(place: Place, directory: Directory, lang: Lang): Abou
     one ? `: ${first.name} (${organizations[0]![0]}).` : `: ${listCounts(organizations, lang, 6)}.`,
     timed && !one
       ? pt
-        ? ` Temos o horário de culto de ${timed === items.length ? 'todas' : `${number(timed, lang)} delas`}.`
+        ? ` Temos o horário de culto de ${timed === items.length ? 'todas' : `${timed === 1 ? 'uma' : number(timed, lang)} delas`}.`
         : ` We list service times for ${timed === items.length ? 'all of them' : `${number(timed, lang)} of them`}.`
       : '',
   ].join('')
