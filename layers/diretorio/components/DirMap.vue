@@ -2,7 +2,7 @@
 import type { Streets } from '../client/streets'
 import { whenIdle } from '../client/idle'
 import { MAP_ASPECT, project, streetZoom, unitAtZoom, unproject } from '../lib/geo'
-import { organizationShort, type Item } from '../lib/directory'
+import { cityName, organizationShort, type Item } from '../lib/directory'
 import { DETAIL_SIZE, LINE_HEIGHT, pinBox, placeLabels, TITLE_SIZE, wrapName, type LabelRequest } from '../lib/map-labels'
 import { prefersStill } from '../lib/motion'
 import type { Result } from '../lib/search'
@@ -165,7 +165,11 @@ function frameAround(points: Array<[number, number]>, minimum: number) {
   const xs = points.map(([x]) => x)
   const ys = points.map(([, y]) => y)
   const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
-  move({ x: (left + right) / 2, y: (top + bottom) / 2, width: limit(Math.max(minimum, (right - left) * 1.3, ((bottom - top) * 1.35 * width()) / height() / MAP_ASPECT)) })
+  move({
+    x: (left + right) / 2,
+    y: (top + bottom) / 2,
+    width: limit(Math.max(minimum, (right - left) * 1.3, ((bottom - top) * 1.35 * width()) / height() / MAP_ASPECT)),
+  })
 }
 
 const pinned = computed<Pinned[]>(() => props.results.filter(({ item }) => !item.anywhere).map(({ item }) => ({ item, at: project(item) })))
@@ -381,7 +385,7 @@ const labels = computed(() => {
       requests.push({ key: item.key, x, y, title: wrapName(item.name), detail })
     } else if (item.city && !byDiocese && !seen.has(item.city)) {
       seen.add(item.city)
-      requests.push({ key: item.city, x, y: base, title: [item.city] })
+      requests.push({ key: item.city, x, y: base, title: [cityName(item.city, lang, item.region)] })
     }
     if (requests.length >= 80) break
   }

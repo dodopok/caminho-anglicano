@@ -1,5 +1,5 @@
 import { aboutDiocese, aboutOrganization, aboutPlace, churchesKind, churchKind, itemsIn, organizationFull, placeIn, someTimed } from './about'
-import { churchItem, cityLabel, dioceseFullName, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
+import { churchItem, cityLabel, cityName, dioceseFullName, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
 import { CONTACT } from './info/contact'
 import { LOGOS } from './logos'
 import { byDay, dayTimes, worshipServices } from './schedule'
@@ -216,7 +216,7 @@ export function breadcrumbs(page: PageData, directory: Directory, lang: Lang): C
   }
   if (route.view === 'place') {
     if (route.region) crumbs.push({ name: regionName(directory, route.region, lang), path: link({ view: 'place', region: route.region }) })
-    if (route.city) crumbs.push({ name: page.city ?? '', path: link(route) })
+    if (route.city) crumbs.push({ name: cityName(page.city ?? '', lang, route.region), path: link(route) })
   }
   if (route.view === 'church' || route.view === 'diocese') {
     const item = focusItem(page, directory)
