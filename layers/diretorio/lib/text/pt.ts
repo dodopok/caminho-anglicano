@@ -231,7 +231,7 @@ export const pt = {
     change: 'Trocar país',
     title: 'Em que país você procura?',
     placeholder: 'Buscar país',
-    groups: ['Igrejas com horário de culto', 'Dioceses comparadas', 'Só a província, por enquanto'],
+    groups: ['Igrejas cadastradas', 'Dioceses comparadas', 'Só a província, por enquanto'],
     nothing: (n: string) => `Ainda não temos nada em “${n}”.`,
     unitedKingdom: 'Reino Unido: escolha a nação',
     mapLabel: 'Mapa-múndi. Toque num país.',

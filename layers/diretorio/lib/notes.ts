@@ -499,6 +499,27 @@ const SENTENCES: Array<[string, string]> = [
     'The church’s historic building, on Voznesensky Lane, is not in use by this congregation.',
     'O templo histórico, na travessa Voznesensky, não está em uso por esta comunidade.',
   ],
+  ['On some Sundays the service is at {X1} instead.', 'Em alguns domingos, o culto é em {X1}.'],
+  ['Services only on a few Sundays a year.', 'Só há culto em alguns domingos do ano.'],
+  ['Services only in summer and at Christmas.', 'Só há culto no verão e no Natal.'],
+  ['On the other Sundays the services change from month to month.', 'Nos outros domingos, os cultos mudam de mês para mês.'],
+  [
+    'There is also a joint service with other churches once a month, on a Sunday at {T1}.',
+    'Há também um culto junto com outras igrejas uma vez por mês, num domingo, {T1}.',
+  ],
+  ['One Sunday a month there is a joint service with another church, at {T1}.', 'Num domingo por mês, há culto junto com outra igreja, {T1}.'],
+  ['There is a service every Sunday at {T1}, {T2} or {T3}, depending on the month.', 'Há culto todos os domingos, {T1}, {T2} ou {T3}, conforme o mês.'],
+  ['{N1} once a month, on the 3rd or 4th Sunday, at {T1}.', '{N1} uma vez por mês, no 3º ou no 4º domingo, {T1}.'],
+  ['{N1} once a month, on a Sunday at {T1}.', '{N1} uma vez por mês, num domingo, {T1}.'],
+  ['Services every two weeks on Sundays, at {T1} or {T2}.', 'Culto domingo sim, domingo não, {T1} ou {T2}.'],
+  ['There is also {N1} every two weeks {D1}.', 'Há também {N1} {D1}, semana sim, semana não.'],
+  ['There is also a service in English once every three months.', 'Há também um culto em inglês a cada três meses.'],
+  ['Check the times for the 5th Sunday with the church.', 'Confirme com a igreja os horários do 5º domingo.'],
+  ['The service is held with the other churches of the parish.', 'O culto é junto com as outras igrejas da paróquia.'],
+  ['There is also a service on the Saturday before the {R1} Sunday of the month, at {T1}.', 'Há também culto no sábado antes do {R1} domingo do mês, {T1}.'],
+  ['Services on the Saturday before the {R1} and the {R2} Sunday of the month, at {T1}.', 'Culto no sábado antes do {R1} e do {R2} domingo do mês, {T1}.'],
+  ['In the holidays, said Evening Prayer replaces Choral Evensong.', 'Nas férias, a Oração da Tarde sem música substitui a que tem coro.'],
+  ['The Sunday evening service is not held every month.', 'O culto de domingo à noite não é todo mês.'],
 ]
 
 const escaped = (text: string) => text.replace(/[.()?+*[\]^$|]/g, '\\$&')

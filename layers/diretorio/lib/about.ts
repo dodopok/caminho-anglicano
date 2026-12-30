@@ -78,11 +78,15 @@ export const boroughWords = (text: string, { region }: Place, directory?: Direct
 export const placeName = ({ region, city }: Place, directory: Directory, lang: Lang) =>
   city ? cityLabel({ city, region }, directory, '') : regionName(directory, region, lang)
 
-/** "em Recife, PE", "na Bahia", "in Florida". */
+/** "Região Oriental", "Western Province", "Nord": vários países têm uma, e sozinha ela não diz qual. */
+const COMPASS_REGION =
+  /^(alta )?(região|província) (central|metropolitana|centro|(do )?nor|(do )?sul|leste|oeste|oriental|ocidental|meridional)|^(upper |north )?(central|(north|south)?[- ]?(north|south|east|west)(ern)?) (region|province)$|^(centre|nord|sud|est|ouest)([- ](est|ouest))?$/i
+
+/** "em Recife, PE", "na Bahia", "in Florida", "na Região Oriental, Gana". */
 export function placeIn(place: Place, directory: Directory, lang: Lang): string {
   const label = placeName(place, directory, lang)
   if (place.city || /^Cidade d/.test(label)) return lang === 'pt' ? inCity(label) : `in ${label}`
-  return `${preposition(label, lang)} ${label}`
+  return `${preposition(label, lang)} ${label}${COMPASS_REGION.test(label) ? `, ${directory.country.names[lang]}` : ''}`
 }
 
 /** As igrejas (ou dioceses) da página de um lugar, sem as vizinhas que vão junto. */
@@ -160,6 +164,8 @@ const nameInList = (slug: string, directory: Directory, lang: Lang) => {
 }
 
 const isTimed = (item: Item) => !item.closed && worshipServices(item).length > 0
+/** Só prometemos horário de culto onde ao menos uma igreja tem. */
+export const someTimed = (items: Item[]) => items.some(isTimed)
 /** Os horários de domingo: os de toda semana e, nas igrejas que se revezam com as vizinhas, os de alguns domingos. */
 const sundays = (item: Item) => (item.closed ? [] : byDay(item).filter((entry) => entry.day === 0))
 
@@ -286,7 +292,14 @@ export function aboutPlace(place: Place, directory: Directory, lang: Lang): Abou
   const bodies = tally(
     items.filter((item) => !isLoose(item.organization, directory)).map((item) => organizationShort(directory.organizations.get(item.organization), lang)),
   )
-  const description = `${count.charAt(0).toUpperCase() + count.slice(1)} ${where}, ${pt ? 'com endereço, mapa e horário de culto' : 'with addresses, map and service times'}. ${listCounts(bodies, lang, 5)}.`
+  const details = someTimed(items)
+    ? pt
+      ? 'com endereço, mapa e horário de culto'
+      : 'with addresses, map and service times'
+    : pt
+      ? 'com endereço, mapa e contato'
+      : 'with addresses, map and contacts'
+  const description = `${count.charAt(0).toUpperCase() + count.slice(1)} ${where}, ${details}. ${listCounts(bodies, lang, 5)}.`
   return { lead, description, questions }
 }
 
