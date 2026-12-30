@@ -232,7 +232,7 @@ export const en: Text = {
     change: 'Change country',
     title: 'Which country are you looking in?',
     placeholder: 'Search countries',
-    groups: ['Churches with service times', 'Dioceses compared', 'Province only, for now'],
+    groups: ['Churches listed', 'Dioceses compared', 'Province only, for now'],
     nothing: (n) => `Nothing in “${n}” yet.`,
     unitedKingdom: 'United Kingdom: pick a nation',
     mapLabel: 'World map. Tap a country.',

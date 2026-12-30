@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { cityLabel, cityName, createDirectory } from '../lib/directory'
+import { cityLabel, cityName, createDirectory, regionAfter } from '../lib/directory'
+import { normalize } from '../lib/normalize'
 import { textFor } from '../lib/text'
 import type { City } from '../lib/types'
+
 import {
   citiesFrom,
   countWithoutTimes,
@@ -9,6 +11,7 @@ import {
   exactName,
   filtersFromQuery,
   filtersToQuery,
+  findCity,
   isArea,
   localWords,
   matchingCities,
@@ -23,6 +26,76 @@ import { brazil, church, cities, directory, unitedStates } from './fixtures'
 const context = { directory, cities, lang: 'pt' as const }
 const wednesday = { day: 3, hour: 9 }
 const slugs = (typed: string) => search(understand(typed, context, wednesday), directory).map(({ item }) => item.slug)
+
+describe('a região depois da cidade', () => {
+  it('sai quando repete a cidade ou quando ninguém a escreve', () => {
+    expect(regionAfter('London', 'London')).toBe('')
+    expect(regionAfter('Kingston', 'Kingston and St. Andrew')).toBe('')
+    expect(regionAfter('Colombo', 'Western')).toBe('')
+    expect(regionAfter('Stony Hill', 'Kingston and St. Andrew')).toBe('Kingston and St. Andrew')
+    expect(regionAfter('', 'Western')).toBe('Western')
+    expect(regionAfter('York', 'North Yorkshire')).toBe('North Yorkshire')
+  })
+})
+
+describe('região de nome composto', () => {
+  it('é achada por qualquer das metades, mas a cidade vem antes', () => {
+    const joined = { code: 'Kingston and St. Andrew', names: { pt: 'Kingston e St. Andrew', en: 'Kingston and St. Andrew' } }
+    const jamaica = { ...context, directory: { ...directory, regions: [...directory.regions, joined] } }
+    expect(understand('St Andrew', jamaica).region).toBe('Kingston and St. Andrew')
+    expect(understand('Kingston e St. Andrew', jamaica).region).toBe('Kingston and St. Andrew')
+    const kingston = { ...cities[0]!, key: 'kingston', name: 'Kingston', region: joined.code, aliases: undefined }
+    expect(understand('Kingston', { ...jamaica, cities: [...cities, kingston] }).place?.name).toBe('Kingston')
+  })
+})
+
+describe('nomes de cidade na Ásia', () => {
+  it('acham as cidades pelo jeito antigo e com "City" no fim', () => {
+    const inCountry = (code: string) => ({ ...directory, country: { ...directory.country, code } })
+    const find = (code: string, name: string, region: string, typed: string) => findCity(citiesFrom([[name, region, 0, 0]], inCountry(code)), typed)?.name
+    expect(find('PH', 'Baguio', 'Benguet', 'baguio city')).toBe('Baguio')
+    expect(find('US', 'Boston', 'MA', 'boston city')).toBeUndefined()
+    expect(find('KR', 'Busan', 'Busan', 'pusan')).toBe('Busan')
+    expect(find('KR', 'Seoul', 'Seoul', 'seul')).toBe('Seoul')
+    expect(find('JP', 'Kyoto', 'Kyoto', 'quioto')).toBe('Kyoto')
+  })
+})
+
+describe('nomes de cidade da América Latina, da Ásia e do Oriente Médio', () => {
+  it('acham as cidades em português, na língua do país e pelo jeito antigo', () => {
+    const find = (code: string, name: string, region: string, typed: string) =>
+      findCity(citiesFrom([[name, region, 0, 0]], { ...directory, country: { ...directory.country, code } }), normalize(typed))?.name
+    expect(find('CU', 'Havana', 'Havana', 'la habana')).toBe('Havana')
+    expect(find('PA', 'Panama City', '', 'cidade do panamá')).toBe('Panama City')
+    expect(find('PA', 'Panama City', '', 'ciudad de panama')).toBe('Panama City')
+    expect(find('ID', 'Jakarta', 'Jakarta', 'jacarta')).toBe('Jakarta')
+    expect(find('MM', 'Yangon', 'Yangon', 'rangoon')).toBe('Yangon')
+    expect(find('IL', 'Jerusalem', '', 'jerusalém')).toBe('Jerusalem')
+    expect(find('IL', 'Acre', '', 'akko')).toBe('Acre')
+  })
+})
+
+describe('título da busca numa região', () => {
+  const title = (code: string, region: string, lang: 'pt' | 'en', pt = region) => {
+    const there = { ...directory, country: { ...directory.country, code }, regions: [{ code: region, names: { pt, en: region } }] }
+    return titleOf(emptyFilters({ region }), there, textFor(lang), lang)
+  }
+  it('usa a palavra do país, e nenhuma quando o nome já diz o que é', () => {
+    expect(title('JP', 'Nagano', 'pt')).toMatch(/ na província Nagano$/)
+    expect(title('JP', 'Nagano', 'en')).toMatch(/ in the prefecture of Nagano$/)
+    expect(title('KR', 'Seoul', 'pt', 'Seul')).toMatch(/ em Seul$/)
+    expect(title('HK', 'Hong Kong Island', 'pt', 'Ilha de Hong Kong')).toMatch(/ na Ilha de Hong Kong$/)
+    expect(title('HK', 'Hong Kong Island', 'en')).toMatch(/ on Hong Kong Island$/)
+    expect(title('HK', 'New Territories', 'pt', 'Novos Territórios')).toMatch(/ nos Novos Territórios$/)
+    expect(title('PH', 'Mountain Province', 'en')).toMatch(/ in Mountain Province$/)
+    expect(title('US', 'Rhode Island', 'en')).toMatch(/ in the state of Rhode Island$/)
+    expect(title('HN', 'Copán', 'pt')).toMatch(/ no departamento Copán$/)
+    expect(title('HN', 'Islas de la Bahía', 'pt', 'Ilhas da Baía')).toMatch(/ nas Ilhas da Baía$/)
+    expect(title('ID', 'Riau Islands', 'en')).toMatch(/ in the Riau Islands$/)
+    expect(title('DO', 'Distrito Nacional', 'pt')).toMatch(/ no Distrito Nacional$/)
+    expect(title('BS', 'New Providence', 'pt')).toMatch(/ em New Providence$/)
+  })
+})
 
 describe('busca em uma frase só', () => {
   it('entende dia, período e cidade', () => {

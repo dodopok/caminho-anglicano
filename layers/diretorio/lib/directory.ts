@@ -10,6 +10,8 @@ export interface Item {
   name: string
   names?: Diocese['names']
   city?: string
+  /** Bairro, vila ou distrito. */
+  area?: string
   region?: string
   regions: string[]
   lat: number
@@ -63,7 +65,7 @@ export interface Directory {
 
 /** Onde o culto em inglês é o comum: dizer isso em algumas igrejas faria parecer que as outras não têm. */
 const ENGLISH_SPEAKING = new Set(
-  'US CA ENG SCT WLS NIR IE GI AU NZ VI VG AG AI BB BM BS BZ DM FK GD GY JM KN KY LC MS TC TT VC GH GM LR NG SL KE UG ZA ZM ZW BW MW NA SH FJ SB IM JE GG'.split(
+  'US CA ENG SCT WLS NIR IE GI AU NZ VI VG AG AI BB BM BS BZ DM FK GD GY JM KN KY LC MS TC TT VC GH GM LR NG SL KE UG ZA ZM ZW BW MW NA SH FJ SB IM JE GG SG PH'.split(
     ' ',
   ),
 )
@@ -75,6 +77,7 @@ export function churchItem(church: Church): Item {
     slug: church.slug,
     name: church.name,
     city: church.city,
+    area: church.area,
     region: church.region,
     regions: church.region ? [church.region] : [],
     lat: church.lat,
@@ -186,16 +189,18 @@ export function fullDirectory(payload: CountryPayload, lang: Lang): Directory {
 export const organizationName = (organization: Organization | undefined, lang: Lang) => organization?.names[lang] ?? ''
 
 const WITH_THE =
-  /^(arctic|carolinas|central gulf|central states|great lakes|free state|living word|mid-atlantic|northern territory|rio grande|rocky|south$|southeast \(|southwest$|upper midwest|western gulf)/i
+  /^(arctic|bahamas|carolinas|central gulf|central states|great lakes|dominican republic|free state|horn of africa|living word|mid-atlantic|north eastern caribbean|northern territory|rio grande|rocky|south$|southeast \(|southwest$|upper midwest|western gulf|windward islands)/i
 const MASCULINE =
-  /^(alabama|alasca|arizona|arkansas|ártico|centro|colorado|estado|havaí|kansas|kentucky|leste|maine|mississippi|missouri|noroeste|norte|oeste|rio|sudeste|sudoeste|sul|tennessee|texas|uruguai|yukon)/i
-const FEMININE = /^(araucanía|argentina|califórnia|carolina|colúmbia|flórida|geórgia|luisiana|pensilvânia|tasmânia|virgínia)/i
+  /^(alabama|alasca|arizona|arkansas|ártico|caribe|centro|chifre|colorado|egito|equador|estado|haiti|havaí|japão|kansas|kentucky|lago\b|leste|lesoto|litoral|maine|mississippi|missouri|monte\b|noroeste|norte|oeste|panamá|paraguai|peru|rio|sudeste|sudoeste|sul|tennessee|texas|uruguai|yukon|zimbábue)/i
+const FEMININE =
+  /^(araucanía|argentina|bolívia|califórnia|carolina|colômbia|colúmbia|costa rica|flórida|gâmbia|geórgia|guatemala|guiana|ilha|libéria|luisiana|manicalândia|matabelelândia|melanésia|micronésia|namíbia|nicarágua|pensilvânia|república|tanganica|tasmânia|venezuela|virgínia|zâmbia)/i
+const PLURAL = /^(bahamas|ilhas)\b/i
 
 /** "Diocese do Recife" já diz tudo; de "Oxford" sozinho ninguém saberia que é uma diocese. */
 export function dioceseFullName(name: string, lang: Lang): string {
-  if (/dioces|distrito|região|churches|convocação|territory of/i.test(name)) return name
+  if (/dioces|distrito|região|churches|convocação|territory of|área missionária|missionary area/i.test(name)) return name
   if (lang === 'en') return `Diocese of ${WITH_THE.test(name) ? 'the ' : ''}${name}`
-  return `Diocese ${MASCULINE.test(name) ? 'do' : FEMININE.test(name) ? 'da' : 'de'} ${name.replaceAll(' and ', ' e ')}`
+  return `Diocese ${PLURAL.test(name) ? 'das' : MASCULINE.test(name) ? 'do' : FEMININE.test(name) ? 'da' : 'de'} ${name.replaceAll(' and ', ' e ')}`
 }
 
 /** Nome curto: "IEAB", "Church of England". */
@@ -213,6 +218,7 @@ const PORTUGUESE_CITY_NAMES: Record<string, string> = {
   'New York': 'Nova York',
   'Cape Town': 'Cidade do Cabo',
   Johannesburg: 'Joanesburgo',
+  'Kingston and St. Andrew': 'Kingston e St. Andrew',
   Pretoria: 'Pretória',
   'Ciudad de México': 'Cidade do México',
   'Marseille, Provence-Alpes-Côte d’Azur': 'Marselha',
@@ -223,10 +229,98 @@ const PORTUGUESE_CITY_NAMES: Record<string, string> = {
   'Madrid, Madrid': 'Madri',
   'Seville, Andalucía': 'Sevilha',
   'Mallorca, Illes Balears': 'Maiorca',
+  'Melaka, Melaka': 'Malaca',
+  Tokyo: 'Tóquio',
+  Kyoto: 'Quioto',
+  Seoul: 'Seul',
+  'Hong Kong Island': 'Ilha de Hong Kong',
+  'New Territories': 'Novos Territórios',
+  'North Chungcheong': 'Chungcheong do Norte',
+  'South Chungcheong': 'Chungcheong do Sul',
+  'North Gyeongsang': 'Gyeongsang do Norte',
+  'South Gyeongsang': 'Gyeongsang do Sul',
+  'North Jeolla': 'Jeolla do Norte',
+  'South Jeolla': 'Jeolla do Sul',
+  Jakarta: 'Jacarta',
+  Karachi: 'Carachi',
+  Khartoum: 'Cartum',
+  'Khartoum North': 'Cartum do Norte',
+  'Port Sudan': 'Porto Sudão',
+  Nairobi: 'Nairóbi',
+  Mombasa: 'Mombaça',
+  Accra: 'Acra',
+  'Greater Accra': 'Grande Acra',
+  Kampala: 'Campala',
+  Lusaka: 'Lusaca',
+  Manicaland: 'Manicalândia',
+  'Mashonaland Central': 'Mashonalândia Central',
+  'Mashonaland East': 'Mashonalândia Oriental',
+  'Mashonaland West': 'Mashonalândia Ocidental',
+  'Matabeleland North': 'Matabelelândia do Norte',
+  'Matabeleland South': 'Matabelelândia do Sul',
+  'Federal Capital Territory': 'Território da Capital Federal',
+  'New Delhi': 'Nova Délhi',
+  Kolkata: 'Calcutá',
+  Bengaluru: 'Bangalore',
+  Gujarat: 'Guzerate',
+  Rajasthan: 'Rajastão',
+  'West Bengal': 'Bengala Ocidental',
+  'Jammu and Kashmir': 'Jammu e Caxemira',
+  'Andaman and Nicobar Islands': 'Ilhas Andamão e Nicobar',
+  Nagaland: 'Nagalândia',
 }
 
 /** Só nos países sem regiões: Rome da Geórgia, Naples da Flórida e Moscow do Idaho ficam como estão. */
 const PORTUGUESE_CAPITALS: Record<string, string> = {
+  // A região vem sozinha; a cidade de Delhi, em Ontário, fica como está.
+  Delhi: 'Délhi',
+  Dakar: 'Dacar',
+  Monrovia: 'Monróvia',
+  Giza: 'Gizé',
+  'Port Said': 'Porto Said',
+  Tunis: 'Túnis',
+  Algiers: 'Argel',
+  'Addis Ababa': 'Adis Abeba',
+  Jerusalem: 'Jerusalém',
+  Nazareth: 'Nazaré',
+  Jaffa: 'Jafa',
+  Amman: 'Amã',
+  Beirut: 'Beirute',
+  Baghdad: 'Bagdá',
+  Muscat: 'Mascate',
+  'Kuwait City': 'Cidade do Kuwait',
+  Nicosia: 'Nicósia',
+  Paphos: 'Pafos',
+  Kyrenia: 'Cirênia',
+  Dhaka: 'Daca',
+  Bangkok: 'Bangcoc',
+  Hanoi: 'Hanói',
+  'Ho Chi Minh City': 'Cidade de Ho Chi Minh',
+  'Panama City': 'Cidade do Panamá',
+  'Guatemala City': 'Cidade da Guatemala',
+  Asunción: 'Assunção',
+  // As províncias da Indonésia, que vêm depois da cidade.
+  'Central Java': 'Java Central',
+  'East Java': 'Java Oriental',
+  'West Java': 'Java Ocidental',
+  'North Sumatra': 'Sumatra do Norte',
+  'South Sumatra': 'Sumatra do Sul',
+  'West Sumatra': 'Sumatra Ocidental',
+  'Riau Islands': 'Ilhas Riau',
+  'Central Kalimantan': 'Kalimantan Central',
+  'South Kalimantan': 'Kalimantan do Sul',
+  'West Kalimantan': 'Kalimantan Ocidental',
+  'East and North Kalimantan': 'Kalimantan Oriental e do Norte',
+  'Central Sulawesi': 'Sulawesi Central',
+  'North Sulawesi': 'Sulawesi do Norte',
+  'South Sulawesi': 'Sulawesi do Sul',
+  'Southeast Sulawesi': 'Sulawesi do Sudeste',
+  'West Sulawesi': 'Sulawesi Ocidental',
+  Maluku: 'Molucas',
+  'North Maluku': 'Molucas do Norte',
+  'East Nusa Tenggara': 'Nusa Tenggara Oriental',
+  'West Nusa Tenggara': 'Nusa Tenggara Ocidental',
+  'West Papua': 'Papua Ocidental',
   Rome: 'Roma',
   Milan: 'Milão',
   Naples: 'Nápoles',
@@ -281,6 +375,7 @@ const PORTUGUESE_CAPITALS: Record<string, string> = {
   Valletta: 'Valeta',
   Monaco: 'Mônaco',
   Reykjavík: 'Reykjavik',
+  Singapore: 'Singapura',
 }
 
 /** Como o lugar se chama na língua dali, para quem digita assim. */
@@ -322,6 +417,77 @@ const LOCAL_CITY_NAMES: Record<string, string> = {
   'Mallorca, Illes Balears': 'Majorca',
   'Menorca, Illes Balears': 'Minorca',
   'Seville, Andalucía': 'Sevilla',
+  'George Town, Penang': 'Penang Pinang',
+  'Melaka, Melaka': 'Malacca',
+  'Mbanza Kongo, Zaire': 'Mbanza-Congo',
+  Taipei: 'Taibei',
+  'New Taipei': 'Xinbei',
+  Keelung: 'Jilong',
+  Zhubei: 'Hsinchu',
+  Taichung: 'Taizhong',
+  Chiayi: 'Jiayi',
+  Kaohsiung: 'Gaoxiong',
+  Pingtung: 'Pingdong',
+  Hualien: 'Hualian',
+  'Busan, Busan': 'Pusan',
+  'Cheonan, South Chungcheong': 'Chonan',
+  'Cheongju, North Chungcheong': 'Chongju',
+  'Chuncheon, Gangwon': 'Chunchon',
+  'Daegu, Daegu': 'Taegu',
+  'Daejeon, Daejeon': 'Taejon',
+  'Ganghwa, Incheon': 'Kanghwa',
+  'Gangneung, Gangwon': 'Kangnung',
+  'Gwangju, Gwangju': 'Kwangju',
+  'Gyeongju, North Gyeongsang': 'Kyongju',
+  'Incheon, Incheon': 'Inchon',
+  'Jeju, Jeju': 'Cheju',
+  'Suwon, Gyeonggi': 'Suweon',
+  Macau: 'Macao',
+  'Havana, Havana': 'La Habana|Habana',
+  'Panama City': 'Ciudad de Panamá|Panamá',
+  'Guatemala City': 'Ciudad de Guatemala|Guatemala',
+  'Puerto Cabezas': 'Bilwi',
+  'Yangon, Yangon': 'Rangoon Rangum',
+  'Mawlamyine, Mon': 'Moulmein',
+  'Pathein, Ayeyarwady': 'Bassein',
+  'Bago, Bago': 'Pegu',
+  'Pyin Oo Lwin, Mandalay': 'Maymyo',
+  Dhaka: 'Dacca',
+  Chittagong: 'Chattogram',
+  Barishal: 'Barisal',
+  'Nakhon Ratchasima': 'Korat',
+  'Ho Chi Minh City': 'Saigon',
+  Nicosia: 'Lefkosia Lefkoşa',
+  Limassol: 'Lemesos',
+  Kyrenia: 'Girne',
+  Famagusta: 'Gazimağusa Ammochostos',
+  Acre: 'Akko Akka',
+  Jaffa: 'Yafo Yaffa',
+  Ahmadi: 'Al Ahmadi|Al-Ahmadi',
+  'Sint Nicolaas': 'San Nicolas|San Nicolaas',
+  Bengaluru: 'Bangalore',
+  Chennai: 'Madras',
+  Mumbai: 'Bombay Bombaim',
+  Kolkata: 'Calcutta',
+  Thiruvananthapuram: 'Trivandrum',
+  Kochi: 'Cochin Cochim',
+  Kozhikode: 'Calicut',
+  Mysuru: 'Mysore',
+  Mangaluru: 'Mangalore',
+  Tiruchirappalli: 'Trichy Tiruchi',
+  Puducherry: 'Pondicherry',
+  Thrissur: 'Trichur',
+  Kollam: 'Quilon',
+  Alappuzha: 'Alleppey',
+  Kannur: 'Cannanore',
+  Shimla: 'Simla',
+  Varanasi: 'Benares',
+  Prayagraj: 'Allahabad',
+  Pune: 'Poona',
+  Vadodara: 'Baroda',
+  Visakhapatnam: 'Vizag',
+  Udhagamandalam: 'Ooty Ootacamund',
+  Thoothukudi: 'Tuticorin',
 }
 
 const portugueseCity = (name: string, region?: string) =>
@@ -340,14 +506,39 @@ export function byCountryName(lang: Lang) {
 
 /** Outros jeitos de escrever o lugar, já normalizados: "Roma" e "Firenze" acham Rome e Florence. */
 export function cityAliases(name: string, region?: string): string[] {
-  const local = LOCAL_CITY_NAMES[region ? `${name}, ${region}` : name]?.split(' ') ?? []
+  const local = LOCAL_CITY_NAMES[region ? `${name}, ${region}` : name]
   const portuguese = portugueseCity(name, region)
-  return [...(portuguese === name ? [] : [portuguese]), ...local].map(normalize)
+  // Nome com espaço dentro: "La Habana|Habana".
+  return [...(portuguese === name ? [] : [portuguese]), ...(local?.split(local.includes('|') ? '|' : ' ') ?? [])].map(normalize)
 }
 
+/** Regiões que ninguém escreve depois da cidade: as províncias do Sri Lanka ("Colombo, Western") e a capital que é uma província só dela. */
+const SILENT_REGIONS = new Set([
+  'Central',
+  'Eastern',
+  'North Central',
+  'North Western',
+  'Northern',
+  'Sabaragamuwa',
+  'Southern',
+  'Uva',
+  'Western',
+  'Cidade de Maputo',
+  'North-Western',
+  'Upper East',
+  'Upper West',
+  'Western and Western North',
+  'Volta and Oti',
+  'Ahafo, Bono and Bono East',
+  'Northern, North East and Savannah',
+  'Mbeya and Songwe',
+])
+
+/** A região como vem depois da cidade. "London" é cidade e condado, e Kingston fica em "Kingston and St. Andrew": o nome não se repete. */
+export const regionAfter = (city = '', region = '') => (city && (region === city || region.startsWith(`${city} `) || SILENT_REGIONS.has(region)) ? '' : region)
+
 export function cityLabel(item: Pick<Item, 'city' | 'region'>, directory: Directory, unknown: string): string {
-  // "London" é cidade e condado: o nome não se repete.
-  const region = item.region && item.region !== directory.country.code && item.region !== item.city ? item.region : ''
+  const region = item.region === directory.country.code ? '' : regionAfter(item.city, item.region)
   if (!item.city) return [region, unknown].filter(Boolean).join(' · ')
   const city = cityName(item.city, directory.lang, item.region)
   return region ? `${city}, ${cityName(region, directory.lang)}` : city

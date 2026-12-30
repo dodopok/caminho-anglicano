@@ -1,9 +1,9 @@
-import { aboutDiocese, aboutOrganization, aboutPlace, churchesKind, churchKind, itemsIn, organizationFull, placeIn } from './about'
-import { churchItem, cityLabel, dioceseFullName, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
+import { aboutDiocese, aboutOrganization, aboutPlace, churchesKind, churchKind, itemsIn, organizationFull, placeIn, someTimed } from './about'
+import { churchItem, cityLabel, cityName, dioceseFullName, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
 import { CONTACT } from './info/contact'
 import { LOGOS } from './logos'
 import { byDay, dayTimes, worshipServices } from './schedule'
-import { countryIn } from './search'
+import { countryIn, localWords } from './search'
 import { globalPaths, pathFor, type DirectoryRoute } from './routes'
 import type { PageData } from './page'
 import type { Church, Lang, Names } from './types'
@@ -216,7 +216,7 @@ export function breadcrumbs(page: PageData, directory: Directory, lang: Lang): C
   }
   if (route.view === 'place') {
     if (route.region) crumbs.push({ name: regionName(directory, route.region, lang), path: link({ view: 'place', region: route.region }) })
-    if (route.city) crumbs.push({ name: page.city ?? '', path: link(route) })
+    if (route.city) crumbs.push({ name: cityName(page.city ?? '', lang, route.region), path: link(route) })
   }
   if (route.view === 'church' || route.view === 'diocese') {
     const item = focusItem(page, directory)
@@ -292,11 +292,13 @@ export function homeSummary(directory: Directory, lang: Lang): { text: string; o
   const independents = [...directory.organizations.values()].some((organization) => organization.independent && !organization.unconfirmed)
   const t = textFor(lang)
   // Só uma tem igrejas aqui, mesmo que o país mostre outras.
-  const only = organizations === 1 ? directory.organizations.get(Object.keys(byOrganization)[0] ?? '') : undefined
+  const present = Object.keys(byOrganization).flatMap((slug) => directory.organizations.get(slug) ?? [])
+  const only = organizations === 1 ? present.find((organization) => !organization.independent) : undefined
   if (directory.country.coverage === 3 && only) {
     const place = countryIn(directory, lang)
     const name = only.short?.[lang] ?? only.names[lang]
-    return { text: `${t.common.churches(items)} ${place}, ${lang === 'en' ? 'of the' : 'da'} ${name}.`, organizations: name }
+    const others = present.length > 1 ? (lang === 'en' ? ' and independents' : ' e independentes') : ''
+    return { text: `${t.common.churches(items)} ${place}, ${lang === 'en' ? 'of the' : 'da'} ${name}${others}.`, organizations: name }
   }
   const text = t.home.summary[3 - directory.country.coverage]!({ i: items, j: organizations, independents }, countryIn(directory, lang))
   return { text, organizations: t.common.organizations(organizations) }
@@ -337,7 +339,7 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       const world = en && directory.country.code === 'US'
       return seo(
         en ? (world ? 'Find an Anglican or Episcopal church near you' : `Anglican churches ${place}`) : `Igrejas anglicanas ${place}: encontre a sua`,
-        `${homeSummary(directory, lang).text} ${en ? 'Search by city, compare church bodies and take the quiz.' : 'Busque por cidade ou CEP, compare as jurisdições e responda ao quiz.'}`,
+        `${homeSummary(directory, lang).text} ${en ? 'Search by city, compare church bodies and take the quiz.' : localWords('Busque por cidade, CEP ou nome, compare as jurisdições e responda ao quiz.', directory, lang)}`,
         [
           {
             '@type': 'WebSite',
@@ -432,7 +434,8 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       const where = placeIn(at, directory, lang)
       const about = aboutPlace(at, directory, lang)
       const title = directory.byDiocese ? t.place.dioceseTitle(where) : `${churchesKind(items, directory, lang)} ${where}`
-      return seo(directory.byDiocese ? title : `${title}: ${en ? 'service times' : 'horários e endereços'}`, about.description ?? about.lead, [
+      const promise = someTimed(items) ? (en ? 'service times' : 'horários e endereços') : en ? 'addresses and map' : 'endereços e mapa'
+      return seo(directory.byDiocese ? title : `${title}: ${promise}`, about.description ?? about.lead, [
         list(title, items),
         ...(about.questions.length ? [faqPage(about.questions)] : []),
         crumbList,
@@ -465,16 +468,22 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       const organization = directory.organizations.get(diocese?.organization ?? '')
       const title = dioceseFullName(name, lang)
       const about = item ? aboutDiocese(item, directory, lang) : null
+      const timed = someTimed(directory.items)
+      const abroad = diocese?.countries && diocese.countries[0] !== directory.country.code
       return seo(
-        `${title} (${organizationShort(organization, lang)})${directory.byDiocese ? '' : en ? ': churches and service times' : ': igrejas e horários'}`,
+        `${title} (${organizationShort(organization, lang)})${abroad ? ` ${place}` : ''}${directory.byDiocese ? '' : timed ? (en ? ': churches and service times' : ': igrejas e horários') : en ? ': churches and addresses' : ': igrejas e endereços'}`,
         [
           about?.lead,
           diocese?.profile?.[lang],
           directory.byDiocese
             ? t.diocese.findParishHint
-            : en
-              ? 'See each church with its address, map and service times.'
-              : 'Veja cada igreja com endereço, mapa e horário de culto.',
+            : timed
+              ? en
+                ? 'See each church with its address, map and service times.'
+                : 'Veja cada igreja com endereço, mapa e horário de culto.'
+              : en
+                ? 'See each church with its address, map and contacts.'
+                : 'Veja cada igreja com endereço, mapa e contato.',
         ]
           .filter(Boolean)
           .join(' '),

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { aboutOrganization } from '../lib/about'
-import { organizationName, regionName } from '../lib/directory'
+import { cityName, organizationName, regionName } from '../lib/directory'
 import { bookFor, bookName, officeAt, officeUrl } from '../lib/ordo'
 import { emptyFilters, regionWord } from '../lib/search'
 import type { Organization } from '../lib/types'
@@ -91,7 +91,7 @@ const dioceses = computed(() =>
       <ul class="dir-lines">
         <li v-for="diocese in dioceses" :key="diocese.slug">
           <a :href="link({ view: 'diocese', slug: diocese.slug })">{{ diocese.names[lang] }}</a><span v-if="diocese.city" class="mut">{{
-            ` ${diocese.city}`
+            ` ${cityName(diocese.city, lang, diocese.region)}`
           }}</span>
         </li>
       </ul>
@@ -114,7 +114,9 @@ const dioceses = computed(() =>
       </h3>
       <ul class="dir-lines">
         <li v-for="item in group.items" :key="item.key">
-          <a :href="itemLink(item)" @click="openItem(item, $event)">{{ item.name }}</a><span v-if="item.city" class="mut">{{ ` ${item.city}` }}</span>
+          <a :href="itemLink(item)" @click="openItem(item, $event)">{{ item.name }}</a><span v-if="item.city" class="mut">{{
+            ` ${cityName(item.city, lang, item.region)}`
+          }}</span>
         </li>
       </ul>
     </section>

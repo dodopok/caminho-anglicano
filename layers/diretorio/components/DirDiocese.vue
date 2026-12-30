@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { aboutDiocese } from '../lib/about'
-import { cityLabel, dioceseFullName, organizationName, organizationShort, regionName, type Item } from '../lib/directory'
+import { cityLabel, cityName, dioceseFullName, organizationName, organizationShort, regionName, type Item } from '../lib/directory'
 import { distanceLabel } from '../lib/geo'
 import type { ReportTarget } from '../lib/report'
 
@@ -81,7 +81,9 @@ const target = computed<ReportTarget>(() => ({ field: 'page', item: props.item }
       <h3>{{ t.common.churches(churches.length) }}</h3>
       <ul class="dir-lines">
         <li v-for="entry in churches" :key="entry.key">
-          <a :href="itemLink(entry)" @click="openItem(entry, $event)">{{ entry.name }}</a><span v-if="entry.city" class="mut">{{ ` ${entry.city}` }}</span>
+          <a :href="itemLink(entry)" @click="openItem(entry, $event)">{{ entry.name }}</a><span v-if="entry.city" class="mut">{{
+            ` ${cityName(entry.city, lang, entry.region)}`
+          }}</span>
         </li>
       </ul>
     </section>

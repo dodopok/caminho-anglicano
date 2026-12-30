@@ -32,18 +32,60 @@ export const questionsFor = (directory: Pick<Directory, 'country' | 'lang'>, t: 
     .filter((question) => question.id !== 'when' || directory.country.coverage === 3)
     .map((question) => (question.id === 'needs' ? withLanguage(question, directory, t) : question))
 
+/** Países de outra língua, em que o culto em inglês é o que mais se procura. */
+const OTHER_LANGUAGE_COUNTRIES = new Set(
+  'AO AW BD BH BI CD CI CY DZ EG ET HK HT ID IL IN IQ JO JP KH KR LA LB LK MG MM MO MZ OM PK PS QA RW SD SN TH TN TO TW TZ VN WS'.split(' '),
+)
+
+/** Onde o culto em inglês é o comum, a língua do lugar que mais se ouve nas igrejas. */
+const SECOND_LANGUAGES: Record<string, string> = {
+  AE: 'ml',
+  KW: 'ml',
+  MY: 'cmn',
+  SG: 'cmn',
+  PH: 'tl',
+  KE: 'sw',
+  UG: 'lg',
+  NG: 'yo',
+  GH: 'ak',
+  MW: 'ny',
+  ZW: 'sn',
+  ZM: 'bem',
+  BW: 'tn',
+  LS: 'st',
+  SZ: 'ss',
+  NA: 'ng',
+  SS: 'ar',
+  SL: 'kri',
+  MU: 'fr',
+  FJ: 'fj',
+  VU: 'bi',
+  SB: 'pis',
+  PG: 'tpi',
+}
+
 /** O outro idioma que mais se procura em cada país: inglês onde se fala português ou espanhol; nos demais, o de quem lê o site, ou espanhol. */
 export function otherLanguage({ country, lang }: Pick<Directory, 'country' | 'lang'>): string {
-  if (['AO', 'MZ'].includes(country.code) || writtenLanguage(country.code) !== 'en') return 'en'
+  const second = SECOND_LANGUAGES[country.code]
+  if (second) return second
+  if (OTHER_LANGUAGE_COUNTRIES.has(country.code) || writtenLanguage(country.code) !== 'en') return 'en'
   return lang === 'pt' ? 'pt' : 'es'
 }
 
-/** Línguas de igrejas da Austrália que o navegador não sabe dizer, ou só diz "chinês". */
+/** Línguas de igrejas da Austrália, da Ásia, da África e do Pacífico que o navegador não sabe dizer, ou só diz "chinês". */
 const LANGUAGE_NAMES: Record<string, Record<Lang, string>> = {
   aii: { pt: 'assírio', en: 'Assyrian' },
+  apd: { pt: 'árabe sudanês', en: 'Sudanese Arabic' },
   bfa: { pt: 'bari', en: 'Bari' },
   cmn: { pt: 'mandarim', en: 'Mandarin' },
+  bem: { pt: 'bemba', en: 'Bemba' },
+  esl: { pt: 'língua de sinais egípcia', en: 'Egyptian Sign Language' },
   kar: { pt: 'karen', en: 'Karen' },
+  kri: { pt: 'krio', en: 'Krio' },
+  lg: { pt: 'luganda', en: 'Luganda' },
+  nan: { pt: 'taiwanês', en: 'Taiwanese' },
+  ng: { pt: 'oshindonga', en: 'Oshindonga' },
+  pis: { pt: 'pijin', en: 'Pijin' },
 }
 
 export function languageName(code: string, lang: Lang): string {

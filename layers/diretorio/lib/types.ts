@@ -118,6 +118,8 @@ export interface Diocese {
   slug: string
   organization: string
   names: Names
+  /** Só quando há mais de um: a de Singapura tem igrejas também na Indonésia. O da sede vem primeiro. */
+  countries?: string[]
   city?: string
   lat?: number
   lng?: number
