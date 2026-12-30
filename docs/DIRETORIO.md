@@ -350,11 +350,37 @@ São 859 igrejas em 50 países e territórios, conferidas em 30/12/2026; 48 têm
 - **Chipre:** a ilha inteira, com as igrejas dos dois lados.
 - **Contornos:** Natural Earth 1:10m. No Equador, os nomes de Napo e Tungurahua vêm trocados na base, e o importador desfaz a troca.
 
+### África, Pacífico e Índia
+
+São 1.869 igrejas em 34 países e territórios, conferidas em 30/12/2026; 12 têm horário, 889 têm clero e 970 estão sem ponto.
+
+| Arquivos | Igrejas | De onde vêm |
+| --- | --- | --- |
+| `ke` | 727 | listas das dioceses de Kitale, Butere, Thika, Kirinyaga, Bondo e Embu; nas outras, base aberta |
+| `in` | 473 | listas das dioceses de Kerala Central e Karnataka Central; nas outras, base aberta |
+| `tz` | 194 | listas das dioceses de Kagera, Kondoa, Masasi e Zanzibar; nas outras, base aberta |
+| `ng` | 124 | a Diocese de Lagos |
+| `gh`, `mw` | 165 | a Diocese de Sekondi, a do Lago Maláui e base aberta |
+| `ug`, `zw`, `zm`, `bw`, `mu`, `lr`, `rw`, `na`, `ls`, `ss`, `gm`, `sz`, `bi`, `mg`, `sl`, `ci`, `sn`, `cd`, `sh` | 143 | quase todas da base aberta; Santa Helena, da Wikipédia |
+| `fj`, `to`, `ws`, `as`, `gu`, `mp`, `vu`, `sb`, `pg` | 43 | o ciclo de oração da Diocese da Polinésia, os sites das igrejas e base aberta |
+
+- **Muita coisa falta:** na Nigéria, em Uganda, na Índia e na Papua-Nova Guiné só uma ou poucas dioceses publicam uma lista que abra.
+- **Regiões:** no Quênia (condados), na Tanzânia, na Nigéria, em Gana, no Maláui, em Uganda, na Zâmbia, no Zimbábue e na Índia. Em Gana e na
+  Tanzânia, o contorno (Natural Earth 1:10m) é de antes das divisões de 2019 e de 2016, e as regiões divididas ficam numa só.
+- **Paróquia sem endereço:** a lista só dá o nome do lugar. Se o GeoNames o tem perto das vizinhas do mesmo decanato, o ponto é o dele, marcado
+  como aproximado; se não, a ficha leva `unplaced`.
+- **Clero:** só o nome e a função. Celular e e-mail de pessoas, que várias listas trazem, ficam de fora.
+- **Língua:** as igrejas da Diocese de Kerala Central levam `languages: ["ml"]`, menos quando a lista diz outra.
+- **Igreja do Sul da Índia fora da Índia:** 19 congregações da lista da Diocese de Kerala Central, nos arquivos de cada país. Quase todas sem
+  endereço; as que a diocese não atualiza desde 2025 levam `unchecked`.
+- **De fora:** Paquistão e Sudão, por segurança dos cristãos e por falta de fonte oficial.
+- **Nomes de cidade:** o GeoNames traz a transliteração com sinais (Kalyān, ‘Ibrī); nos países do sul da Ásia e do Oriente Médio eles saem.
+
 ## Níveis de cada país (`coverage`)
 
 | Nível | O que aparece | Hoje |
 | --- | --- | --- |
-| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, México, Inglaterra, Escócia, País de Gales, Irlanda, Ilha de Man, Jersey, Guernsey, 33 países da Europa e vizinhos, Austrália, Nova Zelândia, África do Sul, Moçambique, Angola, Sri Lanka, Malásia, Singapura, Taiwan, Japão, Coreia do Sul, Hong Kong, Macau, Filipinas, Argentina, Chile, Uruguai, Jamaica, Bermudas, Ilhas Cayman e os 50 da seção "América Latina, Caribe, Ásia, Oriente Médio e Norte da África" |
+| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, México, Inglaterra, Escócia, País de Gales, Irlanda, Ilha de Man, Jersey, Guernsey, 33 países da Europa e vizinhos, Austrália, Nova Zelândia, África do Sul, Moçambique, Angola, Sri Lanka, Malásia, Singapura, Taiwan, Japão, Coreia do Sul, Hong Kong, Macau, Filipinas, Argentina, Chile, Uruguai, Jamaica, Bermudas, Ilhas Cayman os 50 da seção "América Latina, Caribe, Ásia, Oriente Médio e Norte da África" e os 34 da seção "África, Pacífico e Índia" |
 | 2 | Dioceses, comparadas entre si | Nenhum, por enquanto |
 | 1 | A província e o site dela | Os demais |
 

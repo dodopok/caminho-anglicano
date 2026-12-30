@@ -191,9 +191,9 @@ export const organizationName = (organization: Organization | undefined, lang: L
 const WITH_THE =
   /^(arctic|bahamas|carolinas|central gulf|central states|great lakes|dominican republic|free state|horn of africa|living word|mid-atlantic|north eastern caribbean|northern territory|rio grande|rocky|south$|southeast \(|southwest$|upper midwest|western gulf|windward islands)/i
 const MASCULINE =
-  /^(alabama|alasca|arizona|arkansas|ártico|caribe|centro|chifre|colorado|egito|equador|estado|haiti|havaí|japão|kansas|kentucky|leste|litoral|maine|mississippi|missouri|noroeste|norte|oeste|panamá|paraguai|peru|rio|sudeste|sudoeste|sul|tennessee|texas|uruguai|yukon)/i
+  /^(alabama|alasca|arizona|arkansas|ártico|caribe|centro|chifre|colorado|egito|equador|estado|haiti|havaí|japão|kansas|kentucky|lago\b|leste|lesoto|litoral|maine|mississippi|missouri|monte\b|noroeste|norte|oeste|panamá|paraguai|peru|rio|sudeste|sudoeste|sul|tennessee|texas|uruguai|yukon|zimbábue)/i
 const FEMININE =
-  /^(araucanía|argentina|bolívia|califórnia|carolina|colômbia|colúmbia|costa rica|flórida|geórgia|guatemala|guiana|ilha|luisiana|nicarágua|pensilvânia|república|tasmânia|venezuela|virgínia)/i
+  /^(araucanía|argentina|bolívia|califórnia|carolina|colômbia|colúmbia|costa rica|flórida|gâmbia|geórgia|guatemala|guiana|ilha|libéria|luisiana|manicalândia|matabelelândia|melanésia|micronésia|namíbia|nicarágua|pensilvânia|república|tanganica|tasmânia|venezuela|virgínia|zâmbia)/i
 const PLURAL = /^(bahamas|ilhas)\b/i
 
 /** "Diocese do Recife" já diz tudo; de "Oxford" sozinho ninguém saberia que é uma diocese. */
@@ -242,10 +242,36 @@ const PORTUGUESE_CITY_NAMES: Record<string, string> = {
   'North Jeolla': 'Jeolla do Norte',
   'South Jeolla': 'Jeolla do Sul',
   Jakarta: 'Jacarta',
+  Nairobi: 'Nairóbi',
+  Mombasa: 'Mombaça',
+  Accra: 'Acra',
+  'Greater Accra': 'Grande Acra',
+  Kampala: 'Campala',
+  Lusaka: 'Lusaca',
+  Manicaland: 'Manicalândia',
+  'Mashonaland Central': 'Mashonalândia Central',
+  'Mashonaland East': 'Mashonalândia Oriental',
+  'Mashonaland West': 'Mashonalândia Ocidental',
+  'Matabeleland North': 'Matabelelândia do Norte',
+  'Matabeleland South': 'Matabelelândia do Sul',
+  'Federal Capital Territory': 'Território da Capital Federal',
+  'New Delhi': 'Nova Délhi',
+  Kolkata: 'Calcutá',
+  Bengaluru: 'Bangalore',
+  Gujarat: 'Guzerate',
+  Rajasthan: 'Rajastão',
+  'West Bengal': 'Bengala Ocidental',
+  'Jammu and Kashmir': 'Jammu e Caxemira',
+  'Andaman and Nicobar Islands': 'Ilhas Andamão e Nicobar',
+  Nagaland: 'Nagalândia',
 }
 
 /** Só nos países sem regiões: Rome da Geórgia, Naples da Flórida e Moscow do Idaho ficam como estão. */
 const PORTUGUESE_CAPITALS: Record<string, string> = {
+  // A região vem sozinha; a cidade de Delhi, em Ontário, fica como está.
+  Delhi: 'Délhi',
+  Dakar: 'Dacar',
+  Monrovia: 'Monróvia',
   Giza: 'Gizé',
   'Port Said': 'Porto Said',
   Tunis: 'Túnis',
@@ -435,6 +461,29 @@ const LOCAL_CITY_NAMES: Record<string, string> = {
   Jaffa: 'Yafo Yaffa',
   Ahmadi: 'Al Ahmadi|Al-Ahmadi',
   'Sint Nicolaas': 'San Nicolas|San Nicolaas',
+  Bengaluru: 'Bangalore',
+  Chennai: 'Madras',
+  Mumbai: 'Bombay Bombaim',
+  Kolkata: 'Calcutta',
+  Thiruvananthapuram: 'Trivandrum',
+  Kochi: 'Cochin Cochim',
+  Kozhikode: 'Calicut',
+  Mysuru: 'Mysore',
+  Mangaluru: 'Mangalore',
+  Tiruchirappalli: 'Trichy Tiruchi',
+  Puducherry: 'Pondicherry',
+  Thrissur: 'Trichur',
+  Kollam: 'Quilon',
+  Alappuzha: 'Alleppey',
+  Kannur: 'Cannanore',
+  Shimla: 'Simla',
+  Varanasi: 'Benares',
+  Prayagraj: 'Allahabad',
+  Pune: 'Poona',
+  Vadodara: 'Baroda',
+  Visakhapatnam: 'Vizag',
+  Udhagamandalam: 'Ooty Ootacamund',
+  Thoothukudi: 'Tuticorin',
 }
 
 const portugueseCity = (name: string, region?: string) =>
@@ -471,6 +520,14 @@ const SILENT_REGIONS = new Set([
   'Uva',
   'Western',
   'Cidade de Maputo',
+  'North-Western',
+  'Upper East',
+  'Upper West',
+  'Western and Western North',
+  'Volta and Oti',
+  'Ahafo, Bono and Bono East',
+  'Northern, North East and Savannah',
+  'Mbeya and Songwe',
 ])
 
 /** A região como vem depois da cidade. "London" é cidade e condado, e Kingston fica em "Kingston and St. Andrew": o nome não se repete. */

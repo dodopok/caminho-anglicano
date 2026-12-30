@@ -27,11 +27,11 @@ const MANY_PLACES = 15
 
 /** Artigos dos estados em português; quem não está aqui leva "em". */
 const WITH_O =
-  /^(acre|bengo|bié|cuando|cuanza|cunene|huambo|moxico|namibe|niassa|uíge|zaire|amapá|amazonas|ceará|distrito|espírito santo|maranhão|pará|paraná|piauí|rio|tocantins|alasca|alabama|arizona|arkansas|colorado|havaí|kansas|kentucky|maine|mississippi|missouri|novo méxico|tennessee|texas|yukon|quebeque|novo brunswick|território|condado|cabo|estado|noroeste|norte|vale of|valle|meta$|chocó|quindío|tolima|atlántico|artibonite|país|centro|grande leste)/i
+  /^(acre|bengo|bié|cuando|cuanza|cunene|huambo|moxico|namibe|niassa|uíge|zaire|amapá|amazonas|ceará|distrito|espírito santo|maranhão|pará|paraná|piauí|rio|tocantins|alasca|alabama|arizona|arkansas|colorado|havaí|kansas|kentucky|maine|mississippi|missouri|novo méxico|tennessee|texas|yukon|quebeque|novo brunswick|território|condado|cabo|estado|noroeste|norte|vale of|valle|meta$|chocó|quindío|tolima|atlántico|artibonite|copperbelt|delta$|guzerate|himachal|jammu|kilimanjaro|punjab|rajastão|país|centro|grande leste)/i
 const WITH_A =
-  /^(bahia|paraíba|califórnia|carolina|colúmbia|dakota|flórida|geórgia|luisiana|pensilvânia|virgínia|nova escócia|ilha|austrália|tasmânia|cornualha|grande(?! leste)|baixa califórnia|costa oeste|andaluzia|auvérnia|borgonha|bretanha|cantábria|catalunha|comunidade|córsega|estremadura|galiza|normandia|nova aquitânia|occitânia|provença|cidade d|província|huíla|lunda|zambézia)/i
+  /^(bahia|paraíba|califórnia|carolina|colúmbia|dakota|flórida|geórgia|luisiana|pensilvânia|virgínia|nova escócia|ilha|austrália|tasmânia|cornualha|grande(?! leste)|baixa califórnia|costa oeste|andaluzia|auvérnia|borgonha|bretanha|cantábria|catalunha|comunidade|córsega|estremadura|galiza|normandia|nova aquitânia|occitânia|provença|cidade d|província|região|alta região|bengala|huíla|lunda|zambézia)/i
 const REGION_WITH_THE =
-  /^(district|northwest territories|northern territory|australian capital|(eastern|western|northern) cape|free state|north west$|state of|vale of|bay of plenty|west coast|chatham islands|west midlands|east riding|scottish borders|canary|balearic|basque|valencian|community of|new territories|bay islands|riau islands)/i
+  /^(district|northwest territories|northern territory|australian capital|(eastern|western|northern) cape|free state|north west$|state of|vale of|bay of plenty|west coast|chatham islands|west midlands|east riding|scottish borders|canary|balearic|basque|valencian|community of|new territories|bay islands|riau islands|andaman|copperbelt|federal capital|midlands$)| region$/i
 
 const preposition = (name: string, lang: Lang) => {
   if (lang === 'en')
@@ -43,7 +43,7 @@ const preposition = (name: string, lang: Lang) => {
           ? 'in the'
           : 'in'
   if (/^(novos territórios|territórios|altos)/i.test(name)) return 'nos'
-  if (/^(ilhas|astúrias|molucas)/i.test(name)) return 'nas'
+  if (/^(ilhas|astúrias|molucas|laquedivas)/i.test(name)) return 'nas'
   // "Pará" e "Paraná" levam "no"; "Paraíba", "na".
   return WITH_A.test(name) ? 'na' : WITH_O.test(name) ? 'no' : 'em'
 }
