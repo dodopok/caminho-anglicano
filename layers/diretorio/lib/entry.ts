@@ -83,6 +83,10 @@ export interface EdgeRoute {
  * Com um domínio por língua, cada um manda ao outro o que não é seu, ainda na borda. Em
  * findanglican.com ficam a busca em inglês, os arquivos e a API; o resto do Caminho
  * Anglicano, que um dia pode ganhar versão em inglês ali, vai com redirecionamento provisório.
+ *
+ * As páginas abertas com www vão para o endereço sem www, para os buscadores verem um site só.
+ * Arquivos, API e `.well-known` continuam respondendo ali: o app do Ordo pede as capas dos
+ * livros com www, e a Apple não segue redirecionamento no arquivo de Universal Links.
  */
 export function domainRoutes(sites: Record<Lang, string>): EdgeRoute[] {
   if (sites.pt === sites.en) return []
@@ -100,5 +104,6 @@ export function domainRoutes(sites: Record<Lang, string>): EdgeRoute[] {
     route(host(sites.en), '^/((?!churches(?:/|$)|_|api/|\\.well-known/|entrada$)(?!.*\\.[a-z0-9]{2,11}$).+)$', sites.pt, 307),
     route(host(sites.pt), '^/(churches(?:/.*)?)$', sites.en),
     route(`www.${host(sites.pt)}`, '^/(churches(?:/.*)?)$', sites.en),
+    route(`www.${host(sites.pt)}`, '^/((?!_|api/|\\.well-known/)(?!.*\\.[a-z0-9]{2,11}$).*)$', sites.pt),
   ]
 }

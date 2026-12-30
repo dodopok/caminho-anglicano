@@ -406,7 +406,8 @@ Em produção o inglês fica em `findanglican.com` e o português em `caminhoang
 projeto da Vercel (`directorySites` em `layers/diretorio/nuxt.config.ts`). Nas prévias as duas línguas
 ficam no mesmo endereço. Cada domínio manda ao outro o que não é seu, ainda na borda (`domainRoutes`
 em `lib/entry.ts`): `/churches` no Caminho Anglicano vai para o Find Anglican, e lá só ficam a busca
-em inglês, os arquivos e a API.
+em inglês, os arquivos e a API. Páginas abertas com `www.caminhoanglicano.com.br` vão para o endereço sem
+`www`; arquivos, API e `.well-known` continuam respondendo nos dois.
 
 ### Entrada
 

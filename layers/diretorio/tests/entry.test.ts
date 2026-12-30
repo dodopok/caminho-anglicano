@@ -126,6 +126,16 @@ describe('um domínio por língua', () => {
     expect(edge('caminhoanglicano.com.br', '/churches/canada')).toBe('308 https://findanglican.com/churches/canada')
   })
 
+  it('com www, as páginas vão para o endereço sem www, e arquivos e API respondem ali mesmo', () => {
+    const www = 'www.caminhoanglicano.com.br'
+    expect(edge(www, '/')).toBe('308 https://caminhoanglicano.com.br/')
+    expect(edge(www, '/igrejas/localidade/pb')).toBe('308 https://caminhoanglicano.com.br/igrejas/localidade/pb')
+    expect(edge(www, '/glossario')).toBe('308 https://caminhoanglicano.com.br/glossario')
+    expect(edge(www, '/churches/canada')).toBe('308 https://findanglican.com/churches/canada')
+    for (const path of ['/locs/thumbs/bas_1985_en.jpg', '/api/churches', '/_nuxt/a.js', '/_vercel/insights/script.js', '/.well-known/apple-app-site-association'])
+      expect(edge(www, path), path).toBe('aqui')
+  })
+
   it('numa prévia, com as duas línguas no mesmo domínio, não há nada a mandar', () => {
     expect(domainRoutes({ pt: sites.pt, en: sites.pt })).toEqual([])
   })
