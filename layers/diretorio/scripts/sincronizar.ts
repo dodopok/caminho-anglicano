@@ -1,11 +1,13 @@
 import 'dotenv/config'
-import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import { createHash, randomUUID } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
 import { cleanPayload } from '../lib/clean'
 import { splitCountry } from '../lib/dataset'
 import { COUNTRIES_FILE, idsFile, pack, shardFile, snapshotFile, type Snapshot } from '../lib/snapshot'
 import type { CityRow, CountryPayload, CountrySummary } from '../lib/types'
+import { takeTurn } from './turn'
 
 /**
  * Leva para o banco os dados que vivem no repositório (layers/diretorio/data), copia as
@@ -15,7 +17,7 @@ import type { CityRow, CountryPayload, CountrySummary } from '../lib/types'
  *
  * Roda antes de cada build da Vercel (vercel.json). Só o de produção carrega o banco: a
  * prévia de uma branch velha traria dados velhos de volta. A prévia só lê, para ter as
- * mesmas cópias que a produção.
+ * mesmas cópias que a produção. Uma publicação espera a outra terminar (`turn.ts`).
  */
 const { VERCEL, VERCEL_ENV, NUXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_KEY, DIRETORIO_CARGA } = process.env
 
@@ -27,8 +29,28 @@ if (!NUXT_PUBLIC_SUPABASE_URL || !SUPABASE_SERVICE_KEY) {
 const supabase = createClient(NUXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_KEY, { auth: { persistSession: false } })
 const read = (name: string): unknown[] => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'))
 
+/** Hora do commit, em segundos: diz qual de duas publicações é a mais nova. */
+function commitTime(): number {
+  try {
+    return Number(execFileSync('git', ['log', '-1', '--format=%ct'], { encoding: 'utf8' })) || 0
+  } catch {
+    return 0
+  }
+}
+
+const turn = await takeTurn((args) => supabase.rpc('directory_turn', args), process.env.VERCEL_DEPLOYMENT_ID ?? randomUUID()).catch((error: Error) => {
+  console.error('Diretório: nada foi carregado,', error.message)
+  process.exit(1)
+})
+const commit = commitTime()
+
 if (VERCEL && VERCEL_ENV !== 'production') console.log('Diretório: prévia, nada a carregar.')
-else await load()
+else if (commit && commit < turn.loaded && DIRETORIO_CARGA !== 'tudo')
+  console.log('Diretório: os dados de um commit mais novo já estão no banco, nada a carregar.')
+else {
+  await turn.loading(commit)
+  await load()
+}
 
 /**
  * As fichas já carregadas ficam anotadas na pasta que a Vercel guarda de um build para o
@@ -170,7 +192,11 @@ async function copyCountry({ code, version }: CountrySummary) {
   const { index, shards } = splitCountry(payload)
   let size = write(snapshotFile(code), { version, at, payload: index } satisfies Snapshot)
   for (const [shard, churches] of shards) size += write(shardFile(code, shard), churches)
-  if (shards.size) size += write(idsFile(code), payload.churches.map(({ id }) => id))
+  if (shards.size)
+    size += write(
+      idsFile(code),
+      payload.churches.map(({ id }) => id),
+    )
   if (payload.churches.length) console.log(`Cópia de ${code}: ${Math.round(size / 1024)} KB${shards.size ? ` em ${shards.size} partes` : ''}`)
 }
 
@@ -179,3 +205,4 @@ const [large, small] = [countries.filter(({ version }) => version), countries.fi
 for (const country of large) await copyCountry(country)
 for (let start = 0; start < small.length; start += 4) await Promise.all(small.slice(start, start + 4).map(copyCountry))
 console.log(`Cópias: ${countries.length} países.`)
+await turn.release()
