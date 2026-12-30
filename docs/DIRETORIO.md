@@ -214,11 +214,10 @@ Páscoa), e parte dos pontos, do OpenStreetMap.
 
 ### Escócia
 
-`sct.json`: 302 igrejas, 295 da Igreja Episcopal Escocesa e 7 da Rede Anglicana na Europa (`anie`), 267 com horário.
-A fonte é o Church Finder da SEC. Metade das páginas dele não é editada desde dezembro de 2016: a ficha cujo
-horário veio de uma dessas leva `listedIn` 2016, e a página avisa. Culto de só uma parte do ano ("da Páscoa a
-outubro") entra como nota, não como horário. Nas ilhas, `city` é o nome da ilha, que é o que se procura.
-Congregação que se reúne em casa de família aparece só com o nome da ilha.
+`sct.json`: 307 igrejas, 300 da Igreja Episcopal Escocesa e 7 da Rede Anglicana na Europa (`anie`), 270 com horário.
+A primeira carga veio do Church Finder da SEC; a de 30/12/2026, do site de cada igreja. Culto
+de só uma parte do ano ("da Páscoa a outubro") entra como nota, não como horário. Nas ilhas, `city` é o nome da
+ilha, que é o que se procura. Congregação que se reúne em casa de família aparece só com o nome da ilha.
 
 As regiões são as 32 áreas de conselho: a de cada igreja sai do código postal (GeoNames), e o contorno, do Natural
 Earth 1:10m, com a Ilha de Arran devolvida a North Ayrshire e sem Saint Kilda. As Shetland ficam no lugar verdadeiro,
@@ -245,7 +244,7 @@ e hora vira nota (`kind: "note"`), traduzida em `lib/notes.ts`.
 | `nz.json` | 595 | 370 | as 16 regiões e as ilhas Chatham |
 | `za.json` | 868 | 259 | as 9 províncias |
 | `au.json` | 2.163 | 1.523 | os 8 estados e territórios |
-| `mx.json` | 68 | 17 | os estados |
+| `mx.json` | 168 | 41 | os estados |
 
 - **Cidade e bairro:** nas cidades grandes `city` é a cidade (Sydney, Auckland, Cape Town) e o subúrbio vai em `area`.
 - **Sem ponto:** onde só se sabe a localidade, a ficha leva `unplaced` e coordenadas com duas casas. São muitas na
@@ -254,8 +253,10 @@ e hora vira nota (`kind: "note"`), traduzida em `lib/notes.ts`.
   (`st-johns-mansfield-vic`); `tests/sheets.test.ts` acusa a repetição, que a carga descartaria sem avisar.
 - **Jurisdições fora da província:** REACH-SA, a Diocese do Cruzeiro do Sul, a TAC, a ACC, a Free Church of England, a
   Rede Anglicana na Europa e, no México, a diocese do Sudoeste da ACNA.
-- **México:** 22 igrejas das listas ficaram de fora: 16 só aparecem num diretório que recusa a leitura, 5 não têm lugar
-  conhecido e uma pode não ser igreja.
+- **México:** desde 2022 dois grupos usam o nome Iglesia Anglicana de México. A província reconhecida pela Comunhão
+  Anglicana é `anglican-church-of-mexico`; as igrejas dos bispos Gómez Osnaya e Martín Trejo ficam em
+  `iam-gomez-osnaya-martin-trejo`, com dioceses próprias (`iam-gomez-*`, `iam-martin-sureste`) e texto neutro. O centro
+  do CEP mexicano no GeoNames erra por até 30 km: onde não bate com o bairro, a ficha usa o bairro ou fica sem ponto.
 - **Contornos:** Natural Earth 1:10m. As ilhas Chatham não aparecem no mapa da Nova Zelândia.
 
 ### Resto da Europa, Ilha de Man, Jersey e Guernsey
