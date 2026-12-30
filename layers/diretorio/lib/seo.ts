@@ -292,11 +292,13 @@ export function homeSummary(directory: Directory, lang: Lang): { text: string; o
   const independents = [...directory.organizations.values()].some((organization) => organization.independent && !organization.unconfirmed)
   const t = textFor(lang)
   // Só uma tem igrejas aqui, mesmo que o país mostre outras.
-  const only = organizations === 1 ? directory.organizations.get(Object.keys(byOrganization)[0] ?? '') : undefined
+  const present = Object.keys(byOrganization).flatMap((slug) => directory.organizations.get(slug) ?? [])
+  const only = organizations === 1 ? present.find((organization) => !organization.independent) : undefined
   if (directory.country.coverage === 3 && only) {
     const place = countryIn(directory, lang)
     const name = only.short?.[lang] ?? only.names[lang]
-    return { text: `${t.common.churches(items)} ${place}, ${lang === 'en' ? 'of the' : 'da'} ${name}.`, organizations: name }
+    const others = present.length > 1 ? (lang === 'en' ? ' and independents' : ' e independentes') : ''
+    return { text: `${t.common.churches(items)} ${place}, ${lang === 'en' ? 'of the' : 'da'} ${name}${others}.`, organizations: name }
   }
   const text = t.home.summary[3 - directory.country.coverage]!({ i: items, j: organizations, independents }, countryIn(directory, lang))
   return { text, organizations: t.common.organizations(organizations) }
@@ -465,8 +467,9 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       const organization = directory.organizations.get(diocese?.organization ?? '')
       const title = dioceseFullName(name, lang)
       const about = item ? aboutDiocese(item, directory, lang) : null
+      const abroad = diocese?.countries && diocese.countries[0] !== directory.country.code
       return seo(
-        `${title} (${organizationShort(organization, lang)})${directory.byDiocese ? '' : en ? ': churches and service times' : ': igrejas e horários'}`,
+        `${title} (${organizationShort(organization, lang)})${abroad ? ` ${place}` : ''}${directory.byDiocese ? '' : en ? ': churches and service times' : ': igrejas e horários'}`,
         [
           about?.lead,
           diocese?.profile?.[lang],

@@ -27,17 +27,23 @@ const MANY_PLACES = 15
 
 /** Artigos dos estados em português; quem não está aqui leva "em". */
 const WITH_O =
-  /^(acre|bengo|bié|cuando|cuanza|cunene|huambo|moxico|namibe|niassa|uíge|zaire|amapá|amazonas|ceará|distrito|espírito santo|maranhão|pará|paraná|piauí|rio|tocantins|alasca|alabama|arizona|arkansas|colorado|havaí|kansas|kentucky|maine|mississippi|missouri|novo méxico|tennessee|texas|yukon|quebeque|novo brunswick|território|condado|cabo|estado|noroeste|vale of|país|centro|grande leste)/i
+  /^(acre|bengo|bié|cuando|cuanza|cunene|huambo|moxico|namibe|niassa|uíge|zaire|amapá|amazonas|ceará|distrito|espírito santo|maranhão|pará|paraná|piauí|rio|tocantins|alasca|alabama|arizona|arkansas|colorado|havaí|kansas|kentucky|maine|mississippi|missouri|novo méxico|tennessee|texas|yukon|quebeque|novo brunswick|território|condado|cabo|estado|noroeste|norte|vale of|valle|meta$|chocó|quindío|tolima|atlántico|artibonite|país|centro|grande leste)/i
 const WITH_A =
   /^(bahia|paraíba|califórnia|carolina|colúmbia|dakota|flórida|geórgia|luisiana|pensilvânia|virgínia|nova escócia|ilha|austrália|tasmânia|cornualha|grande(?! leste)|baixa califórnia|costa oeste|andaluzia|auvérnia|borgonha|bretanha|cantábria|catalunha|comunidade|córsega|estremadura|galiza|normandia|nova aquitânia|occitânia|provença|cidade d|província|huíla|lunda|zambézia)/i
 const REGION_WITH_THE =
-  /^(district|northwest territories|northern territory|australian capital|(eastern|western|northern) cape|free state|north west$|state of|vale of|bay of plenty|west coast|chatham islands|west midlands|east riding|scottish borders|canary|balearic|basque|valencian|community of|new territories)/i
+  /^(district|northwest territories|northern territory|australian capital|(eastern|western|northern) cape|free state|north west$|state of|vale of|bay of plenty|west coast|chatham islands|west midlands|east riding|scottish borders|canary|balearic|basque|valencian|community of|new territories|bay islands|riau islands)/i
 
 const preposition = (name: string, lang: Lang) => {
   if (lang === 'en')
-    return /^isle of/i.test(name) ? 'on the' : /^(hong kong|prince edward) island$/i.test(name) ? 'on' : REGION_WITH_THE.test(name) ? 'in the' : 'in'
+    return /^isle of/i.test(name)
+      ? 'on the'
+      : /^((hong kong|prince edward|long|cat|crooked) island|new providence|grand bahama)$/i.test(name)
+        ? 'on'
+        : REGION_WITH_THE.test(name)
+          ? 'in the'
+          : 'in'
   if (/^(novos territórios|territórios|altos)/i.test(name)) return 'nos'
-  if (/^(ilhas|astúrias)/i.test(name)) return 'nas'
+  if (/^(ilhas|astúrias|molucas)/i.test(name)) return 'nas'
   // "Pará" e "Paraná" levam "no"; "Paraíba", "na".
   return WITH_A.test(name) ? 'na' : WITH_O.test(name) ? 'no' : 'em'
 }
@@ -346,10 +352,12 @@ export function aboutDiocese(item: Item, directory: Directory, lang: Lang): Abou
   // Um nome como "Diocese Anglicana do Recife" já diz que a diocese é dela mesma.
   const own = body && body !== name ? ` (${body})` : ''
 
+  // A que tem igrejas em mais de um país mostra aqui só as deste.
+  const here = item.diocese?.countries ? countryIn(directory, lang) : pt ? 'neste diretório' : 'in this directory'
   const lead = churches.length
     ? pt
-      ? `${who}${own} tem ${t.common.churches(churches.length)} neste diretório${cities.length > 1 ? placeWords(`, em ${cities.length} cidades`) : ''}.${see}`
-      : `${who}${own} has ${t.common.churches(churches.length)} in this directory${cities.length > 1 ? placeWords(`, in ${cities.length} towns and cities`) : ''}.${see}`
+      ? `${who}${own} tem ${t.common.churches(churches.length)} ${here}${cities.length > 1 ? placeWords(`, em ${cities.length} cidades`) : ''}.${see}`
+      : `${who}${own} has ${t.common.churches(churches.length)} ${here}${cities.length > 1 ? placeWords(`, in ${cities.length} towns and cities`) : ''}.${see}`
     : territory.length && !item.anywhere
       ? pt
         ? `${who}${own} atende ${joinList(territory, lang)}.${see}`

@@ -323,11 +323,38 @@ São 1.078 igrejas, conferidas em 30/12/2026 nas listas das dioceses; 232 têm h
   igual em outro município não serve. "Preaching station" é um ponto de missão, e a ficha avisa. Maguindanao segue como uma
   província só, porque o contorno é de antes da divisão de 2022.
 
+### América Latina, Caribe, Ásia, Oriente Médio e Norte da África
+
+São 859 igrejas em 50 países e territórios, conferidas em 30/12/2026; 48 têm horário e 231 estão sem ponto.
+
+| Arquivos | Igrejas | De onde vêm |
+| --- | --- | --- |
+| `hn`, `ht`, `do`, `ec`, `co`, `ve` | 368 | mapa da Igreja Episcopal |
+| `cu` | 49 | a página de clero da Friends of the Episcopal Church of Cuba |
+| `tt`, `bb`, `bs`, `vc`, `gd`, `lc`, `gy`, `bz`, `ag`, `kn`, `ms`, `aw`, `tc` | 210 | listas das dioceses (Trinidad, Ilhas de Barlavento) e base aberta |
+| `cr`, `pa`, `gt`, `ni`, `sv`, `bo`, `pe`, `py` | 57 | a diocese da Costa Rica; nos outros, base aberta |
+| `mm`, `id`, `th`, `bd`, `kh`, `vn`, `la` | 99 | listas das dioceses |
+| `eg`, `ae`, `cy`, `il`, `jo`, `ps`, `lb`, `om`, `kw`, `bh`, `qa`, `iq`, `tn`, `dz`, `et` | 76 | dioceses e sites das igrejas; em Israel, na Palestina, na Jordânia e no Líbano, a Wikipédia |
+
+- **Migrações:** `directory_dioceses_abroad.sql` vai ao banco antes da publicação (sem ela a diocese de outro país não aparece na ficha);
+  `directory_india.sql`, depois (tira da lista a jurisdição que juntava as duas da Índia).
+- **Regiões:** só em Honduras, Haiti, República Dominicana, Equador, Colômbia, Venezuela, Cuba, Trindade e Tobago, Barbados,
+  Bahamas, Costa Rica, Mianmar e Indonésia. Nos outros há poucas igrejas, e o mapa é um contorno só.
+- **Ponto:** quase todo ponto do mapa da Igreja Episcopal é aproximado. O que era só o centro da cidade deu lugar ao da aldeia ou
+  do bairro no GeoNames; quando não há, a ficha leva `unplaced`.
+- **Lista antiga:** as igrejas da Diocese de Singapura na Indonésia, na Tailândia, no Camboja, no Vietnã e no Laos vêm de uma lista
+  de 2020 (Laos, 2022) e levam `listedIn`; as que só estão na base aberta levam `unchecked`.
+- **Segurança:** no Iraque a ficha só diz a cidade, e nos campos de refugiados da Tailândia, só o lugar. Líbia, Síria e Iêmen
+  ficam sem ficha: aparecem na página da província.
+- **Jerusalém:** segue a base aberta (país Israel), e a ficha da Catedral de São Jorge diz "East Jerusalem" no bairro.
+- **Chipre:** a ilha inteira, com as igrejas dos dois lados.
+- **Contornos:** Natural Earth 1:10m. No Equador, os nomes de Napo e Tungurahua vêm trocados na base, e o importador desfaz a troca.
+
 ## Níveis de cada país (`coverage`)
 
 | Nível | O que aparece | Hoje |
 | --- | --- | --- |
-| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, México, Inglaterra, Escócia, País de Gales, Irlanda, Ilha de Man, Jersey, Guernsey, 33 países da Europa e vizinhos, Austrália, Nova Zelândia, África do Sul, Moçambique, Angola, Sri Lanka, Malásia, Singapura, Taiwan, Japão, Coreia do Sul, Hong Kong, Macau, Filipinas, Argentina, Chile, Uruguai, Jamaica, Bermudas e Ilhas Cayman |
+| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, México, Inglaterra, Escócia, País de Gales, Irlanda, Ilha de Man, Jersey, Guernsey, 33 países da Europa e vizinhos, Austrália, Nova Zelândia, África do Sul, Moçambique, Angola, Sri Lanka, Malásia, Singapura, Taiwan, Japão, Coreia do Sul, Hong Kong, Macau, Filipinas, Argentina, Chile, Uruguai, Jamaica, Bermudas, Ilhas Cayman e os 50 da seção "América Latina, Caribe, Ásia, Oriente Médio e Norte da África" |
 | 2 | Dioceses, comparadas entre si | Nenhum, por enquanto |
 | 1 | A província e o site dela | Os demais |
 

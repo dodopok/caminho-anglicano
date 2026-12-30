@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aboutOrganization, aboutPlace } from '../lib/about'
+import { aboutDiocese, aboutOrganization, aboutPlace } from '../lib/about'
 import { createDirectory } from '../lib/directory'
 import { churchLinks, directionsTo, homeSummary } from '../lib/seo'
 import type { Church } from '../lib/types'
@@ -75,5 +75,29 @@ describe('resumo do início', () => {
       }
     }
     expect(homeSummary(createDirectory(brazil, 'pt'), 'pt').organizations).toMatch(/^\d+ jurisdições$/)
+  })
+
+  it('uma jurisdição e uma igreja independente: a frase não dá todas à jurisdição', () => {
+    const independente = { ...brazil.organizations[0]!, slug: 'independente', independent: true }
+    const payload = {
+      ...brazil,
+      organizations: [independente, ...brazil.organizations],
+      churches: [church({ id: 'c0', slug: 'sao-joao', organization: 'independente' }), church()],
+    }
+    expect(homeSummary(createDirectory(payload, 'pt'), 'pt').text).toMatch(/^2 igrejas .+, da .+ e independentes\.$/)
+    expect(homeSummary(createDirectory(payload, 'en'), 'en').text).toMatch(/^2 churches .+, of the .+ and independents\.$/)
+  })
+})
+
+describe('diocese com igrejas em mais de um país', () => {
+  it('conta só as deste país, e diz isso', () => {
+    const lead = (countries?: string[]) => {
+      const diocese = { slug: 'golfo', organization: 'iab', names: { pt: 'Chipre e Golfo', en: 'Cyprus and the Gulf' }, countries }
+      const directory = createDirectory({ ...brazil, dioceses: [diocese], churches: [church({ diocese: 'golfo' })] }, 'pt')
+      return aboutDiocese(directory.dioceseItems[0]!, directory, 'pt').lead
+    }
+    expect(lead()).toContain('tem 1 igreja neste diretório')
+    expect(lead(['CY', 'BR'])).not.toContain('neste diretório')
+    expect(lead(['CY', 'BR'])).toMatch(/tem 1 igreja .*Brasil/)
   })
 })

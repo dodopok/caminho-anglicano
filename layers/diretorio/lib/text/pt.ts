@@ -30,7 +30,7 @@ export const pt = {
     ] as Array<(n: Counts, place: string) => string>,
     regions: 'Igrejas por estado',
     dioceseRegions: 'Dioceses por estado',
-    showAll: 'Mostrar todos',
+    showAll: 'Ver tudo',
     tapRegion: 'Toque num estado para abrir',
     organizationsTitle: 'Jurisdições',
     organizationsText: 'Cada uma tem seus bispos e seu jeito. Toque para entender em um minuto.',

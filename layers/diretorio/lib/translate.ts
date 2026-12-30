@@ -195,6 +195,8 @@ const TO_PORTUGUESE: Record<string, string> = {
   'service in sinhala and english': 'Culto em cingalês e inglês',
   'service in sinhala and tamil': 'Culto em cingalês e tâmil',
   'service in sinhala, tamil and english': 'Culto em cingalês, tâmil e inglês',
+  // Golfo
+  'prayer service': 'Culto de oração',
   // Japão e Hong Kong
   'liturgy of the word with communion': 'Liturgia da Palavra com Comunhão',
   'memorial service': 'Culto pelos falecidos',
@@ -390,6 +392,9 @@ const ROLES: Record<string, string> = {
   'rector and pastor': 'reitor(a) e pastor(a)',
   // Gales, Irlanda, Nova Zelândia, África do Sul e Austrália
   'licensed priest': 'presbítero(a) com licença',
+  'regional dean': 'deão ou deã regional',
+  'deacon and port chaplain': 'diácono(a) e capelão(ã) do porto',
+  'priest of the igbo congregation': 'presbítero(a) da congregação igbo',
   'locum priest': 'presbítero(a) substituto(a)',
   'locum minister': 'ministro(a) substituto(a)',
   'locum associate priest': 'presbítero(a) associado(a) substituto(a)',

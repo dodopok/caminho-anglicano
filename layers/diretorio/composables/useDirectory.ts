@@ -127,7 +127,7 @@ export const loadedCountries = () => loaded.get('countries') as CountrySummary[]
 export const loadFile = <T>(path: string) => once(path, () => $fetch<T>(`/diretorio/${path}.json`, { responseType: 'json' }))
 
 const CITY_FILES =
-  'AD AO AR AT AU BE BG BM BR CA CH CL CZ DE DK EE ENG ES FI FR GE GG GI GR HK HU IE IM IS IT JE JM JP KR KY LK LU LV MA MC MT MX MY MZ NL NO NZ PH PL PT RO RS RU SCT SE SG SI TR TW UA US UY WLS ZA'.split(
+  'AD AE AG AO AR AT AU AW BB BD BE BG BH BM BO BR BS BZ CA CH CL CO CR CU CY CZ DE DK DO DZ EC EE EG ENG ES ET FI FR GD GE GG GI GR GT GY HK HN HT HU ID IE IL IM IQ IS IT JE JM JO JP KH KN KR KW KY LA LB LC LK LU LV MA MC MM MS MT MX MY MZ NI NL NO NZ OM PA PE PH PL PS PT PY QA RO RS RU SCT SE SG SI SV TC TH TN TR TT TW UA US UY VC VE VN WLS ZA'.split(
     ' ',
   )
 

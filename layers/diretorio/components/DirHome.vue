@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { sortedOrganizations } from '../lib/directory'
+import { cityName, sortedOrganizations } from '../lib/directory'
 import { entryLanguage } from '../lib/entry'
 import { pathFor } from '../lib/routes'
 import { prefersStill } from '../lib/motion'
@@ -8,7 +8,7 @@ import { countryIn, emptyFilters, regionWord, understand } from '../lib/search'
 import type { CountrySummary, Lang } from '../lib/types'
 
 /** Início: achar uma igreja, responder ao quiz, entender as jurisdições e cadastrar. */
-const { t, lang, page, directory, cities, link, loadCities, goSearch, goCountry, warmCountry, openSheet, report } = useDirectory()
+const { t, lang, page, directory, cities, link, loadCities, goSearch, goCountry, warmCountry, openSheet, report, itemLink, openItem } = useDirectory()
 
 const country = computed(() => directory.value.country)
 const searchable = computed(() => country.value.coverage > 1)
@@ -42,6 +42,15 @@ const distinct = computed(() => directory.value.dioceseItems.filter((item) => it
 /** Só linhas completas: são três por linha na tela larga. */
 const shownDioceses = computed(() => distinct.value.slice(0, distinct.value.length < 6 ? 3 : 6))
 const allRegions = ref(false)
+/** País pequeno, sem regiões no mapa: as próprias igrejas entram na lista, por cidade. Em Singapura, a cidade é uma só, e vale o bairro. */
+const churches = computed(() => {
+  if (regions.value.length || country.value.coverage !== 3) return []
+  const open = directory.value.items.filter((item) => item.kind === 'church' && !item.closed)
+  const oneCity = open.length > 1 && open.every((item) => item.city === open[0]!.city)
+  return open
+    .map((item) => ({ item, where: oneCity ? (item.area ?? '') : item.city ? cityName(item.city, lang, item.region) : '' }))
+    .sort((a, b) => Number(!a.where) - Number(!b.where) || a.where.localeCompare(b.where, lang) || a.item.name.localeCompare(b.item.name, lang))
+})
 
 const near = useNearMe()
 
@@ -136,6 +145,18 @@ const othersCount = (entry: CountrySummary) =>
         <!-- Na tela larga cabem 16: até aí não há o que mostrar a mais. -->
         <button v-if="regions.length > 6 && !allRegions" type="button" class="bt p3 mt" :class="{ cabe: regions.length <= 16 }" @click="allRegions = true">
           {{ t.home.showAll }} ({{ regions.length }})
+        </button>
+      </div>
+      <div v-else-if="churches.length" class="mt2">
+        <ul class="ests igs" :class="{ cur: churches.length > 6 && !allRegions }">
+          <li v-for="{ item, where } in churches" :key="item.key">
+            <a :href="itemLink(item)" @click="openItem(item, $event)"
+              >{{ item.name }} <span v-if="where">{{ where }}</span></a
+            >
+          </li>
+        </ul>
+        <button v-if="churches.length > 6 && !allRegions" type="button" class="bt p3 mt" :class="{ cabe: churches.length <= 16 }" @click="allRegions = true">
+          {{ t.home.showAll }} ({{ churches.length }})
         </button>
       </div>
     </div>

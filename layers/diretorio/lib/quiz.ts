@@ -32,19 +32,25 @@ export const questionsFor = (directory: Pick<Directory, 'country' | 'lang'>, t: 
     .filter((question) => question.id !== 'when' || directory.country.coverage === 3)
     .map((question) => (question.id === 'needs' ? withLanguage(question, directory, t) : question))
 
+/** Países de outra língua, em que o culto em inglês é o que mais se procura. */
+const OTHER_LANGUAGE_COUNTRIES = new Set('AO AW BD BH CY DZ EG ET HK HT ID IL IQ JO JP KH KR LA LB LK MM MO MZ OM PS QA TH TN TW VN'.split(' '))
+
 /** O outro idioma que mais se procura em cada país: inglês onde se fala português ou espanhol; nos demais, o de quem lê o site, ou espanhol. */
 export function otherLanguage({ country, lang }: Pick<Directory, 'country' | 'lang'>): string {
   if (['MY', 'SG'].includes(country.code)) return 'cmn'
   if (country.code === 'PH') return 'tl'
-  if (['AO', 'HK', 'JP', 'KR', 'LK', 'MO', 'MZ', 'TW'].includes(country.code) || writtenLanguage(country.code) !== 'en') return 'en'
+  if (['AE', 'KW'].includes(country.code)) return 'ml'
+  if (OTHER_LANGUAGE_COUNTRIES.has(country.code) || writtenLanguage(country.code) !== 'en') return 'en'
   return lang === 'pt' ? 'pt' : 'es'
 }
 
-/** Línguas de igrejas da Austrália e da Ásia que o navegador não sabe dizer, ou só diz "chinês". */
+/** Línguas de igrejas da Austrália, da Ásia e do Egito que o navegador não sabe dizer, ou só diz "chinês". */
 const LANGUAGE_NAMES: Record<string, Record<Lang, string>> = {
   aii: { pt: 'assírio', en: 'Assyrian' },
+  apd: { pt: 'árabe sudanês', en: 'Sudanese Arabic' },
   bfa: { pt: 'bari', en: 'Bari' },
   cmn: { pt: 'mandarim', en: 'Mandarin' },
+  esl: { pt: 'língua de sinais egípcia', en: 'Egyptian Sign Language' },
   kar: { pt: 'karen', en: 'Karen' },
   nan: { pt: 'taiwanês', en: 'Taiwanese' },
 }

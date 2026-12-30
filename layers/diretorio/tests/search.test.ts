@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { cityLabel, cityName, createDirectory, regionAfter } from '../lib/directory'
+import { normalize } from '../lib/normalize'
 import { textFor } from '../lib/text'
 import type { City } from '../lib/types'
+
 import {
   citiesFrom,
   countWithoutTimes,
@@ -59,6 +61,20 @@ describe('nomes de cidade na Ásia', () => {
   })
 })
 
+describe('nomes de cidade da América Latina, da Ásia e do Oriente Médio', () => {
+  it('acham as cidades em português, na língua do país e pelo jeito antigo', () => {
+    const find = (code: string, name: string, region: string, typed: string) =>
+      findCity(citiesFrom([[name, region, 0, 0]], { ...directory, country: { ...directory.country, code } }), normalize(typed))?.name
+    expect(find('CU', 'Havana', 'Havana', 'la habana')).toBe('Havana')
+    expect(find('PA', 'Panama City', '', 'cidade do panamá')).toBe('Panama City')
+    expect(find('PA', 'Panama City', '', 'ciudad de panama')).toBe('Panama City')
+    expect(find('ID', 'Jakarta', 'Jakarta', 'jacarta')).toBe('Jakarta')
+    expect(find('MM', 'Yangon', 'Yangon', 'rangoon')).toBe('Yangon')
+    expect(find('IL', 'Jerusalem', '', 'jerusalém')).toBe('Jerusalem')
+    expect(find('IL', 'Acre', '', 'akko')).toBe('Acre')
+  })
+})
+
 describe('título da busca numa região', () => {
   const title = (code: string, region: string, lang: 'pt' | 'en', pt = region) => {
     const there = { ...directory, country: { ...directory.country, code }, regions: [{ code: region, names: { pt, en: region } }] }
@@ -73,6 +89,11 @@ describe('título da busca numa região', () => {
     expect(title('HK', 'New Territories', 'pt', 'Novos Territórios')).toMatch(/ nos Novos Territórios$/)
     expect(title('PH', 'Mountain Province', 'en')).toMatch(/ in Mountain Province$/)
     expect(title('US', 'Rhode Island', 'en')).toMatch(/ in the state of Rhode Island$/)
+    expect(title('HN', 'Copán', 'pt')).toMatch(/ no departamento Copán$/)
+    expect(title('HN', 'Islas de la Bahía', 'pt', 'Ilhas da Baía')).toMatch(/ nas Ilhas da Baía$/)
+    expect(title('ID', 'Riau Islands', 'en')).toMatch(/ in the Riau Islands$/)
+    expect(title('DO', 'Distrito Nacional', 'pt')).toMatch(/ no Distrito Nacional$/)
+    expect(title('BS', 'New Providence', 'pt')).toMatch(/ em New Providence$/)
   })
 })
 

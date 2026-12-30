@@ -186,6 +186,17 @@ const SENTENCES: Array<[string, string]> = [
     'A mission station: a small congregation that may not have its own building.',
     'É um ponto de missão: uma congregação pequena, que pode não ter templo próprio.',
   ],
+  // Indonésia, Golfo e República Dominicana
+  [
+    'There is also a contemporary service in Pondok Indah, South Jakarta, on Sundays at 10:30.',
+    'Há também um culto contemporâneo em Pondok Indah, no sul de Jacarta, aos domingos, às 10h30.',
+  ],
+  ['There is no Wednesday service in August or in the week after Christmas.', 'Não há culto na quarta em agosto nem na semana depois do Natal.'],
+  ['The Friday service is at the Bible Society bookshop in Ghala.', 'O culto de sexta é na livraria da Sociedade Bíblica, em Ghala.'],
+  ['There is also an English service in Al Khor.', 'Há também um culto em inglês em Al Khor.'],
+  ['Services are on alternate Fridays: check the dates with the church.', 'Os cultos são em sextas alternadas: confirme as datas com a igreja.'],
+  ['Other services are listed on the church’s website.', 'Os outros cultos estão no site da igreja.'],
+  ['The congregation has no building of its own.', 'A congregação não tem templo próprio.'],
   ['Check the times for the 4th Sunday with the church.', 'Confirme com a igreja os horários do 4º domingo.'],
   ['Check the day with the church.', 'Confirme o dia com a igreja.'],
   ['Check the place before you go.', 'Confirme o lugar antes de ir.'],

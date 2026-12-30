@@ -93,6 +93,8 @@ export const COUNTRY_TIMEZONES: Record<string, string> = {
   JM: 'America/Jamaica',
   KY: 'America/Cayman',
   BB: 'America/Barbados',
+  AW: 'America/Aruba',
+  TC: 'America/Grand_Turk',
   TT: 'America/Port_of_Spain',
   BS: 'America/Nassau',
   GY: 'America/Guyana',
