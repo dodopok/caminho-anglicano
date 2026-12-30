@@ -2,7 +2,8 @@
 
 `layers/diretorio` é a busca mundial de igrejas anglicanas: `/igrejas` em português e
 `/churches` em inglês. As duas têm textos e endereços próprios, e a mesma busca, o mesmo
-quiz e os mesmos dados. `/widget/**` e o painel não mudaram.
+quiz e os mesmos dados. `/widget/**` não mudou, e o painel está explicado em
+`layers/admin/README.md`.
 
 O antigo `/localizador` redireciona para cá (`server/routes/localizador.get.ts`), com a
 jurisdição de `?jurisdicao=`. Os endereços antigos de `/igrejas` são os mesmos; uma cidade que
@@ -25,12 +26,13 @@ não existe leva ao estado (`placeAbove`, em `lib/routes.ts`). As páginas antig
 
 ## De onde vêm os dados
 
-- **Igrejas do Brasil:** do cadastro de sempre (`public.churches`). O painel continua
-  gravando lá; a função `directory_refresh()` copia o que mudou, no máximo a cada 10
+- **Igrejas do Brasil:** do cadastro de sempre (`public.churches`). O painel grava
+  lá e no `directory` ao mesmo tempo; a função `directory_refresh()` copia o que mudou, no máximo a cada 10
   minutos.
 - **Países, jurisdições, dioceses, livros de oração, igrejas de Portugal e fichas de
   igrejas:** dos arquivos em `data/`, levados ao banco por `pnpm diretorio:sincronizar`.
-- **Correções feitas no banco** com `origin = 'panel'` nunca são sobrescritas pela carga.
+- **Correções feitas no painel** ficam com `origin = 'panel'` e nunca são sobrescritas pela carga.
+  Cada uma pode ser desfeita (`directory.panel_events`).
 
 `pnpm diretorio:sincronizar` pode rodar quantas vezes for preciso. Na Vercel ele roda antes
 do build (`vercel.json`), mas só o de produção carrega: a prévia de uma branch velha traria
@@ -364,6 +366,10 @@ JSON-LD algo que a pessoa não vê. `/llms.txt` (`lib/llms.ts`) resume o site pa
 Todo dado tem um "Está errado?" ao lado. Avisos e cadastros usam os mesmos endpoints do
 localizador (`/api/submissions/report` e `/api/submissions/church`), e chegam ao painel e ao
 Telegram como antes.
+
+Quando o painel publica, só a página daquela igreja é refeita na hora: `/api/admin/refresh` chama
+a página com o cabeçalho de `lib/refresh.ts`, e a Vercel troca a cópia guardada. O resto segue o
+prazo de sempre.
 
 ## Páginas sobre o site
 

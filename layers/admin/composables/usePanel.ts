@@ -12,7 +12,7 @@ export const problemOf = (error: unknown): string => {
 const request = $fetch as <T>(url: string, options: object) => Promise<T>
 
 /** Pedido ao painel, com a entrada da pessoa. Entrada vencida leva ao login e volta. */
-export async function panelApi<T>(path: string, options: { method?: 'GET' | 'POST', body?: object, query?: Record<string, unknown>, signal?: AbortSignal, responseType?: 'blob' } = {}): Promise<T> {
+export async function panelApi<T>(path: string, options: { method?: 'GET' | 'POST', body?: object, query?: Record<string, unknown>, signal?: AbortSignal, responseType?: 'blob', retry?: number } = {}): Promise<T> {
   const token = await panelToken()
   try {
     return await request<T>(`/api/admin/${path}`, { ...options, headers: { authorization: `Bearer ${token ?? ''}` } })
@@ -20,7 +20,9 @@ export async function panelApi<T>(path: string, options: { method?: 'GET' | 'POS
   catch (error) {
     if ((error as { statusCode?: number }).statusCode === 401) {
       await usePanelAuth().leave()
-      await navigateTo({ path: `${PANEL_PATH}/login`, query: { volta: useRouter().currentRoute.value.fullPath, venceu: '1' } })
+      // Vários pedidos podem vencer juntos: só o primeiro guarda para onde voltar.
+      const { path: here, fullPath } = useRouter().currentRoute.value
+      if (here !== `${PANEL_PATH}/login`) await navigateTo({ path: `${PANEL_PATH}/login`, query: { volta: fullPath, venceu: '1' } })
     }
     throw error
   }

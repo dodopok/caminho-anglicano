@@ -509,7 +509,7 @@
   border-radius: 11px;
   border-color: var(--line);
 }
-.pn .pn-searchbox input {
+.pn.dir .pn-searchbox input:is([type], :focus) {
   border: 0;
   background: none;
   padding: 0;

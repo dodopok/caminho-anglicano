@@ -374,7 +374,7 @@ Schema.org ajuda motores de busca a entender melhor o conteúdo, resultando em:
 Usamos ISR da Vercel com prazo de 1 hora:
 - Serve conteúdo em cache imediatamente
 - Revalida em background depois do prazo
-- Uma correção no painel aparece no site em até 1 hora, sem deploy
+- Uma correção no painel refaz a página da igreja na hora; listas e mapas seguem o prazo de 1 hora
 
 ---
 

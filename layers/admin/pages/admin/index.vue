@@ -59,7 +59,7 @@ const all = ref(false)
         </section>
         <section class="pn-card">
           <h2>Últimas mudanças</h2>
-          <p v-if="home" class="mut peq">Nos últimos 7 dias: {{ home.week.resolved }} resolvidos e {{ home.week.dismissed }} descartados. {{ count(home.corrected) }} fichas corrigidas por aqui até hoje.</p>
+          <p v-if="home" class="mut peq">Nos últimos 7 dias: {{ home.week.resolved }} resolvidos e {{ home.week.dismissed }} descartados. {{ count(home.corrected) }} {{ home.corrected === 1 ? 'ficha corrigida' : 'fichas corrigidas' }} por aqui até hoje.</p>
           <PnSkeleton v-if="recent.loading.value && !recent.data.value" :lines="3" />
           <ul v-else-if="recent.data.value?.items.length" class="pn-events"><PnEvent v-for="event in recent.data.value.items" :key="event.id" :event="event" /></ul>
           <p v-else class="mut">O que você corrigir aparece aqui, com o botão de desfazer.</p>

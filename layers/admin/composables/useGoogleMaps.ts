@@ -15,7 +15,7 @@ export function useGoogleMaps(): Promise<Maps> {
   const key = useRuntimeConfig().public.googleMapsApiKey as string | undefined
   if (!key) return Promise.reject(new Error('Sem a chave do Google Maps'))
   return (loaded ??= new Promise<Maps>((done, fail) => {
-    const scope = window as unknown as { google?: { maps?: Maps }, pnMapsReady?: () => void, gm_authFailure?: () => void }
+    const scope = window as unknown as { google?: { maps?: Maps }, pnMapsReady?: () => void }
     if (scope.google?.maps?.Map) return done(scope.google.maps)
     scope.pnMapsReady = () => done(scope.google!.maps!)
     const script = document.createElement('script')

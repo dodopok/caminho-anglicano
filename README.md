@@ -241,7 +241,7 @@ NUXT_PUBLIC_SUPABASE_URL=sua-url-do-supabase
 NUXT_PUBLIC_SUPABASE_ANON_KEY=sua-chave-anonima-do-supabase
 NUXT_PUBLIC_GOOGLE_MAPS_API_KEY=sua-chave-publica-do-google-maps
 GEOAPIFY_API_KEY=sua-chave-do-geoapify
-# Opcional: necessário apenas para a busca legada de lugares no painel
+# Opcional: "Copiar do Google" no painel
 GOOGLE_MAPS_SERVER_API_KEY=sua-chave-privada-do-google-maps
 ABACATEPAY_API_KEY=sua-chave-do-abacatepay
 ```
@@ -393,16 +393,11 @@ O localizador possui um botão flutuante amarelo no canto inferior direito que p
 1. Usuário clica no botão "Reportar problema/atualização"
 2. Preenche formulário com nome, e-mail e mensagem
 3. Dados são salvos na tabela `bulk_church_submissions` com prefixo "TIPO: FEEDBACK DE USUÁRIO"
-4. Admin revisa no painel do Supabase junto com outras submissões
+4. Chega à caixa do painel (`layers/admin/README.md`)
 
 ## Acessar Submissões Pendentes
 
-Para revisar as submissões pendentes:
-
-1. Acesse o painel do Supabase
-2. Vá para a aba "Table Editor"
-3. Selecione `church_submissions` ou `bulk_church_submissions`
-4. Filtre por `status = 'pending'`
+Abra a caixa do painel, em `/portal-do-douglas/caixa`.
 
 ## Scripts Disponíveis
 
