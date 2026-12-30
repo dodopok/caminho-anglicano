@@ -2,8 +2,8 @@ import { createClient } from '@supabase/supabase-js'
 import type { ChurchWithJurisdiction } from '~/server/types/supabase'
 import { rateLimit, RateLimits } from '~/layers/admin/server/utils/rateLimit'
 import { sanitizeForLog } from '~/layers/admin/server/utils/sanitization'
-import { sendTelegramNotification, type BulkSubmissionData } from '~/layers/admin/server/utils/telegram'
-import { ChurchReportSchema, formatChurchReport } from '../../utils/churchReport'
+import { sendTelegramNotification } from '~/layers/admin/server/utils/telegram'
+import { ChurchReportSchema, formatChurchReport, reportDetails, reportNotice } from '../../utils/churchReport'
 
 /**
  * "Está errado?": aviso de erro de qualquer visitante, sem login. Fica na mesma fila
@@ -47,15 +47,16 @@ export default defineEventHandler(async (event) => {
       church = data as unknown as ChurchWithJurisdiction
     }
 
-    const { data, error } = await supabase
-      .from('bulk_church_submissions')
-      .insert({ bulk_data: formatChurchReport(report, church), status: 'pending' })
-      .select()
-      .single()
+    const notice = reportNotice(report, church)
+    const row = { bulk_data: formatChurchReport(notice), status: 'pending' }
+    const save = (values: object) => supabase.from('bulk_church_submissions').insert(values).select('id').single()
+    let { data, error } = await save({ ...row, details: reportDetails(report) })
+    // Banco ainda sem a coluna `details`: o texto sozinho já traz tudo, e o aviso não se perde.
+    if (error?.code === 'PGRST204') ({ data, error } = await save(row))
     if (error) throw error
 
     // O aviso já está gravado: a pessoa não espera o Telegram
-    event.waitUntil(sendTelegramNotification('church_report', data as BulkSubmissionData))
+    event.waitUntil(sendTelegramNotification('church_report', { id: data!.id as string, ...notice }))
 
     return { success: true }
   } catch (error) {

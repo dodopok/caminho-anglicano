@@ -33,7 +33,7 @@ const lines = computed(() =>
 const features = computed(() => NEED_FEATURES.flatMap((id) => (church.value.features?.[id] === undefined ? [] : [{ id, has: church.value.features[id] }])))
 const languages = computed(() => (church.value.languages ?? []).map((code) => languageName(code, lang)))
 const known = computed(() => lines.value.length > 0 || features.value.length > 0 || languages.value.length > 1)
-const target = computed<ReportTarget>(() => ({ field: 'worship', item: props.item }))
+const target = computed<ReportTarget>(() => ({ field: 'profile', item: props.item }))
 </script>
 
 <template>

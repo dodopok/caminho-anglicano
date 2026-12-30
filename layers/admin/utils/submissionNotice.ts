@@ -23,6 +23,6 @@ export function parseSubmissionNotice(bulkData: string | null | undefined): Subm
   return {
     subject: read('Igreja') || (read('Sobre') ? 'O site em geral' : 'Mensagem de visitante'),
     field: read('O que está errado'),
-    url: url?.startsWith('https://caminhoanglicano.com.br/') ? url : undefined
+    url: /^https:\/\/(caminhoanglicano\.com\.br|findanglican\.com)\//.test(url ?? '') ? url : undefined
   }
 }

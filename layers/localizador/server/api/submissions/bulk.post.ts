@@ -43,12 +43,8 @@ export default defineEventHandler(async (event) => {
       throw error
     }
 
-    // Envia notificação para o Telegram (não bloqueia o fluxo principal)
-    if (data) {
-      sendTelegramNotification('bulk_submission', data as BulkSubmissionData).catch((err) => {
-        console.error('Erro ao enviar notificação do Telegram:', err)
-      })
-    }
+    // A resposta não espera o Telegram, mas a função só termina depois do envio
+    if (data) event.waitUntil(sendTelegramNotification('bulk_submission', data as BulkSubmissionData))
 
     return {
       success: true,

@@ -40,9 +40,8 @@ const step = computed(() => {
 
 const activeField = computed(() => reportField(fieldId.value))
 const current = computed(() => selected.value ? currentValue(selected.value, fieldId.value) : '')
-/** "Os horários estão errados" já é um aviso útil; nos outros casos é preciso contar o quê. */
-const needsMessage = computed(() => aboutSite.value || !fieldId.value || fieldId.value === 'outro')
-const canSubmit = computed(() => (needsMessage.value ? message.value.trim().length >= 3 : true) && !isSubmitting.value)
+/** Sem dizer como é o certo, a equipe não tem o que corrigir. */
+const canSubmit = computed(() => message.value.trim().length >= 3 && !isSubmitting.value)
 
 // --- Escolha da igreja --------------------------------------------------------
 const search = ref('')
@@ -268,7 +267,6 @@ async function handleSubmit() {
               <div v-if="aboutSite || fieldId">
                 <label for="report-message" class="block text-sm font-bold text-slate-900 mb-2">
                   {{ activeField?.question || 'O que está errado?' }}
-                  <span v-if="!needsMessage" class="font-normal text-slate-500">(se souber)</span>
                 </label>
                 <textarea
                   id="report-message"

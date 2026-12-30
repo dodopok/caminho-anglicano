@@ -415,9 +415,16 @@ JSON-LD algo que a pessoa não vê. `/llms.txt` (`lib/llms.ts`) resume o site pa
 
 ## Avisos de erro e cadastros
 
-Todo dado tem um "Está errado?" ao lado. Avisos e cadastros usam os mesmos endpoints do
-localizador (`/api/submissions/report` e `/api/submissions/church`), e chegam ao painel e ao
-Telegram como antes.
+Todo dado tem um "Está errado?" ao lado. Quem avisa diz como é o certo e como sabe: sem isso a
+equipe não tem o que corrigir, e nem o formulário nem o servidor aceitam. As perguntas de cada campo
+e motivo saem de `questionsFor`, em `lib/report.ts`; nas posições são as opções do quiz. Quem viu o
+erro mas não sabe o certo conta o que viu (`clue`).
+
+O aviso vai para `/api/submissions/report` e o cadastro para `/api/submissions/church`, no
+localizador. Cada aviso fica em `bulk_church_submissions` duas vezes: como texto, em `bulk_data`, e
+como dados, em `details` (`reportDetails`, em `layers/localizador/server/utils/churchReport.ts`),
+com os códigos das respostas, para o painel aplicar a correção. As mensagens do Telegram ficam em
+`layers/admin/server/utils/telegram.ts`.
 
 ## Páginas sobre o site
 

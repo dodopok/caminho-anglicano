@@ -147,7 +147,7 @@ export const infoEn: InfoPages = {
       {
         title: 'The quickest way',
         blocks: [
-          'The page of each church and church body has “Is this wrong?” buttons. Two taps are enough to tell us. For anything else, use the form on this page.',
+          'The page of each church and church body has “Is this wrong?” buttons. You tell us what’s right and how you know, with no account needed. For anything else, use the form on this page.',
         ],
       },
       {

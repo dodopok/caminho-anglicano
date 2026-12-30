@@ -147,7 +147,7 @@ export const infoPt: InfoPages = {
       {
         title: 'O jeito mais rápido',
         blocks: [
-          'Na página de cada igreja e jurisdição há botões de “Está errado?”. Dois toques bastam para avisar. Para qualquer outro pedido, use o formulário desta página.',
+          'Na página de cada igreja e jurisdição há botões de “Está errado?”. Você diz como é o certo e como sabe, sem precisar de cadastro. Para qualquer outro pedido, use o formulário desta página.',
         ],
       },
       {

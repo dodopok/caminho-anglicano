@@ -50,12 +50,62 @@ describe('POST /api/submissions/report', () => {
     } as never)
   })
 
-  it('aceita só o campo errado, sem texto, nome nem e-mail', async () => {
-    await expect(send({ churchId: CHURCH_ID, field: 'horarios' })).resolves.toEqual({ success: true })
-    expect(savedText()).toContain('O que está errado: Horários dos cultos')
-    expect(savedText()).toContain('No site hoje: Domingo às 10h')
-    expect(savedText()).not.toContain('segredo@exemplo.com')
-    expect(sendTelegramNotification).toHaveBeenCalledWith('church_report', expect.anything())
+  const worship = {
+    churchId: CHURCH_ID,
+    target: { kind: 'church', slug: 'trindade', country: 'BR', name: 'Nome vindo do navegador', place: 'Recife, PE, Brasil' },
+    part: { id: 'worship', label: 'Como é o domingo' },
+    current: 'Tradicional',
+    answers: [
+      { id: 'worship', question: 'Como costuma ser o domingo', answer: 'Informal', values: ['informal'] },
+      { id: 'how', question: 'Como você sabe?', answer: 'Estive lá', values: ['visit'] }
+    ],
+    page: '/igrejas/brasil/ieab/trindade'
+  }
+
+  it('leva o que a página mostra, o que seria o certo e como a pessoa sabe', async () => {
+    await expect(send(worship)).resolves.toEqual({ success: true })
+    expect(savedText()).toContain([
+      'Igreja: Paróquia da Trindade, Recife - PE',
+      'Página: https://caminhoanglicano.com.br/igrejas/brasil/ieab/trindade',
+      'O que está errado: Como é o domingo',
+      'No site hoje: Tradicional',
+      '',
+      'O que a pessoa escreveu:',
+      'Como costuma ser o domingo: Informal',
+      'Como você sabe? Estive lá'
+    ].join('\n'))
+    expect(savedText()).not.toMatch(/segredo@exemplo.com|vindo do navegador/)
+    expect(sendTelegramNotification).toHaveBeenCalledWith('church_report', expect.objectContaining({ id: 'x', name: 'Paróquia da Trindade' }))
+  })
+
+  it('grava também como dados, com os códigos', async () => {
+    await send(worship)
+    expect(insert.mock.calls[0][0].details).toMatchObject({ version: 1, part: { id: 'worship' }, answers: [{ values: ['informal'] }, { values: ['visit'] }] })
+    expect(insert.mock.calls[0][0].details).not.toHaveProperty('website')
+  })
+
+  it('não perde o aviso se o banco ainda não tem a coluna dos dados', async () => {
+    let first = true
+    insert.mockImplementation(() => ({
+      select: () => ({
+        single: async () => {
+          const refused = first
+          first = false
+          return refused ? { data: null, error: { code: 'PGRST204' } } : { data: { id: 'x' }, error: null }
+        }
+      })
+    }))
+    await expect(send(worship)).resolves.toEqual({ success: true })
+    expect(insert).toHaveBeenCalledTimes(2)
+    expect(insert.mock.calls[1][0]).not.toHaveProperty('details')
+  })
+
+  it('a página em inglês abre em findanglican.com, e nunca fora do site', async () => {
+    await send({ ...worship, churchId: null, lang: 'en', page: '/churches/england/cofe/st-mary-oxford' })
+    expect(parseSubmissionNotice(savedText())?.url).toBe('https://findanglican.com/churches/england/cofe/st-mary-oxford')
+    insert.mockClear()
+    await send({ ...worship, churchId: null, page: '//golpe.example/x' })
+    expect(savedText()).not.toContain('golpe')
   })
 
   it('chega ao painel com a igreja, o campo e a página', async () => {
@@ -77,7 +127,8 @@ describe('POST /api/submissions/report', () => {
 
   it.each([
     ['vazio', {}],
-    ['"outra coisa" sem dizer o quê', { churchId: CHURCH_ID, field: 'outro' }],
+    ['só com o campo, sem dizer o certo', { churchId: CHURCH_ID, field: 'horarios' }],
+    ['com resposta vazia', { churchId: CHURCH_ID, answers: [{ id: 'time', question: 'A que horas?', answer: ' ' }] }],
     ['campo que não existe', { churchId: CHURCH_ID, field: 'x', message: 'texto' }],
     ['texto grande demais', { message: 'a'.repeat(2001) }]
   ])('recusa aviso %s', async (_name, body) => {
@@ -87,7 +138,7 @@ describe('POST /api/submissions/report', () => {
 
   it('não grava aviso de igreja que não existe', async () => {
     foundChurch = null
-    await expect(send({ churchId: CHURCH_ID, field: 'horarios' })).rejects.toMatchObject({ statusCode: 404 })
+    await expect(send({ churchId: CHURCH_ID, field: 'horarios', message: 'domingo às 11h' })).rejects.toMatchObject({ statusCode: 404 })
     expect(insert).not.toHaveBeenCalled()
   })
 

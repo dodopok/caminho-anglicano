@@ -1,11 +1,6 @@
-/**
- * Tipos de notificação suportados pelo bot do Telegram
- */
-type NotificationType = 'church_submission' | 'bulk_submission' | 'church_report'
+import type { ReportNotice } from '~/layers/localizador/server/utils/churchReport'
 
-/**
- * Dados de submissão de igreja: as colunas de `church_submissions`
- */
+/** Igreja nova: as colunas de `church_submissions`. */
 export interface ChurchSubmissionData {
   id: string
   name: string
@@ -21,67 +16,36 @@ export interface ChurchSubmissionData {
   spotify?: string | null
 }
 
-/**
- * Interface para os dados de submissão bulk
- */
 export interface BulkSubmissionData {
   id: string
   bulk_data: string
-  created_at?: string
 }
 
-/**
- * Envia uma notificação para o Telegram quando há uma nova submissão
- * Usa a API HTTP do Telegram diretamente para melhor compatibilidade com serverless
- *
- * @param type - Tipo da notificação (church_submission ou bulk_submission)
- * @param data - Dados da submissão
- */
-export async function sendTelegramNotification(
-  type: NotificationType,
-  data: ChurchSubmissionData | BulkSubmissionData
-): Promise<void> {
-  const config = useRuntimeConfig()
+/** Aviso de erro: o que a pessoa contou, já conferido por `reportNotice`. */
+export type ChurchReportData = ReportNotice & { id: string }
 
-  // Verifica se as credenciais do Telegram estão configuradas
-  const botToken = config.telegramBotToken
-  const chatId = config.telegramChatId
+interface Notifications {
+  church_submission: ChurchSubmissionData
+  bulk_submission: BulkSubmissionData
+  church_report: ChurchReportData
+}
+type NotificationType = keyof Notifications
 
-  if (!botToken || !chatId) {
-    console.warn('⚠️  Telegram bot token ou chat ID não configurados. Notificação não enviada.')
-    return
-  }
+/** Onde cada coisa se resolve no painel. */
+const PANEL = 'https://caminhoanglicano.com.br/portal-do-douglas'
+const PANEL_PAGES: Record<NotificationType, (id: string) => string> = {
+  church_submission: () => `${PANEL}/submissions`,
+  bulk_submission: () => `${PANEL}/bulk-submissions`,
+  church_report: () => `${PANEL}/bulk-submissions`
+}
 
-  try {
-    // Formata a mensagem de acordo com o tipo
-    const message = formatMessage(type, data)
+/** O Telegram aceita 4096 caracteres por mensagem; sobra espaço para o título e o rodapé. */
+const MAX_BODY = 3200
+const MAX_FIELD = 600
 
-    // Envia a mensagem usando a API HTTP do Telegram
-    // Usa fetch() nativo (Node.js 18+) para máxima compatibilidade com serverless
-    const telegramApiUrl = `https://api.telegram.org/bot${botToken}/sendMessage`
-
-    const response = await fetch(telegramApiUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: message,
-        parse_mode: 'HTML'
-      })
-    })
-
-    if (!response.ok) {
-      const errorText = await response.text()
-      console.error(`Telegram API error (${response.status}): ${errorText}`)
-    }
-
-    console.log(`✅ Notificação do Telegram enviada: ${type}`)
-  } catch (error) {
-    // Não falha o request principal se houver erro ao enviar notificação
-    console.error('❌ Erro ao enviar notificação do Telegram:', error)
-  }
+interface Message {
+  text: string
+  buttons: Array<{ text: string, url: string }>
 }
 
 /**
@@ -92,87 +56,112 @@ function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
-/**
- * Uma linha da mensagem. Campo vazio não aparece; texto de várias linhas começa na
- * linha de baixo e é cortado, porque o Telegram aceita até 4096 caracteres por mensagem.
- */
+const cut = (text: string, max: number) => (text.length > max ? `${text.slice(0, max)}…` : text)
+const bold = (text: string) => `<b>${escapeHtml(text)}</b>`
+
+/** Pergunta em negrito e a resposta embaixo, fácil de ler no celular. Sem resposta, não aparece. */
 function field(label: string, value?: string | null): string {
   const text = value?.trim()
-  if (!text) return ''
-  const short = text.length > 400 ? `${text.slice(0, 400)}...` : text
-  return `${label}${short.includes('\n') ? '\n' : ' '}${escapeHtml(short)}`
+  return text ? `${bold(label)}\n${escapeHtml(cut(text, MAX_FIELD))}` : ''
+}
+
+/** Junta os blocos até o limite; o que não couber está no painel. */
+function join(blocks: string[]): string {
+  const kept: string[] = []
+  let length = 0
+  for (const block of blocks.filter(Boolean)) {
+    // O Telegram conta "&amp;" como um caractere só.
+    length += block.replace(/&(amp|lt|gt);/g, '&').length + 2
+    if (length > MAX_BODY) return [...kept, '<i>O resto está no painel.</i>'].join('\n\n')
+    kept.push(block)
+  }
+  return kept.join('\n\n')
+}
+
+const now = () => new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })
+
+const builders: { [Type in NotificationType]: (data: Notifications[Type]) => Message } = {
+  church_report: (report) => {
+    const page = [report.name && bold(cut(report.name, 300)), report.place && escapeHtml(report.place)].filter(Boolean).join('\n')
+    const [first, ...rest] = report.answers
+    return {
+      text: join([
+        `⚑ ${bold(`Aviso de erro${report.part && `: ${report.part}`}`)}${report.reason && `\n${escapeHtml(report.reason)}`}`,
+        page || 'Sobre o site em geral',
+        field('Hoje no site', report.current),
+        first ? `✅ ${field(first.question, first.answer)}` : '',
+        ...rest.map(({ question, answer }) => field(question, answer)),
+        field('O que a pessoa escreveu', report.message),
+        `${field('Contato', report.contact || 'Não deixou')}`,
+        `<i>${report.sentAt}${report.english ? ', pela versão em inglês' : ''}</i>`
+      ]),
+      buttons: [
+        ...(report.url ? [{ text: 'Ver a página', url: report.url }] : []),
+        { text: 'Abrir no painel', url: PANEL_PAGES.church_report(report.id) }
+      ]
+    }
+  },
+
+  church_submission: (church) => {
+    const links = [church.website, church.instagram, church.youtube, church.spotify].filter(Boolean).join('\n')
+    const optional = { Horários: church.schedules, Clero: church.pastors, 'Site ou redes': links }
+    const absent = Object.entries(optional).filter(([, value]) => !value?.trim()).map(([label]) => label.toLowerCase())
+    return {
+      text: join([
+        `⛪ ${bold('Igreja nova para conferir')}`,
+        `${bold(cut(church.name, 300))}${church.address ? `\n${escapeHtml(cut(church.address, MAX_FIELD))}` : ''}`,
+        field('Jurisdição', church.jurisdiction),
+        field('Horários', church.schedules),
+        field('Clero', church.pastors),
+        field('Site ou redes', links),
+        field('Sobre a igreja', church.description),
+        absent.length ? `${bold('Não preencheu')}\n${absent.join(', ')}` : '',
+        field('E-mail de quem enviou', church.responsible_email),
+        `<i>${now()}</i>`
+      ]),
+      buttons: [{ text: 'Conferir no painel', url: PANEL_PAGES.church_submission(church.id) }]
+    }
+  },
+
+  bulk_submission: (list) => ({
+    text: join([
+      `📦 ${bold('Lista de igrejas para conferir')}`,
+      field('Começo da lista', list.bulk_data),
+      `<i>${now()}</i>`
+    ]),
+    buttons: [{ text: 'Abrir no painel', url: PANEL_PAGES.bulk_submission(list.id) }]
+  })
+}
+
+/** Texto e botões de cada notificação. */
+export function buildMessage<Type extends NotificationType>(type: Type, data: Notifications[Type]): Message {
+  return builders[type](data)
 }
 
 /**
- * Formata a mensagem de acordo com o tipo de notificação
+ * Avisa a equipe no Telegram. Usa a API HTTP direto, que funciona bem em serverless.
+ * Falhar aqui nunca derruba o pedido da pessoa: o que ela enviou já está gravado.
  */
-export function formatMessage(
-  type: NotificationType,
-  data: ChurchSubmissionData | BulkSubmissionData
-): string {
-  const timestamp = new Date().toLocaleString('pt-BR', {
-    timeZone: 'America/Sao_Paulo',
-    dateStyle: 'short',
-    timeStyle: 'short'
-  })
-
-  if (type === 'church_submission') {
-    const church = data as ChurchSubmissionData
-    const links = [church.website, church.instagram, church.youtube, church.spotify].filter(Boolean).join('\n')
-
-    return [
-      '🏛️ <b>Nova Submissão de Igreja!</b>',
-      '',
-      ...[
-        field('📝 <b>Nome:</b>', church.name),
-        field('⛪ <b>Jurisdição:</b>', church.jurisdiction),
-        field('📍 <b>Endereço:</b>', church.address),
-        field('🕯️ <b>Horários:</b>', church.schedules),
-        field('✝️ <b>Clero:</b>', church.pastors),
-        field('ℹ️ <b>Sobre:</b>', church.description),
-        field('🔗 <b>Links:</b>', links),
-        field('👤 <b>E-mail de quem enviou:</b>', church.responsible_email),
-      ].filter(Boolean),
-      '',
-      `🆔 <b>ID:</b> ${church.id}`,
-      `🕐 <b>Data/Hora:</b> ${timestamp}`,
-      '',
-      '<i>Acesse o painel admin para revisar e aprovar.</i>',
-    ].join('\n')
+export async function sendTelegramNotification<Type extends NotificationType>(type: Type, data: Notifications[Type]): Promise<void> {
+  const { telegramBotToken, telegramChatId } = useRuntimeConfig()
+  if (!telegramBotToken || !telegramChatId) {
+    console.warn('⚠️  Telegram bot token ou chat ID não configurados. Notificação não enviada.')
+    return
   }
 
-  if (type === 'bulk_submission') {
-    const bulkData = data as BulkSubmissionData
-    const preview = bulkData.bulk_data.length > 100
-      ? bulkData.bulk_data.substring(0, 100) + '...'
-      : bulkData.bulk_data
-
-    return `
-📦 <b>Nova Submissão BULK!</b>
-
-👀 <b>Preview:</b>
-${escapeHtml(preview)}
-
-🆔 <b>ID:</b> ${bulkData.id}
-🕐 <b>Data/Hora:</b> ${timestamp}
-
-<i>Acesse o painel admin para revisar e processar.</i>
-    `.trim()
+  try {
+    const { text, buttons } = buildMessage(type, data)
+    const send = (extra: object) => fetch(`https://api.telegram.org/bot${telegramBotToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: telegramChatId, text, parse_mode: 'HTML', link_preview_options: { is_disabled: true }, ...extra })
+    })
+    let response = await send({ reply_markup: { inline_keyboard: [buttons] } })
+    // Um endereço que o Telegram não aceita num botão não pode calar o aviso.
+    if (response.status === 400) response = await send({})
+    if (response.ok) console.log(`✅ Notificação do Telegram enviada: ${type}`)
+    else console.error(`Telegram API error (${response.status}): ${await response.text()}`)
+  } catch (error) {
+    console.error('❌ Erro ao enviar notificação do Telegram:', error)
   }
-
-  if (type === 'church_report') {
-    const report = (data as BulkSubmissionData).bulk_data.split('\n').slice(2).join('\n')
-    // O Telegram aceita até 4096 caracteres por mensagem
-    const text = report.length > 3000 ? `${report.slice(0, 3000)}...` : report
-
-    return `
-⚑ <b>Aviso de erro no site</b>
-
-${escapeHtml(text)}
-
-<i>No painel, está em Lotes e Avisos de Erro.</i>
-    `.trim()
-  }
-
-  return 'Notificação desconhecida'
 }
