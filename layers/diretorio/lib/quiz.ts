@@ -38,7 +38,16 @@ export function otherLanguage({ country, lang }: Pick<Directory, 'country' | 'la
   return lang === 'pt' ? 'pt' : 'es'
 }
 
+/** Línguas de igrejas da Austrália que o navegador não sabe dizer, ou só diz "chinês". */
+const LANGUAGE_NAMES: Record<string, Record<Lang, string>> = {
+  aii: { pt: 'assírio', en: 'Assyrian' },
+  bfa: { pt: 'bari', en: 'Bari' },
+  cmn: { pt: 'mandarim', en: 'Mandarin' },
+  kar: { pt: 'karen', en: 'Karen' },
+}
+
 export function languageName(code: string, lang: Lang): string {
+  if (LANGUAGE_NAMES[code]) return LANGUAGE_NAMES[code][lang]
   return new Intl.DisplayNames([lang === 'pt' ? 'pt-BR' : 'en'], { type: 'language' }).of(code) ?? code
 }
 

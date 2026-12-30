@@ -211,6 +211,8 @@ const PORTUGUESE_CITY_NAMES: Record<string, string> = {
   'New York': 'Nova York',
   'Cape Town': 'Cidade do Cabo',
   Johannesburg: 'Joanesburgo',
+  Pretoria: 'Pretória',
+  'Ciudad de México': 'Cidade do México',
 }
 
 /** London de Ontário e a do Kentucky continuam "London": só a da Inglaterra é "Londres". */

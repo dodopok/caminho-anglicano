@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cityLabel, createDirectory } from '../lib/directory'
+import { textFor } from '../lib/text'
 import type { City } from '../lib/types'
 import {
   countWithoutTimes,
@@ -12,6 +13,7 @@ import {
   regionWord,
   search,
   similarCities,
+  titleOf,
   understand,
 } from '../lib/search'
 import { brazil, church, cities, directory, unitedStates } from './fixtures'
@@ -95,6 +97,35 @@ describe('busca em uma frase só', () => {
     ).toBe('London')
     expect(regionWord('Churches by state', there.directory, 'en')).toBe('Churches by county')
     expect(regionWord('Toque num estado para abrir', there.directory, 'pt')).toBe('Toque num condado para abrir')
+  })
+
+  it('põe o artigo nas cidades que o pedem', () => {
+    const near = (name: string, region: string) => titleOf(emptyFilters({ place: { name, region, lat: 0, lng: 0 } }), directory, textFor('pt'), 'pt')
+    expect(near('Cape Town', 'Western Cape')).toBe('Igrejas perto da Cidade do Cabo')
+    expect(near('Rio de Janeiro', 'RJ')).toBe('Igrejas perto do Rio de Janeiro')
+    expect(near('Porto Alegre', 'RS')).toBe('Igrejas perto de Porto Alegre')
+  })
+
+  it('entende o Eircode, o código da Irlanda do Norte e os de quatro números', () => {
+    const at = (code: string, churches: Array<ReturnType<typeof church>>) => ({
+      directory: createDirectory({ ...unitedStates, country: { ...unitedStates.country, code, coverage: 3 as const }, churches }, 'en'),
+      cities: [],
+      lang: 'en' as const,
+    })
+    const ireland = at('IE', [
+      church({ id: 'i1', slug: 'dublin', postalCode: 'D08 H6X3', region: 'Dublin' }),
+      church({ id: 'i2', slug: 'cork', postalCode: 'T12 V295', region: 'Cork' }),
+      church({ id: 'i3', slug: 'belfast', postalCode: 'BT7 1LB', region: 'Antrim' }),
+    ])
+    expect(understand('D08 AB12', ireland).place).toMatchObject({ name: 'D08 AB12', region: 'Dublin' })
+    expect(understand('t12', ireland).place).toMatchObject({ region: 'Cork' })
+    expect(understand('BT9 5AA', ireland).place).toMatchObject({ region: 'Antrim' })
+    const australia = at('AU', [
+      church({ id: 'a1', slug: 'sydney', postalCode: '2000', region: 'NSW' }),
+      church({ id: 'a2', slug: 'perth', postalCode: '6000', region: 'WA' }),
+    ])
+    expect(understand('6005', australia).place).toMatchObject({ name: 'postcode 6005', region: 'WA' })
+    expect(understand('6005', { ...australia, lang: 'pt' }).place).toMatchObject({ name: 'código postal 6005' })
   })
 
   it('chama de ilha o que nas Ilhas Virgens não é estado', () => {

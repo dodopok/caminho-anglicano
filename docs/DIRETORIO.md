@@ -226,12 +226,38 @@ sem regiões, para não mudar esses endereços; Algarve e Madeira entram na list
 Oito pontos vêm do OpenStreetMap, com crédito em "Sobre os dados". Quatro igrejas sem ponto conhecido
 levam `unplaced`. O contorno do mapa é do Natural Earth 1:10m: o continente e a Madeira.
 
+### Gales, Irlanda, Nova Zelândia, África do Sul, Austrália e México
+
+Conferidos em 29 e 30/12/2026, a partir das listas oficiais de cada diocese e dos sites das igrejas. Horário só entra
+quando está numa página da igreja ou da diocese; culto que não é de toda semana leva `weeks`, e o que não cabe em dia
+e hora vira nota (`kind: "note"`), traduzida em `lib/notes.ts`.
+
+| Arquivo | Igrejas | Com horário | Regiões |
+| --- | --- | --- | --- |
+| `wls.json` | 1.220 | 396 | os 22 condados |
+| `ie.json` | 1.092 | 661 | os condados das duas partes da ilha, numa página só, como a Church of Ireland |
+| `nz.json` | 595 | 370 | as 16 regiões e as ilhas Chatham |
+| `za.json` | 868 | 259 | as 9 províncias |
+| `au.json` | 2.163 | 1.523 | os 8 estados e territórios |
+| `mx.json` | 68 | 17 | os estados |
+
+- **Cidade e bairro:** nas cidades grandes `city` é a cidade (Sydney, Auckland, Cape Town) e o subúrbio vai em `area`.
+- **Sem ponto:** onde só se sabe a localidade, a ficha leva `unplaced` e coordenadas com duas casas. São muitas na
+  Irlanda (474) e na África do Sul (577). Ponto de rua com o mesmo nome em outro bairro não serve: a ficha fica sem ponto.
+- **Endereço da página:** o `slug` é único no mundo inteiro. Quando já existe em outro país, ganha a região no fim
+  (`st-johns-mansfield-vic`); `tests/sheets.test.ts` acusa a repetição, que a carga descartaria sem avisar.
+- **Jurisdições fora da província:** REACH-SA, a Diocese do Cruzeiro do Sul, a TAC, a ACC, a Free Church of England, a
+  Rede Anglicana na Europa e, no México, a diocese do Sudoeste da ACNA.
+- **México:** 22 igrejas das listas ficaram de fora: 16 só aparecem num diretório que recusa a leitura, 5 não têm lugar
+  conhecido e uma pode não ser igreja.
+- **Contornos:** Natural Earth 1:10m. As ilhas Chatham não aparecem no mapa da Nova Zelândia.
+
 ## Níveis de cada país (`coverage`)
 
 | Nível | O que aparece | Hoje |
 | --- | --- | --- |
-| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, Inglaterra, Escócia, Argentina, Chile e Uruguai |
-| 2 | Dioceses, comparadas entre si | Irlanda, Austrália e outros |
+| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, México, Inglaterra, Escócia, País de Gales, Irlanda, Austrália, Nova Zelândia, África do Sul, Argentina, Chile e Uruguai |
+| 2 | Dioceses, comparadas entre si | Angola e Moçambique |
 | 1 | A província e o site dela | Os demais |
 
 Para abrir um país no nível 3 basta carregar as igrejas dele e mudar `coverage`.

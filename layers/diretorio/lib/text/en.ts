@@ -267,9 +267,9 @@ export const en: Text = {
     switchCountry: 'change country',
   },
   results: {
-    in: 'in',
+    in: (c) => `in ${c}`,
     inRegion: 'in the state of',
-    near: 'near',
+    near: (c) => `near ${c}`,
     nearPostalCode: 'near',
     resultsFor: (s) => `Results for “${s}”`,
     byDistance: 'Nearest first',

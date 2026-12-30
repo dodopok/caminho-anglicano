@@ -1,3 +1,4 @@
+import { noteInPortuguese } from './notes'
 import type { Lang } from './types'
 
 /**
@@ -57,7 +58,9 @@ const TO_PORTUGUESE: Record<string, string> = {
   vespers: 'Vésperas',
   evensong: 'Oração da Tarde cantada',
   'choral evensong': 'Oração da Tarde com coro',
+  'sung evensong': 'Oração da Tarde cantada',
   'choral matins': 'Matinas com coro',
+  'sung matins': 'Matinas cantadas',
   'morning worship': 'Culto da manhã',
   'evening worship': 'Culto da noite',
   'service of the word': 'Culto da Palavra',
@@ -67,9 +70,6 @@ const TO_PORTUGUESE: Record<string, string> = {
   "lord's supper": 'Ceia do Senhor',
   'online worship': 'Culto on-line',
   'worship in spanish': 'Culto em espanhol',
-  'two sundays a month at 11:00. ask the church for the dates.': 'Dois domingos por mês, às 11h. Pergunte as datas à igreja.',
-  'two sundays a month at 10:30. ask the church for the dates.': 'Dois domingos por mês, às 10h30. Pergunte as datas à igreja.',
-  'the cathedral is being restored. check with the church where the service will be.': 'A catedral está em obras. Confirme com a igreja onde será o culto.',
   'morning service with bible study': 'Culto da manhã com estudo bíblico',
   'low mass with healing': 'Missa sem música, com oração por cura',
   'healing and holy eucharist': 'Santa Eucaristia com oração por cura',
@@ -107,46 +107,82 @@ const TO_PORTUGUESE: Record<string, string> = {
   'taizé eucharist': 'Eucaristia no estilo de Taizé',
   'taizé prayer': 'Oração de Taizé',
   'worship and holy communion': 'Culto com Santa Comunhão',
-  'check the date and time with the church before you go.': 'Confirme a data e a hora com a igreja antes de ir.',
-  'services are irregular and advertised locally.': 'Os cultos não têm data fixa e são anunciados na região.',
-  'no services at the moment.': 'Sem cultos no momento.',
-  'no service in january.': 'Não há culto em janeiro.',
-  'the service is held in the church of scotland building.': 'O culto é no templo da Igreja da Escócia.',
-  "the congregation worships at st serf's, shettleston.": 'A comunidade se reúne em St Serf’s, em Shettleston.',
-  'the 10.30am service is held at balerno high school.': 'O culto das 10h30 é na Balerno High School.',
-  'services are being held at the inverkeithing civic centre, 10 queen street.': 'Os cultos estão sendo no Inverkeithing Civic Centre, na 10 Queen Street.',
-  'communion on the 3rd sunday and all age praise on the last sunday of the month, also at 10.30am.':
-    'Comunhão no 3º domingo e louvor para todas as idades no último domingo do mês, também às 10h30.',
-  "on the 5th sunday of the month the churches of the group worship together. check the church's website for the place and time.":
-    'No 5º domingo do mês as igrejas do grupo cultuam juntas. Veja o lugar e a hora no site da igreja.',
-  "on the 5th sunday of the month the service changes. check the church's website.": 'No 5º domingo do mês o culto muda. Veja no site da igreja.',
-  "on the 5th sunday of the month the service alternates with st ninian's, castle douglas.":
-    'No 5º domingo do mês o culto alterna com St Ninian’s, em Castle Douglas.',
-  'on the 5th sunday of the month there is a joint service with the church of scotland.': 'No 5º domingo do mês o culto é junto com a Igreja da Escócia.',
-  "two services a month, usually on a tuesday or a sunday. the church's facebook page gives the dates.":
-    'Dois cultos por mês, em geral numa terça ou num domingo. As datas estão no Facebook da igreja.',
-  "in winter the services are combined with st laurence, laurencekirk. the church's facebook page gives the times.":
-    'No inverno os cultos são junto com St Laurence, em Laurencekirk. Os horários estão no Facebook da igreja.',
-  'morning worship on the 2nd sunday of the month, at 10.15am or 2pm. check the time with the church before you go.':
-    'Culto no 2º domingo do mês, às 10h15 ou às 14h. Confirme a hora com a igreja antes de ir.',
-  'from april to october there is also a eucharist on the 1st sunday of the month at 11am.':
-    'De abril a outubro há também Eucaristia no 1º domingo do mês, às 11h.',
-  'evensong on the 3rd sunday of the month: 5.30pm from april to october, 3.30pm from november to march.':
-    'Oração da Tarde cantada no 3º domingo do mês: às 17h30 de abril a outubro e às 15h30 de novembro a março.',
-  'eucharist on the 2nd sunday of the month at 2.30pm, from easter to october.': 'Eucaristia no 2º domingo do mês, às 14h30, da Páscoa a outubro.',
-  'choral evensong on the 2nd sunday of the month at 4.30pm, from april to september.':
-    'Oração da Tarde com coro no 2º domingo do mês, às 16h30, de abril a setembro.',
-  "choral evensong on sundays and wednesdays at 5.30pm in st salvador's chapel, during term.":
-    'Oração da Tarde com coro aos domingos e às quartas, às 17h30, na St Salvador’s Chapel, durante o período letivo.',
-  'holy eucharist on wednesdays at 1.10pm during university semesters, at the chaplaincy centre in potterrow.':
-    'Santa Eucaristia às quartas, às 13h10, durante o semestre da universidade, no Chaplaincy Centre, em Potterrow.',
-  'no choral evensong in july, august and december.': 'Em julho, agosto e dezembro não há Oração da Tarde com coro.',
-  'holy communion every second wednesday at 10am. check the dates with the church.':
-    'Santa Comunhão quarta sim, quarta não, às 10h. Confirme as datas com a igreja.',
-  'eucharist every second wednesday at 10.15am. check the dates with the church.':
-    'Eucaristia quarta sim, quarta não, às 10h15. Confirme as datas com a igreja.',
-  'holy communion at 10.30am, from october to march. check the dates with the church.':
-    'Santa Comunhão às 10h30, de outubro a março. Confirme as datas com a igreja.',
+  'centering prayer': 'Oração centrante',
+  'night service': 'Culto da noite',
+  // Gales, Irlanda, Austrália, Nova Zelândia e África do Sul
+  'afternoon service': 'Culto da tarde',
+  'all age communion': 'Santa Comunhão para todas as idades',
+  'all age eucharist': 'Eucaristia para todas as idades',
+  'all age service': 'Culto para todas as idades',
+  angelus: 'Ângelus',
+  benediction: 'Bênção do Santíssimo',
+  'bible study': 'Estudo bíblico',
+  'café worship': 'Culto em clima de café',
+  'celtic praise': 'Louvor celta',
+  "children's service": 'Culto infantil',
+  'chill and chat': 'Encontro para conversar',
+  'combined service': 'Culto conjunto',
+  'community eucharist': 'Eucaristia da comunidade',
+  'community worship': 'Culto da comunidade',
+  'contemplative prayer with icons': 'Oração contemplativa com ícones',
+  'contemporary all age service': 'Culto contemporâneo para todas as idades',
+  'contemporary evening service': 'Culto contemporâneo da noite',
+  'contemporary worship and communion': 'Culto contemporâneo com Comunhão',
+  'discipleship sunday': 'Domingo do discipulado',
+  'early service': 'Culto bem cedo',
+  'eucharist without music': 'Eucaristia sem música',
+  'evening praise': 'Louvor da noite',
+  'evening prayer with prayers for healing': 'Oração da Tarde com orações por cura',
+  'family teatime worship': 'Culto em família na hora do chá',
+  'joint service with other churches': 'Culto junto com outras igrejas',
+  'junior church': 'Culto infantil',
+  litany: 'Litania',
+  'liturgical service': 'Culto litúrgico',
+  'liturgy of the word': 'Liturgia da Palavra',
+  'mass with prayers for healing': 'Missa com orações por cura',
+  meditation: 'Meditação',
+  'midweek prayers': 'Orações do meio da semana',
+  'midweek service': 'Culto do meio da semana',
+  'multicultural service': 'Culto multicultural',
+  'multicultural family service': 'Culto multicultural em família',
+  'nextgen service': 'Culto da nova geração (NextGen)',
+  'pilgrim prayers': 'Orações dos peregrinos',
+  praise: 'Louvor',
+  'praise and worship': 'Louvor e adoração',
+  'praise service': 'Culto de louvor',
+  'prayer and worship': 'Oração e adoração',
+  'prayer cell': 'Célula de oração',
+  'prayer meeting': 'Reunião de oração',
+  'prayers and bears (for under 5s)': 'Orações e ursinhos (até 5 anos)',
+  'prayers and create (for children)': 'Orações e artes (para crianças)',
+  'prayers and meditation': 'Orações e meditação',
+  'prayers for growth': 'Orações pelo crescimento',
+  'prayers for healing': 'Orações por cura',
+  'reflection, prayers and communion': 'Reflexão, orações e Comunhão',
+  reflections: 'Reflexões',
+  'requiem eucharist': 'Eucaristia pelos falecidos',
+  rosary: 'Rosário',
+  'said eucharist and healing prayers': 'Eucaristia sem música, com orações por cura',
+  'said mass, traditional language': 'Missa sem música, em linguagem tradicional',
+  'service for people living with disability': 'Culto para pessoas com deficiência',
+  'service for young adults': 'Culto para jovens adultos',
+  'service for young people': 'Culto para jovens',
+  'service in easy english': 'Culto em inglês fácil',
+  'service in english and karen': 'Culto em inglês e karen',
+  'service in mandarin and cantonese': 'Culto em mandarim e cantonês',
+  'simple communion': 'Comunhão simples',
+  'singing bowls': 'Meditação com taças sonoras',
+  'songs of praise': 'Cânticos de louvor',
+  'student service': 'Culto de estudantes',
+  'sudanese service': 'Culto sudanês',
+  'the gathering place': 'Encontro (The Gathering Place)',
+  vigil: 'Vigília',
+  'vigil mass': 'Missa da vigília',
+  'whanau service': 'Culto em família (whānau)',
+  'wild church': 'Culto ao ar livre',
+  'y ffordd (the way)': 'Y Ffordd (O Caminho)',
+  'youth meeting': 'Encontro de jovens',
+  'youth service': 'Culto de jovens',
   misa: 'Missa',
   'santa misa': 'Santa Missa',
   eucaristía: 'Eucaristia',
@@ -156,15 +192,24 @@ const TO_PORTUGUESE: Record<string, string> = {
 
 function toPortuguese(label: string): string | undefined {
   // "BCP", na Inglaterra, é o Livro de Oração Comum de 1662.
-  const [, name = '', rite, bcp] = /^(.*?)(?:, rite (i{1,2})|, (bcp))?$/.exec(key(label)) ?? []
-  const withRite = (text: string) => (rite ? `${text}, Rito ${rite.toUpperCase()}` : bcp ? `${text}, LOC de 1662` : text)
-  if (TO_PORTUGUESE[name]) return withRite(TO_PORTUGUESE[name])
+  const [, name = '', rite, bcp, bilingual] = /^(.*?)(?:, rite (i{1,2})|, (bcp)| (\(bilingual\)))?$/.exec(key(label)) ?? []
+  const translated = nameInPortuguese(name) ?? (label.endsWith('.') ? noteInPortuguese(label, toPortuguese) : undefined)
+  const detail = rite ? `, Rito ${rite.toUpperCase()}` : bcp ? ', LOC de 1662' : bilingual ? ' (bilíngue)' : ''
+  return translated && translated + detail
+}
+
+function nameInPortuguese(name: string): string | undefined {
+  if (TO_PORTUGUESE[name]) return TO_PORTUGUESE[name]
   const base = BASES.find(([english]) => name === english || name.endsWith(` ${english}`))
-  if (!base) return undefined
-  const [english, portuguese, gender] = base
-  const styles = name.slice(0, -english.length).trim().split(' ').filter(Boolean)
-  if (styles.some((style) => !STYLES[style]) || styles.at(-1) === 'and') return undefined
-  return withRite([portuguese, ...styles.map((style) => STYLES[style]!(gender))].join(' '))
+  if (base) {
+    const [english, portuguese, gender] = base
+    const styles = name.slice(0, -english.length).trim().split(' ').filter(Boolean)
+    if (styles.every((style) => STYLES[style]) && styles.at(-1) !== 'and') return [portuguese, ...styles.map((style) => STYLES[style]!(gender))].join(' ')
+  }
+  // "Holy Communion or Morning Prayer": os dois nomes, cada um traduzido
+  const [, first, link, second] = /^(.+) (or|and) (.+)$/.exec(name) ?? []
+  const both = first && second ? [nameInPortuguese(first), nameInPortuguese(second)] : []
+  return both[0] && both[1] ? both.join(link === 'or' ? ' ou ' : ' e ') : undefined
 }
 
 /* ---------- do português e do espanhol para o inglês ---------- */
@@ -208,6 +253,7 @@ const TO_ENGLISH: Record<string, string> = {
     'Evening Prayer on the last Saturday of the month. The page does not give the time: check before you go.',
   'santa comunhão uma vez por mês. confirme a data e o local com a capelania anglicana de lisboa.':
     'Holy Communion once a month. Check the date and place with the Anglican chaplaincy in Lisbon.',
+  'aqui só há culto às sextas. aos domingos a igreja se reúne em almancil.': 'Only on Fridays here. On Sundays the church meets in Almancil.',
   'sem horário definido por enquanto': 'No set time for now',
   'entrar em contato.': 'Get in touch.',
   'entrar em contato via whatsapp': 'Get in touch on WhatsApp',
@@ -290,6 +336,68 @@ const ROLES: Record<string, string> = {
   'incumbent and dean': 'responsável pela paróquia e deão ou deã',
   'dean and rector': 'deão ou deã e reitor(a)',
   'rector and pastor': 'reitor(a) e pastor(a)',
+  // Gales, Irlanda, Nova Zelândia, África do Sul e Austrália
+  'locum priest': 'presbítero(a) substituto(a)',
+  'locum minister': 'ministro(a) substituto(a)',
+  'locum associate priest': 'presbítero(a) associado(a) substituto(a)',
+  'locum assistant priest': 'presbítero(a) auxiliar substituto(a)',
+  'minister-in-charge': 'ministro(a) responsável',
+  'lay minister-in-charge': 'ministro(a) leigo(a) responsável',
+  'curate-in-charge': 'coadjutor(a) responsável',
+  'rector or priest-in-charge': 'reitor(a) ou responsável pela paróquia',
+  'rector and chaplain': 'reitor(a) e capelão ou capelã',
+  'rector and archdeacon': 'reitor(a) e arcediago(a)',
+  'rector & pastor': 'reitor(a) e pastor(a)',
+  'assistant rector': 'reitor(a) auxiliar',
+  'co-vicar': 'vigário(a), em equipe',
+  'assistant vicar': 'vigário(a) auxiliar',
+  "dean's vicar": 'vigário(a) da catedral',
+  "bishop's curate": 'coadjutor(a) do bispo',
+  'regional priest': 'presbítero(a) regional',
+  'priest-in-charge and chaplain': 'responsável pela paróquia e capelão ou capelã',
+  'pioneer priest': 'presbítero(a) de novas comunidades',
+  'pioneer minister': 'ministro(a) de novas comunidades',
+  'priest missioner': 'presbítero(a) missionário(a)',
+  'priest guardian': 'presbítero(a) responsável',
+  'house for duty priest': 'presbítero(a) residente',
+  'vicar and ministry area leader': 'vigário(a) e líder da área de ministério',
+  'ministry area leader': 'líder da área de ministério',
+  'local ministry area dean': 'deão ou deã da área de ministério',
+  'mission area leader': 'líder da área de missão',
+  'mission area priest': 'presbítero(a) da área de missão',
+  'mission hub leader': 'líder do núcleo de missão',
+  'honorary assistant priest': 'presbítero(a) auxiliar voluntário(a)',
+  'honorary associate priest': 'presbítero(a) associado(a) voluntário(a)',
+  'honorary assistant minister': 'ministro(a) auxiliar voluntário(a)',
+  'honorary assisting clergy': 'clero auxiliar voluntário',
+  'associate priest of adult education and communications': 'presbítero(a) associado(a), formação de adultos e comunicação',
+  'ordained local minister': 'ministro(a) ordenado(a) local',
+  'non-stipendiary minister': 'ministro(a) voluntário(a)',
+  'superintending minister': 'ministro(a) supervisor(a)',
+  'pastoral minister': 'ministro(a) pastoral',
+  'focal minister': 'ministro(a) de referência',
+  'student minister': 'ministro(a) em formação',
+  'youth minister': 'ministro(a) de jovens',
+  'presbyterian minister': 'ministro(a) presbiteriano(a)',
+  'uniting church pastor': 'pastor(a) da Uniting Church',
+  'associate pastor': 'pastor(a) associado(a)',
+  'executive pastor': 'pastor(a) executivo(a)',
+  'youth pastor': 'pastor(a) de jovens',
+  'canon pastor': 'cônego(a) pastor(a)',
+  'children and families pastor': 'pastor(a) de crianças e famílias',
+  'mandarin congregation pastor': 'pastor(a) da congregação em mandarim',
+  'community chaplain': 'capelão ou capelã da comunidade',
+  'church leader': 'líder da igreja',
+  'ministry enabler': 'apoio ao ministério',
+  elder: 'presbítero(a) regente',
+  precentor: 'chantre',
+  canon: 'cônego(a)',
+  'sub-dean': 'vice-deão ou vice-deã',
+  archdeacon: 'arcediago(a)',
+  archbishop: 'arcebispo(a)',
+  bishop: 'bispo(a)',
+  'assistant bishop': 'bispo(a) auxiliar',
+  'covering the vacancy': 'atende enquanto não há titular',
 }
 const ROLE_STYLES: Array<[RegExp, string]> = [
   [/^(interim|acting) /, ' (interino/a)'],

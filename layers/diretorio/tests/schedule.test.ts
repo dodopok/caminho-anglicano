@@ -94,6 +94,13 @@ describe('horários do cadastro', () => {
     expect(timezoneOf({ region: 'BC', lat: 49.3, lng: -123.1 }, ca)).toBe('America/Vancouver')
     expect(timezoneOf({ region: 'ON', lat: 49.8, lng: -94.5 }, ca)).toBe('America/Winnipeg') // Kenora
     expect(timezoneOf({ region: 'PE', lat: 46.2, lng: -63.1 }, ca)).toBe('America/Halifax') // Charlottetown
+    const au = { code: 'AU', timezone: 'Australia/Sydney' }
+    expect(timezoneOf({ region: 'WA', lat: -31.95, lng: 115.86 }, au)).toBe('Australia/Perth')
+    expect(timezoneOf({ region: 'NSW', lat: -31.95, lng: 141.45 }, au)).toBe('Australia/Broken_Hill')
+    expect(timezoneOf({ region: 'NSW', lat: -33.87, lng: 151.2 }, au)).toBe('Australia/Sydney')
+    const mx = { code: 'MX', timezone: 'America/Mexico_City' }
+    expect(timezoneOf({ region: 'Chihuahua', lat: 31.65, lng: -106.4 }, mx)).toBe('America/Ciudad_Juarez')
+    expect(timezoneOf({ region: 'Jalisco', lat: 20.68, lng: -103.35 }, mx)).toBe('America/Mexico_City')
   })
 
   it('só liga os filtros de dia e hora quando boa parte das igrejas tem horário', () => {

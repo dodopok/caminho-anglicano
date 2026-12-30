@@ -17,14 +17,15 @@ const onlyBritain = ref(false)
 const list = useTemplateRef<HTMLElement>('list')
 
 const NATIONS = ['ENG', 'SCT', 'WLS', 'IE']
+/** A página destes já fica pronta ao abrir a lista; a dos outros, ao encostar no nome. */
+const MOST_CHOSEN = ['BR', 'US', 'ENG', 'CA', 'AU']
 const current = computed(() => directory.value.country)
 
 async function start() {
   failed.value = false
   try {
     countries.value = await loadCountries()
-    // Os países com igrejas são os mais escolhidos: a página deles já fica pronta.
-    for (const country of countries.value) if (country.coverage === 3) warmCountry(country)
+    for (const country of countries.value) if (MOST_CHOSEN.includes(country.code)) warmCountry(country)
   } catch {
     failed.value = true
   }
@@ -37,7 +38,7 @@ const shapes = computed(() =>
   (world.value?.shapes ?? []).map(([code, path]) => ({
     code,
     path,
-    level: code === 'GB' ? 2 : (coverage.value.get(code) ?? 0),
+    level: code === 'GB' ? (coverage.value.get('ENG') ?? 0) : (coverage.value.get(code) ?? 0),
     on: code === current.value.code || (code === 'GB' && Boolean(current.value.britain) && current.value.code !== 'IE'),
   })),
 )
