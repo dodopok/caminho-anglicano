@@ -1,118 +1,66 @@
-<template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center p-4">
-    <div class="max-w-md w-full">
-      <!-- Logo/Header -->
-      <div class="text-center mb-8">
-        <h1 class="text-3xl font-bold text-gray-900 mb-2">
-          Painel Administrativo
-        </h1>
-        <p class="text-gray-600">
-          Caminho Anglicano
-        </p>
-      </div>
-
-      <!-- Login Card -->
-      <div class="bg-white rounded-lg shadow-xl p-8">
-        <form @submit.prevent="handleSubmit">
-          <!-- Email -->
-          <div class="mb-6">
-            <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
-              Email
-            </label>
-            <input
-              id="email"
-              v-model="email"
-              type="email"
-              required
-              autocomplete="email"
-              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-              :disabled="loading"
-              placeholder="seu-email@exemplo.com"
-            >
-          </div>
-
-          <!-- Password -->
-          <div class="mb-6">
-            <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
-              Senha
-            </label>
-            <input
-              id="password"
-              v-model="password"
-              type="password"
-              required
-              autocomplete="current-password"
-              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-              :disabled="loading"
-              placeholder="••••••••"
-            >
-          </div>
-
-          <!-- Error Message -->
-          <div v-if="errorMessage" class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-            <p class="text-sm text-red-800">
-              {{ errorMessage }}
-            </p>
-          </div>
-
-          <!-- Submit Button -->
-          <button
-            type="submit"
-            class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 px-4 rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            :disabled="loading"
-          >
-            <span v-if="loading" class="flex items-center justify-center">
-              <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-              </svg>
-              Entrando...
-            </span>
-            <span v-else>
-              Entrar
-            </span>
-          </button>
-        </form>
-
-        <!-- Footer -->
-        <div class="mt-6 pt-6 border-t border-gray-200">
-          <p class="text-center text-sm text-gray-600">
-            <NuxtLink to="/" class="text-blue-600 hover:text-blue-700 transition-colors">
-              ← Voltar para o site
-            </NuxtLink>
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
-definePageMeta({
-  layout: false,
-})
+import { animate } from '../../../diretorio/lib/motion'
 
-const { signIn, loading: _authLoading } = useAdminAuth()
-
+useHead({ title: 'Entrar' })
+const route = useRoute()
+const { enter } = usePanelAuth()
 const email = ref('')
 const password = ref('')
-const errorMessage = ref('')
-const loading = ref(false)
+const shown = ref(false)
+const sending = ref(false)
+const problem = ref(route.query.venceu ? 'Sua entrada venceu. Entre de novo para continuar de onde parou.' : '')
+const failed = ref(false)
+const capsLock = ref(false)
+const card = useTemplateRef<HTMLElement>('card')
+const passwordInput = useTemplateRef<HTMLInputElement>('passwordInput')
+const opening = ref(false)
 
-async function handleSubmit() {
-  errorMessage.value = ''
-  loading.value = true
-
-  const result = await signIn(email.value, password.value)
-
-  if (result.success) {
-    // Redirect is handled by middleware
-    await navigateTo('/portal-do-douglas')
+/** Só volta para dentro do painel, nunca para um endereço de fora. */
+const back = computed(() => {
+  const { volta } = route.query
+  return typeof volta === 'string' && new RegExp(`^${PANEL_PATH}(/|\\?|$)`).test(volta) && !volta.includes('//') && !volta.includes('\\') ? volta : PANEL_PATH
+})
+async function submit() {
+  if (sending.value) return
+  problem.value = !email.value.trim() ? 'Escreva o seu e-mail.' : !password.value ? 'Escreva a sua senha.' : ''
+  if (!problem.value) {
+    sending.value = true
+    problem.value = await enter(email.value, password.value)
+    sending.value = false
   }
-  else {
-    errorMessage.value = result.error || 'Falha ao fazer login. Verifique suas credenciais.'
+  failed.value = Boolean(problem.value)
+  if (problem.value) {
+    animate(card.value, [{ transform: 'none' }, { transform: 'translateX(-9px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-5px)' }, { transform: 'none' }], { duration: 380 })
+    if (email.value.trim()) passwordInput.value?.select()
+    return
   }
-
-  loading.value = false
+  // A bússola acha o norte antes de a porta abrir.
+  opening.value = true
+  await new Promise((done) => setTimeout(done, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 520))
+  await navigateTo(back.value)
 }
 </script>
+
+<template>
+  <main class="pn-login" :class="{ 'is-opening': opening, 'is-sending': sending }">
+    <div class="pn-login-side" aria-hidden="true"><DirLogo /></div>
+    <div class="pn-login-box">
+      <form ref="card" novalidate @submit.prevent="submit">
+        <DirLogo class="pn-login-logo" />
+        <h1>Painel</h1>
+        <p class="mut">Entre para cuidar das igrejas do site.</p>
+        <label class="pn-field"><span>E-mail</span><input v-model="email" type="email" name="email" autocomplete="username" autocapitalize="off" inputmode="email" autofocus :aria-invalid="failed" /></label>
+        <label class="pn-field"><span>Senha</span>
+          <span class="pn-password">
+            <input ref="passwordInput" v-model="password" :type="shown ? 'text' : 'password'" name="password" autocomplete="current-password" :aria-invalid="failed" @keyup="capsLock = $event.getModifierState?.('CapsLock') ?? false" />
+            <button type="button" :aria-label="shown ? 'Esconder a senha' : 'Mostrar a senha'" :aria-pressed="shown" @click="shown = !shown"><PnIcon :name="shown ? 'hidden' : 'eye'" /></button>
+          </span>
+          <small v-if="capsLock" class="pn-warn">Caps Lock está ligado.</small>
+        </label>
+        <Transition name="pn-pop"><p v-if="problem" class="pn-alert" role="alert"><PnIcon name="warning" />{{ problem }}</p></Transition>
+        <button type="submit" class="bt p1" :disabled="sending || opening"><span v-if="sending" class="pn-spin" />{{ sending ? 'Entrando' : opening ? 'Abrindo o painel' : 'Entrar' }}</button>
+      </form>
+      <NuxtLink to="/igrejas" class="lk"><PnIcon name="back" />Voltar ao site</NuxtLink>
+    </div>
+  </main>
+</template>

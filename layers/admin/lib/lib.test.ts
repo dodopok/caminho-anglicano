@@ -1,0 +1,166 @@
+import { describe, expect, it } from 'vitest'
+import type { Church, CountrySummary } from '../../diretorio/lib/types'
+import { answersSchema, newChurchSchema, patchSchema } from '../server/utils/panelSchemas'
+import { csvCell } from './csv'
+import { changesOf, formOf, newChurchOf, patchOf, problemsOf, revert } from './form'
+import { noticeOf, sectionOf } from './notice'
+import { parsePoint } from './place'
+import { parseServices, parseTimes, parseWeeks, serviceText } from './services'
+import { countryOf, formFromSubmission } from './submission'
+import { suggest } from './suggest'
+import type { PanelCountry, ReportDetails } from './types'
+
+const church: Church = {
+  number: 1, slug: 'missao', name: 'Missão Santo Agostinho', city: 'Belo Horizonte', region: 'MG', address: 'Rua Zurick, 625', lat: -19.93, lng: -43.98,
+  organization: 'ieab', diocese: 'ieab-darj', clergy: ['Rev. Alex'], links: { phone: '+55 31 3413-5855', website: 'https://exemplo.org' }, services: [{ day: 0, time: '10:00' }],
+}
+const country = {
+  country: { code: 'BR', slug: 'brasil', slugEn: 'brazil', names: { pt: 'Brasil', en: 'Brazil' }, coverage: 3 },
+  regions: [{ code: 'MG', names: { pt: 'Minas Gerais', en: 'Minas Gerais' } }, { code: 'PE', names: { pt: 'Pernambuco', en: 'Pernambuco' } }],
+  organizations: [{ slug: 'ieab', acronym: 'IEAB', names: { pt: 'Igreja Episcopal Anglicana do Brasil', en: 'Episcopal Anglican Church of Brazil' }, answers: {} },
+    { slug: 'iab', acronym: 'IAB', names: { pt: 'Igreja Anglicana no Brasil', en: 'Anglican Church in Brazil' }, answers: {} }],
+  dioceses: [{ slug: 'iab-recife', organization: 'iab', names: { pt: 'Diocese do Recife', en: 'Diocese of Recife' } }],
+  books: [{ code: 'loc_2015', names: { pt: 'LOC da IEAB', en: 'IEAB prayer book' }, language: 'pt-BR' }],
+} as PanelCountry
+const report = (details: Partial<ReportDetails>): ReportDetails => ({ version: 1, ...details })
+const answer = (id: string, ...values: string[]) => ({ id, question: id, answer: values.join(', '), values })
+const save = (form: ReturnType<typeof formOf>, source?: string) => patchOf(formOf(church), form, { today: '2026-12-30', source })
+
+describe('horários', () => {
+  it('entende as semanas do mês', () => {
+    expect(parseWeeks('1º e 3º domingo')).toEqual([1, 3])
+    expect(parseWeeks('primeiro e último')).toEqual([1, -1])
+    expect(parseWeeks('todos menos o 5º')).toEqual([1, 2, 3, 4])
+    expect(parseWeeks('de vez em quando')).toEqual([])
+  })
+  it('entende horas escritas de vários jeitos', () => {
+    expect(parseTimes('9h, 10h30, 19:00 e 7pm')).toEqual(['09:00', '10:30', '19:00', '19:00'])
+    expect(parseTimes('Rua 25, número 1020')).toEqual([])
+  })
+  it('entende o texto do cadastro', () => {
+    expect(parseServices('domingo, 10:00\nquarta, 19:30')).toEqual([{ day: 0, time: '10:00' }, { day: 3, time: '19:30' }])
+    expect(parseServices('Domingos às 9h e 18h; segundo sábado 17h')).toEqual([{ day: 0, time: '09:00' }, { day: 0, time: '18:00' }, { day: 6, time: '17:00', weeks: [2] }])
+    expect(parseServices('Segunda-feira 20h')).toEqual([{ day: 1, time: '20:00' }])
+    expect(parseServices('Consulte o Instagram')).toEqual([])
+  })
+  it('escreve o horário em palavras', () => {
+    expect(serviceText({ day: 0, time: '10:00', weeks: [1, 3], label: 'Santa Ceia' })).toBe('1º e 3º domingo, 10:00 (Santa Ceia)')
+    expect(serviceText({ day: 5, time: '20:00', weeks: [-1] })).toBe('última sexta, 20:00')
+  })
+})
+
+describe('ponto no mapa', () => {
+  it('lê links e coordenadas coladas', () => {
+    const point = { lat: -19.930898, lng: -43.9809319 }
+    expect(parsePoint('-19.930898, -43.9809319')).toEqual(point)
+    expect(parsePoint('https://www.google.com/maps/place/X/@-19.9,-43.9,17z/data=!3m1!8m2!3d-19.930898!4d-43.9809319')).toEqual(point)
+    expect(parsePoint('https://maps.google.com/?q=-19.930898%2C-43.9809319')).toEqual(point)
+    expect(parsePoint('perto da praça')).toBeNull()
+    expect(parsePoint('120.5, 200.1')).toBeNull()
+  })
+})
+
+describe('ficha', () => {
+  it('sem mexer em nada, nada muda', () => {
+    expect(changesOf(formOf(church), formOf(church))).toEqual([])
+    expect(save(formOf(church))).toEqual({ patch: {}, answers: {} })
+  })
+  it('grava só o que mudou, num formato que o servidor aceita, com a fonte', () => {
+    const form = formOf(church)
+    form.services.push({ day: 3, time: '19:30' })
+    form.links.phone = ''
+    form.clergy = [' ']
+    form.answers.worship = [['blended'], []]
+    const { patch, answers } = save(form, 'https://fonte.org/x')
+    expect(patch).toEqual({
+      services: [{ day: 0, time: '10:00' }, { day: 3, time: '19:30' }], links: { phone: null }, clergy: null,
+      origins: { services: 'https://fonte.org/x', contact: 'https://fonte.org/x', clergy: 'https://fonte.org/x' },
+    })
+    expect(answers).toEqual({ worship: { value: [['blended'], []], sources: ['https://fonte.org/x'] } })
+    expect(patchSchema.safeParse(patch).success).toBe(true)
+    expect(answersSchema.safeParse(answers).success).toBe(true)
+  })
+  it('volta uma mudança por vez', () => {
+    const form = formOf(church)
+    form.name = 'Outro'
+    form.lat = 1
+    form.answers.marriage = 'man-woman'
+    form.links.website = ''
+    for (const { key } of changesOf(formOf(church), form)) revert(form, formOf(church), key)
+    expect(form).toEqual(formOf(church))
+  })
+  it('aponta o que impede publicar', () => {
+    const form = formOf(church)
+    form.links.website = 'exemplo'
+    form.name = ''
+    expect(problemsOf(form).map(({ key }) => key)).toEqual(['name', 'links.website'])
+  })
+  it('recusa no servidor o que não é da ficha', () => {
+    expect(patchSchema.safeParse({ slug: 'x' }).success).toBe(false)
+    expect(patchSchema.safeParse({ links: { website: 'javascript:alert(1)' } }).success).toBe(false)
+    expect(patchSchema.safeParse({ lat: 1 }).success).toBe(false)
+  })
+})
+
+describe('avisos', () => {
+  const apply = (details: Partial<ReportDetails>) => suggest(formOf(church), report(details), country)
+  it('troca o horário que mudou', () => {
+    const { form, notes } = apply({ reason: { id: 'time-changed', label: '' }, answers: [answer('service', '0 10:00'), answer('day', '0'), answer('time', '11:00'), answer('every', 'some'), answer('weeks', '1º e 3º')] })
+    expect(form.services).toEqual([{ day: 0, time: '11:00', weeks: [1, 3] }])
+    expect(notes).toEqual([])
+  })
+  it('soma o que faltava e tira o que acabou', () => {
+    expect(apply({ reason: { id: 'time-missing', label: '' }, answers: [answer('day', '3'), answer('time', '19:30'), answer('every', 'week')] }).form.services).toHaveLength(2)
+    expect(apply({ reason: { id: 'no-service', label: '' }, answers: [answer('ended', '0 10:00')] }).form.services).toEqual([])
+  })
+  it('marca as posições com os códigos do quiz', () => {
+    expect(apply({ part: { id: 'worship', label: '' }, answers: [answer('worship', 'blended'), answer('how', 'online')] }).form.answers.worship).toEqual([['blended'], []])
+    expect(apply({ answers: [answer('marriage', 'man-woman')] }).form.answers.marriage).toBe('man-woman')
+  })
+  it('endereço novo não repete a cidade', () => {
+    expect(apply({ reason: { id: 'moved', label: '' }, answers: [answer('address', 'Rua Nova, 10, Belo Horizonte - MG')] }).form.address).toBe('Rua Nova, 10')
+  })
+  it('jurisdição nova leva a diocese junto', () => {
+    const { form } = apply({ reason: { id: 'switched', label: '' }, answers: [answer('organization', 'iab'), answer('diocese', 'Recife')] })
+    expect([form.organization, form.diocese]).toEqual(['iab', 'iab-recife'])
+  })
+  it('só um palpite não muda nada', () => {
+    const { form } = apply({ reason: { id: 'time-changed', label: '' }, answers: [{ id: 'clue', question: 'O que você viu?', answer: 'Fui domingo e estava fechado' }] })
+    expect(form).toEqual(formOf(church))
+  })
+  it('repetida leva o endereço da outra', () => {
+    expect(apply({ reason: { id: 'duplicate', label: '' }, answers: [answer('twin', 'outra-igreja')] }).twin).toBe('outra-igreja')
+  })
+  it('lê os avisos antigos, que são só texto', () => {
+    const text = 'TIPO: AVISO DE ERRO\n---\nIgreja: Paróquia da Trindade, Porto Alegre - RS\nPágina: https://caminhoanglicano.com.br/igrejas/ieab/paroquia-da-trindade\nO que está errado: Horário\nNo site hoje: Domingo 10h\n\nO que a pessoa escreveu:\nAgora é às 9h, veja https://x.org/a.\n---\nContato: não deixou\nEnviado em: 01/01/2027, 10:00'
+    const notice = noticeOf({ text })
+    expect(notice).toMatchObject({ title: 'Paróquia da Trindade', place: 'Porto Alegre - RS', part: 'Horário', current: 'Domingo 10h', message: 'Agora é às 9h, veja https://x.org/a.', contact: '', link: 'https://x.org/a' })
+    expect(sectionOf({ text }, notice)).toBe('services')
+  })
+})
+
+describe('cadastros', () => {
+  const countries = [{ code: 'BR', names: { pt: 'Brasil', en: 'Brazil' } }, { code: 'US', names: { pt: 'Estados Unidos', en: 'United States' } }] as CountrySummary[]
+  it('descobre o país', () => {
+    expect(countryOf({ name: 'x', jurisdiction: 'x', address: 'Cidade: New Orleans, Estados Unidos', description: 'País: Estados Unidos. Idioma do culto: inglês.' }, countries)).toBe('US')
+    expect(countryOf({ name: 'x', jurisdiction: 'x', address: 'Rua A, 1 - Centro, Recife - PE' }, countries)).toBe('BR')
+  })
+  it('vira uma ficha que o servidor aceita', () => {
+    const form = formFromSubmission({
+      name: 'Paróquia do Salvador', jurisdiction: 'IAB', address: 'Rua A, 10 - Boa Vista, Recife - PE, 50050-000, Brasil', schedules: 'domingo, 10:00', pastors: 'Rev. João, Rev. Ana',
+      description: 'País: Brasil. Idioma do culto: português. Quem cadastrou: Faço parte da igreja.', instagram: '@salvador',
+    }, country)
+    expect(form).toMatchObject({ city: 'Recife', region: 'PE', postalCode: '50050-000', organization: 'iab', description: '', clergy: ['Rev. João', 'Rev. Ana'] })
+    expect(form.address).toBe('Rua A, 10 - Boa Vista')
+    expect(form.links.instagram).toBe('https://www.instagram.com/salvador')
+    Object.assign(form, { lat: -8, lng: -34.9 })
+    const { data } = newChurchOf(form, '2026-12-30')
+    expect(newChurchSchema.safeParse(data).error?.issues).toBeUndefined()
+  })
+})
+
+it('a planilha não executa o que alguém escreveu', () => {
+  expect(csvCell('=HYPERLINK("x")')).toBe('"\'=HYPERLINK(""x"")"')
+  expect(csvCell('+55 31 3413-5855')).toBe('+55 31 3413-5855')
+  expect(csvCell(-19.93)).toBe('-19.93')
+})

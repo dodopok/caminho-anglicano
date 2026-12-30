@@ -33,6 +33,9 @@ function finishLater(work: Promise<unknown>) {
 
 const orCopy = copyWhenSlow()
 
+/** Logo depois de uma correção no painel, a página espera o banco: a cópia do build traria o erro de volta. */
+let onlyFreshUntil = 0
+
 /**
  * Guarda na memória da função por dez minutos; depois disso responde com o que tem e
  * busca o novo em seguida.
@@ -51,7 +54,7 @@ function remember<T>(load: (key: string) => Promise<T>, { copy, forever = false 
   }
   const first = async (key: string): Promise<T> => {
     const fresh = load(key)
-    if (!copy) return fresh
+    if (!copy || Date.now() < onlyFreshUntil) return fresh
     finishLater(fresh.catch(() => null))
     const ready = await copy(key)
     return ready === null ? fresh : orCopy(fresh, ready, (value) => void keep(key, Promise.resolve(value)))
@@ -158,6 +161,14 @@ export const getCountry = remember(
   },
   { copy: async (code) => (await readSnapshot(code))?.country ?? null },
 )
+
+/** Esquece o que está na memória e lê o banco de novo no próximo pedido (server/middleware/refazer.ts). */
+export function forgetDirectory() {
+  onlyFreshUntil = Date.now() + 15_000
+  latest = null
+  getCountries.clear()
+  getCountry.clear()
+}
 
 /** Todas as páginas do diretório, para o sitemap. */
 export async function allSitemapUrls() {

@@ -1,4 +1,6 @@
-interface GeoapifyGeocodingResponse {
+import type { FoundPlace } from '../../lib/types'
+
+interface GeoapifyResponse {
   error?: string
   message?: string
   results?: Array<{
@@ -7,101 +9,43 @@ interface GeoapifyGeocodingResponse {
     city?: string
     state?: string
     state_code?: string
+    county?: string
     postcode?: string
     formatted?: string
+    result_type?: string
   }>
 }
 
-interface GeocodeResult {
-  latitude: number
-  longitude: number
-  city: string
-  state: string
-  postalCode: string
-  formattedAddress: string
-}
+/** Nossos códigos de país são os da ISO, menos as nações do Reino Unido, que lá são uma só. */
+const ISO: Record<string, string> = { ENG: 'gb', SCT: 'gb', WLS: 'gb', NIR: 'gb' }
 
-function redactApiKey(value: string): string {
-  return value.replace(/([?&]apiKey=)[^&\s"]+/gi, '$1[REDACTED]')
-}
+const redactApiKey = (value: string) => value.replace(/([?&]apiKey=)[^&\s"]+/gi, '$1[REDACTED]')
 
-/**
- * Geocode an address using the Geoapify Geocoding API.
- */
-export async function geocodeAddress(address: string): Promise<GeocodeResult> {
-  const config = useRuntimeConfig()
-  const apiKey = typeof config.geoapifyApiKey === 'string' ? config.geoapifyApiKey : ''
-
-  if (!apiKey) {
-    throw new Error('Geoapify API key not configured')
-  }
-
-  // Clean up the address
-  const cleanAddress = address.trim()
-
-  // Restrict results to Brazil because all registered churches are in Brazil.
-  const params = new URLSearchParams({
-    text: cleanAddress,
-    filter: 'countrycode:br',
-    lang: 'pt',
-    limit: '1',
-    format: 'json',
-    apiKey,
-  })
-  const url = `https://api.geoapify.com/v1/geocode/search?${params.toString()}`
-
+/** Lugares possíveis para um endereço, do mais provável ao menos. Sem `country`, procura no mundo todo. */
+export async function searchAddress(address: string, country?: string): Promise<FoundPlace[]> {
+  const { geoapifyApiKey } = useRuntimeConfig()
+  if (!geoapifyApiKey) throw createError({ statusCode: 503, message: 'A busca de endereços não está configurada neste ambiente.' })
+  const params = new URLSearchParams({ text: address.trim(), lang: 'pt', limit: '5', format: 'json', apiKey: String(geoapifyApiKey) })
+  if (country) params.set('filter', `countrycode:${ISO[country] ?? country.toLowerCase()}`)
   try {
-    const response = await $fetch<GeoapifyGeocodingResponse>(url)
-    const result = response.results?.[0]
-
-    if (!result || typeof result.lat !== 'number' || typeof result.lon !== 'number') {
-      const reason = response.message || response.error || 'No results found'
-      throw new Error(`Geoapify geocoding failed: ${reason}`)
-    }
-
-    const state = (result.state_code || result.state || '').replace(/^BR-/i, '')
-
-    return {
-      latitude: result.lat,
-      longitude: result.lon,
-      city: result.city || '',
-      state,
-      postalCode: result.postcode || '',
-      formattedAddress: result.formatted || cleanAddress,
-    }
+    const { results = [] } = await $fetch<GeoapifyResponse>(`https://api.geoapify.com/v1/geocode/search?${params}`)
+    return results.flatMap((result) =>
+      typeof result.lat === 'number' && typeof result.lon === 'number'
+        ? [{
+            lat: result.lat,
+            lng: result.lon,
+            label: result.formatted ?? address.trim(),
+            city: result.city,
+            region: result.state_code?.replace(/^[A-Z]{2}-/i, ''),
+            regionName: result.state ?? result.county,
+            postalCode: result.postcode,
+            // Achou só a cidade ou o bairro, não a rua.
+            approximate: !['building', 'street', 'amenity'].includes(result.result_type ?? '') || undefined,
+          }]
+        : [])
   }
-  catch (error: unknown) {
-    const errorMessage = redactApiKey(error instanceof Error ? error.message : 'Unknown error')
-    console.error('Geoapify geocoding error:', errorMessage)
-    throw new Error(`Failed to geocode address: ${errorMessage}`)
+  catch (error) {
+    console.error('Geoapify geocoding error:', redactApiKey(error instanceof Error ? error.message : 'Unknown error'))
+    throw createError({ statusCode: 502, message: 'A busca de endereços não respondeu. Tente de novo ou marque o ponto no mapa.' })
   }
-}
-
-/**
- * Extract city and state from an address string
- * Fallback parser if geocoding fails
- */
-export function parseAddress(address: string): { city: string, state: string } {
-  // Common pattern: "Street, Number - Neighborhood, City - State, CEP"
-  // Try to extract city and state
-
-  let city = ''
-  let state = ''
-
-  // Look for state abbreviation (2 uppercase letters)
-  const stateMatch = address.match(/\b([A-Z]{2})\b/)
-  if (stateMatch) {
-    state = stateMatch[1]
-  }
-
-  // Try to get city from before the state
-  if (state) {
-    const beforeState = address.split(state)[0]
-    const cityParts = beforeState.split(',')
-    if (cityParts.length >= 2) {
-      city = cityParts[cityParts.length - 1].trim().replace(/[-–]/, '').trim()
-    }
-  }
-
-  return { city, state }
 }
