@@ -245,7 +245,7 @@ export const infoPt: InfoPages = {
       {
         title: 'Quem recebe esses dados',
         blocks: [
-          'Serviços de que o site depende recebem parte deles e podem ficar fora do Brasil: Vercel (hospedagem e estatísticas), Supabase (banco de dados), Google (estatísticas e letras do site) e Telegram (aviso à equipe sobre cadastros e pedidos).',
+          'Serviços de que o site depende recebem parte deles e podem ficar fora do Brasil: Vercel (hospedagem e estatísticas), Supabase (banco de dados), Google (estatísticas e letras do site), OpenFreeMap (as ruas do mapa, quando você o aproxima: ele recebe o endereço IP e a área mostrada) e Telegram (aviso à equipe sobre cadastros e pedidos).',
           'Não vendemos dados.',
         ],
       },

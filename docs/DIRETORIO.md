@@ -376,6 +376,8 @@ O que mantém as páginas leves, para não desfazer sem querer:
 - O país inteiro (`/api/diretorio/pais/XX`) vai ao aparelho quando ele fica à toa; o de um
   país grande, só depois do primeiro toque ou rolagem (`client/idle.ts`), porque quase todo
   acesso é de robô, que não mexe na página.
+- As ruas do mapa (`client/streets.ts`, MapLibre) só são baixadas quando o mapa está à vista e perto
+  (zoom 7,5 ou mais). Quem vê o país inteiro, ou só a lista no celular, não baixa nada disso.
 - As fontes ficam no próprio site (`public/fontes`, `public/diretorio/fontes`), sem `preload`:
   medido, o `preload` disputa a banda com o CSS e atrasa o primeiro desenho.
 - O CSS vem em arquivo (`features.inlineStyles: false`), e não repetido dentro de cada HTML:
@@ -383,6 +385,18 @@ O que mantém as páginas leves, para não desfazer sem querer:
 - As estatísticas (Google Analytics) entram depois que a página carregou.
 
 Para medir: `pnpm nuxi analyze` mostra o que há em cada arquivo de código.
+
+## Mapa da busca
+
+`DirMap.vue` desenha os contornos dos estados e os pontos. De perto, as ruas, os bairros e os rios
+entram por baixo, nas cores do site: dados do OpenStreetMap, servidos pelo OpenFreeMap (grátis, sem
+chave e sem limite de acessos, mas sem garantia de estar no ar). Se ele falhar, o desenho dos estados
+continua. O crédito ao OpenStreetMap e ao OpenMapTiles na barra do mapa é obrigatório.
+
+Os gestos são todos do `DirMap`; o mapa de ruas só acompanha (`follow`). A escala dos dois é acertada
+por `MAP_ASPECT`, `streetZoom` e `unproject`, em `lib/geo.ts`. O nome da igreja e a jurisdição
+aparecem a partir do zoom 9 e nunca cobrem um ponto (`lib/map-labels.ts`); o lugar deles é reservado
+no mapa de ruas, para um nome de rua não sair por cima.
 
 ## Logos das jurisdições e das dioceses
 

@@ -12,7 +12,7 @@ export interface InfoPage {
 export type InfoPages = Record<InfoView, InfoPage>
 
 /** Quando os textos mudaram pela última vez. */
-export const INFO_UPDATED = '2026-12-29'
+export const INFO_UPDATED = '2026-12-30'
 
 export type InfoPart = { text: string; href?: string }
 

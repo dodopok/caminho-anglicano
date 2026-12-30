@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import { project } from '../lib/geo'
-import type { Item } from '../lib/directory'
+import type { Streets } from '../client/streets'
+import { whenIdle } from '../client/idle'
+import { MAP_ASPECT, project, streetZoom, unitAtZoom, unproject } from '../lib/geo'
+import { organizationShort, type Item } from '../lib/directory'
+import { DETAIL_SIZE, LINE_HEIGHT, pinBox, placeLabels, TITLE_SIZE, wrapName, type LabelRequest } from '../lib/map-labels'
 import { prefersStill } from '../lib/motion'
 import type { Result } from '../lib/search'
 
 /**
  * Mapa desenhado com os contornos dos estados: arrasta, aproxima com a rolagem ou com
- * dois dedos e junta as igrejas próximas num número. Não depende de serviço de mapas.
+ * dois dedos e junta as igrejas próximas num número. De perto, as ruas e os bairros
+ * (client/streets.ts) entram por baixo; se não carregarem, o desenho continua valendo.
  */
 const props = withDefaults(
   defineProps<{ results: Result[]; region?: string | null; active?: string | null; focus?: Array<[number, number]>; minimum?: number }>(),
@@ -41,22 +45,78 @@ let frame = 0
 const width = () => root.value?.clientWidth || 400
 const height = () => root.value?.clientHeight || 400
 const box = computed<[number, number, number, number]>(() => map.value?.box ?? [0, 0, 600, 600])
-const limit = (value: number) => Math.max(0.6, Math.min(Math.max(900, (box.value[2] - box.value[0]) * 2), value))
+/** O mais perto que chega: dá para ler o nome das ruas em volta da igreja. */
+const closest = () => width() * unitAtZoom(17.5)
+const limit = (value: number) => Math.max(closest(), Math.min(Math.max(900, (box.value[2] - box.value[0]) * 2), value))
 const wholeCountry = () => {
   const [left, top, right, bottom] = box.value
-  return { x: (left + right) / 2, y: (top + bottom) / 2, width: Math.max((right - left) * 1.06, ((bottom - top) * 1.06 * width()) / height()) }
+  return { x: (left + right) / 2, y: (top + bottom) / 2, width: Math.max((right - left) * 1.06, ((bottom - top) * 1.06 * width()) / height() / MAP_ASPECT) }
 }
 
 function paint() {
-  const tall = (view.width * height()) / width()
+  const tall = ((view.width * height()) / width()) * MAP_ASPECT
   svg.value?.setAttribute('viewBox', `${view.x - view.width / 2} ${view.y - tall / 2} ${view.width} ${tall}`)
+  followStreets()
+}
+
+/* ---------- ruas ---------- */
+
+/** Zoom em que as ruas aparecem no lugar do desenho, e em que cada igreja ganha nome. */
+const STREETS_FROM = 7.5
+const NAMES_FROM = 9
+const ground = useTemplateRef<HTMLElement>('ground')
+const near = ref(false)
+const streetsReady = ref(false)
+const streetsOn = computed(() => near.value && streetsReady.value)
+let streets: Streets | null = null
+let streetsAsked = false
+let gone = false
+
+function streetView() {
+  const { lat, lng } = unproject([view.x, view.y])
+  return { center: [lng, lat] as [number, number], zoom: streetZoom(view.width / width()) }
+}
+function followStreets() {
+  if (!root.value?.clientWidth) return
+  const target = streetView()
+  near.value = target.zoom >= STREETS_FROM
+  if (near.value && streets) streets.follow(target)
+  // O código das ruas pesa: só vem para quem chega perto, e sem atrasar o resto.
+  if (import.meta.client && near.value && !streetsAsked) {
+    streetsAsked = true
+    whenIdle(() => void openStreets())
+  }
+}
+const nightTime = () => matchMedia('(prefers-color-scheme: dark)')
+function repaintStreets() {
+  if (!streets) return
+  closeStreets()
+  void openStreets()
+}
+async function openStreets() {
+  try {
+    const { openStreets: open } = await import('../client/streets')
+    if (gone || !ground.value) return
+    const { matches: dark } = nightTime()
+    streets = open(ground.value, lang, dark, streetView(), () => (streetsReady.value = true), closeStreets)
+    keepPlaces()
+  } catch (error) {
+    console.warn('Mapa de ruas:', error)
+    // Sem WebGL ou sem rede, fica o desenho dos estados.
+    closeStreets()
+  }
+}
+function closeStreets() {
+  streetsReady.value = false
+  streets?.destroy()
+  streets = null
 }
 
 function cluster() {
   const scale = view.width / width()
   const reach = 42 * scale
   const halfWidth = view.width / 2 + reach
-  const halfHeight = (height() * scale) / 2 + reach
+  const halfHeight = (height() * scale * MAP_ASPECT) / 2 + reach
   const groups: Array<{ at: [number, number]; items: Item[] }> = []
   for (const { item, at } of pinned.value) {
     if (Math.abs(at[0] - view.x) > halfWidth || Math.abs(at[1] - view.y) > halfHeight) continue
@@ -105,7 +165,7 @@ function frameAround(points: Array<[number, number]>, minimum: number) {
   const xs = points.map(([x]) => x)
   const ys = points.map(([, y]) => y)
   const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
-  move({ x: (left + right) / 2, y: (top + bottom) / 2, width: limit(Math.max(minimum, (right - left) * 1.3, ((bottom - top) * 1.35 * width()) / height())) })
+  move({ x: (left + right) / 2, y: (top + bottom) / 2, width: limit(Math.max(minimum, (right - left) * 1.3, ((bottom - top) * 1.35 * width()) / height() / MAP_ASPECT)) })
 }
 
 const pinned = computed<Pinned[]>(() => props.results.filter(({ item }) => !item.anywhere).map(({ item }) => ({ item, at: project(item) })))
@@ -122,24 +182,31 @@ watch(
     cluster()
     refit()
     observer = new ResizeObserver(() => {
+      if (!root.value?.clientWidth) return
+      streets?.resize()
       paint()
       cluster()
     })
     if (root.value) observer.observe(root.value)
     window.addEventListener('wheel', noteGesture, { capture: true, passive: true })
+    nightTime().addEventListener('change', repaintStreets)
   },
   { flush: 'post' },
 )
 watch(
   () => [props.results, props.focus],
-  () => {
-    if (!map.value) return
-    cluster()
-    refit()
-  },
+  () => map.value && cluster(),
+)
+// Só outra busca move o mapa: fechar a ficha de uma igreja volta para onde a pessoa estava.
+watch(
+  () => `${props.minimum} ${props.focus.join(' ')}`,
+  () => map.value && refit(),
 )
 defineExpose({ refit })
 onBeforeUnmount(() => {
+  gone = true
+  closeStreets()
+  nightTime().removeEventListener('change', repaintStreets)
   observer?.disconnect()
   window.removeEventListener('wheel', noteGesture, { capture: true })
   cancelAnimationFrame(frame)
@@ -150,6 +217,7 @@ onBeforeUnmount(() => {
 const fingers = new Map<number, [number, number]>()
 let travelled = 0
 let pinch = 0
+let between: [number, number] = [0, 0]
 let dragged = false
 
 function onPointerDown(event: PointerEvent) {
@@ -169,7 +237,7 @@ function onPointerMove(event: PointerEvent) {
       svg.value?.setPointerCapture(event.pointerId)
       const scale = view.width / width()
       view.x -= dx * scale
-      view.y -= dy * scale
+      view.y -= dy * scale * MAP_ASPECT
       paint()
     }
   }
@@ -177,11 +245,26 @@ function onPointerMove(event: PointerEvent) {
   if (fingers.size === 2) {
     const [a, b] = [...fingers.values()] as [[number, number], [number, number]]
     const apart = Math.hypot(a[0] - b[0], a[1] - b[1])
-    if (pinch) {
-      view.width = limit((view.width * pinch) / apart)
+    const middle: [number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+    if (pinch && root.value) {
+      // O lugar que estava entre os dedos continua entre eles.
+      const area = root.value.getBoundingClientRect()
+      const before = view.width / width()
+      const x = view.x + (between[0] - area.left - area.width / 2) * before
+      const y = view.y + (between[1] - area.top - area.height / 2) * before * MAP_ASPECT
+      view.width = Math.min(widest(), limit((view.width * pinch) / apart))
+      const after = view.width / width()
+      view.x = x - (middle[0] - area.left - area.width / 2) * after
+      view.y = y - (middle[1] - area.top - area.height / 2) * after * MAP_ASPECT
       paint()
+      unit.value = after
+      if (event.timeStamp - gathered > 90) {
+        gathered = event.timeStamp
+        cluster()
+      }
     }
     pinch = apart
+    between = middle
     travelled = 99
   }
 }
@@ -227,7 +310,7 @@ function onWheel(event: WheelEvent) {
   const scale = view.width / width()
   goal = {
     width: Math.min(widest(), limit((goal?.width ?? view.width) * Math.exp(step))),
-    anchor: [view.x + at[0] * scale, view.y + at[1] * scale],
+    anchor: [view.x + at[0] * scale, view.y + at[1] * scale * MAP_ASPECT],
     at,
   }
   frame = requestAnimationFrame(glide)
@@ -240,7 +323,7 @@ function glide(now: number) {
   view.width = arrived ? goal.width : view.width * Math.exp(rest * 0.22)
   const scale = view.width / width()
   view.x = goal.anchor[0] - goal.at[0] * scale
-  view.y = goal.anchor[1] - goal.at[1] * scale
+  view.y = goal.anchor[1] - goal.at[1] * scale * MAP_ASPECT
   paint()
   unit.value = scale
   if (arrived) return stopWheel()
@@ -261,8 +344,11 @@ function open(group: Cluster) {
     dragged = false
     return
   }
-  if (group.items.length === 1 || view.width < 1.2) return emit('open', group.items.slice(0, 8))
-  frameAround(group.items.map(project), view.width / 6)
+  const points = group.items.map(project)
+  // No mesmo endereço, aproximar mais não separa ninguém.
+  const together = points.every(([x, y]) => Math.hypot(x - points[0]![0], y - points[0]![1]) < closest() / 40)
+  if (group.items.length === 1 || together || view.width <= closest() * 1.05) return emit('open', group.items.slice(0, 8))
+  frameAround(points, view.width / 6)
 }
 
 /* ---------- desenho ---------- */
@@ -273,27 +359,56 @@ const countLabel = (count: number) => (directory.value.byDiocese ? t.common.dioc
 const radius = (count: number) => (13 + Math.min(9, Math.sqrt(count) * 1.6)) * unit.value
 const isActive = (group: Cluster) => Boolean(props.active && group.items.some((item) => item.key === props.active))
 
-/** Nomes das cidades, só de perto e sem um por cima do outro. */
+/** Um grupo de pontos na tela, em pixels a partir de uma origem que não anda com o mapa. */
+const onScreen = ([x, y]: [number, number], scale: number): [number, number] => [x / scale, y / scale / MAP_ASPECT]
+
+/** De longe, o nome da cidade; de perto, o da igreja e o da jurisdição. Nunca um por cima do outro. */
 const labels = computed(() => {
-  const { byDiocese } = directory.value
+  const { byDiocese, organizations } = directory.value
   const scale = unit.value
-  if (scale * width() >= (byDiocese ? 700 : 130)) return []
-  const placed: Array<{ text: string; x: number; y: number }> = []
-  for (const group of clusters.value.filter((entry) => entry.items[0]!.city && (!byDiocese || entry.items.length === 1)).slice(0, 40)) {
-    const text = byDiocese ? group.items[0]!.name : group.items[0]!.city!
-    const x = group.at[0]
-    const y = group.at[1] + (group.items.length > 1 ? 34 : 16) * scale
-    if (!placed.some((other) => other.text === text || (Math.abs(other.x - x) < 90 * scale && Math.abs(other.y - y) < 20 * scale))) placed.push({ text, x, y })
+  const named = byDiocese ? scale * width() < 700 : streetZoom(scale) >= NAMES_FROM
+  if (!named && (streetsOn.value || scale * width() >= 130)) return []
+  const seen = new Set<string>()
+  const requests: LabelRequest[] = []
+  // A igreja escolhida na lista tem preferência quando falta espaço.
+  for (const group of [...clusters.value].sort((a, b) => Number(isActive(b)) - Number(isActive(a)))) {
+    const item = group.items[0]!
+    const [x, y] = onScreen(group.at, scale)
+    const base = y + (group.items.length > 1 ? 18 : 0)
+    if (named) {
+      if (group.items.length > 1) continue
+      const detail = byDiocese ? undefined : organizationShort(organizations.get(item.organization), lang)
+      requests.push({ key: item.key, x, y, title: wrapName(item.name), detail })
+    } else if (item.city && !byDiocese && !seen.has(item.city)) {
+      seen.add(item.city)
+      requests.push({ key: item.city, x, y: base, title: [item.city] })
+    }
+    if (requests.length >= 80) break
   }
-  return placed
+  return placeLabels(requests, pins.value)
 })
+const pins = computed(() => clusters.value.map((group) => pinBox(...onScreen(group.at, unit.value), group.items.length > 1)))
+
+/** As ruas não escrevem onde já há ponto ou nome de igreja. */
+function keepPlaces() {
+  const scale = unit.value
+  streets?.reserve(
+    [...pins.value, ...labels.value.map(({ box }) => box)].map(([left, top, right, bottom]) => {
+      const { lat, lng } = unproject([((left + right) / 2) * scale, ((top + bottom) / 2) * scale * MAP_ASPECT])
+      return { center: [lng, lat] as [number, number], width: right - left, lines: Math.max(1, Math.round((bottom - top) / LINE_HEIGHT)) }
+    }),
+  )
+}
+watch([labels, pins], keepPlaces, { flush: 'post' })
 </script>
 
 <template>
-  <div ref="root" class="mapa">
+  <div ref="root" class="mapa" :class="{ ruas: streetsOn }">
+    <div ref="ground" class="chao" aria-hidden="true" />
     <svg
       ref="svg"
       class="mp"
+      preserveAspectRatio="none"
       role="group"
       :aria-label="`${t.map.label}: ${directory.country.names[lang]}`"
       @pointerdown="onPointerDown"
@@ -302,13 +417,21 @@ const labels = computed(() => {
       @pointercancel="onPointerUp"
       @wheel="onWheel"
     >
-      <g v-if="map">
+      <g v-if="map" class="ter">
         <path v-for="(path, index) in map.background" :key="`b${index}`" class="e b" :d="path" />
         <path v-for="[code, path] in map.shapes" :key="code" class="e" :class="{ f: code && code === region }" :d="path" />
       </g>
       <g class="cs" :style="{ opacity: settled ? 1 : 0 }">
-        <text v-for="label in labels" :key="label.text" class="cid" :style="{ strokeWidth: 3 * unit }" :x="label.x" :y="label.y" :font-size="14 * unit">
-          {{ label.text }}
+        <text
+          v-for="label in labels"
+          :key="label.key"
+          class="cid"
+          :style="{ strokeWidth: 3.5 * unit, textAnchor: label.anchor }"
+          :y="label.top * unit * MAP_ASPECT"
+          :font-size="TITLE_SIZE * unit"
+        >
+          <tspan v-for="(line, index) in label.title" :key="index" :x="label.left * unit" :dy="index ? LINE_HEIGHT * unit : 0">{{ line }}</tspan>
+          <tspan v-if="label.detail" class="jur" :x="label.left * unit" :dy="LINE_HEIGHT * unit" :font-size="DETAIL_SIZE * unit">{{ label.detail }}</tspan>
         </text>
       </g>
       <g class="ps" :style="{ opacity: settled ? 1 : 0 }">
@@ -325,7 +448,7 @@ const labels = computed(() => {
           @keydown.enter.prevent="open(group)"
           @keydown.space.prevent="open(group)"
         >
-          <circle :r="22 * unit" style="fill: transparent; stroke: none" />
+          <circle class="alvo" :cy="group.items.length > 1 ? 0 : -14 * unit" :r="22 * unit" />
           <template v-if="group.items.length > 1">
             <circle :r="radius(group.items.length) * (isActive(group) ? 1.25 : 1)" />
             <text :font-size="14 * unit">{{ group.items.length }}</text>
@@ -346,6 +469,10 @@ const labels = computed(() => {
     <div class="esq">
       <b>{{ countLabel(results.length - unplaced) }}</b>
       <template v-if="unplaced">{{ ` ${t.map.unplaced(unplaced)}` }}</template>
+      <small v-if="streetsOn">
+        © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>,
+        <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>
+      </small>
     </div>
     <slot />
   </div>

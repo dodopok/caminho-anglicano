@@ -44,7 +44,7 @@ export default defineEventHandler((event) => {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "img-src 'self' data: https: blob:",
     "font-src 'self' data: https://fonts.gstatic.com",
-    "connect-src 'self' https://maps.googleapis.com https://*.supabase.co wss://*.supabase.co https://www.google-analytics.com https://vercel.live https://va.vercel-scripts.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebaseapp.com https://api.oficio.app",
+    "connect-src 'self' https://maps.googleapis.com https://*.supabase.co wss://*.supabase.co https://www.google-analytics.com https://vercel.live https://va.vercel-scripts.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebaseapp.com https://api.oficio.app https://tiles.openfreemap.org",
     "frame-src 'self' http://localhost:3000 https://caminhoanglicano.com.br https://www.google.com https://www.instagram.com https://accounts.google.com https://*.firebaseapp.com",
     "object-src 'none'",
     "base-uri 'self'",
