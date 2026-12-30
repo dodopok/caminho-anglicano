@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import type { NuxtPage } from 'nuxt/schema'
 import { domainRoutes } from './lib/entry'
+import { refreshToken } from './lib/refresh'
 
 const PT = 'https://caminhoanglicano.com.br'
 /** Endereço de cada língua. Nas prévias as duas ficam no mesmo domínio, para testar as duas. */
@@ -17,8 +18,17 @@ export default defineNuxtConfig({
     },
   },
 
-  // O tipo do Nitro não conhece `has` nem `status`, que a Vercel aceita (Build Output API, `routes`).
-  nitro: { vercel: { config: { version: 3, routes: domainRoutes(directorySites) as never[] } } },
+  nitro: {
+    vercel: {
+      config: {
+        version: 3,
+        // O tipo do Nitro não conhece `has` nem `status`, que a Vercel aceita (Build Output API, `routes`).
+        routes: domainRoutes(directorySites) as never[],
+        // Com ele o painel refaz a página de uma igreja logo depois de corrigi-la.
+        ...(process.env.SUPABASE_SERVICE_KEY && { bypassToken: refreshToken(process.env.SUPABASE_SERVICE_KEY) }),
+      },
+    },
+  },
 
   routeRules: {
     // `isr`, e não `swr`, pelo mesmo motivo de layers/localizador/nuxt.config.ts.

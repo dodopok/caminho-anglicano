@@ -1,67 +1,57 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { geocodeAddress } from './geocoding'
+import { searchAddress } from './geocoding'
 
 const fetchMock = vi.fn()
+const asked = () => new URL(fetchMock.mock.calls[0]![0] as string).searchParams
 
-describe('Geoapify geocoding', () => {
+describe('searchAddress', () => {
   beforeEach(() => {
-    vi.stubGlobal('useRuntimeConfig', () => ({
-      geoapifyApiKey: 'test-geoapify-key',
-    }))
+    vi.stubGlobal('useRuntimeConfig', () => ({ geoapifyApiKey: 'test-geoapify-key' }))
     vi.stubGlobal('$fetch', fetchMock)
+    vi.stubGlobal('createError', (error: { message: string }) => Object.assign(new Error(error.message), error))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
   afterEach(() => {
     vi.unstubAllGlobals()
-    vi.clearAllMocks()
+    vi.restoreAllMocks()
+    fetchMock.mockReset()
   })
 
-  it('requests a Brazilian address and maps the Geoapify response', async () => {
+  it('procura no país da igreja e devolve o que o painel usa', async () => {
     fetchMock.mockResolvedValue({
-      results: [{
-        lat: -22.9068,
-        lon: -43.1729,
-        city: 'Rio de Janeiro',
-        state_code: 'BR-RJ',
-        postcode: '20000-000',
-        formatted: 'Rua Exemplo, Rio de Janeiro, RJ, Brasil',
-      }],
+      results: [
+        { lat: -22.9, lon: -43.1, city: 'Rio de Janeiro', state: 'Rio de Janeiro', state_code: 'BR-RJ', postcode: '20000-000', formatted: 'Rua Exemplo, Rio', result_type: 'building' },
+        { formatted: 'sem ponto' },
+      ],
     })
-
-    const result = await geocodeAddress(' Rua Exemplo, Rio de Janeiro ')
-    const [requestUrl] = fetchMock.mock.calls[0] as [string]
-    const url = new URL(requestUrl)
-
-    expect(url.origin).toBe('https://api.geoapify.com')
-    expect(url.pathname).toBe('/v1/geocode/search')
-    expect(url.searchParams.get('text')).toBe('Rua Exemplo, Rio de Janeiro')
-    expect(url.searchParams.get('filter')).toBe('countrycode:br')
-    expect(url.searchParams.get('apiKey')).toBe('test-geoapify-key')
-    expect(result).toEqual({
-      latitude: -22.9068,
-      longitude: -43.1729,
-      city: 'Rio de Janeiro',
-      state: 'RJ',
-      postalCode: '20000-000',
-      formattedAddress: 'Rua Exemplo, Rio de Janeiro, RJ, Brasil',
-    })
+    expect(await searchAddress(' Rua Exemplo, Rio ', 'BR')).toEqual([
+      { lat: -22.9, lng: -43.1, label: 'Rua Exemplo, Rio', city: 'Rio de Janeiro', region: 'RJ', regionName: 'Rio de Janeiro', postalCode: '20000-000', approximate: undefined },
+    ])
+    expect(asked().get('text')).toBe('Rua Exemplo, Rio')
+    expect(asked().get('filter')).toBe('countrycode:br')
   })
 
-  it('fails clearly when the server key is missing', async () => {
+  it('usa o código do Reino Unido para a Inglaterra', async () => {
+    fetchMock.mockResolvedValue({ results: [] })
+    await searchAddress('High Street, York', 'ENG')
+    expect(asked().get('filter')).toBe('countrycode:gb')
+  })
+
+  it('avisa quando achou só a cidade', async () => {
+    fetchMock.mockResolvedValue({ results: [{ lat: 1, lon: 2, result_type: 'city' }] })
+    expect((await searchAddress('Recife'))[0]!.approximate).toBe(true)
+  })
+
+  it('nunca escreve a chave no registro de erros', async () => {
+    fetchMock.mockRejectedValue(new Error('GET https://api.geoapify.com/v1?apiKey=test-geoapify-key failed'))
+    await expect(searchAddress('Rua Exemplo')).rejects.toThrow('não respondeu')
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain('test-geoapify-key')
+  })
+
+  it('diz quando falta a chave', async () => {
     vi.stubGlobal('useRuntimeConfig', () => ({}))
-
-    await expect(geocodeAddress('Rua Exemplo, Rio de Janeiro'))
-      .rejects.toThrow('Geoapify API key not configured')
+    await expect(searchAddress('Rua Exemplo')).rejects.toThrow('não está configurada')
     expect(fetchMock).not.toHaveBeenCalled()
-  })
-
-  it('reports a useful error when Geoapify returns no result', async () => {
-    fetchMock.mockResolvedValue({
-      results: [],
-      message: 'No matching address',
-    })
-
-    await expect(geocodeAddress('Endereço inexistente'))
-      .rejects.toThrow('Failed to geocode address: Geoapify geocoding failed: No matching address')
   })
 })
