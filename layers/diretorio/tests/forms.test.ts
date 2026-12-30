@@ -1,38 +1,109 @@
 import { describe, expect, it } from 'vitest'
 import { churchBody, newDraft, validEmail, withService } from '../lib/add-church'
-import { reasonsFor, reportBody } from '../lib/report'
+import { missingFrom, questionsFor, reasonsFor, reportBody, requestBody, subjectOf, type ReportDraft, type ReportField, type ReportTarget } from '../lib/report'
 import { textFor } from '../lib/text'
 import { directory } from './fixtures'
 
 const item = directory.items[0]!
+const pt = textFor('pt')
+const draft = (over: Partial<ReportDraft>): ReportDraft => ({ field: 'schedule', item, reason: '', values: {}, ...over })
+const asked = (over: Partial<ReportDraft>) => questionsFor(draft(over), directory, pt, 'pt')
+const missing = (over: Partial<ReportDraft>) => missingFrom(asked(over), over.values ?? {})
+const sent = (over: Partial<ReportDraft>, lang: 'pt' | 'en' = 'pt') => reportBody(draft(over), directory, '/igrejas/brasil/iab/x', lang, pt)
 
 describe('aviso de erro', () => {
-  it('liga o aviso à igreja que existe no painel', () => {
-    const body = reportBody({ field: 'schedule', item, reason: 'time', detail: 'domingo, 19:00' }, '/igrejas/iab/x', 'pt', textFor('pt'))
-    expect(body).toMatchObject({ churchId: 'c1', field: 'horarios', page: '/igrejas/iab/x', website: '' })
-    expect(body.message).toContain('domingo, 19:00')
+  it('em nenhum campo dá para enviar sem dizer nada', () => {
+    const organization = [...directory.organizations.values()][0]!
+    const targets: ReportTarget[] = Object.keys(pt.report.fields).flatMap((field) => [
+      { field: field as ReportField, item },
+      { field: field as ReportField, item: { ...item, services: [] } },
+      { field: field as ReportField, organization },
+    ])
+    for (const lang of ['pt', 'en'] as const) {
+      const t = textFor(lang)
+      for (const target of targets) {
+        const reasons = reasonsFor(target, t).map((reason) => reason.value)
+        for (const reason of reasons.length ? reasons : ['']) {
+          if (subjectOf(target.field, reason)) continue
+          const questions = questionsFor({ ...target, reason, values: {} }, directory, t, lang)
+          expect(missingFrom(questions, {}).length, `${target.field}/${reason}`).toBeGreaterThan(0)
+          expect(
+            questions.every((question) => question.label && (question.options?.every((option) => option.label) ?? true)),
+            `${target.field}/${reason}`,
+          ).toBe(true)
+        }
+      }
+    }
+  })
+
+  it('no estilo de culto pergunta como é, com as opções do quiz, e como a pessoa sabe', () => {
+    expect(missing({ field: 'worship' })).toEqual(['worship', 'how'])
+    expect(missing({ field: 'worship', values: { worship: ['blended'], how: ['online'] } })).toEqual(['link'])
+    const body = sent({ field: 'worship', values: { worship: ['blended'], how: ['online'], link: ['https://exemplo.org'] } })
+    expect(body).toMatchObject({
+      churchId: 'c1',
+      target: { kind: 'church', slug: item.slug, country: 'BR', name: item.name },
+      part: { id: 'worship', label: 'Como é o domingo' },
+      reason: null,
+      lang: 'pt',
+      page: '/igrejas/brasil/iab/x',
+      website: '',
+    })
+    expect(body.answers).toEqual([
+      { id: 'worship', question: pt.topics.worship, answer: 'Litúrgico com música atual', values: ['blended'] },
+      { id: 'how', question: pt.report.ask.how, answer: 'Vi na internet', values: ['online'] },
+      { id: 'link', question: pt.report.ask.link, answer: 'https://exemplo.org', values: ['https://exemplo.org'] },
+    ])
+  })
+
+  it('quem não se vê nas opções escreve a sua', () => {
+    expect(missing({ field: 'worship', values: { worship: ['other'], how: ['member'] } })).toEqual(['worship-other'])
+    const { answers } = sent({ field: 'worship', values: { worship: ['other'], 'worship-other': ['Sem banda, só coral'], how: ['member'] } })
+    expect(answers[0]).toMatchObject({ id: 'worship-other', question: pt.topics.worship, answer: 'Sem banda, só coral' })
+  })
+
+  it('no horário que mudou pede qual culto, o dia e a hora, e já traz o dia de hoje', () => {
+    const values = { service: ['0 10:00'], time: ['11:00'], how: ['visit'] }
+    expect(missing({ reason: 'time-changed' })).toEqual(['service', 'day', 'time', 'how'])
+    expect(missing({ reason: 'time-changed', values })).toEqual([])
+    const { answers, reason, current } = sent({ reason: 'time-changed', values }, 'en')
+    expect(reason).toEqual({ id: 'time-changed', label: 'O horário mudou' })
+    expect(current).toBe('Domingo 10:00 e 18:00')
+    expect(answers.map((entry) => entry.answer)).toEqual(['Dom 10:00', 'Dom', '11:00', 'Toda semana', 'Estive lá'])
+  })
+
+  it('quem não sabe o certo conta o que viu', () => {
+    expect(missing({ field: 'address', reason: 'moved', values: { unknown: ['yes'] } })).toEqual(['clue'])
+    expect(missing({ field: 'address', reason: 'moved', values: { unknown: ['yes'], clue: ['Placa de aluga-se na porta'] } })).toEqual([])
+  })
+
+  it('devolver o que a página já mostra não é correção', () => {
+    expect(missing({ field: 'church', reason: 'name', values: { how: ['member'] } })).toEqual(['name'])
+    expect(missing({ field: 'church', reason: 'name', values: { how: ['member'], name: ['Paróquia do Divino'] } })).toEqual([])
+  })
+
+  it('na mesma jurisdição, precisa dizer a diocese', () => {
+    const values = { organization: ['iab'], how: ['member'] }
+    expect(missing({ field: 'organization', reason: 'switched', values })).toEqual(['diocese'])
+    expect(missing({ field: 'organization', reason: 'switched', values: { ...values, organization: ['ieab'] } })).toEqual([])
+  })
+
+  it('oferece as vizinhas quando a igreja está repetida', () => {
+    const [twin] = asked({ field: 'church', reason: 'duplicate' })
+    expect(twin!.options?.map((option) => option.label)).toEqual(['Catedral da Santíssima Trindade', pt.report.ask.other])
   })
 
   it('diz de quem é quando a igreja não está no painel', () => {
     const outside = { ...item, church: { ...item.church!, fromSite: false } }
-    const body = reportBody({ field: 'address', item: outside, reason: 'moved' }, '/x', 'en', textFor('pt'))
-    expect(body.churchId).toBeNull()
-    expect(body.message).toContain(`Sobre: ${item.name}`)
-    expect(body.message).toContain('versão em inglês')
+    const body = sent({ field: 'address', item: outside, reason: 'moved', values: { address: ['Rua Nova, 1'], how: ['member'] } }, 'en')
+    expect(body).toMatchObject({ churchId: null, lang: 'en', target: { name: item.name } })
   })
 
-  it('tem motivos para todos os campos, nos dois idiomas', () => {
-    for (const lang of ['pt', 'en'] as const) {
-      const t = textFor(lang)
-      for (const field of Object.keys(t.report.fields) as Array<Parameters<typeof reasonsFor>[0]['field']>) {
-        const reasons = reasonsFor({ field, item }, t)
-        expect(reasons.length, field).toBeGreaterThan(0)
-        expect(
-          reasons.every((reason) => reason.label),
-          field,
-        ).toBe(true)
-      }
-    }
+  it('o pedido livre segue o mesmo formato', () => {
+    const body = requestBody({ kind: 'remove', about: ' São Pedro ', message: 'Fechou em 2020', source: '', contact: '' }, '/x', 'pt', pt)
+    expect(body.part.label).toBe('Pedido: Tirar a igreja do site')
+    expect(body.target.name).toBe('São Pedro')
+    expect(body.answers).toHaveLength(1)
   })
 })
 

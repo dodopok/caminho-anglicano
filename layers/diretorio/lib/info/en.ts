@@ -58,7 +58,15 @@ export const infoEn: InfoPages = {
             'Places: [Overture Maps Foundation](https://overturemaps.org), with data from Meta, Microsoft and other contributors, [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/) licence. It includes places from Foursquare (Copyright 2024 Foursquare Labs, Inc.), [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) licence.',
             'Canada: [Find a Church](https://findachurch.ca), the national list of the Anglican Church of Canada, and the lists of its dioceses.',
             'United States, Puerto Rico and the Virgin Islands: the [Episcopal Asset Map](https://www.episcopalassetmap.org), the church lists of other Anglican bodies and dioceses, and the churches’ own websites.',
-            'England: [A Church Near You](https://www.achurchnearyou.com), the official finder of the Church of England. Counties and postcodes: contains OS data © Crown copyright and database right 2026 and Royal Mail data © Royal Mail copyright and database right 2026, [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).',
+            'England, the Isle of Man, Jersey, Guernsey and the rest of Europe: [A Church Near You](https://www.achurchnearyou.com), the official finder of the Church of England. The Episcopal Church’s congregations in Europe come from [its own map](https://www.episcopalassetmap.org) and the churches’ websites.',
+            'Scotland: [Church Finder](https://www.scotland.anglican.org/church-finder/), the official list of the Scottish Episcopal Church, the list of the Diocese of Argyll and The Isles, and the churches’ own websites.',
+            'Wales: the church list of the [Church in Wales](https://www.churchinwales.org.uk). Some map positions: Designated Historic Asset GIS Data, The Welsh Historic Environment Service (Cadw), 2026, licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).',
+            'Ireland: the lists of the [Church of Ireland](https://www.ireland.anglican.org) and its dioceses. Some map positions: [National Inventory of Architectural Heritage](https://www.buildingsofireland.ie), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence, and, in Northern Ireland, the listed buildings data of the Department for Communities, [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).',
+            'New Zealand, South Africa and Mexico: the lists of the dioceses and of other Anglican bodies, and the churches’ own websites.',
+            'Australia: the lists of the dioceses, the [Anglican Church of Australia Directory](https://www.anglicandirectoryaustralia.com.au) and the churches’ own websites.',
+            'Addresses in Australia: G-NAF © Geoscape Australia licensed by the Commonwealth of Australia under the [Open Geo-coded National Address File End User Licence Agreement](https://data.gov.au/data/dataset/geocoded-national-address-file-g-naf). In New Zealand: [Land Information New Zealand](https://www.linz.govt.nz), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence.',
+            'Counties, council areas and postcodes in the United Kingdom: contains OS data © Crown copyright and database right 2026, Royal Mail data © Royal Mail copyright and database right 2026, and National Statistics data © Crown copyright and database right 2026, [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Some postcode positions came from [postcodes.io](https://postcodes.io).',
+            'Map positions of some churches in Portugal, Chile, Uruguay, South Africa and Mexico: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, [ODbL](https://opendatacommons.org/licenses/odbl/) licence.',
             'Cities and postal codes: [GeoNames](https://www.geonames.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence.',
             'Maps: [@svg-maps/brazil](https://github.com/VictorCazanave/svg-maps), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence, and [Natural Earth](https://www.naturalearthdata.com), in the public domain.',
           ],
@@ -139,7 +147,7 @@ export const infoEn: InfoPages = {
       {
         title: 'The quickest way',
         blocks: [
-          'The page of each church and church body has “Is this wrong?” buttons. Two taps are enough to tell us. For anything else, use the form on this page.',
+          'The page of each church and church body has “Is this wrong?” buttons. You tell us what’s right and how you know, with no account needed. For anything else, use the form on this page.',
         ],
       },
       {

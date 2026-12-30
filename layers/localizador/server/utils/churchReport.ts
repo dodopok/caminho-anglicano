@@ -6,24 +6,64 @@ import { mapChurchRow } from './mapChurch'
 
 const fieldIds = REPORT_FIELDS.map(field => field.id) as [ReportFieldId, ...ReportFieldId[]]
 
+const line = (max: number) => z.string().trim().max(max)
+const labelled = z.object({ id: line(40), label: line(160) })
+
 /**
- * Aviso de erro enviado por qualquer visitante. Só pede o mínimo: em qual campo
- * de qual igreja está o erro, ou, sem igreja, um texto.
+ * Aviso de erro enviado por qualquer visitante. Sem a resposta de quem avisa a equipe não
+ * tem o que corrigir: é preciso ao menos uma pergunta respondida ou um texto.
  */
 export const ChurchReportSchema = z.object({
   churchId: z.string().uuid().nullable().default(null),
+  /** De que página se fala, como o site novo a conhece. */
+  target: z.object({
+    kind: z.enum(['church', 'diocese', 'organization', 'site']),
+    slug: line(200),
+    country: line(4),
+    name: line(300),
+    place: line(200).default('')
+  }).nullable().default(null),
+  /** Parte da página ("worship", "Como é o domingo") e o que há de errado nela. */
+  part: labelled.nullable().default(null),
+  reason: labelled.nullable().default(null),
+  /** O que a página mostrava. */
+  current: line(1200).default(''),
+  answers: z.array(z.object({
+    id: line(40),
+    question: line(200),
+    answer: line(1200).min(1),
+    values: z.array(line(1200)).max(20).default([])
+  })).max(16).default([]),
+  lang: z.enum(['pt', 'en']).default('pt'),
+  /** Formulário antigo, ainda usado no rodapé: um campo e um texto. */
   field: z.enum(fieldIds).nullable().default(null),
-  message: z.string().trim().max(2000).default(''),
-  contact: z.string().trim().max(200).default(''),
-  page: z.string().trim().max(300).default(''),
+  message: line(2000).default(''),
+  contact: line(200).default(''),
+  page: line(300).default(''),
   /** Campo escondido: só robôs preenchem */
   website: z.string().max(500).default('')
 }).refine(
-  report => (report.churchId && report.field && report.field !== 'outro') || report.message.length >= 3,
-  { message: 'Conte o que está errado', path: ['message'] }
+  report => report.answers.length > 0 || report.message.length >= 3,
+  { message: 'Conte como é o certo', path: ['message'] }
 )
 
 export type ChurchReport = z.infer<typeof ChurchReportSchema>
+
+/** O aviso pronto para mostrar: vira o texto do painel e a mensagem do Telegram. */
+export interface ReportNotice {
+  /** "Paróquia da Trindade", ou vazio quando é sobre o site. */
+  name: string
+  place: string
+  url: string
+  part: string
+  reason: string
+  current: string
+  answers: Array<{ question: string, answer: string }>
+  message: string
+  contact: string
+  english: boolean
+  sentAt: string
+}
 
 /** Começo do texto gravado; o painel reconhece os avisos por ele. */
 export const REPORT_PREFIX = 'TIPO: AVISO DE ERRO'
@@ -33,35 +73,56 @@ function oneLine(text: string): string {
   return text.replace(/\s+/g, ' ').trim()
 }
 
-/**
- * Texto do aviso como ele chega no painel e no Telegram. Os dados da igreja vêm do
- * banco, nunca do que o navegador enviou.
- */
-export function formatChurchReport(report: ChurchReport, row: ChurchWithJurisdiction | null, now = new Date()): string {
-  const lines: string[] = [REPORT_PREFIX, '---']
+/** A página vem do navegador: só vale um caminho do próprio site. As páginas em inglês ficam em findanglican.com. */
+function pageUrl(page: string): string {
+  if (!/^\/[\w\-./%]*$/.test(page) || page.startsWith('//')) return ''
+  return `${page.startsWith('/churches') ? 'https://findanglican.com' : SITE_URL}${page}`
+}
 
-  if (row) {
-    const church = mapChurchRow(row)
-    lines.push(
-      `Igreja: ${church.name}, ${church.city} - ${church.state}`,
-      `Página: ${SITE_URL}${churchPath(church)}`,
-      `O que está errado: ${reportField(report.field)?.label || 'Outra coisa'}`
-    )
-    const current = currentValue(church, report.field)
-    if (current) lines.push(`No site hoje: ${oneLine(current)}`)
-  } else {
-    lines.push('Sobre: o site em geral')
-    if (report.page.startsWith('/')) lines.push(`Página: ${SITE_URL}${oneLine(report.page)}`)
+/** Da igreja que está no painel, o nome e o lugar vêm do banco, nunca do que o navegador enviou. */
+export function reportNotice(report: ChurchReport, row: ChurchWithJurisdiction | null, now = new Date()): ReportNotice {
+  const church = row && mapChurchRow(row)
+  return {
+    name: church ? church.name : oneLine(report.target?.name ?? ''),
+    place: church ? `${church.city} - ${church.state}` : oneLine(report.target?.place ?? ''),
+    url: (/^\/(igrejas|churches)\/./.test(report.page) && pageUrl(report.page)) || (church ? `${SITE_URL}${churchPath(church)}` : pageUrl(report.page)),
+    part: oneLine(report.part?.label ?? '') || (church ? reportField(report.field)?.label || 'Outra coisa' : ''),
+    reason: oneLine(report.reason?.label ?? ''),
+    current: report.current || (church ? currentValue(church, report.field) : ''),
+    answers: report.answers.map(({ question, answer }) => ({ question: oneLine(question), answer })),
+    message: report.message,
+    contact: oneLine(report.contact),
+    english: report.lang === 'en',
+    sentAt: now.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })
   }
+}
 
-  lines.push(
-    '',
-    'O que a pessoa escreveu:',
-    report.message || '(não escreveu nada, só apontou o campo)',
+/** "Qual é o nome certo? São Pedro", "Endereço: Rua A". */
+const asked = (question: string, answer: string) => `${question}${question.endsWith('?') ? '' : ':'} ${answer}`
+
+/** Texto do aviso como ele fica gravado e aparece no painel. */
+export function formatChurchReport(notice: ReportNotice): string {
+  const written = [
+    ...notice.answers.map(({ question, answer }) => asked(question, answer)),
+    notice.message
+  ].filter(Boolean)
+  return [
+    REPORT_PREFIX,
     '---',
-    `Contato: ${oneLine(report.contact) || 'não deixou'}`,
-    `Enviado em: ${now.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })}`
-  )
+    notice.name ? `Igreja: ${[notice.name, notice.place].filter(Boolean).join(', ')}` : 'Sobre: o site em geral',
+    notice.url && `Página: ${notice.url}`,
+    notice.part && `O que está errado: ${[notice.part, notice.reason].filter(Boolean).join(': ')}`,
+    notice.current && `No site hoje: ${oneLine(notice.current)}`,
+    '\nO que a pessoa escreveu:',
+    ...written,
+    '---',
+    `Contato: ${notice.contact || 'não deixou'}`,
+    notice.english && 'Aviso feito na versão em inglês',
+    `Enviado em: ${notice.sentAt}`
+  ].filter(Boolean).join('\n')
+}
 
-  return lines.join('\n')
+/** O mesmo aviso como dados, com os códigos do quiz, para o painel aplicar a correção. */
+export function reportDetails({ website: _website, field: _field, message, ...report }: ChurchReport) {
+  return { version: 1, ...report, ...(message && { message }) }
 }

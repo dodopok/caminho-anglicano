@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { aboutPlace, boroughWords, churchesKind, itemsIn, placeIn, placeName } from '../lib/about'
-import { organizationName, type Item } from '../lib/directory'
+import { cityName, organizationName, type Item } from '../lib/directory'
 import { distanceKm } from '../lib/geo'
 import { breadcrumbs } from '../lib/seo'
 import { emptyFilters } from '../lib/search'
@@ -11,6 +11,7 @@ const { t, lang, page, directory, link, searchLink, openOrganization } = useDire
 const place = computed(() => (page.value.route.view === 'place' ? page.value.route : { view: 'place' as const }))
 const city = computed(() => page.value.city)
 const at = computed(() => ({ region: place.value.region, city: city.value }))
+const named = (name = '') => cityName(name, lang, place.value.region)
 const label = computed(() => placeName(at.value, directory.value, lang))
 const crumbs = computed(() => breadcrumbs(page.value, directory.value, lang))
 
@@ -85,7 +86,7 @@ const onMap = computed(() => {
         <ul class="ests" :class="{ cur: !allCities }">
           <li v-for="group in cities" :key="group.city">
             <NuxtLink :to="cityLink(group.city)" :prefetch="false"
-              >{{ group.city }} <span>{{ group.items.length }}</span></NuxtLink
+              >{{ named(group.city) }} <span>{{ group.items.length }}</span></NuxtLink
             >
           </li>
         </ul>
@@ -97,13 +98,13 @@ const onMap = computed(() => {
       <div class="res dir-place">
         <template v-for="group in shown" :key="group.city">
           <component :is="long ? 'h3' : 'h2'" v-if="groups.length > 1 || group.city" class="gh">
-            <NuxtLink v-if="group.city" :to="cityLink(group.city)" :prefetch="false">{{ group.city }}</NuxtLink>
+            <NuxtLink v-if="group.city" :to="cityLink(group.city)" :prefetch="false">{{ named(group.city) }}</NuxtLink>
             <template v-else>{{ t.church.cityUnknown }}</template>
             <span>{{ group.items.length }}</span>
           </component>
           <DirItemCard v-for="item in itemsShown(group)" :key="item.key" :item="item" :heading="long ? 'h4' : groups.length > 1 || group.city ? 'h3' : 'h2'" />
           <NuxtLink v-if="itemsShown(group).length < group.items.length" class="bt p3 dir-more" :to="cityLink(group.city)" :prefetch="false">
-            {{ t.place.allInCity(group.items.length, group.city) }}
+            {{ t.place.allInCity(group.items.length, named(group.city)) }}
           </NuxtLink>
         </template>
       </div>

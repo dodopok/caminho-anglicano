@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { project } from '../lib/geo'
-import { hasMap, rippleDelay, type WorldFile } from '../lib/map-shapes'
+import { hasMap, homePoint, rippleDelay, type WorldFile } from '../lib/map-shapes'
 import { prefersStill } from '../lib/motion'
 import { emptyFilters, regionWord } from '../lib/search'
 
@@ -23,14 +23,20 @@ onMounted(async () => {
   else if (directory.value.partial && !directory.value.byDiocese && !page.value.points) await load().catch(() => null)
 })
 
+const box = computed(() => map.value?.home?.box ?? map.value?.box)
+const insets = computed(() =>
+  (map.value?.home?.insets ?? []).map(({ path, frame: [left, top, right, bottom] }) => ({ path, x: left, y: top, width: right - left, height: bottom - top })),
+)
 const frame = computed(() => {
-  const box = map.value?.box
-  if (!box) return null
-  const [left, top, right, bottom] = box
+  if (!box.value) return null
+  const [left, top, right, bottom] = box.value
   const margin = (right - left) * 0.03
   const width = right - left + 2 * margin
-  return { viewBox: `${left - margin} ${top - margin} ${width} ${bottom - top + 2 * margin}`, width }
+  // O Chile é tão estreito que, só pela largura, os pontos sumiriam.
+  return { viewBox: `${left - margin} ${top - margin} ${width} ${bottom - top + 2 * margin}`, width, dots: Math.max(width, (bottom - top) / 2) }
 })
+/** Em Mônaco ou em Gibraltar, uma casa decimal já é um bairro inteiro. */
+const exact = (value: number) => value.toFixed((frame.value?.width ?? 100) < 60 ? 3 : 1)
 const count = (code: string) => directory.value.totals.regions[code] ?? 0
 const countLabel = (value: number) => (directory.value.byDiocese ? t.common.dioceses(value) : t.common.churches(value))
 const regions = computed(() =>
@@ -45,27 +51,27 @@ const dots = computed(() =>
     ? directory.value.items
         .filter((item) => !item.anywhere)
         .map((item) => {
-          const at = project(item)
-          return { item, x: at[0].toFixed(1), y: at[1].toFixed(1), delay: `${rippleDelay(at, map.value!.box)}ms` }
+          const at = homePoint(project(item), map.value!)
+          return { item, x: exact(at[0]), y: exact(at[1]), delay: `${rippleDelay(at, box.value!)}ms` }
         })
     : [],
 )
 const areas = computed(() =>
   map.value
     ? (page.value.points ?? []).map(([lat, lng, count]) => {
-        const at = project({ lat, lng })
+        const at = homePoint(project({ lat, lng }), map.value!)
         return {
           key: `${lat}|${lng}`,
-          x: at[0].toFixed(1),
-          y: at[1].toFixed(1),
+          x: exact(at[0]),
+          y: exact(at[1]),
           size: dotSize.value * Math.min(3.2, 0.55 + Math.sqrt(count) / 3.4),
-          delay: `${rippleDelay(at, map.value!.box)}ms`,
+          delay: `${rippleDelay(at, box.value!)}ms`,
         }
       })
     : [],
 )
 const dotSize = computed(() =>
-  country.value.code === 'BR' ? 4.2 : ((frame.value?.width ?? 100) / 110) * (directory.value.totals.items > 100 && hasRegions.value ? 0.8 : 1.5),
+  country.value.code === 'BR' ? 4.2 : ((frame.value?.dots ?? 100) / 110) * (directory.value.totals.items > 100 && hasRegions.value ? 0.8 : 1.5),
 )
 const legend = computed(() => regions.value.find((region) => region.code && region.code === hovered.value)?.label ?? '')
 
@@ -127,6 +133,10 @@ function dive(code: string, event: Event) {
         </g>
       </template>
       <path v-for="[code, path] in hasRegions ? [] : map.shapes" v-else :key="code" class="cont" :d="path" />
+      <g v-for="inset in insets" :key="inset.path">
+        <rect class="qd" :x="inset.x" :y="inset.y" :width="inset.width" :height="inset.height" />
+        <path class="cont" :d="inset.path" />
+      </g>
       <template v-if="hasRegions">
         <circle v-for="area in areas" :key="area.key" class="pt1" :style="{ '--d': area.delay }" :cx="area.x" :cy="area.y" :r="area.size" />
         <circle

@@ -57,8 +57,16 @@ export const infoPt: InfoPages = {
           [
             'Lugares: [Overture Maps Foundation](https://overturemaps.org), com dados da Meta, da Microsoft e de outros participantes, licença [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/). A base inclui lugares da Foursquare (Copyright 2024 Foursquare Labs, Inc.), licença [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).',
             'Canadá: [Find a Church](https://findachurch.ca), a lista nacional da Igreja Anglicana do Canadá, e as listas das dioceses.',
-            'Inglaterra: [A Church Near You](https://www.achurchnearyou.com), o buscador oficial da Igreja da Inglaterra. Condados e códigos postais: contém dados da Ordnance Survey, © Crown copyright and database right 2026, e do Royal Mail, © Royal Mail copyright and database right 2026, licença [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).',
+            'Inglaterra, Ilha de Man, Jersey, Guernsey e resto da Europa: [A Church Near You](https://www.achurchnearyou.com), o buscador oficial da Igreja da Inglaterra. As igrejas da Igreja Episcopal na Europa vêm do [mapa dela](https://www.episcopalassetmap.org) e dos sites das igrejas.',
+            'Escócia: [Church Finder](https://www.scotland.anglican.org/church-finder/), a lista oficial da Igreja Episcopal Escocesa, a lista da Diocese de Argyll and The Isles e os sites das igrejas.',
+            'País de Gales: a lista de igrejas da [Church in Wales](https://www.churchinwales.org.uk). Parte dos pontos no mapa: Designated Historic Asset GIS Data, The Welsh Historic Environment Service (Cadw), 2026, licença [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).',
+            'Irlanda: as listas da [Church of Ireland](https://www.ireland.anglican.org) e das suas dioceses. Parte dos pontos no mapa: [National Inventory of Architectural Heritage](https://www.buildingsofireland.ie), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br), e, na Irlanda do Norte, a lista de prédios tombados do Department for Communities, licença [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).',
+            'Nova Zelândia, África do Sul e México: as listas das dioceses e das outras jurisdições, e os sites das igrejas.',
+            'Austrália: as listas das dioceses, o [Anglican Church of Australia Directory](https://www.anglicandirectoryaustralia.com.au) e os sites das igrejas.',
+            'Endereços da Austrália: G-NAF © Geoscape Australia, licenciado pela Commonwealth of Australia sob a [Open Geo-coded National Address File End User Licence Agreement](https://data.gov.au/data/dataset/geocoded-national-address-file-g-naf). Da Nova Zelândia: [Land Information New Zealand](https://www.linz.govt.nz), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br).',
+            'Condados, regiões e códigos postais do Reino Unido: contém dados da Ordnance Survey, © Crown copyright and database right 2026, do Royal Mail, © Royal Mail copyright and database right 2026, e do National Statistics, © Crown copyright and database right 2026, licença [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Parte dos pontos pelo código postal veio do [postcodes.io](https://postcodes.io).',
             'Estados Unidos, Porto Rico e Ilhas Virgens: [mapa da Igreja Episcopal](https://www.episcopalassetmap.org), as listas das outras jurisdições e das dioceses, e os sites das igrejas.',
+            'Pontos no mapa de algumas igrejas de Portugal, do Chile, do Uruguai, da África do Sul e do México: © participantes do [OpenStreetMap](https://www.openstreetmap.org/copyright), licença [ODbL](https://opendatacommons.org/licenses/odbl/).',
             'Cidades e códigos postais: [GeoNames](https://www.geonames.org), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br).',
             'Mapas: [@svg-maps/brazil](https://github.com/VictorCazanave/svg-maps), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br), e [Natural Earth](https://www.naturalearthdata.com), em domínio público.',
           ],
@@ -139,7 +147,7 @@ export const infoPt: InfoPages = {
       {
         title: 'O jeito mais rápido',
         blocks: [
-          'Na página de cada igreja e jurisdição há botões de “Está errado?”. Dois toques bastam para avisar. Para qualquer outro pedido, use o formulário desta página.',
+          'Na página de cada igreja e jurisdição há botões de “Está errado?”. Você diz como é o certo e como sabe, sem precisar de cadastro. Para qualquer outro pedido, use o formulário desta página.',
         ],
       },
       {

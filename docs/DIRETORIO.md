@@ -29,8 +29,7 @@ não existe leva ao estado (`placeAbove`, em `lib/routes.ts`). As páginas antig
 - **Igrejas do Brasil:** do cadastro de sempre (`public.churches`). O painel grava
   lá e no `directory` ao mesmo tempo; a função `directory_refresh()` copia o que mudou, no máximo a cada 10
   minutos.
-- **Países, jurisdições, dioceses, livros de oração, igrejas de Portugal e fichas de
-  igrejas:** dos arquivos em `data/`, levados ao banco por `pnpm diretorio:sincronizar`.
+- **Países, jurisdições, dioceses, livros de oração e fichas de igrejas:** dos arquivos em `data/`, levados ao banco por `pnpm diretorio:sincronizar`.
 - **Correções feitas no banco** com `origin = 'panel'` nunca são sobrescritas pela carga.
 
 `pnpm diretorio:sincronizar` pode rodar quantas vezes for preciso. Na Vercel ele roda antes
@@ -162,9 +161,9 @@ da Inglaterra no site: o código do condado é o nome dele em inglês.
   cuidados dos bispos de Fulham, Richborough, Beverley ou Oswestry, leva `ordination: "deacons"`, com a
   página como fonte.
 - **Código postal:** a busca aceita "SW1A", "SW1A 1AA" e põe as igrejas mais perto na frente
-  (`POSTAL_CODES.ENG` em `lib/search.ts`).
+  (`BRITISH` em `lib/search.ts`, que vale também na Escócia).
 
-Condados e códigos postais têm dados da Ordnance Survey e do Royal Mail (Open Government Licence v3.0),
+Condados e códigos postais têm dados da Ordnance Survey, do Royal Mail e do ONS (Open Government Licence v3.0),
 com o crédito na página "Sobre os dados".
 
 ### De onde veio cada dado
@@ -199,12 +198,82 @@ horário. As 148 rurais, no norte, têm só o nome, o departamento e o clero, e 
 `listedIn`. O ponto das urbanas é o do lugar marcado no mapa da página de cada uma. O contorno das províncias é do
 Natural Earth 1:10m (domínio público).
 
+### Chile e Uruguai
+
+`cl.json`: 83 igrejas da Igreja Anglicana do Chile em quatro dioceses, 43 com horário. Na Araucanía a única lista
+é uma imagem de julho de 2020, com nome e localidade: 36 fichas saem com `listedIn` 2020 e sem ponto. A Igreja
+Episcopal Anglicana do Chile (`ieach`) só publica nomes de lugares, sem endereço: aparece como jurisdição, sem fichas.
+`uy.json`: 4 igrejas da diocese do Uruguai; das outras sete da lista de 2005, quatro constam como fechadas e três não
+têm fonte recente. As regiões do Chile e os departamentos do Uruguai vêm do Natural Earth 1:10m (sem a Ilha de
+Páscoa), e parte dos pontos, do OpenStreetMap.
+
+### Escócia
+
+`sct.json`: 302 igrejas, 295 da Igreja Episcopal Escocesa e 7 da Rede Anglicana na Europa (`anie`), 267 com horário.
+A fonte é o Church Finder da SEC. Metade das páginas dele não é editada desde dezembro de 2016: a ficha cujo
+horário veio de uma dessas leva `listedIn` 2016, e a página avisa. Culto de só uma parte do ano ("da Páscoa a
+outubro") entra como nota, não como horário. Nas ilhas, `city` é o nome da ilha, que é o que se procura.
+Congregação que se reúne em casa de família aparece só com o nome da ilha.
+
+As regiões são as 32 áreas de conselho: a de cada igreja sai do código postal (GeoNames), e o contorno, do Natural
+Earth 1:10m, com a Ilha de Arran devolvida a North Ayrshire e sem Saint Kilda. As Shetland ficam no lugar verdadeiro,
+sem quadro ao lado: na Escócia isso é tema sensível, e a lei pede assim nos mapas públicos.
+
+### Portugal
+
+26 igrejas, conferidas uma a uma em 29/12/2026 (`pt.json`): 15 da Igreja Lusitana, 9 da Diocese na Europa
+(Igreja da Inglaterra) e 2 da ACE. As da Igreja Lusitana guardam o endereço de página que já tinham. O país fica
+sem regiões, para não mudar esses endereços; Algarve e Madeira entram na lista de cidades, para a busca achar.
+Oito pontos vêm do OpenStreetMap, com crédito em "Sobre os dados". Quatro igrejas sem ponto conhecido
+levam `unplaced`. O contorno do mapa é do Natural Earth 1:10m: o continente e a Madeira.
+
+### Gales, Irlanda, Nova Zelândia, África do Sul, Austrália e México
+
+Conferidos em 29 e 30/12/2026, a partir das listas oficiais de cada diocese e dos sites das igrejas. Horário só entra
+quando está numa página da igreja ou da diocese; culto que não é de toda semana leva `weeks`, e o que não cabe em dia
+e hora vira nota (`kind: "note"`), traduzida em `lib/notes.ts`.
+
+| Arquivo | Igrejas | Com horário | Regiões |
+| --- | --- | --- | --- |
+| `wls.json` | 1.220 | 396 | os 22 condados |
+| `ie.json` | 1.092 | 661 | os condados das duas partes da ilha, numa página só, como a Church of Ireland |
+| `nz.json` | 595 | 370 | as 16 regiões e as ilhas Chatham |
+| `za.json` | 868 | 259 | as 9 províncias |
+| `au.json` | 2.163 | 1.523 | os 8 estados e territórios |
+| `mx.json` | 68 | 17 | os estados |
+
+- **Cidade e bairro:** nas cidades grandes `city` é a cidade (Sydney, Auckland, Cape Town) e o subúrbio vai em `area`.
+- **Sem ponto:** onde só se sabe a localidade, a ficha leva `unplaced` e coordenadas com duas casas. São muitas na
+  Irlanda (474) e na África do Sul (577). Ponto de rua com o mesmo nome em outro bairro não serve: a ficha fica sem ponto.
+- **Endereço da página:** o `slug` é único no mundo inteiro. Quando já existe em outro país, ganha a região no fim
+  (`st-johns-mansfield-vic`); `tests/sheets.test.ts` acusa a repetição, que a carga descartaria sem avisar.
+- **Jurisdições fora da província:** REACH-SA, a Diocese do Cruzeiro do Sul, a TAC, a ACC, a Free Church of England, a
+  Rede Anglicana na Europa e, no México, a diocese do Sudoeste da ACNA.
+- **México:** 22 igrejas das listas ficaram de fora: 16 só aparecem num diretório que recusa a leitura, 5 não têm lugar
+  conhecido e uma pode não ser igreja.
+- **Contornos:** Natural Earth 1:10m. As ilhas Chatham não aparecem no mapa da Nova Zelândia.
+
+### Resto da Europa, Ilha de Man, Jersey e Guernsey
+
+São 332 igrejas em 36 países e ilhas (`fr.json`, `es.json`, `im.json`...), 285 com horário, lidas em 29 e 30/12/2026.
+A base é a parte de fora da Inglaterra do A Church Near You; as da Igreja Episcopal vêm do mapa dela e dos sites.
+
+- **Jurisdições:** as capelanias são da Diocese na Europa (`diocese-in-europe-church-of-england`), e as americanas, da
+  Convocação (`tec`, diocese `tec-europe`). Na Ilha de Man vale a Diocese de Sodor and Man; em Jersey e Guernsey, a de
+  Salisbury. Portugal continua como estava.
+- **Regiões:** só França e Espanha têm. Nos outros países são poucas igrejas, e a lista vai direto ao ponto. As Canárias
+  vão num quadro ao lado do mapa da Espanha e têm fuso próprio (`lib/timezones.ts`).
+- **Endereço:** o templo costuma ser emprestado, então a ficha leva o lugar do culto, não o do escritório. Celular,
+  e-mail e nome de contato que apareciam nos textos ficaram de fora.
+- **Mapa:** Natural Earth 1:10m. Em Mônaco, em Gibraltar e nas ilhas o desenho é tão pequeno que os pontos do início
+  usam três casas decimais (`DirHomeMap.vue`).
+
 ## Níveis de cada país (`coverage`)
 
 | Nível | O que aparece | Hoje |
 | --- | --- | --- |
-| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, Inglaterra e Argentina |
-| 2 | Dioceses, comparadas entre si | Irlanda, Austrália e outros |
+| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, México, Inglaterra, Escócia, País de Gales, Irlanda, Ilha de Man, Jersey, Guernsey, 33 países da Europa e vizinhos, Austrália, Nova Zelândia, África do Sul, Argentina, Chile e Uruguai |
+| 2 | Dioceses, comparadas entre si | Angola e Moçambique |
 | 1 | A província e o site dela | Os demais |
 
 Para abrir um país no nível 3 basta carregar as igrejas dele e mudar `coverage`.
@@ -362,9 +431,16 @@ JSON-LD algo que a pessoa não vê. `/llms.txt` (`lib/llms.ts`) resume o site pa
 
 ## Avisos de erro e cadastros
 
-Todo dado tem um "Está errado?" ao lado. Avisos e cadastros usam os mesmos endpoints do
-localizador (`/api/submissions/report` e `/api/submissions/church`), e chegam ao painel e ao
-Telegram como antes.
+Todo dado tem um "Está errado?" ao lado. Quem avisa diz como é o certo e como sabe: sem isso a
+equipe não tem o que corrigir, e nem o formulário nem o servidor aceitam. As perguntas de cada campo
+e motivo saem de `questionsFor`, em `lib/report.ts`; nas posições são as opções do quiz. Quem viu o
+erro mas não sabe o certo conta o que viu (`clue`).
+
+O aviso vai para `/api/submissions/report` e o cadastro para `/api/submissions/church`, no
+localizador. Cada aviso fica em `bulk_church_submissions` duas vezes: como texto, em `bulk_data`, e
+como dados, em `details` (`reportDetails`, em `layers/localizador/server/utils/churchReport.ts`),
+com os códigos das respostas, para o painel aplicar a correção. As mensagens do Telegram ficam em
+`layers/admin/server/utils/telegram.ts`.
 
 Toda correção do painel fica com `origin = 'panel'` e pode ser desfeita (`directory.panel_events`).
 Quando o painel publica, só a página daquela igreja é refeita na hora: `/api/admin/refresh` chama

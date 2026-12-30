@@ -2,6 +2,7 @@ import { answersOf, cityLabel, dioceseFullName, organizationName, organizationSh
 import { distanceKm, distanceLabel } from './geo'
 import { bookFor, bookName } from './ordo'
 import type { PageData } from './page'
+import { inCity } from './portuguese'
 import { byDay, dayTimes, hourOf, joinTimes, worshipServices } from './schedule'
 import { countryIn } from './search'
 import { textFor, type Pair } from './text'
@@ -26,16 +27,16 @@ const MANY_PLACES = 15
 
 /** Artigos dos estados em português; quem não está aqui leva "em". */
 const WITH_O =
-  /^(acre|amapá|amazonas|ceará|distrito|espírito santo|maranhão|pará|paraná|piauí|rio|tocantins|alasca|alabama|arizona|arkansas|colorado|havaí|kansas|kentucky|maine|mississippi|missouri|novo méxico|tennessee|texas|yukon|quebeque|novo brunswick|território|condado)/i
+  /^(acre|amapá|amazonas|ceará|distrito|espírito santo|maranhão|pará|paraná|piauí|rio|tocantins|alasca|alabama|arizona|arkansas|colorado|havaí|kansas|kentucky|maine|mississippi|missouri|novo méxico|tennessee|texas|yukon|quebeque|novo brunswick|território|condado|cabo|estado|noroeste|vale of|país|centro|grande leste)/i
 const WITH_A =
-  /^(bahia|paraíba|califórnia|carolina|colúmbia|dakota|flórida|geórgia|luisiana|pensilvânia|virgínia|nova escócia|ilha|austrália|tasmânia|cornualha|grande)/i
-const CITY_WITH_O = /^(rio de janeiro|porto|funchal|cairo)$/i
-const REGION_WITH_THE = /^(district|northwest territories|northern territory|australian capital|(eastern|western|northern) cape|free state)/i
+  /^(bahia|paraíba|califórnia|carolina|colúmbia|dakota|flórida|geórgia|luisiana|pensilvânia|virgínia|nova escócia|ilha|austrália|tasmânia|cornualha|grande(?! leste)|baixa califórnia|costa oeste|andaluzia|auvérnia|borgonha|bretanha|cantábria|catalunha|comunidade|córsega|estremadura|galiza|normandia|nova aquitânia|occitânia|provença)/i
+const REGION_WITH_THE =
+  /^(district|northwest territories|northern territory|australian capital|(eastern|western|northern) cape|free state|north west$|state of|vale of|bay of plenty|west coast|chatham islands|west midlands|east riding|scottish borders|canary|balearic|basque|valencian|community of)/i
 
-const preposition = (name: string, lang: Lang, city: boolean) => {
-  if (lang === 'en') return !city && REGION_WITH_THE.test(name) ? 'in the' : 'in'
-  if (city) return CITY_WITH_O.test(name) ? 'no' : 'em'
-  if (/^territórios/i.test(name)) return 'nos'
+const preposition = (name: string, lang: Lang) => {
+  if (lang === 'en') return /^isle of/i.test(name) ? 'on the' : REGION_WITH_THE.test(name) ? 'in the' : 'in'
+  if (/^(territórios|altos)/i.test(name)) return 'nos'
+  if (/^(ilhas|astúrias)/i.test(name)) return 'nas'
   // "Pará" e "Paraná" levam "no"; "Paraíba", "na".
   return WITH_A.test(name) ? 'na' : WITH_O.test(name) ? 'no' : 'em'
 }
@@ -73,7 +74,8 @@ export const placeName = ({ region, city }: Place, directory: Directory, lang: L
 /** "em Recife, PE", "na Bahia", "in Florida". */
 export function placeIn(place: Place, directory: Directory, lang: Lang): string {
   const label = placeName(place, directory, lang)
-  return `${preposition(place.city ?? label, lang, Boolean(place.city))} ${label}`
+  if (place.city || /^Cidade d/.test(label)) return lang === 'pt' ? inCity(label) : `in ${label}`
+  return `${preposition(label, lang)} ${label}`
 }
 
 /** As igrejas (ou dioceses) da página de um lugar, sem as vizinhas que vão junto. */
@@ -225,7 +227,7 @@ export function aboutPlace(place: Place, directory: Directory, lang: Lang): Abou
     one ? `: ${first.name} (${organizations[0]![0]}).` : `: ${listCounts(organizations, lang, 6)}.`,
     timed && !one
       ? pt
-        ? ` Temos o horário de culto de ${timed === items.length ? 'todas' : `${number(timed, lang)} delas`}.`
+        ? ` Temos o horário de culto de ${timed === items.length ? 'todas' : `${timed === 1 ? 'uma' : number(timed, lang)} delas`}.`
         : ` We list service times for ${timed === items.length ? 'all of them' : `${number(timed, lang)} of them`}.`
       : '',
   ].join('')

@@ -126,6 +126,9 @@ export const COUNTRY_TIMEZONES: Record<string, string> = {
   BM: 'Atlantic/Bermuda',
   FK: 'Atlantic/Stanley',
   ES: 'Europe/Madrid Africa/Ceuta Atlantic/Canary',
+  IM: 'Europe/Isle_of_Man',
+  JE: 'Europe/Jersey',
+  GG: 'Europe/Guernsey',
   FR: 'Europe/Paris',
   DE: 'Europe/Berlin Europe/Busingen',
   IT: 'Europe/Rome',
@@ -208,7 +211,42 @@ function caZone(region: string, lat: number, lng: number): string {
   return CA_ZONES[region] ?? 'America/Toronto'
 }
 
-const ZONES: Record<string, typeof usZone> = { US: usZone, CA: caZone }
+const AU_ZONES: Record<string, string> = {
+  WA: 'Australia/Perth',
+  SA: 'Australia/Adelaide',
+  NT: 'Australia/Darwin',
+  QLD: 'Australia/Brisbane',
+  VIC: 'Australia/Melbourne',
+  TAS: 'Australia/Hobart',
+}
+
+function auZone(region: string, _lat: number, lng: number): string {
+  if (region === 'NSW' && lng < 142.2) return 'Australia/Broken_Hill'
+  if (region === 'NSW' && lng > 160) return 'Pacific/Norfolk'
+  return AU_ZONES[region] ?? 'Australia/Sydney'
+}
+
+const MX_ZONES: Record<string, string> = {
+  'Baja California': 'America/Tijuana',
+  'Baja California Sur': 'America/Mazatlan',
+  Sonora: 'America/Hermosillo',
+  Sinaloa: 'America/Mazatlan',
+  Nayarit: 'America/Mazatlan',
+  'Quintana Roo': 'America/Cancun',
+  Chihuahua: 'America/Chihuahua',
+}
+
+/** As cidades junto à fronteira seguem o horário dos Estados Unidos. */
+function mxZone(region: string, lat: number, lng: number): string {
+  if (region === 'Chihuahua' && lat > 31 && lng < -105.5) return 'America/Ciudad_Juarez'
+  if ((region === 'Tamaulipas' && lat > 25.7) || (region === 'Coahuila' && lat > 28.2) || (region === 'Nuevo León' && lat > 27)) return 'America/Matamoros'
+  return MX_ZONES[region] ?? 'America/Mexico_City'
+}
+
+/** Nas Canárias é uma hora a menos que em Madri. */
+const esZone = (region: string) => (region === 'Canarias' ? 'Atlantic/Canary' : 'Europe/Madrid')
+
+const ZONES: Record<string, typeof usZone> = { US: usZone, CA: caZone, AU: auZone, MX: mxZone, ES: esZone }
 
 /** Fuso do lugar. Nos demais países vale o do país. */
 export const timezoneOf = (place: { region?: string; lat: number; lng: number }, country: { code: string; timezone?: string }) =>

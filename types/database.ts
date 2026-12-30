@@ -161,6 +161,7 @@ export interface Database {
         Row: {
           id: string
           bulk_data: string
+          details: Record<string, unknown> | null
           status: 'pending' | 'approved' | 'rejected'
           submitted_at: string
           reviewed_at: string | null
@@ -169,6 +170,7 @@ export interface Database {
         Insert: {
           id?: string
           bulk_data: string
+          details?: Record<string, unknown> | null
           status?: 'pending' | 'approved' | 'rejected'
           submitted_at?: string
           reviewed_at?: string | null
@@ -177,6 +179,7 @@ export interface Database {
         Update: {
           id?: string
           bulk_data?: string
+          details?: Record<string, unknown> | null
           status?: 'pending' | 'approved' | 'rejected'
           submitted_at?: string
           reviewed_at?: string | null

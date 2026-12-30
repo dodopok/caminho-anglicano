@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { reportId, type ReportTarget } from '../lib/report'
 
-/** "Está errado?", ao lado de cada campo. Dois toques avisam, sem login. */
+/** "Está errado?", ao lado de cada campo. Sem login. */
 const props = defineProps<{ target: ReportTarget; label?: string }>()
 const { t, report } = useDirectory()
 const { sent } = useDirectoryReports()
