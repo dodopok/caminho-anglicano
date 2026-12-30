@@ -35,7 +35,8 @@ export const questionsFor = (directory: Pick<Directory, 'country' | 'lang'>, t: 
 /** O outro idioma que mais se procura em cada país: inglês onde se fala português ou espanhol; nos demais, o de quem lê o site, ou espanhol. */
 export function otherLanguage({ country, lang }: Pick<Directory, 'country' | 'lang'>): string {
   if (['MY', 'SG'].includes(country.code)) return 'cmn'
-  if (['AO', 'LK', 'MZ', 'TW'].includes(country.code) || writtenLanguage(country.code) !== 'en') return 'en'
+  if (country.code === 'PH') return 'tl'
+  if (['AO', 'HK', 'JP', 'KR', 'LK', 'MO', 'MZ', 'TW'].includes(country.code) || writtenLanguage(country.code) !== 'en') return 'en'
   return lang === 'pt' ? 'pt' : 'es'
 }
 

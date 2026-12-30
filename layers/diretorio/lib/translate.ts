@@ -195,6 +195,10 @@ const TO_PORTUGUESE: Record<string, string> = {
   'service in sinhala and english': 'Culto em cingalês e inglês',
   'service in sinhala and tamil': 'Culto em cingalês e tâmil',
   'service in sinhala, tamil and english': 'Culto em cingalês, tâmil e inglês',
+  // Japão e Hong Kong
+  'liturgy of the word with communion': 'Liturgia da Palavra com Comunhão',
+  'memorial service': 'Culto pelos falecidos',
+  'sunday school': 'Escola dominical',
 }
 
 function toPortuguese(label: string): string | undefined {
@@ -348,6 +352,7 @@ const ROLES: Record<string, string> = {
   'dean and rector': 'deão ou deã e reitor(a)',
   'rector and pastor': 'reitor(a) e pastor(a)',
   // Gales, Irlanda, Nova Zelândia, África do Sul e Austrália
+  'licensed priest': 'presbítero(a) com licença',
   'locum priest': 'presbítero(a) substituto(a)',
   'locum minister': 'ministro(a) substituto(a)',
   'locum associate priest': 'presbítero(a) associado(a) substituto(a)',

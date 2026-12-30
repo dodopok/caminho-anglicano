@@ -31,11 +31,12 @@ const WITH_O =
 const WITH_A =
   /^(bahia|paraíba|califórnia|carolina|colúmbia|dakota|flórida|geórgia|luisiana|pensilvânia|virgínia|nova escócia|ilha|austrália|tasmânia|cornualha|grande(?! leste)|baixa califórnia|costa oeste|andaluzia|auvérnia|borgonha|bretanha|cantábria|catalunha|comunidade|córsega|estremadura|galiza|normandia|nova aquitânia|occitânia|provença|cidade d|província|huíla|lunda|zambézia)/i
 const REGION_WITH_THE =
-  /^(district|northwest territories|northern territory|australian capital|(eastern|western|northern) cape|free state|north west$|state of|vale of|bay of plenty|west coast|chatham islands|west midlands|east riding|scottish borders|canary|balearic|basque|valencian|community of)/i
+  /^(district|northwest territories|northern territory|australian capital|(eastern|western|northern) cape|free state|north west$|state of|vale of|bay of plenty|west coast|chatham islands|west midlands|east riding|scottish borders|canary|balearic|basque|valencian|community of|new territories)/i
 
 const preposition = (name: string, lang: Lang) => {
-  if (lang === 'en') return /^isle of/i.test(name) ? 'on the' : REGION_WITH_THE.test(name) ? 'in the' : 'in'
-  if (/^(territórios|altos)/i.test(name)) return 'nos'
+  if (lang === 'en')
+    return /^isle of/i.test(name) ? 'on the' : /^(hong kong|prince edward) island$/i.test(name) ? 'on' : REGION_WITH_THE.test(name) ? 'in the' : 'in'
+  if (/^(novos territórios|territórios|altos)/i.test(name)) return 'nos'
   if (/^(ilhas|astúrias)/i.test(name)) return 'nas'
   // "Pará" e "Paraná" levam "no"; "Paraíba", "na".
   return WITH_A.test(name) ? 'na' : WITH_O.test(name) ? 'no' : 'em'

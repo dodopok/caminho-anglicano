@@ -301,11 +301,32 @@ que a diocese publica.
   do culto é `cmn` (mandarim) ou `nan` (taiwanês).
 - **Contornos:** Natural Earth 1:10m.
 
+### Japão, Coreia do Sul, Hong Kong, Macau e Filipinas
+
+São 1.078 igrejas, conferidas em 30/12/2026 nas listas das dioceses; 232 têm horário.
+
+| Arquivo | Igrejas | Com horário | Sem ponto | Regiões |
+| --- | --- | --- | --- | --- |
+| `jp.json` | 299 | 182 | 10 | as províncias (*prefectures*) |
+| `kr.json` | 122 | 1 | 5 | as províncias e as cidades metropolitanas |
+| `hk.json` | 47 | 45 | 0 | a ilha, Kowloon e os Novos Territórios |
+| `mo.json` | 4 | 4 | 0 | nenhuma |
+| `ph.json` | 606 | 0 | 208 | as províncias |
+
+- **Nomes:** no Japão e na Coreia do Sul o nome da igreja vai em inglês e na língua do país, e o do clero como a diocese escreve.
+- **Japão:** o culto é em japonês e a ficha só diz a língua quando é outra. "Nas festas" vem das páginas das dioceses, e o aviso
+  fica junto dos horários.
+- **Hong Kong e Macau:** cada culto traz a língua (`yue` é cantonês).
+- **Filipinas:** a lista oficial só dá sítio, *barangay*, município e província, sem horário nem clero. O *barangay* vai em `area`,
+  e o ponto é o dele no GeoNames, marcado como aproximado. Quando o lugar não está no GeoNames, a ficha leva `unplaced`. Nome
+  igual em outro município não serve. "Preaching station" é um ponto de missão, e a ficha avisa. Maguindanao segue como uma
+  província só, porque o contorno é de antes da divisão de 2022.
+
 ## Níveis de cada país (`coverage`)
 
 | Nível | O que aparece | Hoje |
 | --- | --- | --- |
-| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, México, Inglaterra, Escócia, País de Gales, Irlanda, Ilha de Man, Jersey, Guernsey, 33 países da Europa e vizinhos, Austrália, Nova Zelândia, África do Sul, Moçambique, Angola, Sri Lanka, Malásia, Singapura, Taiwan, Argentina, Chile, Uruguai, Jamaica, Bermudas e Ilhas Cayman |
+| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, México, Inglaterra, Escócia, País de Gales, Irlanda, Ilha de Man, Jersey, Guernsey, 33 países da Europa e vizinhos, Austrália, Nova Zelândia, África do Sul, Moçambique, Angola, Sri Lanka, Malásia, Singapura, Taiwan, Japão, Coreia do Sul, Hong Kong, Macau, Filipinas, Argentina, Chile, Uruguai, Jamaica, Bermudas e Ilhas Cayman |
 | 2 | Dioceses, comparadas entre si | Nenhum, por enquanto |
 | 1 | A província e o site dela | Os demais |
 

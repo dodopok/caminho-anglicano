@@ -134,6 +134,23 @@ const SENTENCES: Array<[string, string]> = [
   ['The page does not say the day: check with the church.', 'A página não diz o dia: confirme com a igreja.'],
   ['Christmas and Easter services are at {T1}.', 'Os cultos de Natal e de Páscoa são {T1}.'],
   ['In Lent there is also a service at {T1}.', 'Na Quaresma há também um culto {T1}.'],
+  // Japão, Hong Kong, Macau e Filipinas
+  ['On feast days: Holy Eucharist at {T1}.', 'Nas festas: Santa Eucaristia {T1}.'],
+  ['On feast days: Holy Eucharist at {T1} or {T2}.', 'Nas festas: Santa Eucaristia {T1} ou {T2}.'],
+  ['On feast days: Holy Eucharist at {T1} and {T2}.', 'Nas festas: Santa Eucaristia {T1} e {T2}.'],
+  ['On feast days: Holy Eucharist at {T1} and {T2} and Evening Prayer at {T3}.', 'Nas festas: Santa Eucaristia {T1} e {T2} e Oração da Tarde {T3}.'],
+  ['On feast days: Morning Prayer at {T1} and Evening Prayer at {T2}.', 'Nas festas: Oração da Manhã {T1} e Oração da Tarde {T2}.'],
+  [
+    'On feast days: Morning Prayer at {T1}, Holy Eucharist at {T2} and Evening Prayer at {T3}.',
+    'Nas festas: Oração da Manhã {T1}, Santa Eucaristia {T2} e Oração da Tarde {T3}.',
+  ],
+  ['Holy Eucharist on the Saturday before the first Sunday of the month, at {T1}.', 'Santa Eucaristia no sábado antes do primeiro domingo do mês, {T1}.'],
+  ['The {T1} service is at the parish centre, 47 Victoria Road.', 'O culto {T1} é no centro paroquial, Victoria Road, 47.'],
+  ['There is also a service at {T1} at Macau Anglican College, in Taipa.', 'Há também um culto {T1} no Macau Anglican College, em Taipa.'],
+  [
+    'A mission station: a small congregation that may not have its own building.',
+    'É um ponto de missão: uma congregação pequena, que pode não ter templo próprio.',
+  ],
   ['Check the times for the 4th Sunday with the church.', 'Confirme com a igreja os horários do 4º domingo.'],
   ['Check the day with the church.', 'Confirme o dia com a igreja.'],
   ['Check the place before you go.', 'Confirme o lugar antes de ir.'],

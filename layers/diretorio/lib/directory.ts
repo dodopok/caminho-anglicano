@@ -63,7 +63,7 @@ export interface Directory {
 
 /** Onde o culto em inglês é o comum: dizer isso em algumas igrejas faria parecer que as outras não têm. */
 const ENGLISH_SPEAKING = new Set(
-  'US CA ENG SCT WLS NIR IE GI AU NZ VI VG AG AI BB BM BS BZ DM FK GD GY JM KN KY LC MS TC TT VC GH GM LR NG SL KE UG ZA ZM ZW BW MW NA SH FJ SB IM JE GG SG'.split(
+  'US CA ENG SCT WLS NIR IE GI AU NZ VI VG AG AI BB BM BS BZ DM FK GD GY JM KN KY LC MS TC TT VC GH GM LR NG SL KE UG ZA ZM ZW BW MW NA SH FJ SB IM JE GG SG PH'.split(
     ' ',
   ),
 )
@@ -188,12 +188,12 @@ export const organizationName = (organization: Organization | undefined, lang: L
 const WITH_THE =
   /^(arctic|carolinas|central gulf|central states|great lakes|free state|living word|mid-atlantic|northern territory|rio grande|rocky|south$|southeast \(|southwest$|upper midwest|western gulf)/i
 const MASCULINE =
-  /^(alabama|alasca|arizona|arkansas|ártico|centro|colorado|estado|havaí|kansas|kentucky|leste|maine|mississippi|missouri|noroeste|norte|oeste|rio|sudeste|sudoeste|sul|tennessee|texas|uruguai|yukon)/i
-const FEMININE = /^(araucanía|argentina|califórnia|carolina|colúmbia|flórida|geórgia|luisiana|pensilvânia|tasmânia|virgínia)/i
+  /^(alabama|alasca|arizona|arkansas|ártico|centro|colorado|estado|havaí|japão|kansas|kentucky|leste|maine|mississippi|missouri|noroeste|norte|oeste|rio|sudeste|sudoeste|sul|tennessee|texas|uruguai|yukon)/i
+const FEMININE = /^(araucanía|argentina|califórnia|carolina|colúmbia|flórida|geórgia|ilha|luisiana|pensilvânia|tasmânia|virgínia)/i
 
 /** "Diocese do Recife" já diz tudo; de "Oxford" sozinho ninguém saberia que é uma diocese. */
 export function dioceseFullName(name: string, lang: Lang): string {
-  if (/dioces|distrito|região|churches|convocação|territory of/i.test(name)) return name
+  if (/dioces|distrito|região|churches|convocação|territory of|área missionária|missionary area/i.test(name)) return name
   if (lang === 'en') return `Diocese of ${WITH_THE.test(name) ? 'the ' : ''}${name}`
   return `Diocese ${MASCULINE.test(name) ? 'do' : FEMININE.test(name) ? 'da' : 'de'} ${name.replaceAll(' and ', ' e ')}`
 }
@@ -225,6 +225,17 @@ const PORTUGUESE_CITY_NAMES: Record<string, string> = {
   'Seville, Andalucía': 'Sevilha',
   'Mallorca, Illes Balears': 'Maiorca',
   'Melaka, Melaka': 'Malaca',
+  Tokyo: 'Tóquio',
+  Kyoto: 'Quioto',
+  Seoul: 'Seul',
+  'Hong Kong Island': 'Ilha de Hong Kong',
+  'New Territories': 'Novos Territórios',
+  'North Chungcheong': 'Chungcheong do Norte',
+  'South Chungcheong': 'Chungcheong do Sul',
+  'North Gyeongsang': 'Gyeongsang do Norte',
+  'South Gyeongsang': 'Gyeongsang do Sul',
+  'North Jeolla': 'Jeolla do Norte',
+  'South Jeolla': 'Jeolla do Sul',
 }
 
 /** Só nos países sem regiões: Rome da Geórgia, Naples da Flórida e Moscow do Idaho ficam como estão. */
@@ -337,6 +348,20 @@ const LOCAL_CITY_NAMES: Record<string, string> = {
   Kaohsiung: 'Gaoxiong',
   Pingtung: 'Pingdong',
   Hualien: 'Hualian',
+  'Busan, Busan': 'Pusan',
+  'Cheonan, South Chungcheong': 'Chonan',
+  'Cheongju, North Chungcheong': 'Chongju',
+  'Chuncheon, Gangwon': 'Chunchon',
+  'Daegu, Daegu': 'Taegu',
+  'Daejeon, Daejeon': 'Taejon',
+  'Ganghwa, Incheon': 'Kanghwa',
+  'Gangneung, Gangwon': 'Kangnung',
+  'Gwangju, Gwangju': 'Kwangju',
+  'Gyeongju, North Gyeongsang': 'Kyongju',
+  'Incheon, Incheon': 'Inchon',
+  'Jeju, Jeju': 'Cheju',
+  'Suwon, Gyeonggi': 'Suweon',
+  Macau: 'Macao',
 }
 
 const portugueseCity = (name: string, region?: string) =>

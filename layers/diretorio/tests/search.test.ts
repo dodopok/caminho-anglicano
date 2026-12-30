@@ -9,6 +9,7 @@ import {
   exactName,
   filtersFromQuery,
   filtersToQuery,
+  findCity,
   isArea,
   localWords,
   matchingCities,
@@ -43,6 +44,35 @@ describe('região de nome composto', () => {
     expect(understand('Kingston e St. Andrew', jamaica).region).toBe('Kingston and St. Andrew')
     const kingston = { ...cities[0]!, key: 'kingston', name: 'Kingston', region: joined.code, aliases: undefined }
     expect(understand('Kingston', { ...jamaica, cities: [...cities, kingston] }).place?.name).toBe('Kingston')
+  })
+})
+
+describe('nomes de cidade na Ásia', () => {
+  it('acham as cidades pelo jeito antigo e com "City" no fim', () => {
+    const inCountry = (code: string) => ({ ...directory, country: { ...directory.country, code } })
+    const find = (code: string, name: string, region: string, typed: string) => findCity(citiesFrom([[name, region, 0, 0]], inCountry(code)), typed)?.name
+    expect(find('PH', 'Baguio', 'Benguet', 'baguio city')).toBe('Baguio')
+    expect(find('US', 'Boston', 'MA', 'boston city')).toBeUndefined()
+    expect(find('KR', 'Busan', 'Busan', 'pusan')).toBe('Busan')
+    expect(find('KR', 'Seoul', 'Seoul', 'seul')).toBe('Seoul')
+    expect(find('JP', 'Kyoto', 'Kyoto', 'quioto')).toBe('Kyoto')
+  })
+})
+
+describe('título da busca numa região', () => {
+  const title = (code: string, region: string, lang: 'pt' | 'en', pt = region) => {
+    const there = { ...directory, country: { ...directory.country, code }, regions: [{ code: region, names: { pt, en: region } }] }
+    return titleOf(emptyFilters({ region }), there, textFor(lang), lang)
+  }
+  it('usa a palavra do país, e nenhuma quando o nome já diz o que é', () => {
+    expect(title('JP', 'Nagano', 'pt')).toMatch(/ na província Nagano$/)
+    expect(title('JP', 'Nagano', 'en')).toMatch(/ in the prefecture of Nagano$/)
+    expect(title('KR', 'Seoul', 'pt', 'Seul')).toMatch(/ em Seul$/)
+    expect(title('HK', 'Hong Kong Island', 'pt', 'Ilha de Hong Kong')).toMatch(/ na Ilha de Hong Kong$/)
+    expect(title('HK', 'Hong Kong Island', 'en')).toMatch(/ on Hong Kong Island$/)
+    expect(title('HK', 'New Territories', 'pt', 'Novos Territórios')).toMatch(/ nos Novos Territórios$/)
+    expect(title('PH', 'Mountain Province', 'en')).toMatch(/ in Mountain Province$/)
+    expect(title('US', 'Rhode Island', 'en')).toMatch(/ in the state of Rhode Island$/)
   })
 })
 
