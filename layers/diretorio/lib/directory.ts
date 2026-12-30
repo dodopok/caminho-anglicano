@@ -332,6 +332,12 @@ const portugueseCity = (name: string, region?: string) =>
 /** London de Ontário e a do Kentucky continuam "London": só a da Inglaterra é "Londres". */
 export const cityName = (name: string, lang: Lang, region?: string) => (lang === 'pt' ? portugueseCity(name, region) : name)
 
+/** Países em ordem alfabética na língua da página: África do Sul vem no A. */
+export function byCountryName(lang: Lang) {
+  const { compare } = new Intl.Collator(lang)
+  return (a: { names: Record<Lang, string> }, b: { names: Record<Lang, string> }) => compare(a.names[lang], b.names[lang])
+}
+
 /** Outros jeitos de escrever o lugar, já normalizados: "Roma" e "Firenze" acham Rome e Florence. */
 export function cityAliases(name: string, region?: string): string[] {
   const local = LOCAL_CITY_NAMES[region ? `${name}, ${region}` : name]?.split(' ') ?? []

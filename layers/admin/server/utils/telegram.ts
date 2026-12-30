@@ -31,13 +31,8 @@ interface Notifications {
 }
 type NotificationType = keyof Notifications
 
-/** Onde cada coisa se resolve no painel. */
-const PANEL = 'https://caminhoanglicano.com.br/portal-do-douglas'
-const PANEL_PAGES: Record<NotificationType, (id: string) => string> = {
-  church_submission: () => `${PANEL}/submissions`,
-  bulk_submission: () => `${PANEL}/bulk-submissions`,
-  church_report: () => `${PANEL}/bulk-submissions`
-}
+/** Cada pedido abre direto na caixa do painel. */
+const inPanel = (id: string) => `https://caminhoanglicano.com.br/portal-do-douglas/caixa/${id}`
 
 /** O Telegram aceita 4096 caracteres por mensagem; sobra espaço para o título e o rodapé. */
 const MAX_BODY = 3200
@@ -97,7 +92,7 @@ const builders: { [Type in NotificationType]: (data: Notifications[Type]) => Mes
       ]),
       buttons: [
         ...(report.url ? [{ text: 'Ver a página', url: report.url }] : []),
-        { text: 'Abrir no painel', url: PANEL_PAGES.church_report(report.id) }
+        { text: 'Abrir no painel', url: inPanel(report.id) }
       ]
     }
   },
@@ -119,7 +114,7 @@ const builders: { [Type in NotificationType]: (data: Notifications[Type]) => Mes
         field('E-mail de quem enviou', church.responsible_email),
         `<i>${now()}</i>`
       ]),
-      buttons: [{ text: 'Conferir no painel', url: PANEL_PAGES.church_submission(church.id) }]
+      buttons: [{ text: 'Conferir no painel', url: inPanel(church.id) }]
     }
   },
 
@@ -129,7 +124,7 @@ const builders: { [Type in NotificationType]: (data: Notifications[Type]) => Mes
       field('Começo da lista', list.bulk_data),
       `<i>${now()}</i>`
     ]),
-    buttons: [{ text: 'Abrir no painel', url: PANEL_PAGES.bulk_submission(list.id) }]
+    buttons: [{ text: 'Abrir no painel', url: inPanel(list.id) }]
   })
 }
 

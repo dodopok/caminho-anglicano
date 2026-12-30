@@ -35,6 +35,7 @@ describe('mensagens do Telegram', () => {
       '<i>29/12/2026, 22:57</i>'
     ].join('\n\n'))
     expect(buttons.map((button) => button.text)).toEqual(['Ver a página', 'Abrir no painel'])
+    expect(buttons[1]!.url).toBe('https://caminhoanglicano.com.br/portal-do-douglas/caixa/1')
   })
 
   it('o aviso sobre o site, sem igreja, também chega', () => {

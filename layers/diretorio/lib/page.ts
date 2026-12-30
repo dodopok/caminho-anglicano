@@ -1,4 +1,4 @@
-import { fullDirectory, type Directory, type Item, type Totals } from './directory'
+import { byCountryName, fullDirectory, type Directory, type Item, type Totals } from './directory'
 import { gridPoints, hasManyChurches } from './brief'
 import { distanceKm } from './geo'
 import { citySlug, type DirectoryRoute } from './routes'
@@ -115,7 +115,9 @@ export function buildPage(route: DirectoryRoute, { payload, countries, lang }: P
         },
         {
           ...(hasManyChurches(payload) && { points: gridPoints(payload.churches) }),
-          elsewhere: ELSEWHERE.flatMap((code) => countries.find((entry) => entry.code === code && code !== payload.country.code) ?? []).slice(0, 6),
+          elsewhere: ELSEWHERE.flatMap((code) => countries.find((entry) => entry.code === code && code !== payload.country.code) ?? [])
+            .slice(0, 6)
+            .sort(byCountryName(lang)),
         },
       )
     case 'organizations':
