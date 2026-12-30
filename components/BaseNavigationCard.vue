@@ -54,7 +54,7 @@ const commonClasses = "group relative overflow-hidden bg-white rounded-[2rem] sh
         class="w-12 h-12 sm:w-16 sm:h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-4 sm:mb-6 group-hover:bg-amber-600 group-hover:text-white transition-all duration-700 group-hover:scale-110 group-hover:-rotate-3 shadow-sm ring-1 ring-slate-200 group-hover:ring-amber-500/50"
         :class="{ 'mx-auto': props.size === 'normal' || props.size === 'tall' }"
       >
-        <svg class="w-6 h-6 sm:w-8 sm:h-8 text-slate-600 group-hover:text-white transition-colors duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg aria-hidden="true" class="w-6 h-6 sm:w-8 sm:h-8 text-slate-600 group-hover:text-white transition-colors duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" :d="iconPaths[icon]" />
         </svg>
       </div>
@@ -72,7 +72,7 @@ const commonClasses = "group relative overflow-hidden bg-white rounded-[2rem] sh
         <div class="group/arrow flex items-center gap-2 text-amber-600 font-bold text-[10px] uppercase tracking-[0.2em] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-500">
           <span class="hidden sm:inline">Explorar</span>
           <div class="w-8 h-8 rounded-full bg-amber-50 flex items-center justify-center group-hover:bg-amber-600 group-hover:text-white transition-all duration-500">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
           </div>
@@ -98,7 +98,7 @@ const commonClasses = "group relative overflow-hidden bg-white rounded-[2rem] sh
         class="w-12 h-12 sm:w-16 sm:h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-4 sm:mb-6 group-hover:bg-amber-600 group-hover:text-white transition-all duration-700 group-hover:scale-110 group-hover:-rotate-3 shadow-sm ring-1 ring-slate-200 group-hover:ring-amber-500/50"
         :class="{ 'mx-auto': props.size === 'normal' || props.size === 'tall' }"
       >
-        <svg class="w-6 h-6 sm:w-8 sm:h-8 text-slate-600 group-hover:text-white transition-colors duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg aria-hidden="true" class="w-6 h-6 sm:w-8 sm:h-8 text-slate-600 group-hover:text-white transition-colors duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" :d="iconPaths[icon]" />
         </svg>
       </div>
@@ -116,7 +116,7 @@ const commonClasses = "group relative overflow-hidden bg-white rounded-[2rem] sh
         <div class="group/arrow flex items-center gap-2 text-amber-600 font-bold text-[10px] uppercase tracking-[0.2em] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-500">
           <span class="hidden sm:inline">Explorar</span>
           <div class="w-8 h-8 rounded-full bg-amber-50 flex items-center justify-center group-hover:bg-amber-600 group-hover:text-white transition-all duration-500">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
           </div>
