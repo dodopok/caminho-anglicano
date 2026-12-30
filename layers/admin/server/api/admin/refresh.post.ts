@@ -6,7 +6,7 @@ import { refreshBody } from '../../utils/panelSchemas'
 
 /**
  * Refaz agora a página de uma igreja, nas duas línguas. Sem isto, a Vercel mostraria a guardada
- * por até uma hora; as listas e os mapas seguem nesse ritmo, para não refazer centenas de páginas.
+ * por 24 horas ou mais; as listas e os mapas seguem nesse ritmo, para não refazer centenas de páginas.
  */
 export default defineEventHandler(async (event) => {
   const { country: code, slug } = await bodyOf(event, refreshBody)

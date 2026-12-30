@@ -14,10 +14,10 @@ export default defineNuxtConfig({
     '/api/churches/locations': { isr: 3600 }, // Cache de 1 hora - diretório de localidades
     '/api/jurisdictions': { isr: 3600 }, // Cache de 1 hora
     // Páginas de igrejas, jurisdições e localidades: montadas no servidor e guardadas
-    // por 1 hora. Sem prerender: uma página gerada no build ficaria com os dados
+    // por 24 horas. Sem prerender: uma página gerada no build ficaria com os dados
     // daquele dia até o próximo deploy, mesmo depois de uma correção.
-    '/igrejas/**': { isr: 3600, prerender: false },
-    '/sitemap-igrejas.xml': { isr: 3600 }
+    '/igrejas/**': { isr: 86400, prerender: false },
+    '/sitemap-igrejas.xml': { isr: 86400 }
   },
 
   // Nitro config for prerendering

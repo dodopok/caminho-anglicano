@@ -157,7 +157,7 @@ async function published(saved: Saved, text = 'Publicado') {
     amend(id, { text: `${text}. A página já está atualizada.`, busy: false, link: church.status === 'unknown' ? undefined : { label: 'Ver', to: url } })
   }
   catch {
-    amend(id, { text: `${text}. A página do site se atualiza sozinha em até uma hora.`, busy: false })
+    amend(id, { text: `${text}. A atualização automática ocorre no primeiro acesso após o cache de 24 horas expirar.`, busy: false })
   }
 }
 

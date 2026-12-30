@@ -28,7 +28,7 @@ Atalhos: `/` ou `Ctrl K` busca uma igreja, `J` e `K` andam na caixa, `Ctrl Enter
    em `public.churches`, que o mapa antigo lê.
 3. O estado de antes fica em `directory.panel_events`: desfazer devolve a igreja e o aviso.
 4. `/api/admin/refresh` pede à Vercel para refazer a página daquela igreja, em português e em
-   inglês. Listas, mapas e as páginas de uma jurisdição se atualizam no prazo normal, de até uma hora.
+   inglês. Listas, mapas e as páginas de uma jurisdição são revalidadas no primeiro acesso após 24 horas de cache.
 
 Toda a escrita passa pelas funções `public.directory_panel_*`, abertas só à service key.
 

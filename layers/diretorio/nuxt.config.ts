@@ -33,13 +33,13 @@ export default defineNuxtConfig({
   routeRules: {
     // `isr`, e não `swr`, pelo mesmo motivo de layers/localizador/nuxt.config.ts.
     // O cache da borda ignora a query: por isso nenhuma destas rotas depende dela.
-    '/igrejas': { isr: 3600, prerender: false },
-    '/churches': { isr: 3600, prerender: false },
-    '/churches/**': { isr: 3600, prerender: false },
+    '/igrejas': { isr: 86400, prerender: false },
+    '/churches': { isr: 86400, prerender: false },
+    '/churches/**': { isr: 86400, prerender: false },
     '/api/diretorio/**': { isr: 600 },
-    '/sitemap-diretorio.xml': { isr: 3600 },
-    '/llms.txt': { isr: 3600 },
-    '/sitemap-diretorio/**': { isr: 3600 },
+    '/sitemap-diretorio.xml': { isr: 86400 },
+    '/llms.txt': { isr: 86400 },
+    '/sitemap-diretorio/**': { isr: 86400 },
   },
 
   hooks: {

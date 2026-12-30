@@ -1,4 +1,10 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
+  },
   "buildCommand": "pnpm diretorio:sincronizar && pnpm build",
   "headers": [
     {

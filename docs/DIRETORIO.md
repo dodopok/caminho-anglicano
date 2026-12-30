@@ -445,8 +445,9 @@ com os códigos das respostas, para o painel aplicar a correção. As mensagens 
 
 Toda correção do painel fica com `origin = 'panel'` e pode ser desfeita (`directory.panel_events`).
 Quando o painel publica, só a página daquela igreja é refeita na hora: `/api/admin/refresh` chama
-a página com o cabeçalho de `lib/refresh.ts`, e a Vercel troca a cópia guardada. O resto segue o
-prazo de sempre.
+a página com o cabeçalho de `lib/refresh.ts`, e a Vercel troca a cópia guardada.
+As páginas e os sitemaps do diretório são revalidados no primeiro acesso após 24 horas de cache.
+A API `/api/diretorio/**` mantém o prazo de 10 minutos.
 
 ## Páginas sobre o site
 
