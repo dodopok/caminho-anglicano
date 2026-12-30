@@ -117,6 +117,137 @@ const SLOTS: Record<string, [pattern: string, translate: (text: string, name: Tr
 
 /** [a frase em inglês, a mesma em português]; {T1} é a hora, {P1} a época, e assim por diante (SLOTS). */
 const SENTENCES: Array<[string, string]> = [
+  // lotes P-001 a P-006 (30/12/2026)
+  [
+    'These times are from October 2023, and the church still keeps them at the top of its page. Confirm before you go.',
+    'Estes horários são de outubro de 2023, e a igreja ainda os mantém no alto da página dela. Confirme antes de ir.',
+  ],
+  [
+    'These times are from September 2023, and the church still keeps them at the top of its page. Confirm before you go.',
+    'Estes horários são de setembro de 2023, e a igreja ainda os mantém no alto da página dela. Confirme antes de ir.',
+  ],
+  ['There may be other services: check with the church.', 'Pode haver outros cultos: confirme com a igreja.'],
+  [
+    'The 9.30am, 3pm and 6pm services, and the noon youth service, are in the Chapel of St John the Baptist.',
+    'Os cultos das 9h30, das 15h e das 18h, e o de jovens do meio-dia, são na Capela de São João Batista.',
+  ],
+  ['Some Sundays have a Liturgy of the Word instead of the Eucharist.', 'Em alguns domingos há Liturgia da Palavra em vez da Eucaristia.'],
+  ['The Saturday service is at 4pm only until Easter 2027.', 'O culto de sábado é às 16h só até a Páscoa de 2027.'],
+  [
+    'Some Sundays have a Responsorial Eucharist at 9am and Choral Matins at 11.45am.',
+    'Em alguns domingos, o culto das 9h é uma Eucaristia com cânticos em responsório, e o das 11h45 são as Matinas com coro.',
+  ],
+  ['There is also a Sunday service at 5pm that changes from week to week.', 'Há também um culto aos domingos, às 17h, que muda a cada semana.'],
+  [
+    'Some weeks also have a Said Eucharist on Tuesday at 1.15pm or on Wednesday at 6pm.',
+    'Em algumas semanas há também Eucaristia sem música na terça, às 13h15, ou na quarta, às 18h.',
+  ],
+  ['Some Sundays have no 8am service. Check with the church.', 'Em alguns domingos não há o culto das 8h. Confirme com a igreja.'],
+  ['The weekday services are in a chapel (발렌틴 성당).', 'Os cultos de dia de semana são numa capela (발렌틴 성당).'],
+  ['There is no 7am service from December to February, or in July and August.', 'Não há o culto das 7h de dezembro a fevereiro, nem em julho e agosto.'],
+  ['Confirm the Wednesday service with the church.', 'Confirme o culto de quarta com a igreja.'],
+  [
+    'From January 10, 2027, services are at a new address: 109 Yeondong-ro, Sosa-gu, Bucheon (경기도 부천시 소사구 연동로 109).',
+    'A partir de 10 de janeiro de 2027, os cultos são em outro endereço: 109 Yeondong-ro, Sosa-gu, Bucheon (경기도 부천시 소사구 연동로 109).',
+  ],
+  [
+    'In Lent the weekday times change: Monday at 7.30pm, Tuesday to Friday at 6.30am and Saturday at 10am.',
+    'Na Quaresma, os horários da semana mudam: segunda às 19h30, de terça a sexta às 6h30 e sábado às 10h.',
+  ],
+  [
+    'Not every Sunday: some Sundays people worship at home. Check the dates with the church.',
+    'Não é todo domingo: em alguns, o culto é em casa. Confirme as datas com a igreja.',
+  ],
+  [
+    'Some months the 5th Sunday service is held at home. Check the dates with the church.',
+    'Em alguns meses, o culto do 5º domingo é em casa. Confirme as datas com a igreja.',
+  ],
+  [
+    'Not every Sunday: some Sundays the service is at the church in Yokkaichi. Check the dates with the church.',
+    'Não é todo domingo: em alguns, o culto é na igreja de Yokkaichi. Confirme as datas com a igreja.',
+  ],
+  ['On Sundays with a combined service, it is at 9am or 9.30am.', 'Nos domingos de culto conjunto, ele é às 9h ou às 9h30.'],
+  ['On family Sundays the services are at 8am and 10am.', 'Nos domingos da família, os cultos são às 8h e às 10h.'],
+  ['The church’s website gives both 6pm and 6.30pm for the Friday prayers.', 'O site da igreja traz duas horas para o culto de oração de sexta: 18h e 18h30.'],
+  [
+    'The church’s own pages give different times for the Tamil service: 9.30am, 9.45am or 10am. Confirm before you go.',
+    'As páginas da igreja trazem horas diferentes para o culto em tâmil: 9h30, 9h45 ou 10h. Confirme antes de ir.',
+  ],
+  [
+    'There is no Evensong on the patronal festival or when there is a diocesan service.',
+    'Não há Oração da Tarde cantada na festa do padroeiro nem quando há culto da diocese.',
+  ],
+  ['The church’s own pages disagree about the day. Confirm before you go.', 'As páginas da igreja não concordam sobre o dia. Confirme antes de ir.'],
+  [
+    'Holy Eucharist on two Saturdays a month at 5pm. Check the dates with the church.',
+    'Santa Eucaristia em dois sábados por mês, às 17h. Confirme as datas com a igreja.',
+  ],
+  ['Services are in the CSI Malayalam chapel in Al Hayl.', 'Os cultos são na capela da CSI Malayalam, em Al Hayl.'],
+  [
+    'Holy Communion in Mandarin on the 2nd and 4th Sundays of the month, and in Tamil on the 1st.',
+    'Santa Comunhão em mandarim no 2º e no 4º domingo do mês, e em tâmil no 1º.',
+  ],
+  ['The Friday services are in Ghala, and the Sunday service is in Ruwi.', 'Os cultos de sexta são em Ghala, e o de domingo é em Ruwi.'],
+  ['Holy Communion once a month in each language. In English, on the 2nd Friday.', 'Santa Comunhão uma vez por mês em cada língua. Em inglês, na 2ª sexta.'],
+  ['There is no evening service in August.', 'Não há o culto da noite em agosto.'],
+  [
+    'On the 5th Sunday there is one service with St Stephen’s, Tala, in one of the two churches. Check the place with the parish.',
+    'No 5º domingo há um só culto com a St Stephen’s, de Tala, em uma das duas igrejas. Confirme o lugar com a paróquia.',
+  ],
+  [
+    'On the 5th Sunday there is one service with St Luke’s, Prodromi, in one of the two churches. Check the place with the parish.',
+    'No 5º domingo há um só culto com a St Luke’s, de Prodromi, em uma das duas igrejas. Confirme o lugar com a paróquia.',
+  ],
+  ['Sunday services take place only when announced.', 'Só há culto aos domingos quando a igreja anuncia.'],
+  [
+    'There is also a service in Urdu on Fridays at 5.45pm at the National Evangelical Church in Kuwait City.',
+    'Há também culto em urdu às sextas, às 17h45, na National Evangelical Church, na Cidade do Kuwait.',
+  ],
+  ['In July and August the service is at 10am.', 'Em julho e agosto, o culto é às 10h.'],
+  ['Sunday School runs from September to June.', 'A escola dominical funciona de setembro a junho.'],
+  ['The church’s website has had no news since 2023. Confirm before you go.', 'O site da igreja não tem notícias novas desde 2023. Confirme antes de ir.'],
+  // Gales, planilha de 30/12/2026
+  [
+    'On some Sundays there is a joint service at another church of the group instead.',
+    'Em alguns domingos, há em vez disso um culto conjunto em outra igreja do grupo.',
+  ],
+  ['Services on most Sundays: check the date with the church.', 'Há culto em quase todos os domingos: confirme a data com a igreja.'],
+  [
+    'From January to Easter 2027 there is one shared Sunday service, which moves from church to church.',
+    'De janeiro à Páscoa de 2027 há um só culto conjunto aos domingos, cada vez em uma igreja.',
+  ],
+  [
+    '{P1}, {O1} there is one joint service at {T1}, which moves between the four churches of the group.',
+    '{P1}, {O1}, há um só culto conjunto, {T1}, cada vez em uma das quatro igrejas do grupo.',
+  ],
+  ['{P1} there is also {N1} {O1}.', '{P1}, há também {N1} {O1}.'],
+  ['{P1}, {O1} the service is at {X1}.', '{P1}, {O1}, o culto é em {X1}.'],
+  ['{P1} the service is in the church hall.', '{P1}, o culto é no salão da igreja.'],
+  ['{P1}, {N1} {D1} at {T1} replaces Evening Prayer.', '{P1}, {D1}, {N1} {T1} substitui a Oração da Tarde.'],
+  ['In the other months the service is at {X1}.', 'Nos outros meses, o culto é em {X1}.'],
+  ['There is also {N1} on some Mondays at {T1}.', 'Há também {N1} em algumas segundas, {T1}.'],
+  ['There is also a {N1} once a month.', 'Há também {N1} uma vez por mês.'],
+  ['There is also a {N1} once a month, on a Sunday at {T1}.', 'Há também {N1} uma vez por mês, num domingo, {T1}.'],
+  ['There is also {N1} once a month.', 'Há também {N1} uma vez por mês.'],
+  ['There is also {N1} once a month, on a Thursday at {T1}.', 'Há também {N1} uma vez por mês, numa quinta, {T1}.'],
+  ['There is also {N1} from time to time.', 'Há também {N1} de vez em quando.'],
+  ['There is also an online service {D1} at {T1}.', 'Há também um culto on-line {D1}, {T1}.'],
+  ['There is also {N1} online {D1} at {T1}.', 'Há também {N1} on-line {D1}, {T1}.'],
+  ['There are also services on some Sundays.', 'Há também culto em alguns domingos.'],
+  [
+    'There is also Compline at {T1} on Mondays in Advent and on Wednesdays in Lent.',
+    'Há também Oração da Noite {T1}, às segundas no Advento e às quartas na Quaresma.',
+  ],
+  ['On bank holidays the {K1} service is at {T1}.', 'Nos feriados, o culto {K1} é {T1}.'],
+  ['{O1} the service is bilingual.', '{O1}, o culto é bilíngue.'],
+  ['{O1} the service is the {N1}.', '{O1}, o culto é a {N1}.'],
+  ['{O1} the service is Morning Prayer.', '{O1}, o culto é a Oração da Manhã.'],
+  ['{O1} there is no {K1} service.', '{O1}, não há culto {K1}.'],
+  ['No {T1} service in the summer holidays.', 'Nas férias de verão, não há o culto {T1}.'],
+  ['The {K1} service is held only in the odd months, starting in January.', 'O culto {K1} é só nos meses ímpares, a partir de janeiro.'],
+  ['{N1} is held only in term time.', '{N1}: só no período letivo.'],
+  ['{N1} every three months, {O1}, at {T1}.', '{N1} a cada três meses, {O1}, {T1}.'],
+  ['There is also {N1} every three months, {O1}, at {T1}.', 'Há também {N1} a cada três meses, {O1}, {T1}.'],
   // Escócia, planilha de 30/12/2026
   ['There is also a service {O1} at {T1} at {X1}.', 'Há também culto {O1}, {T1}, em {X1}.'],
   ['There is also {N1} {D1} at {T1} at {X1}.', 'Há também {N1} {D1}, {T1}, em {X1}.'],

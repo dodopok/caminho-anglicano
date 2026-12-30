@@ -241,6 +241,82 @@ const TO_PORTUGUESE: Record<string, string> = {
   'plainsong eucharist': 'Eucaristia com cantochão',
   'stations of the cross': 'Via-sacra',
   'prayer book service': 'Culto do Livro de Oração',
+  // Gales, planilha de 30/12/2026
+  'adoration of the blessed sacrament': 'Adoração ao Santíssimo Sacramento',
+  'afternoon prayer': 'Oração no meio da tarde',
+  'all sorts service': 'Culto All Sorts',
+  'bubble church': 'Bubble Church (para crianças pequenas)',
+  'café praise': 'Café com louvor',
+  'cathedral eucharist': 'Eucaristia da catedral',
+  'chocolate church': 'Encontro com chocolate (Chocolate Church)',
+  'eucharist with hymns': 'Eucaristia com hinos',
+  'evening prayer with sermon': 'Oração da Tarde com sermão',
+  'forest church': 'Culto ao ar livre (Forest Church)',
+  'holy communion with hymns': 'Santa Comunhão com hinos',
+  'holy communion with music': 'Santa Comunhão com música',
+  'holy eucharist with hymns': 'Santa Eucaristia com hinos',
+  'informal evening worship': 'Culto informal da noite',
+  'lay-led morning prayer': 'Oração da Manhã conduzida por leigos',
+  'lay-led service': 'Culto conduzido por leigos',
+  'morning prayer with hymns': 'Oração da Manhã com hinos',
+  'morning prayer with sermon': 'Oração da Manhã com sermão',
+  'open house eucharist': 'Eucaristia de portas abertas',
+  'open prayer': 'Oração aberta a todos',
+  'ponder and wander': 'Meditação e caminhada (Ponder and Wander)',
+  'relaxed service': 'Culto descontraído',
+  'youth mass': 'Missa de jovens',
+  // Quênia
+  'adult service': 'Culto de adultos',
+  'combined service with teenagers': 'Culto conjunto com adolescentes',
+  'early morning service': 'Culto do início da manhã',
+  'holy communion for seniors': 'Santa Comunhão para idosos',
+  'lunch hour holy communion': 'Santa Comunhão na hora do almoço',
+  'lunch hour service': 'Culto na hora do almoço',
+  'prayer and healing service': 'Culto de oração e cura',
+  'second service': 'Segundo culto',
+  'service for the deaf': 'Culto para surdos',
+  "teens' service": 'Culto de adolescentes',
+  'thanksgiving service': 'Culto de ação de graças',
+  'vuka service': 'Culto VUKA',
+  'youth and teens service': 'Culto de jovens e adolescentes',
+  'youth and young adults service': 'Culto de jovens e jovens adultos',
+  'youth service in the old church': 'Culto de jovens, na igreja antiga',
+  'there is also a third sunday service, but its time is not published.': 'Há também um terceiro culto aos domingos, mas o horário não foi publicado.',
+  'on sundays with a combined service there is no 11am service.': 'Nos domingos de culto conjunto, não há o das 11h.',
+  'some sundays have one combined service at 9.15am after the 7am service.': 'Em alguns domingos há um só culto conjunto, às 9h15, depois do das 7h.',
+  // lotes P-001 a P-006 (30/12/2026)
+  'bilingual praise and worship': 'Louvor e adoração em duas línguas',
+  'blended service': 'Culto tradicional e contemporâneo',
+  'community hymn singing': 'Canto comunitário de hinos',
+  'deliverance hour': 'Hora de libertação (Deliverance Hour)',
+  'evening eucharist': 'Eucaristia da noite',
+  'evening prayer with holy communion': 'Oração da Tarde com Santa Comunhão',
+  'evensong with holy communion': 'Oração da Tarde cantada, com Santa Comunhão',
+  'fasting and prayer': 'Jejum e oração',
+  'holy eucharist in arabic and english': 'Santa Eucaristia em árabe e inglês',
+  'holy eucharist in english and tamil': 'Santa Eucaristia em inglês e tâmil',
+  'holy eucharist in sinhala and tamil': 'Santa Eucaristia em cingalês e tâmil',
+  'holy eucharist, daily office or taizé prayer': 'Santa Eucaristia, Ofício Diário ou oração de Taizé',
+  'holy mass': 'Santa Missa',
+  'junior church eucharist': 'Eucaristia da Junior Church (jovens)',
+  'midweek prayer service': 'Culto de oração do meio da semana',
+  'morning glory': 'Oração ao amanhecer (Morning Glory)',
+  'morning prayer on zoom': 'Oração da Manhã pelo Zoom',
+  'night of glory': 'Vigília Night of Glory',
+  "one o'clock prayer": 'Oração das 13h',
+  'online lunch hour service': 'Culto on-line na hora do almoço',
+  'online overnight prayers': 'Vigília on-line',
+  psalmody: 'Canto de salmos',
+  'responsorial eucharist': 'Eucaristia com cânticos em responsório',
+  'service in runyoro and rutooro': 'Culto em runyoro e rutooro',
+  'service in runyoro, rutooro and english': 'Culto em runyoro, rutooro e inglês',
+  'service of silence and sharing': 'Culto de silêncio e partilha',
+  'south sudanese service': 'Culto sul-sudanês',
+  'sunday school eucharist': 'Eucaristia da escola dominical',
+  "sunday school and teens' chapel": 'Escola dominical e capela dos adolescentes',
+  'trilingual service': 'Culto em três línguas',
+  'young adults service': 'Culto de jovens adultos',
+  'youth eucharist': 'Eucaristia de jovens',
 }
 
 function toPortuguese(label: string): string | undefined {
@@ -259,6 +335,10 @@ function nameInPortuguese(name: string): string | undefined {
     const styles = name.slice(0, -english.length).trim().split(' ').filter(Boolean)
     if (styles.every((style) => STYLES[style]) && styles.at(-1) !== 'and') return [portuguese, ...styles.map((style) => STYLES[style]!(gender))].join(' ')
   }
+  // "Holy Communion, Morning Prayer or Family Service": uma lista, que termina em "or"
+  const [, head, rest] = /^([^,]+), (.+ or .+)$/.exec(name) ?? []
+  const listed = head && rest ? [nameInPortuguese(head), nameInPortuguese(rest)] : []
+  if (listed[0] && listed[1]) return listed.join(', ')
   // "Holy Communion or Morning Prayer": os dois nomes, cada um traduzido
   const [, first, link, second] = /^(.+) (or|and) (.+)$/.exec(name) ?? []
   const both = first && second ? [nameInPortuguese(first), nameInPortuguese(second)] : []
