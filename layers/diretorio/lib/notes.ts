@@ -117,6 +117,48 @@ const SLOTS: Record<string, [pattern: string, translate: (text: string, name: Tr
 
 /** [a frase em inglês, a mesma em português]; {T1} é a hora, {P1} a época, e assim por diante (SLOTS). */
 const SENTENCES: Array<[string, string]> = [
+  // Gales, planilha de 30/12/2026
+  [
+    'On some Sundays there is a joint service at another church of the group instead.',
+    'Em alguns domingos, há em vez disso um culto conjunto em outra igreja do grupo.',
+  ],
+  ['Services on most Sundays: check the date with the church.', 'Há culto em quase todos os domingos: confirme a data com a igreja.'],
+  [
+    'From January to Easter 2027 there is one shared Sunday service, which moves from church to church.',
+    'De janeiro à Páscoa de 2027 há um só culto conjunto aos domingos, cada vez em uma igreja.',
+  ],
+  [
+    '{P1}, {O1} there is one joint service at {T1}, which moves between the four churches of the group.',
+    '{P1}, {O1}, há um só culto conjunto, {T1}, cada vez em uma das quatro igrejas do grupo.',
+  ],
+  ['{P1} there is also {N1} {O1}.', '{P1}, há também {N1} {O1}.'],
+  ['{P1}, {O1} the service is at {X1}.', '{P1}, {O1}, o culto é em {X1}.'],
+  ['{P1} the service is in the church hall.', '{P1}, o culto é no salão da igreja.'],
+  ['{P1}, {N1} {D1} at {T1} replaces Evening Prayer.', '{P1}, {D1}, {N1} {T1} substitui a Oração da Tarde.'],
+  ['In the other months the service is at {X1}.', 'Nos outros meses, o culto é em {X1}.'],
+  ['There is also {N1} on some Mondays at {T1}.', 'Há também {N1} em algumas segundas, {T1}.'],
+  ['There is also a {N1} once a month.', 'Há também {N1} uma vez por mês.'],
+  ['There is also a {N1} once a month, on a Sunday at {T1}.', 'Há também {N1} uma vez por mês, num domingo, {T1}.'],
+  ['There is also {N1} once a month.', 'Há também {N1} uma vez por mês.'],
+  ['There is also {N1} once a month, on a Thursday at {T1}.', 'Há também {N1} uma vez por mês, numa quinta, {T1}.'],
+  ['There is also {N1} from time to time.', 'Há também {N1} de vez em quando.'],
+  ['There is also an online service {D1} at {T1}.', 'Há também um culto on-line {D1}, {T1}.'],
+  ['There is also {N1} online {D1} at {T1}.', 'Há também {N1} on-line {D1}, {T1}.'],
+  ['There are also services on some Sundays.', 'Há também culto em alguns domingos.'],
+  [
+    'There is also Compline at {T1} on Mondays in Advent and on Wednesdays in Lent.',
+    'Há também Oração da Noite {T1}, às segundas no Advento e às quartas na Quaresma.',
+  ],
+  ['On bank holidays the {K1} service is at {T1}.', 'Nos feriados, o culto {K1} é {T1}.'],
+  ['{O1} the service is bilingual.', '{O1}, o culto é bilíngue.'],
+  ['{O1} the service is the {N1}.', '{O1}, o culto é a {N1}.'],
+  ['{O1} the service is Morning Prayer.', '{O1}, o culto é a Oração da Manhã.'],
+  ['{O1} there is no {K1} service.', '{O1}, não há culto {K1}.'],
+  ['No {T1} service in the summer holidays.', 'Nas férias de verão, não há o culto {T1}.'],
+  ['The {K1} service is held only in the odd months, starting in January.', 'O culto {K1} é só nos meses ímpares, a partir de janeiro.'],
+  ['{N1} is held only in term time.', '{N1}: só no período letivo.'],
+  ['{N1} every three months, {O1}, at {T1}.', '{N1} a cada três meses, {O1}, {T1}.'],
+  ['There is also {N1} every three months, {O1}, at {T1}.', 'Há também {N1} a cada três meses, {O1}, {T1}.'],
   // Escócia, planilha de 30/12/2026
   ['There is also a service {O1} at {T1} at {X1}.', 'Há também culto {O1}, {T1}, em {X1}.'],
   ['There is also {N1} {D1} at {T1} at {X1}.', 'Há também {N1} {D1}, {T1}, em {X1}.'],

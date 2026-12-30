@@ -241,6 +241,30 @@ const TO_PORTUGUESE: Record<string, string> = {
   'plainsong eucharist': 'Eucaristia com cantochão',
   'stations of the cross': 'Via-sacra',
   'prayer book service': 'Culto do Livro de Oração',
+  // Gales, planilha de 30/12/2026
+  'adoration of the blessed sacrament': 'Adoração ao Santíssimo Sacramento',
+  'afternoon prayer': 'Oração no meio da tarde',
+  'all sorts service': 'Culto All Sorts',
+  'bubble church': 'Bubble Church (para crianças pequenas)',
+  'café praise': 'Café com louvor',
+  'cathedral eucharist': 'Eucaristia da catedral',
+  'chocolate church': 'Encontro com chocolate (Chocolate Church)',
+  'eucharist with hymns': 'Eucaristia com hinos',
+  'evening prayer with sermon': 'Oração da Tarde com sermão',
+  'forest church': 'Culto ao ar livre (Forest Church)',
+  'holy communion with hymns': 'Santa Comunhão com hinos',
+  'holy communion with music': 'Santa Comunhão com música',
+  'holy eucharist with hymns': 'Santa Eucaristia com hinos',
+  'informal evening worship': 'Culto informal da noite',
+  'lay-led morning prayer': 'Oração da Manhã conduzida por leigos',
+  'lay-led service': 'Culto conduzido por leigos',
+  'morning prayer with hymns': 'Oração da Manhã com hinos',
+  'morning prayer with sermon': 'Oração da Manhã com sermão',
+  'open house eucharist': 'Eucaristia de portas abertas',
+  'open prayer': 'Oração aberta a todos',
+  'ponder and wander': 'Meditação e caminhada (Ponder and Wander)',
+  'relaxed service': 'Culto descontraído',
+  'youth mass': 'Missa de jovens',
   // Quênia
   'adult service': 'Culto de adultos',
   'combined service with teenagers': 'Culto conjunto com adolescentes',
@@ -278,6 +302,10 @@ function nameInPortuguese(name: string): string | undefined {
     const styles = name.slice(0, -english.length).trim().split(' ').filter(Boolean)
     if (styles.every((style) => STYLES[style]) && styles.at(-1) !== 'and') return [portuguese, ...styles.map((style) => STYLES[style]!(gender))].join(' ')
   }
+  // "Holy Communion, Morning Prayer or Family Service": uma lista, que termina em "or"
+  const [, head, rest] = /^([^,]+), (.+ or .+)$/.exec(name) ?? []
+  const listed = head && rest ? [nameInPortuguese(head), nameInPortuguese(rest)] : []
+  if (listed[0] && listed[1]) return listed.join(', ')
   // "Holy Communion or Morning Prayer": os dois nomes, cada um traduzido
   const [, first, link, second] = /^(.+) (or|and) (.+)$/.exec(name) ?? []
   const both = first && second ? [nameInPortuguese(first), nameInPortuguese(second)] : []
