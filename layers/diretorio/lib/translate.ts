@@ -241,6 +241,25 @@ const TO_PORTUGUESE: Record<string, string> = {
   'plainsong eucharist': 'Eucaristia com cantochão',
   'stations of the cross': 'Via-sacra',
   'prayer book service': 'Culto do Livro de Oração',
+  // Quênia
+  'adult service': 'Culto de adultos',
+  'combined service with teenagers': 'Culto conjunto com adolescentes',
+  'early morning service': 'Culto do início da manhã',
+  'holy communion for seniors': 'Santa Comunhão para idosos',
+  'lunch hour holy communion': 'Santa Comunhão na hora do almoço',
+  'lunch hour service': 'Culto na hora do almoço',
+  'prayer and healing service': 'Culto de oração e cura',
+  'second service': 'Segundo culto',
+  'service for the deaf': 'Culto para surdos',
+  "teens' service": 'Culto de adolescentes',
+  'thanksgiving service': 'Culto de ação de graças',
+  'vuka service': 'Culto VUKA',
+  'youth and teens service': 'Culto de jovens e adolescentes',
+  'youth and young adults service': 'Culto de jovens e jovens adultos',
+  'youth service in the old church': 'Culto de jovens, na igreja antiga',
+  'there is also a third sunday service, but its time is not published.': 'Há também um terceiro culto aos domingos, mas o horário não foi publicado.',
+  'on sundays with a combined service there is no 11am service.': 'Nos domingos de culto conjunto, não há o das 11h.',
+  'some sundays have one combined service at 9.15am after the 7am service.': 'Em alguns domingos há um só culto conjunto, às 9h15, depois do das 7h.',
 }
 
 function toPortuguese(label: string): string | undefined {
