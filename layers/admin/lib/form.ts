@@ -1,5 +1,5 @@
 import { cleanServices } from '../../diretorio/lib/clean'
-import { NEED_FEATURES, type Church, type Feature, type Features, type Service, type Topic } from '../../diretorio/lib/types'
+import { NEED_FEATURES, type Church, type Features, type Service, type Topic } from '../../diretorio/lib/types'
 import { answerText, FEATURES, LINKS, POSITIONS, type LinkKind } from './labels'
 import { serviceText, sortServices } from './services'
 import type { AnswersPatch, PanelCountry, Patch } from './types'
@@ -96,6 +96,9 @@ export function languageLabel(code: string): string {
   }
 }
 
+const LANGUAGES = ['pt', 'en', 'es', 'fr', 'de', 'it', 'ja', 'ko', 'zh', 'ar', 'cy', 'ga', 'gd', 'mi', 'af', 'zu', 'xh', 'st', 'sw', 'ig', 'yo', 'ht', 'fa', 'ur', 'hi', 'ta', 'ml', 'vi', 'tl', 'ru', 'uk', 'ro', 'pl', 'nl', 'la', 'he', 'gn', 'qu', 'ase', 'bfi']
+export const LANGUAGE_LABEL_OPTIONS = LANGUAGES.map((value) => ({ value, label: languageLabel(value) })).sort((a, b) => a.label.localeCompare(b.label))
+
 /** Nomes de jurisdição, diocese, estado e livro, para mostrar no lugar dos códigos. */
 export interface Names {
   organization: (slug: string) => string
@@ -186,13 +189,13 @@ export function patchOf(from: ChurchForm, to: ChurchForm, { source, today }: { s
   return { patch: patch as Patch, answers: answers as AnswersPatch }
 }
 
-const withoutNulls = (value: Record<string, unknown>) => Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== null && entry !== undefined))
+const withoutNulls = (value: object) => Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== null && entry !== undefined))
 
 /** Uma igreja nova: tudo o que foi preenchido. */
 export function newChurchOf(form: ChurchForm, today: string): { data: Patch, answers: AnswersPatch } {
   const { patch, answers } = patchOf(emptyForm(), form, { today })
   return {
-    data: { ...withoutNulls(patch as Record<string, unknown>), ...(patch.links && { links: withoutNulls(patch.links) }), checkedAt: today } as Patch,
+    data: { ...withoutNulls(patch), ...(patch.links && { links: withoutNulls(patch.links) }), checkedAt: today } as Patch,
     answers,
   }
 }
@@ -216,5 +219,3 @@ export function problemsOf(form: ChurchForm, { isNew = false } = {}): Array<{ ke
   if (form.services.some((service) => (service.kind === 'note' ? !service.label?.trim() : !/^\d\d:\d\d$/.test(service.time ?? '')))) problems.push({ key: 'services', message: 'Há um horário sem hora.' })
   return problems
 }
-
-export type { Feature }

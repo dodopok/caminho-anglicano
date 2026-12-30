@@ -1,5 +1,5 @@
 import { normalize } from '../../diretorio/lib/normalize'
-import { languageLabel, type ChurchForm } from './form'
+import { LANGUAGE_LABEL_OPTIONS, type ChurchForm } from './form'
 import { LINKS, POSITIONS, type LinkKind } from './labels'
 import { valuesOf } from './notice'
 import { parsePoint } from './place'
@@ -16,13 +16,11 @@ export interface Suggestion {
   twin?: string
 }
 
-const LANGUAGES = ['pt', 'en', 'es', 'fr', 'de', 'it', 'ja', 'ko', 'zh', 'ar', 'cy', 'ga', 'gd', 'mi', 'af', 'zu', 'xh', 'st', 'sw', 'ig', 'yo', 'ht', 'fa', 'ur', 'hi', 'ta', 'ml', 'vi', 'tl', 'ru', 'uk', 'ro', 'pl', 'nl', 'la', 'he', 'gn', 'qu', 'bfi', 'ase']
 const splitList = (text: string) => text.split(/\n|[,;]| e (?=(?:Rev|Rva|Pr|Dom|Bisp))/).map((part) => part.trim()).filter(Boolean)
 /** "0 10:00 Santa Ceia", como o aviso guarda o culto escolhido. */
 const serviceKey = ({ day, time, label }: Service) => [day, time, label].filter((part) => part !== undefined).join(' ')
 
-export const languageCodes = (text: string) => splitList(text.replace(/ e /g, ', ')).map((name) => LANGUAGES.find((code) => normalize(languageLabel(code)) === normalize(name)) ?? name)
-export const LANGUAGE_CODES = LANGUAGES
+const languageCodes = (text: string) => splitList(text.replace(/ e /g, ', ')).map((name) => LANGUAGE_LABEL_OPTIONS.find(({ label }) => normalize(label) === normalize(name))?.value ?? '')
 
 /**
  * Leva para a ficha o que o aviso pede. Só o que veio em campos: o que a pessoa escreveu com
@@ -100,8 +98,9 @@ export function suggest(from: ChurchForm, details: ReportDetails | null | undefi
   if (book && country?.books.some((entry) => entry.code === book)) form.books = [book]
   if (details.reason?.id === 'no-book') form.books = []
   if (has('languages')) {
-    form.languages = languageCodes(first('languages')).filter((code) => LANGUAGES.includes(code))
-    if (languageCodes(first('languages')).length !== form.languages.length) notes.push(`Idiomas, segundo a pessoa: “${first('languages')}”.`)
+    const codes = languageCodes(first('languages'))
+    form.languages = codes.filter(Boolean)
+    if (codes.includes('')) notes.push(`Idiomas, segundo a pessoa: “${first('languages')}”.`)
   }
   if (has('features')) form.features = Object.fromEntries(all('features').filter((id) => id !== 'none').map((id) => [id, true]))
 
