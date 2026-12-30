@@ -80,6 +80,7 @@ const inboxItem = z.object({ source: z.enum(['report', 'church']), id: z.string(
 const note = z.string().trim().max(2000).nullable().default(null)
 
 export const saveBody = z.object({
+  previousOrganization: slug.optional(),
   id: z.string().uuid(),
   patch: patchSchema.default({}),
   answers: answersSchema.default({}),

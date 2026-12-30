@@ -105,7 +105,7 @@ async function save() {
       ? await panelApi<Saved>('churches', { method: 'POST', body: { country: props.country.country.code, ...newChurchOf(form.value, today()), email: props.email || null, inbox: props.inbox } })
       : await panelApi<Saved>('churches/save', {
           method: 'POST',
-          body: { id: props.church!.id, ...patchOf(from.value, form.value, { today: today(), source: source.value.trim() || undefined }), inbox: props.inbox },
+          body: { id: props.church!.id, previousOrganization: props.church!.record.organization, ...patchOf(from.value, form.value, { today: today(), source: source.value.trim() || undefined }), inbox: props.inbox },
         })
     tried.value = false
     void published(saved, isNew.value ? 'Igreja publicada' : 'Correção publicada')

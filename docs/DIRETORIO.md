@@ -444,10 +444,19 @@ com os códigos das respostas, para o painel aplicar a correção. As mensagens 
 `layers/admin/server/utils/telegram.ts`.
 
 Toda correção do painel fica com `origin = 'panel'` e pode ser desfeita (`directory.panel_events`).
-Quando o painel publica, só a página daquela igreja é refeita na hora: `/api/admin/refresh` chama
-a página com o cabeçalho de `lib/refresh.ts`, e a Vercel troca a cópia guardada.
-As páginas e os sitemaps do diretório são revalidados no primeiro acesso após 24 horas de cache.
-A API `/api/diretorio/**` mantém o prazo de 10 minutos.
+Em produção, criar, alterar ou desfazer uma ficha dispara a revalidação no servidor com
+`event.waitUntil`. A Vercel recebe o pedido para as duas páginas, as duas respostas de navegação,
+a ficha da API e o país. Ao mudar de jurisdição pelo editor, os endereços antigos também entram.
+Falhas aparecem nos logs e a operação pode ser repetida pelo administrador (layers/admin/README.md).
+
+O primeiro acesso após sete dias pede a revalidação das páginas internas, inclusive das listas
+e jurisdições. Isso cobre importações fora do painel e falhas de atualização. As entradas
+`/igrejas` e `/churches` e os sitemaps mantêm 24 horas. A API `/api/diretorio/**` mantém dez minutos.
+A primeira resposta após o vencimento ainda pode trazer a cópia anterior.
+
+A ficha leva os dados da própria igreja e só os campos necessários para mostrar as vizinhas.
+O navegador carrega o país antes de abrir uma delas. Os horários recorrentes ficam no HTML e
+no JSON-LD. O navegador calcula o próximo culto, a data e a oração da hora ao montar a tela.
 
 ## Páginas sobre o site
 

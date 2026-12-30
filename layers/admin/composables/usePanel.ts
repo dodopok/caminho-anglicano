@@ -1,3 +1,4 @@
+import { pathFor } from '../../diretorio/lib/routes'
 import type { CountrySummary } from '../../diretorio/lib/types'
 import type { InboxKind, InboxStatus, PanelCountry, PanelHome, Saved, Undone } from '../lib/types'
 
@@ -134,7 +135,6 @@ async function undo(event: number) {
     if (result.kind === 'profile') forgetCountries()
     amend(id, { text: 'Desfeito. Tudo voltou a ser como era.', tone: 'done', busy: false })
     void loadHome().catch(() => null)
-    if (result.church) void refresh(result.church.country, result.church.slug).catch(() => null)
     return result
   }
   catch (error) {
@@ -143,22 +143,18 @@ async function undo(event: number) {
   }
 }
 
-const refresh = (country: string, slug: string) => panelApi<{ refreshed: number, total: number, url: string }>('refresh', { method: 'POST', body: { country, slug } })
-
-/** Depois de publicar: oferece desfazer e conta quando a página nova já está no ar. */
+/** A gravação dispara a revalidação no servidor, mesmo que a pessoa feche a aba. */
 async function published(saved: Saved, text = 'Publicado') {
-  const { church, event } = saved
-  const action = { label: 'Desfazer', run: () => void undo(event) }
-  const id = notify(`${text}. Atualizando a página no site…`, { busy: true, action })
+  const action = { label: 'Desfazer', run: () => void undo(saved.event) }
+  const message = `${text}. A atualização do site foi solicitada.`
+  const id = notify(message, { action })
   void loadHome().catch(() => null)
-  try {
-    const { refreshed, url } = await refresh(church.country, church.slug)
-    if (!refreshed) throw new Error('nenhuma página refeita')
-    amend(id, { text: `${text}. A página já está atualizada.`, busy: false, link: church.status === 'unknown' ? undefined : { label: 'Ver', to: url } })
-  }
-  catch {
-    amend(id, { text: `${text}. A atualização automática ocorre no primeiro acesso após o cache de 24 horas expirar.`, busy: false })
-  }
+  const { church } = saved
+  if (church.status === 'unknown') return
+  const country = (await countries().catch(() => [])).find((entry) => entry.code === church.country)
+  if (!country) return
+  const to = pathFor({ view: 'church', organization: church.record.organization, slug: church.slug }, country, 'pt')
+  amend(id, { link: { label: 'Ver', to } })
 }
 
 export const usePanel = () => ({
@@ -166,7 +162,7 @@ export const usePanel = () => ({
   question: shallowReadonly(question), ask,
   pending, pendingTotal, home, loadHome,
   countries, country: (code: string) => countryCache(code), forgetCountries,
-  undone, undo, published, refresh,
+  undone, undo, published,
 })
 
 /* ---------- textos de tempo ---------- */

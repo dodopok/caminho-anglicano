@@ -1,5 +1,6 @@
 import { byCountryName, fullDirectory, type Directory, type Item, type Totals } from './directory'
 import { gridPoints, hasManyChurches } from './brief'
+import { bookFor } from './ordo'
 import { distanceKm } from './geo'
 import { citySlug, type DirectoryRoute } from './routes'
 import type { Church, CountryPayload, CountrySummary, Diocese, Lang } from './types'
@@ -75,6 +76,33 @@ export async function completePage(page: PageData, complete: (churches: Church[]
   const churches = await complete(page.payload.churches)
   const whole = page.route.view === 'church' ? 1 : 0
   return { ...page, payload: { ...page.payload, churches: churches.map((church, at) => (at < whole ? church : cardChurch(church))) } }
+}
+
+/**
+ * Só na resposta da ficha, depois de completar a igreja (que pode ter livro próprio).
+ * Ao abrir uma vizinha, openItem carrega o país antes de mostrar a folha.
+ */
+export function compactChurchPage(page: PageData, lang: Lang): PageData {
+  if (page.route.view !== 'church') return page
+  const { payload, totals } = page
+  const [church, ...near] = payload.churches
+  if (!church) return page
+  const directory = fullDirectory(payload, lang)
+  const book = bookFor(directory, church.organization, church.books)?.book
+  // Preserva o livro original também quando bookFor prefere outra tradução dele.
+  const organization = directory.organizations.get(church.organization)
+  const own = [...(church.books ?? []), ...(organization?.books ?? [])].find((code) => directory.books.has(code))
+  return {
+    ...page,
+    totals: { ...totals, cities: [], regions: {}, byOrganization: {} },
+    payload: {
+      ...payload,
+      regions: payload.regions.filter((region) => region.code === church.region),
+      organizations: organization ? [organization] : [],
+      books: payload.books.filter((entry) => entry.code === book?.code || entry.code === own),
+      churches: [church, ...near.map(({ number, slug, name, lat, lng, organization }) => ({ number, slug, name, lat, lng, organization }))],
+    },
+  }
 }
 
 export interface PageSource {

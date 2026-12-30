@@ -27,8 +27,12 @@ Atalhos: `/` ou `Ctrl K` busca uma igreja, `J` e `K` andam na caixa, `Ctrl Enter
    `origin = 'panel'`, que a carga dos arquivos nunca sobrescreve, e nas igrejas do Brasil também
    em `public.churches`, que o mapa antigo lê.
 3. O estado de antes fica em `directory.panel_events`: desfazer devolve a igreja e o aviso.
-4. `/api/admin/refresh` pede à Vercel para refazer a página daquela igreja, em português e em
-   inglês. Listas, mapas e as páginas de uma jurisdição são revalidadas no primeiro acesso após 24 horas de cache.
+4. Em produção, criar, editar ou desfazer dispara a atualização da ficha nas duas línguas no
+   servidor (`server/utils/churchRefresh.ts`). A resposta confirma a gravação no banco. A Vercel
+   pode ainda estar refazendo as páginas quando o painel mostra o link.
+5. Se os logs indicarem falha, repita com `POST /api/admin/refresh` na sessão de administrador,
+   enviando `country` e `slug`. O prazo de segurança das páginas internas é de sete dias.
+   Alterações de perfil de jurisdição e listas seguem esse prazo. A API do mapa mantém dez minutos.
 
 Toda a escrita passa pelas funções `public.directory_panel_*`, abertas só à service key.
 

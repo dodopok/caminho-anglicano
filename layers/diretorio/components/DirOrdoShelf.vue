@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { organizationName } from '../lib/directory'
 import { aboutOrdoUrl, bookChoice, bookName, countryBooks, officeAt, officeUrl, storeUrls, versesOf } from '../lib/ordo'
-import { nowIn } from '../lib/schedule'
 
 /** O Ordo na página inicial: a oração desta hora, já aberta no livro que a pessoa escolher. */
 const { t, lang, directory, now, mounted } = useDirectory()
@@ -10,8 +9,8 @@ const books = computed(() => countryBooks(directory.value))
 const chosen = ref(books.value[0]?.code)
 const book = computed(() => books.value.find((entry) => entry.code === chosen.value) ?? books.value[0])
 
-/** No servidor vale a hora do país; no aparelho, a da pessoa. */
-const hour = computed(() => (mounted.value ? new Date(now.value).getHours() : nowIn(directory.value.country.timezone, new Date(now.value)).hour))
+// Ofício da manhã como exemplo estável até obter a hora local.
+const hour = computed(() => (mounted.value ? new Date(now.value).getHours() : 9))
 const office = computed(() => (book.value ? officeAt(hour.value, book.value) : 'morning'))
 const today = computed(() =>
   new Intl.DateTimeFormat(t.lang, {
@@ -46,7 +45,7 @@ const stores = computed(() => storeUrls(lang, 'inicio', directory.value.country.
 
         <div v-if="book" class="orf">
           <p class="ora">
-            <b>{{ t.ordo.hours[office] }}</b><time>{{ today }}</time>
+            <b>{{ t.ordo.hours[office] }}</b><time v-if="mounted">{{ today }}</time>
           </p>
           <div :key="book.code" class="orv">
             <blockquote v-if="verses" :lang="book.language">

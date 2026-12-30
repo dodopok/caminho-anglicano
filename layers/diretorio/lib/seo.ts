@@ -2,7 +2,7 @@ import { aboutDiocese, aboutOrganization, aboutPlace, churchesKind, churchKind, 
 import { churchItem, cityLabel, dioceseFullName, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
 import { CONTACT } from './info/contact'
 import { LOGOS } from './logos'
-import { byDay, dayTimes, nextDate, worshipServices } from './schedule'
+import { byDay, dayTimes, worshipServices } from './schedule'
 import { countryIn } from './search'
 import { globalPaths, pathFor, type DirectoryRoute } from './routes'
 import type { PageData } from './page'
@@ -182,7 +182,7 @@ export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext):
         event: events.map((service) => ({
           '@type': 'Event',
           name: serviceName(service.label, lang) || (lang === 'en' ? 'Service' : 'Culto'),
-          startDate: nextDate(service, timezone),
+          // O horário é recorrente. Uma data avulsa ficaria vencida no cache.
           location: { '@type': 'Place', name: item.name, address },
           eventSchedule: {
             '@type': 'Schedule',

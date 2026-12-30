@@ -32,7 +32,7 @@ async function save() {
   try {
     const { event } = await panelApi<{ event: number }>(`profile/${props.slug}`, { method: 'POST', body: { answers: answersPatch(from.value, answers.value, source.value.trim() || undefined), inbox: props.inbox } })
     forgetCountries()
-    notify('Posições publicadas. As páginas são renovadas no primeiro acesso após o cache de 24 horas expirar.', { action: { label: 'Desfazer', run: () => void undo(event) } })
+    notify('Posições publicadas. As páginas são renovadas no primeiro acesso após o cache de 7 dias expirar.', { action: { label: 'Desfazer', run: () => void undo(event) } })
     emit('saved')
   }
   catch (error) {
