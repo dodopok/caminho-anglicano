@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { cityLabel, createDirectory } from '../lib/directory'
+import { cityLabel, cityName, createDirectory } from '../lib/directory'
 import { textFor } from '../lib/text'
 import type { City } from '../lib/types'
 import {
+  citiesFrom,
   countWithoutTimes,
   emptyFilters,
   exactName,
@@ -10,6 +11,7 @@ import {
   filtersToQuery,
   isArea,
   localWords,
+  matchingCities,
   regionWord,
   search,
   similarCities,
@@ -144,6 +146,29 @@ describe('busca em uma frase só', () => {
   it('sabe que o Algarve é uma área, e não uma cidade sem igreja', () => {
     expect(isArea({ name: 'Algarve', region: '' })).toBe(true)
     expect(isArea({ name: 'Lisboa', region: '' })).toBe(false)
+  })
+
+  it('sabe que Tenerife é uma ilha, e que a de Almería é uma costa', () => {
+    expect(isArea({ name: 'Tenerife', region: 'Canarias' })).toBe(true)
+    expect(isArea({ name: 'La Palma', region: 'CA' })).toBe(false)
+  })
+
+  it('acha a cidade europeia em português, em inglês e na língua dali', () => {
+    const rows: Array<[string, string, number, number]> = [
+      ['Rome', '', 41.89, 12.51],
+      ['Florence', '', 43.77, 11.25],
+    ]
+    const italy = { ...context, cities: citiesFrom(rows, directory) }
+    for (const typed of ['roma', 'Rome', 'igreja em Roma']) expect(understand(typed, italy).place?.name).toBe('Rome')
+    expect(understand('Firenze', italy).place?.name).toBe('Florence')
+    expect(matchingCities(italy.cities, 'flore', 3).map((city) => city.name)).toEqual(['Florence'])
+  })
+
+  it('não traduz a cidade americana de mesmo nome', () => {
+    expect(cityName('Rome', 'pt', 'GA')).toBe('Rome')
+    expect(cityName('Rome', 'pt', '')).toBe('Roma')
+    expect(cityName('Madrid', 'pt', 'Madrid')).toBe('Madri')
+    expect(cityName('Rome', 'en', '')).toBe('Rome')
   })
 
   it('acha "St. Mark\'s" por "saint marks", e a cidade pela metade', () => {

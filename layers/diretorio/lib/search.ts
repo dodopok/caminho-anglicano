@@ -1,5 +1,5 @@
 import type { City, CityRow, Lang, Marriage, Tradition } from './types'
-import { answersOf, cityLabel, cityName, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
+import { answersOf, cityAliases, cityLabel, cityName, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
 import { distanceKm, type Point } from './geo'
 import { hasWords, normalize } from './normalize'
 import { hourOf, nowIn, periodOf, worshipServices, type Period } from './schedule'
@@ -155,21 +155,42 @@ export const placeLabel = (place: Pick<Place, 'name' | 'region'>, lang: Lang) =>
 const wholeRegion = ({ name, region }: { name: string; region: string }) => name === 'London' && region === name
 
 /** Lugares que não são cidade, mas que a pessoa procura pelo nome: as igrejas ficam nas cidades em volta. */
-const AREAS = new Set(['Algarve', 'Madeira'])
-export const isArea = ({ name, region }: Pick<Place, 'name' | 'region'>) => !region && AREAS.has(name)
+const AREAS: Record<string, string> = {
+  '': 'Algarve|Madeira|Crete|Gozo|Lake Como|Tuscany|Sicily|Alderney',
+  Canarias: 'Tenerife|Gran Canaria|Lanzarote|Fuerteventura|La Palma',
+  'Illes Balears': 'Mallorca|Menorca|Ibiza',
+  Andalucía: 'Costa del Sol|Costa de Almería',
+  Catalunya: 'Costa Brava',
+  'Comunitat Valenciana': 'Costa Blanca',
+  'Nouvelle-Aquitaine': 'Dordogne',
+  'Provence-Alpes-Côte d’Azur': 'Provence|Luberon|Côte d’Azur',
+  'Grand Est': 'Alsace',
+  'Pays de la Loire': 'Vendée',
+}
+export const isArea = ({ name, region }: Pick<Place, 'name' | 'region'>) => !!AREAS[region ?? '']?.split('|').includes(name)
 
 export function citiesFrom(rows: CityRow[], directory: Directory): City[] {
   const churches = new Map(directory.totals.cities.map(([city, region, count]) => [normalize(city) + region, count]))
   const inRegion = (code: string) => directory.totals.cities.reduce((sum, [, region, count]) => sum + (region === code ? count : 0), 0)
   return rows.map(([name, region, lat, lng]) => {
     const key = normalize(name)
-    return { name, region, lat, lng, key, churches: churches.get(key + region) ?? (wholeRegion({ name, region }) ? inRegion(region) : 0) }
+    const aliases = cityAliases(name, region)
+    return {
+      name,
+      region,
+      lat,
+      lng,
+      key,
+      ...(aliases.length && { aliases }),
+      churches: churches.get(key + region) ?? (wholeRegion({ name, region }) ? inRegion(region) : 0),
+    }
   })
 }
 
 export function findCity(cities: City[], key: string, region?: string): City | undefined {
   let best: City | undefined
-  for (const city of cities) if (city.key === key && (!region || city.region === region) && (!best || city.churches > best.churches)) best = city
+  for (const city of cities)
+    if ((city.key === key || city.aliases?.includes(key)) && (!region || city.region === region) && (!best || city.churches > best.churches)) best = city
   return best
 }
 
@@ -226,14 +247,11 @@ export function similarCities(cities: City[], typed: string): City[] {
     .map((entry) => entry.city)
 }
 
-export function matchingCities(cities: City[], typed: string, lang: Lang, limit: number): City[] {
+export function matchingCities(cities: City[], typed: string, limit: number): City[] {
   const plain = normalize(typed)
   const key = translateCity(plain)
   return cities
-    .filter(
-      (city) =>
-        city.key.startsWith(key) || normalize(cityName(city.name, lang, city.region)).startsWith(plain) || (key.length > 3 && city.key.includes(` ${key}`)),
-    )
+    .filter((city) => city.key.startsWith(key) || city.aliases?.some((name) => name.startsWith(plain)) || (key.length > 3 && city.key.includes(` ${key}`)))
     .sort(
       (a, b) =>
         Number(b.key === key) - Number(a.key === key) ||
@@ -328,6 +346,7 @@ const IRISH: PostalCode = {
   spread: (code) => (/^bt/i.test(code) ? BRITISH.spread!(code) : code),
 }
 const fourDigits = (en: string): PostalCode => ({ name: { pt: 'código postal', en }, pattern: /^\d{4}$/, digits: 4 })
+const FIVE_DIGITS: PostalCode = { name: { pt: 'código postal', en: 'postal code' }, pattern: /^\d{5}$/, digits: 5 }
 
 /** Código postal que a busca entende, por país. A distância parte da igreja com o número mais próximo. */
 const POSTAL_CODES: Record<string, PostalCode> = {
@@ -344,7 +363,19 @@ const POSTAL_CODES: Record<string, PostalCode> = {
   AU: fourDigits('postcode'),
   NZ: fourDigits('postcode'),
   ZA: fourDigits('postal code'),
-  MX: { name: { pt: 'código postal', en: 'postal code' }, pattern: /^\d{5}$/, digits: 5 },
+  MX: FIVE_DIGITS,
+  IM: BRITISH,
+  JE: BRITISH,
+  GG: BRITISH,
+  DE: FIVE_DIGITS,
+  ES: FIVE_DIGITS,
+  FR: FIVE_DIGITS,
+  IT: FIVE_DIGITS,
+  AT: fourDigits('postal code'),
+  BE: fourDigits('postal code'),
+  CH: fourDigits('postal code'),
+  // "1012 AB": os quatro números bastam.
+  NL: { name: { pt: 'código postal', en: 'postal code' }, pattern: /^\d{4}( ?[a-z]{2})?$/i, digits: 4 },
 }
 
 /** "culto em inglês domingo de manhã no Recife" → filtros. */
@@ -541,6 +572,8 @@ export function localWords(text: string, { country }: Pick<Directory, 'country'>
     NZ: ['postcode', 'código postal'],
     ZA: ['postal code', 'código postal'],
     MX: ['postal code', 'código postal'],
+    ...Object.fromEntries(['AT', 'BE', 'CH', 'DE', 'ES', 'FR', 'IT', 'NL'].map((code) => [code, ['postal code', 'código postal']])),
+    ...Object.fromEntries(['ENG', 'SCT', 'WLS', 'IM', 'JE', 'GG'].map((code) => [code, ['postcode', 'código postal']])),
   }
   const local = words[country.code]
   const named = !postal ? text.replace(/, (CEP|postcode) (ou|or) /, ' $2 ') : local ? text.replace('postcode', local[0]).replace('CEP', local[1]) : text
@@ -561,6 +594,8 @@ const REGION_WORDS: Record<string, Record<Lang, string>> = {
   AR: { pt: 'província', en: 'province' },
   CL: { pt: 'região', en: 'region' },
   UY: { pt: 'departamento', en: 'department' },
+  ES: { pt: 'região', en: 'region' },
+  FR: { pt: 'região', en: 'region' },
 }
 
 const MASCULINE = new Set(['condado', 'departamento'])

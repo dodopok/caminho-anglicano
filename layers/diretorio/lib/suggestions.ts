@@ -1,4 +1,4 @@
-import { cityLabel, cityName, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
+import { cityAliases, cityLabel, cityName, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
 import { distanceKm, distanceLabel } from './geo'
 import type { IconName } from './icons'
 import { capitalize, hasWords, normalize } from './normalize'
@@ -123,7 +123,7 @@ export function shortcuts(recent: Array<{ label: string; filters: Filters }>, co
 export function citySuggestions(typed: string, context: SuggestionContext): SuggestionGroup[] {
   const key = translateCity(normalize(typed))
   if (!key) return []
-  const found = matchingCities(context.cities, typed, context.lang, 5)
+  const found = matchingCities(context.cities, typed, 5)
   const toSuggestion = (city: City) => citySuggestion(city, typed, context, { type: 'city', city })
   return [
     { title: '', items: found.map(toSuggestion) },
@@ -149,7 +149,7 @@ function elsewhere(typed: string, known: City[], { countries, mainCities }: Worl
     (mainCities[country.code] ?? [])
       .filter(
         ([name, region]) =>
-          (normalize(name).startsWith(translated) || normalize(cityName(name, lang, region)).startsWith(key)) &&
+          (normalize(name).startsWith(translated) || cityAliases(name, region).some((other) => other.startsWith(key))) &&
           !known.some((city) => city.key === normalize(name) && city.churches),
       )
       .map(([name, region, lat, lng]): Suggestion => ({
@@ -170,7 +170,7 @@ export function typedSuggestions(typed: string, world: WorldContext, context: Su
   const key = translateCity(plain)
   const groups: SuggestionGroup[] = []
 
-  const found = matchingCities(cities, typed, lang, 4)
+  const found = matchingCities(cities, typed, 4)
   const similar = found.length ? [] : similarCities(cities, key)
 
   const filters = understand(typed, { directory, cities, lang })

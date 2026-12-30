@@ -35,6 +35,8 @@ const frame = computed(() => {
   // O Chile é tão estreito que, só pela largura, os pontos sumiriam.
   return { viewBox: `${left - margin} ${top - margin} ${width} ${bottom - top + 2 * margin}`, width, dots: Math.max(width, (bottom - top) / 2) }
 })
+/** Em Mônaco ou em Gibraltar, uma casa decimal já é um bairro inteiro. */
+const exact = (value: number) => value.toFixed((frame.value?.width ?? 100) < 60 ? 3 : 1)
 const count = (code: string) => directory.value.totals.regions[code] ?? 0
 const countLabel = (value: number) => (directory.value.byDiocese ? t.common.dioceses(value) : t.common.churches(value))
 const regions = computed(() =>
@@ -50,7 +52,7 @@ const dots = computed(() =>
         .filter((item) => !item.anywhere)
         .map((item) => {
           const at = homePoint(project(item), map.value!)
-          return { item, x: at[0].toFixed(1), y: at[1].toFixed(1), delay: `${rippleDelay(at, box.value!)}ms` }
+          return { item, x: exact(at[0]), y: exact(at[1]), delay: `${rippleDelay(at, box.value!)}ms` }
         })
     : [],
 )
@@ -60,8 +62,8 @@ const areas = computed(() =>
         const at = homePoint(project({ lat, lng }), map.value!)
         return {
           key: `${lat}|${lng}`,
-          x: at[0].toFixed(1),
-          y: at[1].toFixed(1),
+          x: exact(at[0]),
+          y: exact(at[1]),
           size: dotSize.value * Math.min(3.2, 0.55 + Math.sqrt(count) / 3.4),
           delay: `${rippleDelay(at, box.value!)}ms`,
         }

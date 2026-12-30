@@ -352,6 +352,78 @@ const SENTENCES: Array<[string, string]> = [
   ['{N1} {D1} at {T1} in {X1}, during term.', '{N1} {D1}, {T1}, em {X1}, no período letivo.'],
   ['{N1} {D1} at {T1} during university semesters, at the {X1} in {X2}.', '{N1} {D1}, {T1}, durante o semestre da universidade, no {X1}, em {X2}.'],
   ['Communion {O1} and All Age Praise {O2}, also at {T1}.', 'Comunhão {O1} e louvor para todas as idades {O2}, também {T1}.'],
+  // Europa e ilhas
+  [
+    'Services are held only on Christmas Eve, other holidays and special celebrations.',
+    'Só há culto na véspera do Natal, em outras festas e em celebrações especiais.',
+  ],
+  ['The congregation worships in German: check the times with the church.', 'A comunidade celebra em alemão: confirme os horários com a igreja.'],
+  [
+    'These are the winter times: check with the church for the rest of the year.',
+    'Estes são os horários de inverno: para o resto do ano, confirme com a igreja.',
+  ],
+  ['The 18:30 services are at Justus Lipsius College, Minderbroederstraat 15.', 'Os cultos das 18h30 são no Justus Lipsius College, Minderbroederstraat 15.'],
+  [
+    'The 17:30 service is in the Niklauskapelle, in the cloister of Basel Minster.',
+    'O culto das 17h30 é na Niklauskapelle, no claustro da catedral de Basileia.',
+  ],
+  ['Once a month, on Saturday at 17:00, the Eucharist is in French.', 'Uma vez por mês, no sábado às 17h, a Eucaristia é em francês.'],
+  [
+    'Services move between the temples of Gingins, Crassier and Divonne-les-Bains (France): see the calendar.',
+    'Os cultos se alternam entre os templos de Gingins, Crassier e Divonne-les-Bains (França): veja a agenda.',
+  ],
+  [
+    'This is a seasonal chaplaincy, for holidays in the mountains: check the dates.',
+    'Esta capelania é de temporada, para as férias na montanha: confirme as datas.',
+  ],
+  ['Until 10 January 2027, services are at Betanie House, Nové sady 598/32A.', 'Até 10 de janeiro de 2027, os cultos são na Casa Betanie, Nové sady 598/32A.'],
+  ['The 18:00 service is at the Marienkirche, Alexanderplatz.', 'O culto das 18h é na Marienkirche, na Alexanderplatz.'],
+  [
+    'Services in English are held about twice a month: see the Frauenkirche calendar.',
+    'Há culto em inglês cerca de duas vezes por mês: veja a agenda da Frauenkirche.',
+  ],
+  ['Dates may change: check the next service with the church.', 'As datas podem mudar: confirme com a igreja o próximo culto.'],
+  ['The Thursday service is in Erfurt: Augustinerkirche, Augustinerstraße 10.', 'O culto de quinta é em Erfurt: Augustinerkirche, Augustinerstraße 10.'],
+  ['There is no service in August.', 'Em agosto não há culto.'],
+  ['Check the exact place with the church.', 'Confirme com a igreja o lugar exato.'],
+  [
+    'Sunday worship is on Zoom, with services in person only on some dates: see the calendar.',
+    'O culto de domingo é pelo Zoom, e só em algumas datas é presencial: veja a agenda.',
+  ],
+  [
+    'For the time being, services are held in the chapel of the Centre Hospitalier, 8 Rue Étienne Gascon.',
+    'Por enquanto, os cultos são na capela do Centre Hospitalier, 8 Rue Étienne Gascon.',
+  ],
+  ['In cold weather, services are held at the Salle Paroissiale, 4 Rue Joseph Pennec.', 'No frio, os cultos são na Salle Paroissiale, 4 Rue Joseph Pennec.'],
+  [
+    'The church is moving to a new address: check the place and time before you go.',
+    'A igreja está mudando de endereço: confirme o lugar e a hora antes de ir.',
+  ],
+  [
+    'Services are on Sundays at 10:30, but not every week: check the date with the church.',
+    'O culto é aos domingos às 10h30, mas não toda semana: confirme a data com a igreja.',
+  ],
+  [
+    'There are also services in Avranches (Crypt Chapel, Village du Mont Carmel, Sundays at 16:00) and Cherbourg (Église Évangélique Baptiste, second Sunday at 17:00).',
+    'Há também culto em Avranches (Capela da Cripta, Village du Mont Carmel, domingos às 16h) e em Cherbourg (Église Évangélique Baptiste, segundo domingo às 17h).',
+  ],
+  ['The congregation meets in homes: contact the church for the address.', 'A comunidade se reúne nas casas: peça o endereço à igreja.'],
+  ['Check the days and times of services with St Paul’s, Athens.', 'Confirme os dias e horários dos cultos com a St Paul’s, de Atenas.'],
+  [
+    'Services are on some Sundays, at 10:30 or 18:00: check the date with the church.',
+    'Há culto em alguns domingos, às 10h30 ou às 18h: confirme a data com a igreja.',
+  ],
+  ['Times change between 24 June and 14 September: see the calendar.', 'Os horários mudam entre 24 de junho e 14 de setembro: veja a agenda.'],
+  ['The church is closed for the winter and reopens in spring 2027.', 'A igreja está fechada no inverno e reabre na primavera de 2027.'],
+  ['This is a summer chaplaincy: check the dates and times with the church.', 'Esta capelania é de verão: confirme as datas e os horários com a igreja.'],
+  ['On the first Sunday the service is in the Chapter House.', 'No primeiro domingo, o culto é na Chapter House.'],
+  ['On the first Sunday the service is at the CMN chapel, ul. Smoluchowskiego 17.', 'No primeiro domingo, o culto é na capela do CMN, ul. Smoluchowskiego 17.'],
+  ['Check the time before you go.', 'Confirme a hora antes de ir.'],
+  ['The church website also mentions a 16:00 service: check before you go.', 'O site da igreja fala também de um culto às 16h: confirme antes de ir.'],
+  [
+    'The church’s historic building, on Voznesensky Lane, is not in use by this congregation.',
+    'O templo histórico, na travessa Voznesensky, não está em uso por esta comunidade.',
+  ],
 ]
 
 const escaped = (text: string) => text.replace(/[.()?+*[\]^$|]/g, '\\$&')
@@ -382,9 +454,9 @@ function sentence(text: string, name: Translate): string | undefined {
 
 /** O aviso em português, frase por frase; `name` traduz os nomes de culto que aparecem nele. */
 export function noteInPortuguese(note: string, name: Translate): string | undefined {
-  const sentences = note
-    .replace(/'/g, '’')
-    .match(/[^.]+(?:\.\d[^.]*)*(?:\.(?=\s|$)|$)/g)
-    ?.map((text) => sentence(text.trim(), name))
-  return sentences?.length && !sentences.includes(undefined) ? sentences.join(' ') : undefined
+  const text = note.replace(/'/g, '’')
+  const sentences = text.match(/[^.]+(?:\.\d[^.]*)*(?:\.(?=\s|$)|$)/g)?.map((part) => sentence(part.trim(), name))
+  if (sentences?.length && !sentences.includes(undefined)) return sentences.join(' ')
+  // Nem todo ponto termina a frase: "ul. Smoluchowskiego".
+  return sentence(text, name)
 }

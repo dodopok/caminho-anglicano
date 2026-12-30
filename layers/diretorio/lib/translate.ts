@@ -325,6 +325,10 @@ const ROLES: Record<string, string> = {
   'rector and lead pastor': 'reitor(a) e pastor(a) titular',
   // Portugal
   'associate chaplain': 'capelão ou capelã auxiliar',
+  // Europa
+  'assistant chaplain': 'capelão ou capelã auxiliar',
+  'senior chaplain': 'capelão ou capelã titular',
+  'lead chaplain': 'capelão ou capelã titular',
   'licensed lay minister': 'ministério leigo licenciado',
   'mission coordinator': 'coordenação da missão',
   'pastoral support': 'apoio pastoral',

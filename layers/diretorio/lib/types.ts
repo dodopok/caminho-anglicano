@@ -218,6 +218,8 @@ export interface City {
   lng: number
   /** Nome normalizado, para comparar com o que foi digitado. */
   key: string
+  /** Outros nomes do lugar, também normalizados. */
+  aliases?: string[]
   /** Igrejas do diretório nesta cidade. */
   churches: number
   /** Lugar que veio de um CEP, não de uma cidade. */

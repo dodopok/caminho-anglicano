@@ -63,7 +63,9 @@ export interface Directory {
 
 /** Onde o culto em inglês é o comum: dizer isso em algumas igrejas faria parecer que as outras não têm. */
 const ENGLISH_SPEAKING = new Set(
-  'US CA ENG SCT WLS NIR IE GI AU NZ VI VG AG AI BB BM BS BZ DM FK GD GY JM KN KY LC MS TC TT VC GH GM LR NG SL KE UG ZA ZM ZW BW MW NA SH FJ SB'.split(' '),
+  'US CA ENG SCT WLS NIR IE GI AU NZ VI VG AG AI BB BM BS BZ DM FK GD GY JM KN KY LC MS TC TT VC GH GM LR NG SL KE UG ZA ZM ZW BW MW NA SH FJ SB IM JE GG'.split(
+    ' ',
+  ),
 )
 
 export function churchItem(church: Church): Item {
@@ -191,7 +193,7 @@ const FEMININE = /^(araucanía|argentina|califórnia|carolina|colúmbia|flórida
 
 /** "Diocese do Recife" já diz tudo; de "Oxford" sozinho ninguém saberia que é uma diocese. */
 export function dioceseFullName(name: string, lang: Lang): string {
-  if (/dioces|distrito|região|churches|territory of/i.test(name)) return name
+  if (/dioces|distrito|região|churches|convocação|territory of/i.test(name)) return name
   if (lang === 'en') return `Diocese of ${WITH_THE.test(name) ? 'the ' : ''}${name}`
   return `Diocese ${MASCULINE.test(name) ? 'do' : FEMININE.test(name) ? 'da' : 'de'} ${name.replaceAll(' and ', ' e ')}`
 }
@@ -213,11 +215,129 @@ const PORTUGUESE_CITY_NAMES: Record<string, string> = {
   Johannesburg: 'Joanesburgo',
   Pretoria: 'Pretória',
   'Ciudad de México': 'Cidade do México',
+  'Marseille, Provence-Alpes-Côte d’Azur': 'Marselha',
+  'Strasbourg, Grand Est': 'Estrasburgo',
+  'Dordogne, Nouvelle-Aquitaine': 'Dordonha',
+  'Provence, Provence-Alpes-Côte d’Azur': 'Provença',
+  'Alsace, Grand Est': 'Alsácia',
+  'Madrid, Madrid': 'Madri',
+  'Seville, Andalucía': 'Sevilha',
+  'Mallorca, Illes Balears': 'Maiorca',
 }
 
+/** Só nos países sem regiões: Rome da Geórgia, Naples da Flórida e Moscow do Idaho ficam como estão. */
+const PORTUGUESE_CAPITALS: Record<string, string> = {
+  Rome: 'Roma',
+  Milan: 'Milão',
+  Naples: 'Nápoles',
+  Genoa: 'Gênova',
+  Florence: 'Florença',
+  Venice: 'Veneza',
+  Padua: 'Pádua',
+  Bologna: 'Bolonha',
+  Turin: 'Turim',
+  Sicily: 'Sicília',
+  Tuscany: 'Toscana',
+  'Lake Como': 'Lago de Como',
+  Vienna: 'Viena',
+  Salzburg: 'Salzburgo',
+  Copenhagen: 'Copenhague',
+  Stockholm: 'Estocolmo',
+  Gothenburg: 'Gotemburgo',
+  Athens: 'Atenas',
+  Thessaloniki: 'Tessalônica',
+  Crete: 'Creta',
+  Moscow: 'Moscou',
+  'Saint Petersburg': 'São Petersburgo',
+  Warsaw: 'Varsóvia',
+  Kraków: 'Cracóvia',
+  Prague: 'Praga',
+  Bucharest: 'Bucareste',
+  Budapest: 'Budapeste',
+  Belgrade: 'Belgrado',
+  Sofia: 'Sófia',
+  Ljubljana: 'Liubliana',
+  Brussels: 'Bruxelas',
+  Antwerp: 'Antuérpia',
+  Ghent: 'Gante',
+  Amsterdam: 'Amsterdã',
+  'The Hague': 'Haia',
+  Rotterdam: 'Roterdã',
+  Zurich: 'Zurique',
+  Geneva: 'Genebra',
+  Bern: 'Berna',
+  Basel: 'Basileia',
+  Munich: 'Munique',
+  Cologne: 'Colônia',
+  Hamburg: 'Hamburgo',
+  Berlin: 'Berlim',
+  Istanbul: 'Istambul',
+  İzmir: 'Esmirna',
+  Ankara: 'Ancara',
+  Tangier: 'Tânger',
+  Kyiv: 'Kiev',
+  Helsinki: 'Helsinque',
+  Luxembourg: 'Luxemburgo',
+  Valletta: 'Valeta',
+  Monaco: 'Mônaco',
+  Reykjavík: 'Reykjavik',
+}
+
+/** Como o lugar se chama na língua dali, para quem digita assim. */
+const LOCAL_CITY_NAMES: Record<string, string> = {
+  Antwerp: 'Antwerpen Anvers',
+  Athens: 'Athina',
+  Basel: 'Bâle',
+  Belgrade: 'Beograd',
+  Bern: 'Berne',
+  Bruges: 'Brugge',
+  Brussels: 'Bruxelles Brussel',
+  Bucharest: 'București',
+  Cologne: 'Köln',
+  Corfu: 'Kerkyra',
+  Crete: 'Kriti',
+  Florence: 'Firenze',
+  Geneva: 'Genève Genf',
+  Genoa: 'Genova',
+  Ghent: 'Gent Gand',
+  Gothenburg: 'Göteborg',
+  Kyiv: 'Kiev',
+  Milan: 'Milano',
+  Moscow: 'Moskva',
+  Munich: 'München',
+  Naples: 'Napoli',
+  Nuremberg: 'Nürnberg',
+  Ostend: 'Oostende Ostende',
+  Padua: 'Padova',
+  Prague: 'Praha',
+  Rome: 'Roma',
+  Sicily: 'Sicilia',
+  Tangier: 'Tanger',
+  Turin: 'Torino',
+  Tuscany: 'Toscana',
+  Venice: 'Venezia',
+  Vienna: 'Wien',
+  Warsaw: 'Warszawa',
+  Ypres: 'Ieper',
+  'Mallorca, Illes Balears': 'Majorca',
+  'Menorca, Illes Balears': 'Minorca',
+  'Seville, Andalucía': 'Sevilla',
+}
+
+const portugueseCity = (name: string, region?: string) =>
+  name === 'London' && region && region !== name
+    ? name
+    : PORTUGUESE_CITY_NAMES[`${name}, ${region}`] || (!region && PORTUGUESE_CAPITALS[name]) || PORTUGUESE_CITY_NAMES[name] || name
+
 /** London de Ontário e a do Kentucky continuam "London": só a da Inglaterra é "Londres". */
-export const cityName = (name: string, lang: Lang, region?: string) =>
-  (lang === 'pt' && !(name === 'London' && region && region !== name) && PORTUGUESE_CITY_NAMES[name]) || name
+export const cityName = (name: string, lang: Lang, region?: string) => (lang === 'pt' ? portugueseCity(name, region) : name)
+
+/** Outros jeitos de escrever o lugar, já normalizados: "Roma" e "Firenze" acham Rome e Florence. */
+export function cityAliases(name: string, region?: string): string[] {
+  const local = LOCAL_CITY_NAMES[region ? `${name}, ${region}` : name]?.split(' ') ?? []
+  const portuguese = portugueseCity(name, region)
+  return [...(portuguese === name ? [] : [portuguese]), ...local].map(normalize)
+}
 
 export function cityLabel(item: Pick<Item, 'city' | 'region'>, directory: Directory, unknown: string): string {
   // "London" é cidade e condado: o nome não se repete.

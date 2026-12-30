@@ -126,6 +126,9 @@ export const COUNTRY_TIMEZONES: Record<string, string> = {
   BM: 'Atlantic/Bermuda',
   FK: 'Atlantic/Stanley',
   ES: 'Europe/Madrid Africa/Ceuta Atlantic/Canary',
+  IM: 'Europe/Isle_of_Man',
+  JE: 'Europe/Jersey',
+  GG: 'Europe/Guernsey',
   FR: 'Europe/Paris',
   DE: 'Europe/Berlin Europe/Busingen',
   IT: 'Europe/Rome',
@@ -240,7 +243,10 @@ function mxZone(region: string, lat: number, lng: number): string {
   return MX_ZONES[region] ?? 'America/Mexico_City'
 }
 
-const ZONES: Record<string, typeof usZone> = { US: usZone, CA: caZone, AU: auZone, MX: mxZone }
+/** Nas Canárias é uma hora a menos que em Madri. */
+const esZone = (region: string) => (region === 'Canarias' ? 'Atlantic/Canary' : 'Europe/Madrid')
+
+const ZONES: Record<string, typeof usZone> = { US: usZone, CA: caZone, AU: auZone, MX: mxZone, ES: esZone }
 
 /** Fuso do lugar. Nos demais países vale o do país. */
 export const timezoneOf = (place: { region?: string; lat: number; lng: number }, country: { code: string; timezone?: string }) =>

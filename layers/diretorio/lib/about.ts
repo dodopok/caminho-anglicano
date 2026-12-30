@@ -27,16 +27,16 @@ const MANY_PLACES = 15
 
 /** Artigos dos estados em português; quem não está aqui leva "em". */
 const WITH_O =
-  /^(acre|amapá|amazonas|ceará|distrito|espírito santo|maranhão|pará|paraná|piauí|rio|tocantins|alasca|alabama|arizona|arkansas|colorado|havaí|kansas|kentucky|maine|mississippi|missouri|novo méxico|tennessee|texas|yukon|quebeque|novo brunswick|território|condado|cabo|estado|noroeste|vale of)/i
+  /^(acre|amapá|amazonas|ceará|distrito|espírito santo|maranhão|pará|paraná|piauí|rio|tocantins|alasca|alabama|arizona|arkansas|colorado|havaí|kansas|kentucky|maine|mississippi|missouri|novo méxico|tennessee|texas|yukon|quebeque|novo brunswick|território|condado|cabo|estado|noroeste|vale of|país|centro|grande leste)/i
 const WITH_A =
-  /^(bahia|paraíba|califórnia|carolina|colúmbia|dakota|flórida|geórgia|luisiana|pensilvânia|virgínia|nova escócia|ilha|austrália|tasmânia|cornualha|grande|baixa califórnia|costa oeste)/i
+  /^(bahia|paraíba|califórnia|carolina|colúmbia|dakota|flórida|geórgia|luisiana|pensilvânia|virgínia|nova escócia|ilha|austrália|tasmânia|cornualha|grande(?! leste)|baixa califórnia|costa oeste|andaluzia|auvérnia|borgonha|bretanha|cantábria|catalunha|comunidade|córsega|estremadura|galiza|normandia|nova aquitânia|occitânia|provença)/i
 const REGION_WITH_THE =
-  /^(district|northwest territories|northern territory|australian capital|(eastern|western|northern) cape|free state|north west$|state of|vale of|bay of plenty|west coast|chatham islands|west midlands|east riding|scottish borders)/i
+  /^(district|northwest territories|northern territory|australian capital|(eastern|western|northern) cape|free state|north west$|state of|vale of|bay of plenty|west coast|chatham islands|west midlands|east riding|scottish borders|canary|balearic|basque|valencian|community of)/i
 
 const preposition = (name: string, lang: Lang) => {
   if (lang === 'en') return /^isle of/i.test(name) ? 'on the' : REGION_WITH_THE.test(name) ? 'in the' : 'in'
-  if (/^territórios/i.test(name)) return 'nos'
-  if (/^ilhas/i.test(name)) return 'nas'
+  if (/^(territórios|altos)/i.test(name)) return 'nos'
+  if (/^(ilhas|astúrias)/i.test(name)) return 'nas'
   // "Pará" e "Paraná" levam "no"; "Paraíba", "na".
   return WITH_A.test(name) ? 'na' : WITH_O.test(name) ? 'no' : 'em'
 }

@@ -204,10 +204,12 @@ export function questionsFor(draft: ReportDraft, directory: Directory, t: Text, 
     Object.entries(all)
       .filter(([value]) => value !== 'unknown' && (value !== 'varies' || item?.kind !== 'church'))
       .map(([value, label]) => ({ value, label }))
+  /** Uma jurisdição ou diocese junta mais ênfases que uma igreja. */
+  const most = item?.kind === 'church' ? 2 : 4
   const positions: Record<string, () => ReportQuestion[]> = {
     worship: () => position('worship', t.topics.worship, optionsOf('worship', t)),
-    emphasis: () => position('emphasis', t.topics.emphasis, optionsOf('emphasis', t), { max: 2 }),
-    tradition: () => position('tradition', t.filters.tradition, optionsOf('tradition', t), { max: 2 }),
+    emphasis: () => position('emphasis', t.topics.emphasis, optionsOf('emphasis', t), { max: most }),
+    tradition: () => position('tradition', t.filters.tradition, optionsOf('tradition', t), { max: most }),
     ordination: () => position('ordination', t.topics.ordination, sentences(t.ordinationSentences)),
     marriage: () => position('marriage', t.topics.marriage, sentences(t.marriageSentences)),
   }

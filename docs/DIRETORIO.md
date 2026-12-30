@@ -252,11 +252,26 @@ e hora vira nota (`kind: "note"`), traduzida em `lib/notes.ts`.
   conhecido e uma pode não ser igreja.
 - **Contornos:** Natural Earth 1:10m. As ilhas Chatham não aparecem no mapa da Nova Zelândia.
 
+### Resto da Europa, Ilha de Man, Jersey e Guernsey
+
+São 332 igrejas em 36 países e ilhas (`fr.json`, `es.json`, `im.json`...), 285 com horário, lidas em 29 e 30/12/2026.
+A base é a parte de fora da Inglaterra do A Church Near You; as da Igreja Episcopal vêm do mapa dela e dos sites.
+
+- **Jurisdições:** as capelanias são da Diocese na Europa (`diocese-in-europe-church-of-england`), e as americanas, da
+  Convocação (`tec`, diocese `tec-europe`). Na Ilha de Man vale a Diocese de Sodor and Man; em Jersey e Guernsey, a de
+  Salisbury. Portugal continua como estava.
+- **Regiões:** só França e Espanha têm. Nos outros países são poucas igrejas, e a lista vai direto ao ponto. As Canárias
+  vão num quadro ao lado do mapa da Espanha e têm fuso próprio (`lib/timezones.ts`).
+- **Endereço:** o templo costuma ser emprestado, então a ficha leva o lugar do culto, não o do escritório. Celular,
+  e-mail e nome de contato que apareciam nos textos ficaram de fora.
+- **Mapa:** Natural Earth 1:10m. Em Mônaco, em Gibraltar e nas ilhas o desenho é tão pequeno que os pontos do início
+  usam três casas decimais (`DirHomeMap.vue`).
+
 ## Níveis de cada país (`coverage`)
 
 | Nível | O que aparece | Hoje |
 | --- | --- | --- |
-| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, México, Inglaterra, Escócia, País de Gales, Irlanda, Austrália, Nova Zelândia, África do Sul, Argentina, Chile e Uruguai |
+| 3 | Igrejas, com endereço e horários | Brasil, Portugal, Estados Unidos, Porto Rico, Ilhas Virgens, Canadá, México, Inglaterra, Escócia, País de Gales, Irlanda, Ilha de Man, Jersey, Guernsey, 33 países da Europa e vizinhos, Austrália, Nova Zelândia, África do Sul, Argentina, Chile e Uruguai |
 | 2 | Dioceses, comparadas entre si | Angola e Moçambique |
 | 1 | A província e o site dela | Os demais |
 
