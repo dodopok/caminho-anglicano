@@ -428,6 +428,11 @@ Quando uma pessoa confere o perfil de uma jurisdição, ponha a data em `reviewe
   pergunta não aparece.
 - O convite do Ordo (`DirOrdoShelf.vue`) mostra a oração da hora no livro escolhido. Os números
   ("30 livros", "9 mil pessoas") vêm de oficio.app e precisam ser atualizados à mão.
+- Todo clique num convite do Ordo conta um evento `ordo_click` nas estatísticas da Vercel
+  (`composables/trackOrdoClick.ts`), visto em Analytics > Events. `target` diz para onde foi: `web`, `ios`,
+  `android` ou `site`. `screen` diz de onde veio, com o mesmo nome da `utm_medium` do link: `inicio`,
+  `igreja`, `diocese`, `jurisdicao`, `quiz`, `cidade` (busca sem igreja por perto), `pagina-cidade` e
+  `pagina-estado`. A Vercel cobra o evento como uma visita: US$ 0,03 a cada mil.
 
 ## Português e inglês
 

@@ -79,7 +79,7 @@ const dioceses = computed(() =>
         {{ book.name }}<template v-if="book.language">, {{ book.language }}</template
         >.
       </p>
-      <a class="f" :href="book.url" target="_blank" rel="noopener">{{ t.ordo.prayToday }}</a>
+      <a class="f" :href="book.url" target="_blank" rel="noopener" @click="trackOrdoClick('jurisdicao', 'web')">{{ t.ordo.prayToday }}</a>
     </section>
     <section v-if="organization.differences" class="bl">
       <h3>{{ t.topics.differences }}</h3>

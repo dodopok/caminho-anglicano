@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ReportTarget } from '../lib/report'
-import { bookFor, bookName, officeAt, officeUrl, versesOf } from '../lib/ordo'
+import { bookFor, bookName, officeAt, officeUrl, storeUrls, versesOf } from '../lib/ordo'
 
 /** Convite para orar agora no Ordo, no livro da igreja. */
 const props = defineProps<{ organization?: string; books?: string[]; medium: string; title?: string; short?: boolean; target?: ReportTarget }>()
@@ -19,6 +19,7 @@ const caption = computed(() => {
   const hourName = t.ordo.hours[office.value]
   return fit === 0 || props.title ? `${hourName} · ${name}` : `${hourName}. ${fit === 1 ? t.ordo.fallback[1](name) : t.ordo.fallback[2](name)}`
 })
+const stores = computed(() => storeUrls(lang, props.medium, directory.value.country.code))
 </script>
 
 <template>
@@ -35,10 +36,21 @@ const caption = computed(() => {
       <p class="mut peq">{{ caption }}</p>
     </div>
     <div class="oq2">
-      <a class="bt p2" :href="officeUrl(found.book, office, lang, medium, directory.country.code)" target="_blank" rel="noopener">
+      <a
+        class="bt p2"
+        :href="officeUrl(found.book, office, lang, medium, directory.country.code)"
+        target="_blank"
+        rel="noopener"
+        @click="trackOrdoClick(medium, 'web')"
+      >
         <img src="/diretorio/ordo.png" alt="" width="26" height="26" />{{ t.ordo.pray(t.ordo.hours[office]) }}
       </a>
       <p class="mut peq">{{ t.ordo.hint }}</p>
+      <!-- Só no celular (diretorio.css): no computador, a loja não tem o que instalar. -->
+      <p v-if="!short" class="olj">
+        <a :href="stores.ios" target="_blank" rel="noopener" @click="trackOrdoClick(medium, 'ios')">{{ t.ordo.ios }}</a>
+        <a :href="stores.android" target="_blank" rel="noopener" @click="trackOrdoClick(medium, 'android')">{{ t.ordo.android }}</a>
+      </p>
       <DirReportButton v-if="target" :target="target" :label="t.ordo.otherBook" />
     </div>
   </section>

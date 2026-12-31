@@ -238,7 +238,7 @@ export const infoPt: InfoPages = {
         title: 'O que chega até nós',
         blocks: [
           [
-            'Estatísticas: o Google Analytics e o Vercel Analytics registram as páginas visitadas, o tipo de aparelho e a região aproximada. O endereço de uma busca inclui a cidade e os filtros escolhidos; em “Perto de mim”, inclui um ponto arredondado para cerca de 1 km.',
+            'Estatísticas: o Google Analytics e o Vercel Analytics registram as páginas visitadas, os cliques nos convites do Ordo, o tipo de aparelho e a região aproximada. O endereço de uma busca inclui a cidade e os filtros escolhidos; em “Perto de mim”, inclui um ponto arredondado para cerca de 1 km.',
             'Cadastros, avisos e pedidos: guardamos o que você escreveu e, se deixou, o e-mail, para conferir e responder.',
             'Confirmações: o botão “Está tudo certo” registra nas estatísticas qual igreja foi confirmada.',
             'Acesso: como em qualquer site, o servidor recebe o endereço IP. Ele também serve para barrar envios de robôs e, na entrada do site, para abrir a busca no país da conexão. O país e a língua que você escolher ficam em cookies nossos, para o site abrir assim na próxima vez.',

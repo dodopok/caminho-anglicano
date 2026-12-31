@@ -63,7 +63,9 @@ const stores = computed(() => storeUrls(lang, 'inicio', directory.value.country.
               {{ bookChoice(entry, books, lang, t) }}
             </button>
           </div>
-          <a class="bt p1" :href="url" target="_blank" rel="noopener">{{ t.ordo.pray(t.ordo.hours[office]) }}<DirIcon name="arrow" /></a>
+          <a class="bt p1" :href="url" target="_blank" rel="noopener" @click="trackOrdoClick('inicio', 'web')"
+            >{{ t.ordo.pray(t.ordo.hours[office]) }}<DirIcon name="arrow"
+          /></a>
           <p class="orw">{{ t.ordo.shelfHint }}</p>
         </div>
 
@@ -72,9 +74,11 @@ const stores = computed(() => storeUrls(lang, 'inicio', directory.value.country.
             <li v-for="reason in t.ordo.reasons" :key="reason"><DirIcon name="check" />{{ reason }}</li>
           </ul>
           <p class="orj">
-            <a :href="stores.ios" target="_blank" rel="noopener">{{ t.ordo.ios }}</a>
-            <a :href="stores.android" target="_blank" rel="noopener">{{ t.ordo.android }}</a>
-            <a :href="aboutOrdoUrl(lang, 'inicio', directory.country.code)" target="_blank" rel="noopener">{{ t.ordo.about }}</a>
+            <a :href="stores.ios" target="_blank" rel="noopener" @click="trackOrdoClick('inicio', 'ios')">{{ t.ordo.ios }}</a>
+            <a :href="stores.android" target="_blank" rel="noopener" @click="trackOrdoClick('inicio', 'android')">{{ t.ordo.android }}</a>
+            <a :href="aboutOrdoUrl(lang, 'inicio', directory.country.code)" target="_blank" rel="noopener" @click="trackOrdoClick('inicio', 'site')">{{
+              t.ordo.about
+            }}</a>
           </p>
         </div>
       </div>
