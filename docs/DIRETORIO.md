@@ -129,6 +129,10 @@ o domingo não bate em 13% dos casos), por isso:
 
 Os programas e as listas lidas ficam fora do repositório, na pasta da pesquisa do projeto.
 
+A lista da APA é a do mapa oficial (anglicanprovince.org/find-a-church), conferida em 31/12/2026: 37 igrejas, e as
+37 estão nas fichas. O ciclo de oração dela traz ainda a St. Francis, de Bossier City, mas o site da igreja diz que ela é
+da ACC, e é assim que fica. O endereço da Holy Angels é o do site dela, em Aloha: o mapa ainda mostra o antigo, em Wilsonville.
+
 A diocese do Mid-South (`acna-mid-south`) foi aprovada pela ACNA em junho de 2026, com igrejas que eram da
 Diocese do Sul. A lista de igrejas é a do site dela (midsouthdiocese.org/churches), lida em 31/12/2026: 14. A ACNA fala em
 15, e a do Texas não tem nome publicado. Ela ainda não tem sede, por isso a ficha não traz `see`, e o ponto no mapa
