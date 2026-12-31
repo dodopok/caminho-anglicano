@@ -82,6 +82,7 @@ export const SPANISH_CAPITALS: Record<string, string> = {
   Amman: 'Amán',
   Aqaba: 'Áqaba',
   Damascus: 'Damasco',
+  Aleppo: 'Alepo',
   Baghdad: 'Bagdad',
   Dubai: 'Dubái',
   'Abu Dhabi': 'Abu Dabi',

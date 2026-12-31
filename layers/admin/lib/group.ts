@@ -39,9 +39,9 @@ export interface ReportPart extends Report { changes: Change[], notes: string[],
 /** O que cada aviso muda sozinho, para dizer ao lado dele. */
 export function partsOf(from: ChurchForm, reports: Report[], country: PanelCountry | null, names?: Names): ReportPart[] {
   return reports.map((report) => {
-    const { form, notes, understood, twin } = suggest(from, report.details, country)
+    const { form, notes, understood, twin, seek } = suggest(from, report.details, country)
     const changes = changesOf(from, form, names)
-    return { ...report, changes, notes, state: changes.length || twin ? 'change' : understood && !notes.length ? 'same' : 'read' }
+    return { ...report, changes, notes, state: changes.length || twin || seek ? 'change' : understood && !notes.length ? 'same' : 'read' }
   })
 }
 
@@ -53,6 +53,7 @@ export function combine(from: ChurchForm, parts: ReportPart[], country: PanelCou
     const next = suggest(together.form, part.details, country)
     together.form = next.form
     together.twin ??= next.twin
+    together.seek ||= next.seek
     together.understood ||= next.understood
     for (const note of next.notes) if (!together.notes.includes(note)) together.notes.push(note)
     for (const { key, label, after } of part.changes) {

@@ -297,6 +297,7 @@ const SENTENCES: Array<[string, string]> = [
     'One service a month, often on the last Sunday: check the date with the church.',
     'Um culto por mês, muitas vezes no último domingo: confirme a data com a igreja.',
   ],
+  ['There is worship in Arabic every Sunday.', 'Há culto em árabe todos os domingos.'],
   ['There is Holy Communion at least once a month.', 'Há Santa Comunhão pelo menos uma vez por mês.'],
   [
     'On the 5th Sunday and the 2nd Wednesday of the month, the service is only on Zoom.',

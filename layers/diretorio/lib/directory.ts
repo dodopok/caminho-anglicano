@@ -295,6 +295,8 @@ const PORTUGUESE_CAPITALS: Record<string, string> = {
   Jaffa: 'Jafa',
   Amman: 'Amã',
   Beirut: 'Beirute',
+  Damascus: 'Damasco',
+  Aleppo: 'Alepo',
   Baghdad: 'Bagdá',
   Muscat: 'Mascate',
   'Kuwait City': 'Cidade do Kuwait',

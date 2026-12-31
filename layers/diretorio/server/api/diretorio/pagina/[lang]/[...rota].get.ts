@@ -3,7 +3,7 @@ import { isLang } from '../../../../../lib/languages'
 import { parseRest, pathFor, pathsFor, placeAbove, splitCountry, type DirectoryRoute } from '../../../../../lib/routes'
 import type { PageResponse } from '../../../../../lib/response'
 import type { CountryPayload } from '../../../../../lib/types'
-import { findChurch, getCountries, getCountry } from '../../../../utils/directory'
+import { findChurch, getCountries, getCountry, getPresence } from '../../../../utils/directory'
 
 /**
  * Resolve o endereço de uma página do diretório e devolve só os dados dela. Quem
@@ -23,6 +23,7 @@ export default defineEventHandler(async (event): Promise<PageResponse> => {
 
   const route = parseRest(rest, lang, countryCode, payload.regions)
   const page = route && buildPage(route, { payload, countries, lang })
+  if (page && route.view === 'organization') page.presence = await getPresence(route.slug)
   if (page) return respond(compactChurchPage(await completePage(page, country.complete), lang), page.route as DirectoryRoute, payload)
 
   // A igreja existe com outra jurisdição ou em outro país: leva para a página certa.

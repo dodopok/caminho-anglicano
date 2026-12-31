@@ -417,6 +417,7 @@ const ordinal = (text: string, beforeName: boolean) => {
 
 /** [a frase em inglês, a mesma em espanhol], com as formas de `notes.ts`. */
 const SENTENCES: Array<[string, string]> = [
+  ['There is worship in Arabic every Sunday.', 'Hay culto en árabe todos los domingos.'],
   [
     'These times are from October 2023, and the church still keeps them at the top of its page. Confirm before you go.',
     'Estos horarios son de octubre de 2023, y la iglesia aún los mantiene al principio de su página. Confírmalos antes de ir.',

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { CountrySummary } from '../../diretorio/lib/types'
-import type { ChurchForm } from '../lib/form'
+import { changesOf, formOf, namesOf, type ChurchForm } from '../lib/form'
 import { writtenIn } from '../lib/notice'
-import { countryOf, formFromSubmission, roleOf } from '../lib/submission'
+import { complete, countryOf, formFromSubmission, roleOf } from '../lib/submission'
 import type { FoundChurch, InboxItem, PanelChurch, PanelCountry, SearchPage } from '../lib/types'
 
 /** Uma igreja cadastrada por alguém: já vem preenchida, com aviso se ela parece existir. */
@@ -56,6 +56,18 @@ onMounted(async () => {
 async function use(church: FoundChurch) {
   existing.value = await panelApi<PanelChurch>(`churches/${church.slug}`).catch((error) => ((problem.value = problemOf(error)), null))
 }
+/** O que o cadastro diz diferente da ficha e quem administra escolheu usar. */
+const taken = ref(new Set<string>())
+watch(existing, () => (taken.value = new Set()))
+const current = computed(() => existing.value && formOf(existing.value.record))
+const completion = computed(() => (current.value && start.value ? complete(current.value, start.value, taken.value, namesOf(country.value)) : null))
+/** A ficha já diz tudo: não há o que publicar. */
+const nothingNew = computed(() => Boolean(completion.value && !completion.value.differs.length && !changesOf(current.value!, completion.value.form).length))
+function toggleTaken(key: string) {
+  const next = new Set(taken.value)
+  if (!next.delete(key)) next.add(key)
+  taken.value = next
+}
 const summary = computed(() => countries.value.find((entry) => entry.code === code.value))
 const raw = computed(() => ([
   ['Jurisdição', body.value.jurisdiction], ['Endereço', body.value.address], ['Horários', body.value.schedules], ['Clero', body.value.pastors], ['Site', body.value.website],
@@ -83,8 +95,17 @@ const raw = computed(() => ([
         <ul><li v-for="church in alike" :key="church.id"><span><b>{{ church.name }}</b><small>{{ [church.address, church.city].filter(Boolean).join(', ') }}</small></span><button type="button" class="bt p3" @click="use(church)">É esta</button></li></ul>
       </section>
       <template v-if="existing && country">
-        <p class="pn-notes"><PnIcon name="church" />Este cadastro vai completar a ficha de {{ existing.record.name }}. <button type="button" class="lk" @click="existing = null">Não, é outra igreja</button></p>
-        <PnEditor :key="existing.id" :church="existing" :country="country" :focus="['services', 'contact']" :inbox="inbox" review @saved="emit('settled')" @dirty="emit('dirty', $event)" />
+        <p class="pn-notes"><PnIcon name="church" />{{ nothingNew ? 'Já está no site:' : 'Este cadastro vai completar a ficha de' }} {{ existing.record.name }}. <button type="button" class="lk" @click="existing = null">Não, é outra igreja</button></p>
+        <section v-if="completion?.differs.length" class="pn-card pn-differs">
+          <h2>Diferente do que está no site</h2>
+          <p class="mut">Marque o que vale a pena trocar. O resto da ficha fica como está.</p>
+          <ul>
+            <li v-for="change in completion.differs" :key="change.key"><label class="pn-check"><input type="checkbox" :checked="taken.has(change.key)" @change="toggleTaken(change.key)" /><span>{{ change.label }}: {{ change.after }}<small>No site: {{ change.before }}</small></span></label></li>
+          </ul>
+        </section>
+        <!-- Sem nada a publicar, resolver é o próximo passo: fica à vista, antes da ficha. -->
+        <PnSettle v-if="nothingNew" :items="[inbox]" resolve="Marcar como resolvido" done @settled="emit('settled')" />
+        <PnEditor v-if="completion" :key="existing.id" :church="existing" :country="country" :start="completion.form" :idle="nothingNew ? 'A ficha já tem tudo o que a pessoa mandou. Não há nada para publicar: é só marcar como resolvido.' : 'O que a pessoa mandou de novo já está na ficha. Se nada acima precisar mudar, é só marcar como resolvido.'" :inbox="inbox" review @saved="emit('settled')" @dirty="emit('dirty', $event)" />
       </template>
       <template v-else-if="country && start">
         <label class="pn-field pn-country"><span>País</span><select :value="code" @change="open(($event.target as HTMLSelectElement).value)"><option v-for="entry in countries" :key="entry.code" :value="entry.code">{{ entry.names.pt }}</option></select></label>
@@ -92,7 +113,7 @@ const raw = computed(() => ([
         <PnEditor :key="code" :country="country" :start="start" :inbox="inbox" :email="body.responsible_email ?? ''" @saved="emit('settled')" />
       </template>
       <PnSkeleton v-else-if="!problem" />
-      <PnSettle :items="[inbox]" resolve="Resolver sem publicar" @settled="emit('settled')" />
+      <PnSettle v-if="!nothingNew" :items="[inbox]" :resolve="existing ? 'Marcar como resolvido' : 'Resolver sem publicar'" @settled="emit('settled')" />
     </template>
   </div>
 </template>

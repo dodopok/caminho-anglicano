@@ -163,7 +163,7 @@ const siteLink = computed(() => notice.value.url)
 
       <template v-if="church && country && suggestion">
         <ul v-if="suggestion.notes.length" class="pn-notes"><li v-for="note in suggestion.notes" :key="note"><PnIcon name="warning" /><PnText :text="note" /></li></ul>
-        <PnEditor :key="church.id" :church="church" :country="country" :start="suggestion.form" :focus="section && parts.length === 1 ? [section] : []" :inbox="inbox" :source="source" review @saved="settledNow" @dirty="emit('dirty', $event)" />
+        <PnEditor :key="church.id" :church="church" :country="country" :start="suggestion.form" :focus="section && parts.length === 1 ? [section] : []" :inbox="inbox" :source="source" :seek-point="suggestion.seek" review @saved="settledNow" @dirty="emit('dirty', $event)" />
       </template>
       <PnProfile v-else-if="profile && country" :slug="profile.slug" :country="country" :inbox="refOf(item.id)" :start="organizationTopics(details)" :source="notice.link" @saved="emit('settled', [item.id])" @dirty="emit('dirty', $event)" />
       <section v-else-if="!loading" class="pn-card pn-attach">

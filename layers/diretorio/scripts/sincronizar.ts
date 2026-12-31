@@ -3,10 +3,11 @@ import { execFileSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
+import { addPresence, severalCountries, type PresenceIndex } from '../lib/abroad'
 import { cleanPayload } from '../lib/clean'
 import { fillSpanish } from '../lib/languages'
 import { splitCountry } from '../lib/dataset'
-import { COUNTRIES_FILE, idsFile, pack, shardFile, snapshotFile, type Snapshot } from '../lib/snapshot'
+import { COUNTRIES_FILE, idsFile, pack, PRESENCE_FILE, shardFile, snapshotFile, type Snapshot } from '../lib/snapshot'
 import type { CityRow, CountryPayload, CountrySummary } from '../lib/types'
 import { takeTurn } from './turn'
 
@@ -188,8 +189,11 @@ const countries = fillSpanish(await readForCopy<CountrySummary[]>('directory_cou
 write(COUNTRIES_FILE, countries)
 const brazilianCities = JSON.parse(readFileSync(new URL('../public/diretorio/cidades/BR.json', import.meta.url), 'utf8')) as CityRow[]
 
+const presence: PresenceIndex = {}
+
 async function copyCountry({ code, version }: CountrySummary) {
   const payload = cleanPayload(await readForCopy<CountryPayload>('directory_country', { p_code: code, p_drafts: true }), code === 'BR' ? brazilianCities : [])
+  addPresence(presence, payload)
   const { index, shards } = splitCountry(payload)
   let size = write(snapshotFile(code), { version, at, payload: index } satisfies Snapshot)
   for (const [shard, churches] of shards) size += write(shardFile(code, shard), churches)
@@ -205,5 +209,6 @@ async function copyCountry({ code, version }: CountrySummary) {
 const [large, small] = [countries.filter(({ version }) => version), countries.filter(({ version }) => !version)]
 for (const country of large) await copyCountry(country)
 for (let start = 0; start < small.length; start += 4) await Promise.all(small.slice(start, start + 4).map(copyCountry))
+write(PRESENCE_FILE, severalCountries(presence))
 console.log(`Cópias: ${countries.length} países.`)
 await turn.release()
