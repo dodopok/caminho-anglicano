@@ -2,6 +2,7 @@
 import type { Topic } from '../../diretorio/lib/types'
 import { changesOf, emptyForm, formOf, LANGUAGE_LABEL_OPTIONS, languageLabel, namesOf, newChurchOf, patchOf, problemsOf, revert, SECTIONS, type ChurchForm, type Section } from '../lib/form'
 import { FEATURES, LINKS, type LinkKind } from '../lib/labels'
+import { mapsLink } from '../lib/place'
 import type { InboxRefs, PanelChurch, PanelCountry, Saved } from '../lib/types'
 
 /**
@@ -21,6 +22,10 @@ const props = withDefaults(defineProps<{
   email?: string
   /** Mostra as mudanças antes da ficha, para conferir um aviso. */
   review?: boolean
+  /** A pessoa avisou que o ponto está errado: procurar mesmo com o endereço igual. */
+  seekPoint?: boolean
+  /** O que dizer quando não há nenhuma mudança. */
+  idle?: string
 }>(), { church: null, start: null, focus: () => [], inbox: null, source: '', email: '' })
 const emit = defineEmits<{ saved: [saved: Saved], dirty: [dirty: boolean] }>()
 
@@ -85,6 +90,12 @@ function setFeature(id: keyof typeof FEATURES, value: boolean | undefined) {
   form.value.features = value === undefined ? others : { ...others, [id]: value }
 }
 
+/* ---------- ponto do endereço novo ---------- */
+
+const point = usePointSeek({ form, from, country: () => props.country, active: () => !isNew.value, force: () => Boolean(props.seekPoint) })
+const { state: pointState, moved, guess } = point
+const distance = computed(() => (moved.value === null ? '' : moved.value < 1 ? `a ${Math.round(moved.value * 1000)} m do antigo` : `a ${moved.value.toLocaleString('pt-BR', { maximumFractionDigits: moved.value < 10 ? 1 : 0 })} km do antigo`))
+
 /* ---------- publicar ---------- */
 
 const saving = ref(false)
@@ -100,6 +111,11 @@ async function save() {
   }
   if (!isNew.value && !changes.value.length) return
   saving.value = true
+  if (!(await point.ready())) {
+    saving.value = false
+    root.value?.querySelector('.pn-point')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    return notify('Não achei o endereço novo no mapa. Confira o ponto antes de publicar.', { tone: 'bad' })
+  }
   try {
     const saved = isNew.value
       ? await panelApi<Saved>('churches', { method: 'POST', body: { country: props.country.country.code, ...newChurchOf(form.value, today()), email: props.email || null, inbox: props.inbox } })
@@ -143,10 +159,24 @@ const reset = () => (form.value = structuredClone(from.value))
 <template>
   <div ref="root" class="pn-editor" @keydown="onKey">
     <section v-if="review" class="pn-card pn-review">
-      <h2>{{ changes.length ? 'Como fica se você publicar' : 'O que mudar na ficha' }}</h2>
+      <h2>{{ changes.length ? 'Como fica se você publicar' : idle ? 'Nada de novo' : 'O que mudar na ficha' }}</h2>
       <PnChanges v-if="changes.length" :changes="changes" @revert="revert(form, from, $event)" />
-      <p v-else class="mut">Leia o que a pessoa contou e corrija abaixo. Nada foi mudado ainda.</p>
+      <p v-else class="mut">{{ idle || 'Leia o que a pessoa contou e corrija abaixo. Nada foi mudado ainda.' }}</p>
     </section>
+
+    <div v-if="pointState !== 'idle'" class="pn-point" :class="`is-${pointState}`" role="status">
+      <p v-if="pointState === 'searching'"><span class="pn-spin" />Procurando no mapa o endereço novo</p>
+      <p v-else-if="pointState === 'found'"><PnIcon name="pin" /><span>Ponto no mapa trocado pelo do endereço novo{{ distance && `, ${distance}` }}. <a class="lk" :href="mapsLink(form.lat!, form.lng!)" target="_blank" rel="noopener">Ver no mapa</a></span></p>
+      <p v-else-if="pointState === 'same'"><PnIcon name="check" /><span>O ponto no mapa já está neste endereço.</span></p>
+      <template v-else>
+        <p><PnIcon name="warning" /><span>Não achei este endereço no mapa, e o ponto ainda é o antigo.<template v-if="guess"> O mais parecido é “{{ guess.label }}”.</template></span></p>
+        <div class="pn-actions">
+          <button v-if="guess" type="button" class="bt p3" @click="point.useGuess">Usar este</button>
+          <button type="button" class="bt p3" @click="goTo('place')"><PnIcon name="map" />Marcar no mapa</button>
+          <button type="button" class="bt p3" @click="point.keep">O antigo está certo</button>
+        </div>
+      </template>
+    </div>
 
     <TransitionGroup name="pn-row" tag="div" class="pn-sections">
       <section v-for="section in sections" :key="section" class="pn-card pn-section" :class="{ 'is-open': opened.has(section) }" :data-section="section">

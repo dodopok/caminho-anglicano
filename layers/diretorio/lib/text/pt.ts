@@ -925,6 +925,7 @@ export const pt = {
         instagram: 'Instagram',
         facebook: 'Facebook',
         youtube: 'YouTube',
+        bluesky: 'Bluesky',
         whatsapp: 'WhatsApp',
         phone: 'Telefone',
         clergy: 'Clero',

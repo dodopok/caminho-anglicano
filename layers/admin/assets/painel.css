@@ -332,6 +332,30 @@
   margin-top: 2px;
   color: var(--link);
 }
+.pn .pn-point {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+.pn .pn-point.is-missing {
+  background: var(--hot);
+}
+.pn .pn-point p {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  max-width: none;
+}
+.pn .pn-point svg.i {
+  flex: none;
+  margin-top: 2px;
+  color: var(--link);
+}
+.pn .pn-point .pn-actions svg.i {
+  margin: 0;
+}
 .pn .pn-alert {
   background: var(--badsoft);
   color: var(--bad);
@@ -1396,12 +1420,35 @@
 }
 .pn .pn-service {
   display: grid;
-  grid-template-columns: 1fr 0.85fr 1.5fr 1.1fr auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1.5fr) minmax(0, 1.1fr) auto;
   gap: 10px;
   align-items: end;
   padding: 12px;
   border-radius: 12px;
   background: var(--soft);
+}
+/* No iPhone o campo de hora tem largura própria e passava por cima da lixeira. */
+.pn .pn-service input[type='time'] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  height: 46px;
+}
+.pn .pn-service input[type='time']::-webkit-date-and-time-value {
+  margin: 0;
+  text-align: start;
+}
+.pn .pn-differs {
+  display: grid;
+  gap: 8px;
+}
+.pn .pn-differs ul {
+  display: grid;
+  gap: 10px;
+}
+.pn .pn-differs li {
+  overflow-wrap: anywhere;
 }
 .pn .pn-service .pn-round {
   width: 46px;
@@ -2209,8 +2256,10 @@
   .pn .pn-cols {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* Presa na tela, e não na ficha: enquanto a ficha começava embaixo, ela ficava atrás do menu. */
   .pn .pn-bar {
-    bottom: calc(70px + env(safe-area-inset-bottom));
+    position: fixed;
+    inset: auto 12px calc(70px + env(safe-area-inset-bottom));
   }
   .pn .pn-bar-in {
     padding-inline-start: 14px;
@@ -2288,7 +2337,7 @@
     justify-self: start;
   }
   .pn .pn-service {
-    grid-template-columns: 1fr 1fr 46px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 46px;
   }
   .pn .pn-service > .pn-field:nth-of-type(1) {
     grid-area: 1 / 1;

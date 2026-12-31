@@ -59,6 +59,7 @@ export interface ChurchLinks {
   facebook?: string
   youtube?: string
   spotify?: string
+  bluesky?: string
   /** Com código do país, como a igreja publica: "+55 11 3667-8161". */
   phone?: string
   whatsapp?: string
