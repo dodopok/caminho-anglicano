@@ -1,4 +1,4 @@
-import type { Directory } from './directory'
+import type { Directory, Item } from './directory'
 import type { Text } from './text'
 import type { Lang, PrayerBook } from './types'
 
@@ -22,6 +22,13 @@ export function bookFor(directory: Directory, organizationSlug?: string, books: 
   if (own) return { book: sister || own, fit: 0 }
   const usual = countryBooks(directory)[0]
   return usual ? { book: usual, fit: organization?.ownBook ? 2 : 1 } : null
+}
+
+/** A jurisdição com mais igrejas entre estas: é o livro dela que o convite de uma cidade ou estado abre. */
+export function mainOrganization(items: Item[]): string | undefined {
+  const count = new Map<string, number>()
+  for (const { organization } of items) count.set(organization, (count.get(organization) ?? 0) + 1)
+  return [...count].sort((a, b) => b[1] - a[1])[0]?.[0]
 }
 
 export const countryBooks = (directory: Directory): PrayerBook[] => {
@@ -51,7 +58,10 @@ export const officeUrl = (book: PrayerBook, office: Office, lang: Lang, medium: 
 export const aboutOrdoUrl = (lang: Lang, medium: string, countryCode: string) =>
   `${lang === 'en' ? 'https://www.daily-office.app/en' : 'https://www.oficio.app/'}?${track(medium, countryCode)}`
 
-/** O app nas lojas. A App Store não aceita a origem no link; o Google Play aceita. */
+/**
+ * O app nas lojas. O Google Play recebe a origem no link; a App Store só aceita com o código da conta
+ * (o `pt` de um link de campanha da App Store Connect), que ainda não temos.
+ */
 export const storeUrls = (lang: Lang, medium: string, countryCode: string) => ({
   ios: `https://apps.apple.com/${lang === 'en' ? '' : 'br/'}app/id6756016908`,
   android: `https://play.google.com/store/apps/details?id=br.com.caminhoanglicano.ordo&referrer=${encodeURIComponent(track(medium, countryCode))}`,

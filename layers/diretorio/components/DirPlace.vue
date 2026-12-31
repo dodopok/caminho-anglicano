@@ -2,6 +2,7 @@
 import { aboutPlace, boroughWords, churchesKind, itemsIn, placeIn, placeName } from '../lib/about'
 import { cityName, organizationName, type Item } from '../lib/directory'
 import { distanceKm } from '../lib/geo'
+import { mainOrganization } from '../lib/ordo'
 import { breadcrumbs } from '../lib/seo'
 import { emptyFilters } from '../lib/search'
 
@@ -135,6 +136,7 @@ const onMap = computed(() => {
           ><DirIcon name="plus" />{{ t.results.missingAdd }}</NuxtLink
         >
       </div>
+      <DirOrdo :organization="mainOrganization(here)" :medium="city ? 'pagina-cidade' : 'pagina-estado'" short :title="t.ordo.titles[1]" />
     </div>
   </section>
   <DirNextSteps />

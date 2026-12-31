@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { cleanPayload, cleanServices } from '../lib/clean'
 import { byDay, dayTimes, nextDate, nextService, nowIn, scheduleLine, serviceWhen } from '../lib/schedule'
 import { createDirectory } from '../lib/directory'
-import { bookChoice, bookFor } from '../lib/ordo'
+import { bookChoice, bookFor, mainOrganization } from '../lib/ordo'
 import { search, understand } from '../lib/search'
 import { textFor } from '../lib/text'
 import { timezoneOf } from '../lib/timezones'
@@ -159,5 +159,10 @@ describe('livro de oração', () => {
       'BCP da Igreja Episcopal, 1979, em inglês',
       'BCP da Igreja Episcopal, 1979, em espanhol',
     ])
+  })
+  it('na página de cidade ou estado, vale o livro da jurisdição com mais igrejas ali', () => {
+    expect(mainOrganization(directory.items)).toBe('ieab')
+    expect(mainOrganization(directory.items.filter((item) => item.city === 'Recife' && item.organization === 'iab'))).toBe('iab')
+    expect(mainOrganization([])).toBeUndefined()
   })
 })

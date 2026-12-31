@@ -238,7 +238,7 @@ export const infoEn: InfoPages = {
         title: 'What reaches us',
         blocks: [
           [
-            'Statistics: Google Analytics and Vercel Analytics record the pages visited, the type of device and the approximate region. The address of a search includes the city and the filters you chose; with “Near me”, it includes a point rounded to about 1 km.',
+            'Statistics: Google Analytics and Vercel Analytics record the pages visited, clicks on the invitations to Ordo, the type of device and the approximate region. The address of a search includes the city and the filters you chose; with “Near me”, it includes a point rounded to about 1 km.',
             'Listings, reports and requests: we keep what you wrote and, if you left it, your email, so we can check and reply.',
             'Confirmations: the “It’s all correct” button records in the statistics which church was confirmed.',
             'Access: as with any site, the server receives your IP address. It also helps us block automated submissions and, at the site’s front door, open the search in the country you are connecting from. The country and language you choose are kept in our own cookies, so the site opens that way next time.',
