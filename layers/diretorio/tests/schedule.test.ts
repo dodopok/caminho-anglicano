@@ -110,9 +110,9 @@ describe('horários do cadastro', () => {
     // Com poucos horários, "domingo de manhã" não pode esconder as igrejas de que ainda não sabemos a hora.
     const few = createDirectory({ ...brazil, churches: [church(), ...without] }, 'pt')
     const filters = understand('domingo de manhã recife', { directory: few, cities, lang: 'pt' })
-    expect(filters).toMatchObject({ days: [], period: null, text: '', place: { name: 'Recife' } })
+    expect(filters).toMatchObject({ days: [], periods: [], text: '', place: { name: 'Recife' } })
     expect(search(filters, few)).toHaveLength(10)
-    expect(understand('domingo de manhã recife', { directory, cities, lang: 'pt' })).toMatchObject({ days: [0], period: 'morning' })
+    expect(understand('domingo de manhã recife', { directory, cities, lang: 'pt' })).toMatchObject({ days: [0], periods: ['morning'] })
   })
 })
 

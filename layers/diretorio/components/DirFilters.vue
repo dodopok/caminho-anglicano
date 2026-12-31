@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { answersOf, organizationName, sortedOrganizations } from '../lib/directory'
 import { capitalize } from '../lib/normalize'
-import { cloneFilters, emptyFilters, hasFilters, matches, tagsOf, type Filters } from '../lib/search'
+import { cloneFilters, emptyFilters, hasFilters, matches, tagsOf, toggled, type Filters } from '../lib/search'
 import type { Marriage, Tradition } from '../lib/types'
 
 /** Todos os filtros numa folha só. Cada toque já vale na lista, e o botão diz quantas sobraram. */
@@ -34,15 +34,26 @@ const option = (id: string, label: string, on: boolean, set: (next: Filters) => 
   count: countWith(set),
   toggle: on ? clear : set,
 })
-function choice<K extends 'period' | 'tradition' | 'women' | 'marriage' | 'organization'>(key: K, value: NonNullable<Filters[K]>, label: string): Option {
-  return option(
-    `${key}-${value}`,
+/** Uma escolha entre várias que podem somar. O número é o dela sozinha: marcar outra só aumenta a lista. */
+function choice<K extends 'days' | 'periods' | 'traditions' | 'marriages' | 'organizations'>(key: K, value: Filters[K][number], label: string): Option {
+  const only = [value] as Filters[K]
+  return {
+    id: `${key}-${value}`,
     label,
-    filters.value[key] === value,
-    (next) => (next[key] = value),
-    (next) => (next[key] = null as Filters[K]),
-  )
+    on: (filters.value[key] as unknown[]).includes(value),
+    count: countWith((next) => (next[key] = only)),
+    toggle: (next) => (next[key] = toggled(next[key] as Array<typeof value>, value) as Filters[K]),
+  }
 }
+/** Sim e não se excluem: marcar um desmarca o outro. */
+const women = (value: 'yes' | 'no', label: string): Option =>
+  option(
+    `women-${value}`,
+    label,
+    filters.value.women === value,
+    (next) => (next.women = value),
+    (next) => (next.women = null),
+  )
 const flag = (key: 'withTimes' | 'english' | 'saved', label: string): Option =>
   option(
     key,
@@ -57,37 +68,31 @@ const marriages = computed(() => new Set(directory.value.items.map((item) => ans
 
 const groups = computed<Group[]>(() => {
   const { byDiocese, hasTimes } = directory.value
-  const days: Option[] = t.days.long.map((name, day) => ({
-    id: `day-${day}`,
-    label: capitalize(name),
-    on: filters.value.days.includes(day),
-    count: countWith((next) => (next.days = [day])),
-    toggle: (next) => (next.days = next.days.includes(day) ? next.days.filter((other) => other !== day) : [...next.days, day]),
-  }))
+  const days: Option[] = t.days.long.map((name, day) => choice('days', day, capitalize(name)))
   return [
     { title: byDiocese ? '' : t.filters.day, options: hasTimes ? days : [] },
     {
       title: t.filters.time,
-      options: !hasTimes ? [] : (['morning', 'afternoon', 'evening'] as const).map((period) => choice('period', period, t.filters[period])),
+      options: !hasTimes ? [] : (['morning', 'afternoon', 'evening'] as const).map((period) => choice('periods', period, t.filters[period])),
     },
     {
       title: t.filters.tradition,
       options: (Object.keys(t.traditions) as Tradition[])
         .filter((value) => traditions.value.has(value))
-        .map((value) => choice('tradition', value, t.traditions[value])),
+        .map((value) => choice('traditions', value, t.traditions[value])),
     },
-    { title: t.filters.women, options: [choice('women', 'yes', t.filters.womenYes), choice('women', 'no', t.filters.womenNo)] },
+    { title: t.filters.women, options: [women('yes', t.filters.womenYes), women('no', t.filters.womenNo)] },
     {
       title: t.filters.marriage,
       options: (['man-woman', 'blessings', 'two-teachings', 'discerning', 'inclusive'] as Marriage[])
         .filter((value) => marriages.value.has(value))
-        .map((value) => choice('marriage', value, t.marriage[value])),
+        .map((value) => choice('marriages', value, t.marriage[value])),
     },
   ].filter((group) => group.options.length)
 })
 const organizations = computed(() => {
   const list = sortedOrganizations(directory.value).filter((organization) => directory.value.totals.byOrganization[organization.slug])
-  return list.length > 1 ? list.map((organization) => choice('organization', organization.slug, organizationName(organization, lang))) : []
+  return list.length > 1 ? list.map((organization) => choice('organizations', organization.slug, organizationName(organization, lang))) : []
 })
 const more = computed(() => [
   ...(!directory.value.hasTimes ? [] : [flag('withTimes', t.filters.withTimes)]),
