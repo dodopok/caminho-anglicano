@@ -1,7 +1,7 @@
 # Diretório mundial de igrejas
 
-`layers/diretorio` é a busca mundial de igrejas anglicanas: `/igrejas` em português e
-`/churches` em inglês. As duas têm textos e endereços próprios, e a mesma busca, o mesmo
+`layers/diretorio` é a busca mundial de igrejas anglicanas: `/igrejas` em português,
+`/churches` em inglês e `/iglesias` em espanhol. As três têm textos e endereços próprios, e a mesma busca, o mesmo
 quiz e os mesmos dados. `/widget/**` não mudou, e o painel está explicado em
 `layers/admin/README.md`.
 
@@ -200,7 +200,7 @@ aberta aponta para `https://overturemaps.org/`. Cada resposta em `answers` tem a
 página da igreja mostra essa fonte embaixo de cada parte. Se o cadastro do site for mais novo que a
 pesquisa, a fonte daquele campo some (`directory.merge_church`).
 
-Os nomes dos países em `data/paises.json` são os de uso comum no Brasil e em inglês, não os oficiais: é
+Os nomes dos países em `data/paises.json` são os de uso comum no Brasil, em inglês e em espanhol, não os oficiais: é
 o que a pessoa digita na busca, e o endereço da página sai deles. Mudar um nome muda o endereço.
 
 ### Jurisdição em mais de um país
@@ -473,7 +473,7 @@ Quando uma pessoa confere o perfil de uma jurisdição, ponha a data em `reviewe
 ## Perguntas frequentes e Ordo no início
 
 - As perguntas ficam em `home.faqVisit`, `faqFaith`, `faqChurches` (por país; `*` vale para os outros)
-  e `faqSite`, em `lib/text/`. Um teste cobra a mesma quantidade em português e em inglês.
+  e `faqSite`, em `lib/text/`. Um teste cobra a mesma quantidade nas três línguas.
 - "Quais ordenam mulheres?" e "E o casamento entre pessoas do mesmo sexo?" são montadas em
   `homeFaq` (`lib/seo.ts`) com o que cada jurisdição afirma no banco. Sem perfil conferido, a
   pergunta não aparece.
@@ -485,21 +485,35 @@ Quando uma pessoa confere o perfil de uma jurisdição, ponha a data em `reviewe
   `igreja`, `diocese`, `jurisdicao`, `quiz`, `cidade` (busca sem igreja por perto), `pagina-cidade` e
   `pagina-estado`. A Vercel cobra o evento como uma visita: US$ 0,03 a cada mil.
 
-## Português e inglês
+## Português, inglês e espanhol
+
+A lista de línguas e o que muda de uma para outra (nome, datas, código do Open Graph) ficam em
+`lib/languages.ts`.
 
 | O quê | Onde fica a tradução |
 | --- | --- |
-| Textos do site, quiz e formulários | `lib/text/pt.ts` e `lib/text/en.ts` |
-| Países, estados, jurisdições, dioceses e perfis | no banco, na mesma linha: `pt` e `en` |
+| Textos do site, quiz e formulários | `lib/text/pt.ts`, `en.ts` e `es.ts` |
+| Países, estados, jurisdições, dioceses e perfis | no banco, na mesma linha: `pt`, `en` e `es`. Em `data/*.json`, `tests/spanish.test.ts` cobra o `es` |
 | Respostas da ficha (estilo de culto, casamento, livro, língua) | no banco como código; o nome sai dos textos do site |
-| Nome do culto e função do clero ("Holy Eucharist", "Rector", "Estudo bíblico") | no banco como a igreja escreve; `lib/translate.ts` traduz ao mostrar |
-| Apresentação que a igreja escreveu | no banco como ela escreveu; `lib/translate.ts` tem a tradução das que já conferimos |
+| Nome do culto, nota do horário e função do clero ("Holy Eucharist", "Rector", "Estudo bíblico") | no banco como a igreja escreve; `lib/translate.ts` e `lib/notes.ts` traduzem ao mostrar. O espanhol fica em `lib/spanish-names.ts` |
+| Apresentação que a igreja escreveu | no banco como ela escreveu; `lib/translate.ts` e `lib/spanish-names.ts` têm a tradução das que já conferimos |
+| Cidades com nome próprio em espanhol, artigos e "y" que vira "e" | `lib/spanish.ts` |
 
 Nome da igreja, endereço e nome das pessoas ficam sempre no original.
 
 O teste `tests/translate.test.ts` falha quando uma ficha nova traz um nome de culto ou uma
 função do clero sem tradução. A apresentação nova, sem tradução, aparece no original com o
-aviso da língua em que está.
+aviso de que está na língua da igreja.
+
+O que o painel ou uma carga antiga gravou sem `es` aparece em inglês, ou em português no Brasil
+(`fillSpanish`). Uma prévia não carrega o banco: até a primeira publicação com espanhol, os nomes
+de países e jurisdições aparecem ali em inglês.
+
+Quem escreve em espanhol é tratado por "tú", com vocabulário que serve à Espanha e à América
+Latina: "culto", "orar", "sitio web". "Orar", nunca o outro verbo, como em português.
+
+Para pôr outra língua: some em `Lang` (`lib/types.ts`) e em `lib/languages.ts`, siga o que a checagem
+de tipos aponta, crie a pasta dela em `pages/` e a imagem `public/diretorio/og-XX.jpg`.
 
 ## Cópia pronta de cada país
 
@@ -541,10 +555,11 @@ No aparelho, escolher o país já encontra a página pronta: ela é pedida quand
 O que mantém as páginas leves, para não desfazer sem querer:
 
 - Um plugin roda em todas as páginas do site. O do diretório (`plugins/directory-navigation.client.ts`)
-  só baixa `client/navigation.ts` quando alguém entra em `/igrejas` ou `/churches`. Firebase
+  só baixa `client/navigation.ts` quando alguém entra em `/igrejas`, `/churches` ou `/iglesias`. Firebase
   (portal do Ordo) e Supabase (painel) também só são baixados por quem entra neles.
-- Cada página traz só os textos da sua língua: `pages/igrejas` registra `pt` e `pages/churches`
-  registra `en` (`provideText`). Quem precisa da outra língua no navegador usa `loadText`.
+- Cada página traz só os textos da sua língua: `pages/igrejas` registra `pt`, `pages/churches`,
+  `en`, e `pages/iglesias`, `es` (`provideText`). Só esta última baixa as tabelas de nomes em
+  espanhol (`provideSpanishNames`). Quem precisa de outra língua no navegador usa `loadText`.
 - O país inteiro (`/api/diretorio/pais/XX`) vai ao aparelho quando ele fica à toa; o de um
   país grande, só depois do primeiro toque ou rolagem (`client/idle.ts`), porque quase todo
   acesso é de robô, que não mexe na página.
@@ -581,18 +596,21 @@ marcas de cada igreja, usadas só para reconhecê-la: se uma pedir, basta tirar 
 
 Os brasileiros são os mesmos de antes, para não perder o que o Google já indexou. Quem monta
 e lê todos é `lib/routes.ts`; um endereço antigo ou torto recebe um 301 para o certo.
-`/sitemap-diretorio.xml` aponta para `/sitemap-diretorio/1.xml`, `2.xml`…, com 2.000 páginas cada um,
-nos dois idiomas.
+`/sitemap-diretorio.xml` aponta para `/sitemap-diretorio/1.xml`, `2.xml`…, com 1.200 páginas cada um,
+nas três línguas.
+
+Em espanhol o endereço leva o nome do país nessa língua (`/iglesias/estados-unidos`), tirado de
+`data/paises.json`, sem coluna própria no banco. O país padrão é a Espanha.
 
 O cache da borda (`isr`) ignora a query: por isso só a busca lê a query, e no navegador.
 
-### Um domínio por língua
+### Dois domínios, três línguas
 
-Em produção o inglês fica em `findanglican.com` e o português em `caminhoanglicano.com.br`, no mesmo
-projeto da Vercel (`directorySites` em `layers/diretorio/nuxt.config.ts`). Nas prévias as duas línguas
+Em produção o inglês e o espanhol ficam em `findanglican.com` e o português em `caminhoanglicano.com.br`, no mesmo
+projeto da Vercel (`directorySites` em `layers/diretorio/nuxt.config.ts`). Nas prévias as três línguas
 ficam no mesmo endereço. Cada domínio manda ao outro o que não é seu, ainda na borda (`domainRoutes`
-em `lib/entry.ts`): `/churches` no Caminho Anglicano vai para o Find Anglican, e lá só ficam a busca
-em inglês, os arquivos e a API. Páginas abertas com `www.caminhoanglicano.com.br` vão para o endereço sem
+em `lib/entry.ts`): `/churches` e `/iglesias` no Caminho Anglicano vão para o Find Anglican, e lá só ficam a busca
+nessas duas línguas, os arquivos e a API. Páginas abertas com `www.caminhoanglicano.com.br` vão para o endereço sem
 `www`; arquivos, API e `.well-known` continuam respondendo nos dois.
 
 ### Entrada
@@ -604,7 +622,7 @@ e `rememberLanguage`) e vale mais que a detecção.
 | Endereço | O que faz |
 | --- | --- |
 | `findanglican.com/` | O servidor leva ao país da conexão e à língua do navegador (`server/middleware/entrada.ts`). Sem o país no site, vale o padrão da língua |
-| `/igrejas` e `/churches` | A página é a mesma para todos, em cache. Um passo no começo dela (`entryScript`) leva ao país escolhido ou ao do fuso do aparelho. Buscadores e prévias de link ficam onde estão |
+| `/igrejas`, `/churches` e `/iglesias` | A página é a mesma para todos, em cache. Um passo no começo dela (`entryScript`) leva ao país escolhido ou ao do fuso do aparelho. Buscadores e prévias de link ficam onde estão |
 | `caminhoanglicano.com.br/` | Continua sendo o portal |
 
 Para testar a primeira linha numa prévia, abra `/entrada`.
@@ -636,13 +654,13 @@ com os códigos das respostas, para o painel aplicar a correção. As mensagens 
 
 Toda correção do painel fica com `origin = 'panel'` e pode ser desfeita (`directory.panel_events`).
 Em produção, criar, alterar ou desfazer uma ficha dispara a revalidação no servidor com
-`event.waitUntil`. A Vercel recebe o pedido para as duas páginas, as duas respostas de navegação,
+`event.waitUntil`. A Vercel recebe o pedido para as três páginas, as três respostas de navegação,
 a ficha da API e o país. Ao mudar de jurisdição pelo editor, os endereços antigos também entram.
 Falhas aparecem nos logs e a operação pode ser repetida pelo administrador (layers/admin/README.md).
 
 O primeiro acesso após sete dias pede a revalidação das páginas internas, inclusive das listas
 e jurisdições. Isso cobre importações fora do painel e falhas de atualização. As entradas
-`/igrejas` e `/churches` e os sitemaps mantêm 24 horas. A API `/api/diretorio/**` mantém dez minutos.
+`/igrejas`, `/churches` e `/iglesias` e os sitemaps mantêm 24 horas. A API `/api/diretorio/**` mantém dez minutos.
 A primeira resposta após o vencimento ainda pode trazer a cópia anterior.
 
 A ficha leva os dados da própria igreja e só os campos necessários para mostrar as vizinhas.
@@ -653,7 +671,7 @@ no JSON-LD. O navegador calcula o próximo culto, a data e a oração da hora ao
 
 Sobre os dados, política editorial, correções e termos valem para qualquer país: o endereço que
 vai para o Google é um só, sem o país (`globalPaths` em `lib/routes.ts`). Os textos ficam em
-`lib/info/pt.ts` e `lib/info/en.ts`, com a mesma forma; ao mudar algum, troque também a data em
+`lib/info/pt.ts`, `en.ts` e `es.ts`, com a mesma forma; ao mudar algum, troque também a data em
 `INFO_UPDATED`. O que está ali são promessas: mudou o que o site coleta ou publica, mude o texto.
 
 O formulário de correções usa o mesmo caminho dos avisos de erro e chega ao painel como

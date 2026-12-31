@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import brazilianCities from '../../public/diretorio/cidades/BR.json'
 import { presenceOf, type PresenceIndex } from '../../lib/abroad'
 import { cleanPayload } from '../../lib/clean'
+import { fillSpanish } from '../../lib/languages'
 import { openCountry, patchCountry, storeCountry, type CountryChanges, type StoredCountry } from '../../lib/dataset'
 import { sitemapUrls } from '../../lib/sitemap'
 import { copyWhenSlow, COUNTRIES_FILE, idsFile, PRESENCE_FILE, shardFile, snapshotFile, unpack, type Snapshot } from '../../lib/snapshot'
@@ -132,7 +133,7 @@ let latest: { at: number; value: Promise<CountrySummary[]> } | null = null
 let lastCountries: CountrySummary[] | null = null
 function countriesNow() {
   if (latest && Date.now() - latest.at < 60_000) return latest.value
-  const entry = { at: Date.now(), value: callDirectory<CountrySummary[]>('directory_countries').then((list) => (lastCountries = list)) }
+  const entry = { at: Date.now(), value: callDirectory<CountrySummary[]>('directory_countries').then((list) => (lastCountries = fillSpanish(list, 'en'))) }
   entry.value.catch(() => latest === entry && (latest = null))
   latest = entry
   return entry.value

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { LANGUAGE, LANGUAGES } from '../lib/languages'
 import { seoFor } from '../lib/seo'
 import { globalPaths, INFO_VIEWS, isGlobal, languageOf, type InfoView } from '../lib/routes'
 import type { PageResponse } from '../lib/response'
@@ -68,7 +69,7 @@ if (directory) {
         { property: 'og:description', content: seo.description },
         { property: 'og:type', content: 'website' },
         { property: 'og:url', content: canonical },
-        { property: 'og:locale', content: props.lang === 'pt' ? 'pt_BR' : 'en_GB' },
+        { property: 'og:locale', content: LANGUAGE[props.lang].openGraph },
         { property: 'og:image', content: `${sites[props.lang]}/diretorio/og-${props.lang}.jpg` },
         { name: 'twitter:card', content: 'summary_large_image' },
         ...(seo.noindex ? [{ name: 'robots', content: 'noindex, follow' }] : []),
@@ -79,8 +80,7 @@ if (directory) {
           ? []
           : [
               { rel: 'canonical', href: canonical },
-              { rel: 'alternate', hreflang: 'pt', href: sites.pt + paths.pt },
-              { rel: 'alternate', hreflang: 'en', href: sites.en + paths.en },
+              ...LANGUAGES.map((lang) => ({ rel: 'alternate', hreflang: lang, href: sites[lang] + paths[lang] })),
               { rel: 'alternate', hreflang: 'x-default', href: sites.en + paths.en },
             ]),
       ],

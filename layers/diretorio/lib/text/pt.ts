@@ -21,7 +21,6 @@ export const pt = {
     contact: 'Quem responde pelo site: Caminho Anglicano e Rev. Douglas Araujo.',
   },
   home: {
-    otherLanguage: 'See this page in English',
     title: 'Encontre sua igreja anglicana',
     summary: [
       (n, p) => `${thousands(n.i)} igrejas ${p}, de ${jurisdictions(n.j)}${n.independents ? ' e independentes' : ''}.`,
@@ -387,7 +386,7 @@ export const pt = {
     nothing: 'Nada informado',
     waiting: 'Carregando…',
     translated: 'Traduzido do que a igreja escreveu.',
-    untranslated: 'Em inglês, como a igreja escreveu.',
+    untranslated: 'Na língua original, como a igreja escreveu.',
     unchecked: 'Estes dados vieram de uma base pública e ainda não foram conferidos com a igreja. Confirme antes de ir.',
     directions: 'Como chegar',
     firstVisit: 'Antes da primeira visita',

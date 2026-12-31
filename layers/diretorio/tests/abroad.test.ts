@@ -66,5 +66,7 @@ describe('uma jurisdição em todos os países', () => {
     const page = { ...buildPage({ view: 'organization', slug: 'jem' }, { payload: lebanon, countries, lang: 'en' })!, presence: kept.jem }
     const { description } = seoFor(page, { directory: createDirectory(page.payload, 'en', page.totals), lang: 'en', origin: 'https://en.test' })
     expect(description).toContain('3 churches in 2 countries. ')
+    const spanish = seoFor(page, { directory: createDirectory(page.payload, 'es', page.totals), lang: 'es', origin: 'https://es.test' })
+    expect(spanish.description).toContain('3 iglesias en 2 países.')
   })
 })

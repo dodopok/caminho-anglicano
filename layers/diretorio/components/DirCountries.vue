@@ -43,7 +43,7 @@ const shapes = computed(() =>
     on: code === current.value.code || (code === 'GB' && Boolean(current.value.britain) && current.value.code !== 'IE'),
   })),
 )
-const britainTyped = computed(() => /^(reino|united k|uk$|gra bretanha|great b|britain)/.test(normalize(typed.value)))
+const britainTyped = computed(() => /^(reino|united k|uk$|gran? bretan|great b|britain)/.test(normalize(typed.value)))
 const groups = computed(() => {
   const key = normalize(typed.value)
   const britain = onlyBritain.value || britainTyped.value
@@ -51,7 +51,7 @@ const groups = computed(() => {
     if (britain) return NATIONS.includes(country.code)
     return (
       !key ||
-      [country.names.pt, country.names.en].some((name) =>
+      Object.values(country.names).some((name) =>
         normalize(name)
           .split(' ')
           .some((_, index, words) => words.slice(index).join(' ').startsWith(key)),

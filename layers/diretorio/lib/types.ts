@@ -3,7 +3,7 @@
  * (supabase/migrations/directory_api.sql).
  */
 
-export type Lang = 'pt' | 'en'
+export type Lang = 'pt' | 'en' | 'es'
 export type Names = Record<Lang, string>
 
 export type Tradition = 'anglo-catholic' | 'reformed' | 'evangelical' | 'charismatic' | 'broad'

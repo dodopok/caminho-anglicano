@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { cityName, sortedOrganizations } from '../lib/directory'
 import { entryLanguage } from '../lib/entry'
+import { LANGUAGE } from '../lib/languages'
 import { pathFor } from '../lib/routes'
 import { prefersStill } from '../lib/motion'
 import { homeFaq, homeSummary } from '../lib/seo'
@@ -66,11 +67,15 @@ onMounted(async () => {
   if (code === country.value.code) return
   suggested.value = (await loadCountries().catch(() => [])).find((entry) => entry.code === code) ?? null
 })
-/** O navegador prefere a outra língua, e a pessoa ainda não escolheu nenhuma. */
+/** O navegador prefere outra língua do site, e a pessoa ainda não escolheu nenhuma. */
 const languageLink = useLanguageLink()
-const other: Lang = lang === 'pt' ? 'en' : 'pt'
-const offersOther = ref(false)
-onMounted(() => (offersOther.value = !deviceStorage.read('lang', null) && entryLanguage(undefined, navigator.languages.join(',')) === other))
+const other = ref<Lang | null>(null)
+onMounted(() => {
+  const preferred = entryLanguage(undefined, navigator.languages.join(','))
+  // Quem usa o navegador em outra língua ainda (francês, alemão) já está bem onde está.
+  if (preferred !== lang && !deviceStorage.read('lang', null) && navigator.languages.some((tag) => tag.toLowerCase().startsWith(preferred)))
+    other.value = preferred
+})
 const countryHome = (entry: CountrySummary) => pathFor({ view: 'home' }, entry, lang)
 const othersCount = (entry: CountrySummary) =>
   entry.coverage === 3 ? t.common.churches(entry.churches ?? 0) : entry.coverage === 2 ? t.common.dioceses(entry.dioceses ?? 0) : ''
@@ -87,8 +92,10 @@ const othersCount = (entry: CountrySummary) =>
             <DirIcon name="world" />{{ t.country.switchTo(suggested.names[lang]) }}
           </button>
         </p>
-        <p v-if="offersOther" class="dir-country">
-          <NuxtLink class="lk" :to="languageLink(other)" :lang="other" :hreflang="other" @click="rememberLanguage(other)">{{ t.home.otherLanguage }}</NuxtLink>
+        <p v-if="other" class="dir-country">
+          <NuxtLink class="lk" :to="languageLink(other)" :lang="other" :hreflang="other" @click="rememberLanguage(other)">{{
+            LANGUAGE[other].invitation
+          }}</NuxtLink>
         </p>
         <div class="bsc">
           <button

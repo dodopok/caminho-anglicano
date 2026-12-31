@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { provideSpanishNames } from '../lib/spanish-names'
 import { clergyLine, clergyName, descriptionIn, isTranslated, serviceName } from '../lib/translate'
 
 const folder = join(process.cwd(), 'layers/diretorio/data/igrejas')
@@ -13,7 +14,10 @@ const sheets = readdirSync(folder)
 const labels = new Set(sheets.flatMap(({ data }) => (data.services ?? []).flatMap(({ label }) => label ?? [])))
 const clergy = sheets.flatMap(({ data }) => data.clergy ?? [])
 
-describe('nome do culto nas duas línguas', () => {
+// Com o espanhol registrado, `isTranslated` também o exige.
+beforeAll(provideSpanishNames)
+
+describe('nome do culto nas três línguas', () => {
   it('traduz o que os sites americanos usam', () => {
     expect(serviceName('Holy Eucharist, Rite II', 'pt')).toBe('Santa Eucaristia, Rito II')
     expect(serviceName('Choral Evensong', 'pt')).toBe('Oração da Tarde com coro')
@@ -39,6 +43,7 @@ describe('nome do culto nas duas línguas', () => {
 
   it('nunca escreve "rezar" nem "rezada"', () => {
     expect([...labels].map((label) => serviceName(label, 'pt')).filter((label) => /rez[ae]/i.test(label))).toEqual([])
+    expect([...labels].map((label) => serviceName(label, 'es')).filter((label) => /\brez[aoe]/i.test(label))).toEqual([])
   })
 })
 
@@ -53,6 +58,7 @@ describe('clero', () => {
 
   it('conhece todas as funções das fichas', () => {
     expect(clergy.filter((person) => person.includes(', ') && clergyName(person, 'pt') === person)).toEqual([])
+    expect(clergy.filter((person) => person.includes(', ') && clergyName(person, 'pt') !== person && clergyName(person, 'es') === person)).toEqual([])
   })
 })
 

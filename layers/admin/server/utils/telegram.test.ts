@@ -15,7 +15,7 @@ const report: ReportNotice = {
   ],
   message: '',
   contact: '',
-  english: false,
+  lang: 'pt',
   sentAt: '29/12/2026, 22:57'
 }
 

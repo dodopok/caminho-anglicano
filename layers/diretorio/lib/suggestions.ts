@@ -142,7 +142,7 @@ function elsewhere(typed: string, known: City[], { countries, mainCities }: Worl
   if (key.length < 3) return []
   const others = countries.filter((country) => country.code !== directory.country.code)
   const byName = others
-    .filter((country) => [country.names.pt, country.names.en].some((name) => normalize(name).startsWith(key)))
+    .filter((country) => Object.values(country.names).some((name) => normalize(name).startsWith(key)))
     .map((country): Suggestion => ({ icon: 'world', label: country.names[lang], typed, action: { type: 'country', country } }))
   const translated = translateCity(key)
   const byCity = others.flatMap((country) =>
@@ -217,7 +217,7 @@ export function typedSuggestions(typed: string, world: WorldContext, context: Su
   }
 
   const regions = directory.regions
-    .filter((region) => directory.totals.regions[region.code] && [region.names.pt, region.names.en].some((name) => normalize(name).startsWith(plain)))
+    .filter((region) => directory.totals.regions[region.code] && Object.values(region.names).some((name) => normalize(name).startsWith(plain)))
     .slice(0, 2)
     .map((region): Suggestion => ({
       icon: 'map',
@@ -268,7 +268,7 @@ export function typedSuggestions(typed: string, world: WorldContext, context: Su
     items: [...directory.organizations.values()]
       .filter((organization) => !organization.independent)
       .filter((organization) => {
-        const names = normalize([organization.names.pt, organization.names.en].join(' '))
+        const names = normalize(Object.values(organization.names).join(' '))
         return normalize(organization.acronym).startsWith(plain) || (plain.length > 4 && names.includes(plain))
       })
       .slice(0, 2)

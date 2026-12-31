@@ -1,3 +1,4 @@
+import type { Lang } from '../../diretorio/lib/types'
 import { parseSubmissionNotice } from '../utils/submissionNotice'
 import type { Section } from './form'
 import type { InboxItem, ReportBody, ReportDetails, Submission } from './types'
@@ -17,11 +18,14 @@ export interface Notice {
   /** Página onde a pessoa disse ter visto o certo. */
   link: string
   url: string
-  english: boolean
+  /** Língua da página de onde a pessoa escreveu. */
+  lang: Lang
 }
 
 const NO_CONTACT = /^n[ãa]o (deixou|informado)/i
 const SITES = { pt: 'https://caminhoanglicano.com.br', en: 'https://findanglican.com' }
+/** O cadastro e o aviso antigo dizem a língua no texto. */
+export const writtenIn = (text = ''): Lang => (/versão em inglês/.test(text) ? 'en' : /versão em espanhol/.test(text) ? 'es' : 'pt')
 const isWeb = (value: string) => /^https?:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(value)
 
 export const valuesOf = (details: ReportDetails | null | undefined, id: string): string[] => {
@@ -45,8 +49,8 @@ export function noticeOf({ text, details }: ReportBody): Notice {
       message: details.message ?? '',
       contact: details.contact?.trim() ?? '',
       link: isWeb(link) ? link : '',
-      url: page && `${page.startsWith('/churches') ? SITES.en : SITES.pt}${page}`,
-      english: details.lang === 'en',
+      url: page && `${/^\/(churches|iglesias)/.test(page) ? SITES.en : SITES.pt}${page}`,
+      lang: details.lang ?? 'pt',
     }
   }
   const header = parseSubmissionNotice(text)
@@ -67,10 +71,10 @@ export function noticeOf({ text, details }: ReportBody): Notice {
     contact: NO_CONTACT.test(contact) ? '' : contact,
     link: (written ?? '').match(/https?:\/\/[^\s"'<>]+/)?.[0]?.replace(/[.,;)]+$/, '') ?? '',
     url: header.url ?? '',
-    english: /versão em inglês/.test(text),
+    lang: writtenIn(text),
   }
 }
-const EMPTY: Notice = { title: '', place: '', part: '', reason: '', current: '', answers: [], message: '', contact: '', link: '', url: '', english: false }
+const EMPTY: Notice = { title: '', place: '', part: '', reason: '', current: '', answers: [], message: '', contact: '', link: '', url: '', lang: 'pt' }
 
 /** Uma linha para a lista: o que a pessoa disse, no essencial. */
 export function summaryOf(item: InboxItem): { title: string, place: string, line: string } {

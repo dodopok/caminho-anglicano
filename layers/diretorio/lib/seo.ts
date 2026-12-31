@@ -2,6 +2,7 @@ import { aboutDiocese, aboutOrganization, aboutPlace, churchesKind, churchKind, 
 import { worldTotal } from './abroad'
 import { churchItem, cityLabel, cityName, dioceseFullName, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
 import { CONTACT } from './info/contact'
+import { LANGUAGES, sayIn } from './languages'
 import { LOGOS } from './logos'
 import { byDay, dayTimes, worshipServices } from './schedule'
 import { countryIn, localWords } from './search'
@@ -19,7 +20,7 @@ export interface Seo {
   jsonLd: Array<Record<string, unknown>>
 }
 
-export const SITE_NAMES: Names = { pt: 'Caminho Anglicano', en: 'Find Anglican' }
+export const SITE_NAMES: Names = { pt: 'Caminho Anglicano', en: 'Find Anglican', es: 'Find Anglican' }
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
@@ -132,6 +133,7 @@ const faqPage = (items: Pair[]) => ({
 
 export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext): Record<string, unknown> {
   const t = textFor(lang)
+  const say = sayIn(lang)
   const url = origin + pathFor(itemRoute(item), directory.country, lang, directory.regions)
   const organization = directory.organizations.get(item.organization)
   const parent = organization && {
@@ -184,7 +186,7 @@ export function itemJsonLd(item: Item, { directory, lang, origin }: SeoContext):
       !item.closed && {
         event: events.map((service) => ({
           '@type': 'Event',
-          name: serviceName(service.label, lang) || (lang === 'en' ? 'Service' : 'Culto'),
+          name: serviceName(service.label, lang) || say('Culto', 'Service', 'Culto'),
           // O horário é recorrente. Uma data avulsa ficaria vencida no cache.
           location: { '@type': 'Place', name: item.name, address },
           eventSchedule: {
@@ -300,8 +302,9 @@ export function homeSummary(directory: Directory, lang: Lang): { text: string; o
   if (directory.country.coverage === 3 && only) {
     const place = countryIn(directory, lang)
     const name = only.short?.[lang] ?? only.names[lang]
-    const others = present.length > 1 ? (lang === 'en' ? ' and independents' : ' e independentes') : ''
-    return { text: `${t.common.churches(items)} ${place}, ${lang === 'en' ? 'of the' : 'da'} ${name}${others}.`, organizations: name }
+    const say = sayIn(lang)
+    const others = present.length > 1 ? say(' e independentes', ' and independents', ' e independientes') : ''
+    return { text: `${t.common.churches(items)} ${place}, ${say('da', 'of the', 'de la')} ${name}${others}.`, organizations: name }
   }
   const text = t.home.summary[3 - directory.country.coverage]!({ i: items, j: organizations, independents }, countryIn(directory, lang))
   return { text, organizations: t.common.organizations(organizations) }
@@ -311,7 +314,7 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
   const { directory, lang, origin } = context
   const { route } = page
   const t = textFor(lang)
-  const en = lang === 'en'
+  const say = sayIn(lang)
   const site = SITE_NAMES[lang]
   const place = countryIn(directory, lang)
   const list = (name: string, items: Item[]) => ({
@@ -339,10 +342,18 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
 
   switch (route.view) {
     case 'home': {
-      const world = en && directory.country.code === 'US'
+      const world = lang === 'en' && directory.country.code === 'US'
       return seo(
-        en ? (world ? 'Find an Anglican or Episcopal church near you' : `Anglican churches ${place}`) : `Igrejas anglicanas ${place}: encontre a sua`,
-        `${homeSummary(directory, lang).text} ${en ? 'Search by city, compare church bodies and take the quiz.' : localWords('Busque por cidade, CEP ou nome, compare as jurisdições e responda ao quiz.', directory, lang)}`,
+        say(
+          `Igrejas anglicanas ${place}: encontre a sua`,
+          world ? 'Find an Anglican or Episcopal church near you' : `Anglican churches ${place}`,
+          `Iglesias anglicanas ${place}: encuentra la tuya`,
+        ),
+        `${homeSummary(directory, lang).text} ${say(
+          localWords('Busque por cidade, CEP ou nome, compare as jurisdições e responda ao quiz.', directory, lang),
+          'Search by city, compare church bodies and take the quiz.',
+          localWords('Busca por ciudad, código postal o nombre, compara las jurisdicciones y haz el test.', directory, lang),
+        )}`,
         [
           {
             '@type': 'WebSite',
@@ -360,7 +371,7 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
             logo: `${origin}/android-chrome-512x512.png`,
             publishingPrinciples: origin + globalPaths('policy')[lang],
             correctionsPolicy: origin + globalPaths('corrections')[lang],
-            contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: CONTACT.email, availableLanguage: ['pt', 'en'] },
+            contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: CONTACT.email, availableLanguage: LANGUAGES },
           },
           faqPage(homeFaq(directory, lang).flatMap((group) => group.items)),
         ],
@@ -375,28 +386,40 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       )
     case 'quiz':
       return seo(
-        en ? 'Which Anglican church fits you? A short quiz' : 'Qual igreja anglicana combina com você? Responda ao quiz',
-        `${t.home.quizText} ${en ? 'See churches near you that match your answers on worship, tradition, ordination and marriage.' : 'Veja igrejas perto de você que combinam com o que você respondeu sobre culto, tradição, ordenação e casamento.'}`,
+        say(
+          'Qual igreja anglicana combina com você? Responda ao quiz',
+          'Which Anglican church fits you? A short quiz',
+          '¿Qué iglesia anglicana va contigo? Haz el test',
+        ),
+        `${t.home.quizText} ${say(
+          'Veja igrejas perto de você que combinam com o que você respondeu sobre culto, tradição, ordenação e casamento.',
+          'See churches near you that match your answers on worship, tradition, ordination and marriage.',
+          'Mira iglesias cerca de ti que coinciden con lo que respondes sobre culto, tradición, ordenación y matrimonio.',
+        )}`,
         [
           { '@type': 'WebApplication', name: t.home.quizTitle, applicationCategory: 'LifestyleApplication', isAccessibleForFree: true, inLanguage: t.lang },
           crumbList,
         ],
       )
     case 'organizations':
-      return seo(en ? `Anglican church bodies ${place}, compared` : `Jurisdições anglicanas ${place}, comparadas`, t.organizations.description, [
-        {
-          '@type': 'ItemList',
-          name: t.organizations.title(place),
-          itemListElement: [...directory.organizations.values()].map((organization, index) => ({
-            '@type': 'ListItem',
-            position: index + 1,
-            url: origin + pathFor({ view: 'organization', slug: organization.slug }, directory.country, lang),
-            name: organizationName(organization, lang),
-          })),
-        },
-        faqPage(t.organizations.questions as Pair[]),
-        crumbList,
-      ])
+      return seo(
+        say(`Jurisdições anglicanas ${place}, comparadas`, `Anglican church bodies ${place}, compared`, `Jurisdicciones anglicanas ${place}, comparadas`),
+        t.organizations.description,
+        [
+          {
+            '@type': 'ItemList',
+            name: t.organizations.title(place),
+            itemListElement: [...directory.organizations.values()].map((organization, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              url: origin + pathFor({ view: 'organization', slug: organization.slug }, directory.country, lang),
+              name: organizationName(organization, lang),
+            })),
+          },
+          faqPage(t.organizations.questions as Pair[]),
+          crumbList,
+        ],
+      )
     case 'add':
       return seo(t.add.title, `${t.home.addText} ${t.add.text}`)
     case 'brand':
@@ -415,7 +438,7 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       const world = worldTotal(page.presence ?? [], directory.country.code, total)
       const about = organization ? aboutOrganization(organization, page, directory, lang) : null
       return seo(
-        `${organizationFull(organization, lang)}: ${directory.byDiocese ? 'dioceses' : en ? 'churches' : 'igrejas'} ${place}`,
+        `${organizationFull(organization, lang)}: ${directory.byDiocese ? say('dioceses', 'dioceses', 'diócesis') : say('igrejas', 'churches', 'iglesias')} ${place}`,
         `${world ? `${t.organizations.worldwide(world.churches, world.countries)}. ` : ''}${organization?.descriptions?.[lang] ?? name} ${total && !world ? `${count}.` : ''}`,
         [
           {
@@ -438,7 +461,9 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       const where = placeIn(at, directory, lang)
       const about = aboutPlace(at, directory, lang)
       const title = directory.byDiocese ? t.place.dioceseTitle(where) : `${churchesKind(items, directory, lang)} ${where}`
-      const promise = someTimed(items) ? (en ? 'service times' : 'horários e endereços') : en ? 'addresses and map' : 'endereços e mapa'
+      const promise = someTimed(items)
+        ? say('horários e endereços', 'service times', 'horarios y direcciones')
+        : say('endereços e mapa', 'addresses and map', 'direcciones y mapa')
       return seo(directory.byDiocese ? title : `${title}: ${promise}`, about.description ?? about.lead, [
         list(title, items),
         ...(about.questions.length ? [faqPage(about.questions)] : []),
@@ -452,11 +477,11 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       const clear = /anglican|episcopal/i.test(item.name)
       const kind = churchKind(item, directory, lang)
       return seo(
-        `${item.name}${where ? (clear ? `, ${where}` : `: ${en ? kind : kind.toLowerCase()} ${en ? 'in' : 'em'} ${where}`) : ''}`,
+        `${item.name}${where ? (clear ? `, ${where}` : `: ${lang === 'en' ? kind : kind.toLowerCase()} ${say('em', 'in', 'en')} ${where}`) : ''}`,
         [
-          `${kind}${where ? ` ${en ? 'in' : 'em'} ${where}` : ''} (${organizationShort(directory.organizations.get(item.organization), lang)})`,
+          `${kind}${where ? ` ${say('em', 'in', 'en')} ${where}` : ''} (${organizationShort(directory.organizations.get(item.organization), lang)})`,
           item.church?.address,
-          services.length ? `${en ? 'Services' : 'Cultos'}: ${services.slice(0, 4).join(', ')}` : '',
+          services.length ? `${say('Cultos', 'Services', 'Cultos')}: ${services.slice(0, 4).join(', ')}` : '',
           // O ponto final já é posto abaixo.
           item.church?.description && describe(item.church.description, directory, lang).replace(/\.$/, ''),
         ]
@@ -473,21 +498,30 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       const title = dioceseFullName(name, lang)
       const about = item ? aboutDiocese(item, directory, lang) : null
       const timed = someTimed(directory.items)
+      const promise = directory.byDiocese
+        ? ''
+        : timed
+          ? say(': igrejas e horários', ': churches and service times', ': iglesias y horarios')
+          : say(': igrejas e endereços', ': churches and addresses', ': iglesias y direcciones')
       const abroad = diocese?.countries && diocese.countries[0] !== directory.country.code
       return seo(
-        `${title} (${organizationShort(organization, lang)})${abroad ? ` ${place}` : ''}${directory.byDiocese ? '' : timed ? (en ? ': churches and service times' : ': igrejas e horários') : en ? ': churches and addresses' : ': igrejas e endereços'}`,
+        `${title} (${organizationShort(organization, lang)})${abroad ? ` ${place}` : ''}${promise}`,
         [
           about?.lead,
           diocese?.profile?.[lang],
           directory.byDiocese
             ? t.diocese.findParishHint
             : timed
-              ? en
-                ? 'See each church with its address, map and service times.'
-                : 'Veja cada igreja com endereço, mapa e horário de culto.'
-              : en
-                ? 'See each church with its address, map and contacts.'
-                : 'Veja cada igreja com endereço, mapa e contato.',
+              ? say(
+                  'Veja cada igreja com endereço, mapa e horário de culto.',
+                  'See each church with its address, map and service times.',
+                  'Mira cada iglesia con su dirección, mapa y horario de culto.',
+                )
+              : say(
+                  'Veja cada igreja com endereço, mapa e contato.',
+                  'See each church with its address, map and contacts.',
+                  'Mira cada iglesia con su dirección, mapa y contacto.',
+                ),
         ]
           .filter(Boolean)
           .join(' '),

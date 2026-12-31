@@ -24,7 +24,6 @@ export const en: Text = {
     contact: 'Responsible for this site: Caminho Anglicano and Rev. Douglas Araujo.',
   },
   home: {
-    otherLanguage: 'Ver esta página em português',
     title: 'Find your Anglican church',
     summary: [
       (n, p) => `${thousands(n.i)} churches ${p}, from ${churchBodies(n.j)}${n.independents ? ' and independents' : ''}.`,
@@ -383,7 +382,7 @@ export const en: Text = {
     nothing: 'Nothing listed',
     waiting: 'Loading…',
     translated: 'Translated from the church’s own words.',
-    untranslated: 'In Portuguese, as the church wrote it.',
+    untranslated: 'In the original language, as the church wrote it.',
     unchecked: 'These details come from a public database and nobody has checked them with the church yet. Please confirm before you go.',
     directions: 'Directions',
     firstVisit: 'Before your first visit',

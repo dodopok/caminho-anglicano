@@ -1,10 +1,10 @@
 /**
  * Os avisos que vêm junto com os horários ("In July and August the service is at 11am."), em
- * português. Eles são escritos com poucas formas de frase, então a tradução é por forma: cada
+ * português; os espanhóis ficam em `spanish-names.ts`, com as mesmas formas. Eles são escritos com poucas formas de frase, então a tradução é por forma: cada
  * frase é procurada na lista, e o que muda de igreja para igreja (hora, meses, dia, nome do culto,
  * lugar) é traduzido à parte. Uma frase sem forma conhecida devolve `undefined`, e o teste acusa.
  */
-type Translate = (text: string) => string | undefined
+export type Translate = (text: string) => string | undefined
 
 const MONTHS: Record<string, string> = {
   January: 'janeiro',
@@ -54,68 +54,75 @@ const day = `(?:${Object.keys(DAYS).join('|')})`
 const ordinal = '(?:1st|2nd|3rd|4th|5th|last)'
 const list = (item: string) => `${item}(?:, ${item})*(?: and ${item})?`
 const time = '(?:\\d{1,2}(?:\\.\\d{2})?[ap]m|12 noon)'
+/** "4 pm" → 16 e o que vem depois do ponto. */
+export const readTime = (text: string): [hours: number, minutes: string] => {
+  if (text === '12 noon') return [12, '']
+  const [, hour = '', minutes = '', half] = /^(\d+)(?:\.(\d+))?([ap])m$/.exec(text) ?? []
+  return [(Number(hour) % 12) + (half === 'p' ? 12 : 0), minutes]
+}
 const isMasculine = (name: string) => name === 'Sunday' || name === 'Saturday'
 /** "January, May and July" vira "janeiro, maio e julho". */
 const each = (text: string, item: string, translate: (item: string) => string) => text.replace(new RegExp(item, 'g'), translate).replace(/ and /g, ' e ')
 
 function clock(text: string): string {
   if (text === '12 noon') return 'ao meio-dia'
-  const [, hour = '', minutes, half] = /^(\d+)(?:\.(\d+))?([ap])m$/.exec(text) ?? []
-  const hours = (Number(hour) % 12) + (half === 'p' ? 12 : 0)
-  return `${hours === 1 ? 'à' : 'às'} ${hours}h${minutes ?? ''}`
+  const [hours, minutes] = readTime(text)
+  return `${hours === 1 ? 'à' : 'às'} ${hours}h${minutes}`
 }
 
-/** O que muda na frase: a letra na forma, como se reconhece em inglês e como fica em português. */
-const SLOTS: Record<string, [pattern: string, translate: (text: string, name: Translate) => string | undefined]> = {
+/** O que muda na frase, e como se reconhece em inglês. */
+export const PATTERNS = {
+  T: time,
+  P: `(?:[Ii]n (?:${list(month)}|summer|winter|Lent|term time)|[Ff]rom ${month} to ${month}|[Ff]rom (?:\\d+ )?${month}|[Uu]ntil \\d+ ${month}|During (?:daylight saving time|school terms)|On Wednesdays during school terms)`,
+  M: list(month),
+  O: `[Oo]n the ${list(ordinal)} ${day}s?(?: of the month)?`,
+  R: ordinal,
+  D: `on ${list(`${day}s`)}`,
+  K: `(?:${Object.keys(KINDS).join('|')}|${time}|${day})`,
+  N: '[A-Z][A-Za-zé’ ]*?',
+  X: '.+?',
+}
+type Slots = Record<keyof typeof PATTERNS, (text: string, name: Translate) => string | undefined>
+
+/** Como cada parte fica em português. */
+const PORTUGUESE: Slots = {
   // hora: "às 9h30"
-  T: [time, clock],
+  T: clock,
   // época: "em julho e agosto", "de abril a setembro", "no verão"
-  P: [
-    `(?:[Ii]n (?:${list(month)}|summer|winter|Lent|term time)|[Ff]rom ${month} to ${month}|[Ff]rom (?:\\d+ )?${month}|[Uu]ntil \\d+ ${month}|During (?:daylight saving time|school terms)|On Wednesdays during school terms)`,
-    (text) => {
-      if (PERIODS[text.toLowerCase()]) return PERIODS[text.toLowerCase()]
-      const months = each(text.replace(/^\w+ /, ''), month, (name) => MONTHS[name]!)
-      const [start = '', end] = months.split(' to ')
-      if (end) return `${start === 'Páscoa' ? 'da' : 'de'} ${start} a ${end}`
-      if (/^in/i.test(text)) return `em ${months}`
-      return /^until/i.test(text) ? `até ${months.replace(' ', ' de ')}` : `a partir de ${months.replace(/^(\d+) /, '$1 de ')}`
-    },
-  ],
+  P: (text) => {
+    if (PERIODS[text.toLowerCase()]) return PERIODS[text.toLowerCase()]
+    const months = each(text.replace(/^\w+ /, ''), month, (name) => MONTHS[name]!)
+    const [start = '', end] = months.split(' to ')
+    if (end) return `${start === 'Páscoa' ? 'da' : 'de'} ${start} a ${end}`
+    if (/^in/i.test(text)) return `em ${months}`
+    return /^until/i.test(text) ? `até ${months.replace(' ', ' de ')}` : `a partir de ${months.replace(/^(\d+) /, '$1 de ')}`
+  },
   // meses soltos: "fevereiro, abril e junho"
-  M: [list(month), (text) => each(text, month, (name) => MONTHS[name]!)],
+  M: (text) => each(text, month, (name) => MONTHS[name]!),
   // dia do mês: "no 2º e no 4º domingo do mês"
-  O: [
-    `[Oo]n the ${list(ordinal)} ${day}s?(?: of the month)?`,
-    (text) => {
-      const name = new RegExp(day).exec(text)![0]
-      const [a, mark] = isMasculine(name) ? ['no', 'º'] : ['na', 'ª']
-      const which = text.match(new RegExp(ordinal, 'g'))!.map((one) => `${a} ${one === 'last' ? (a === 'no' ? 'último' : 'última') : parseInt(one) + mark}`)
-      return `${which.join(', ').replace(/, (?=[^,]*$)/, ' e ')} ${DAYS[name]}${text.endsWith('month') ? ' do mês' : ''}`
-    },
-  ],
+  O: (text) => {
+    const name = new RegExp(day).exec(text)![0]
+    const [a, mark] = isMasculine(name) ? ['no', 'º'] : ['na', 'ª']
+    const which = text.match(new RegExp(ordinal, 'g'))!.map((one) => `${a} ${one === 'last' ? (a === 'no' ? 'último' : 'última') : parseInt(one) + mark}`)
+    return `${which.join(', ').replace(/, (?=[^,]*$)/, ' e ')} ${DAYS[name]}${text.endsWith('month') ? ' do mês' : ''}`
+  },
   // número do domingo ou do sábado: "4º"
-  R: [ordinal, (text) => (text === 'last' ? 'último' : `${parseInt(text)}º`)],
+  R: (text) => (text === 'last' ? 'último' : `${parseInt(text)}º`),
   // dia da semana: "aos domingos", "às quartas"
-  D: [
-    `on ${list(`${day}s`)}`,
-    (text) =>
-      text
-        .slice(3)
-        .replace(new RegExp(`(${day})s`, 'g'), (_, name: string) => `${isMasculine(name) ? 'aos' : 'às'} ${DAYS[name]}s`)
-        .replace(/ and /g, ' e '),
-  ],
+  D: (text) =>
+    text
+      .slice(3)
+      .replace(new RegExp(`(${day})s`, 'g'), (_, name: string) => `${isMasculine(name) ? 'aos' : 'às'} ${DAYS[name]}s`)
+      .replace(/ and /g, ' e '),
   // qual culto: "da manhã", "das 11h30", "de quarta"
-  K: [
-    `(?:${Object.keys(KINDS).join('|')}|${time}|${day})`,
-    (text) => KINDS[text] ?? (DAYS[text] ? `de ${DAYS[text]}` : clock(text).replace(/^ao/, 'do').replace(/^às/, 'das').replace(/^à/, 'da')),
-  ],
+  K: (text) => KINDS[text] ?? (DAYS[text] ? `de ${DAYS[text]}` : clock(text).replace(/^ao/, 'do').replace(/^às/, 'das').replace(/^à/, 'da')),
   // nome do culto
-  N: ['[A-Z][A-Za-zé’ ]*?', (text, name) => name(text)],
+  N: (text, name) => name(text),
   // nome próprio, que fica como está
-  X: ['.+?', (text) => text],
+  X: (text) => text,
 }
 
-/** [a frase em inglês, a mesma em português]; {T1} é a hora, {P1} a época, e assim por diante (SLOTS). */
+/** [a frase em inglês, a mesma em português]; {T1} é a hora, {P1} a época, e assim por diante (PATTERNS). */
 const SENTENCES: Array<[string, string]> = [
   // lotes P-001 a P-006 (30/12/2026)
   [
@@ -667,36 +674,43 @@ const SENTENCES: Array<[string, string]> = [
 ]
 
 const escaped = (text: string) => text.replace(/[.()?+*[\]^$|]/g, '\\$&')
-const FORMS = SENTENCES.map(([english, portuguese]) => {
-  const slots: string[] = []
-  const pattern = english
-    .split(/(\{[A-Z]\d\})/)
-    .map((part) => {
-      if (!/^\{[A-Z]\d\}$/.test(part)) return escaped(part)
-      slots.push(part)
-      return `(${SLOTS[part[1]!]![0]})`
-    })
-    .join('')
-  return { pattern: new RegExp(`^${pattern}$`), slots, portuguese }
-})
+type Slot = keyof typeof PATTERNS
 
-function sentence(text: string, name: Translate): string | undefined {
-  for (const { pattern, slots, portuguese } of FORMS) {
-    const values = pattern.exec(text)?.slice(1)
-    if (!values) continue
-    const translated = values.map((value, index) => SLOTS[slots[index]![1]!]![1](value, name))
-    if (translated.includes(undefined)) continue
-    const whole = slots.reduce((result, slot, index) => result.replace(slot, translated[index]!), portuguese)
-    return whole.charAt(0).toUpperCase() + whole.slice(1)
+/** Quem traduz os avisos para uma língua: as frases dela e como ficam as partes que mudam. `name` traduz os nomes de culto. */
+export function noteTranslator(sentences: Array<[string, string]>, slotsIn: Slots) {
+  const forms = sentences.map(([english, translated]) => {
+    const slots: string[] = []
+    const pattern = english
+      .split(/(\{[A-Z]\d\})/)
+      .map((part) => {
+        if (!/^\{[A-Z]\d\}$/.test(part)) return escaped(part)
+        slots.push(part)
+        return `(${PATTERNS[part[1] as Slot]})`
+      })
+      .join('')
+    return { pattern: new RegExp(`^${pattern}$`), slots, translated }
+  })
+
+  const sentence = (text: string, name: Translate): string | undefined => {
+    for (const { pattern, slots, translated } of forms) {
+      const values = pattern.exec(text)?.slice(1)
+      if (!values) continue
+      const parts = values.map((value, index) => slotsIn[slots[index]![1] as Slot](value, name))
+      if (parts.includes(undefined)) continue
+      const whole = slots.reduce((result, slot, index) => result.replace(slot, parts[index]!), translated)
+      return whole.charAt(0).toUpperCase() + whole.slice(1)
+    }
+    return undefined
   }
-  return undefined
+
+  return (note: string, name: Translate): string | undefined => {
+    const text = note.replace(/'/g, '’')
+    const parts = text.match(/[^.]+(?:\.\d[^.]*)*(?:\.(?=\s|$)|$)/g)?.map((part) => sentence(part.trim(), name))
+    if (parts?.length && !parts.includes(undefined)) return parts.join(' ')
+    // Nem todo ponto termina a frase: "ul. Smoluchowskiego".
+    return sentence(text, name)
+  }
 }
 
-/** O aviso em português, frase por frase; `name` traduz os nomes de culto que aparecem nele. */
-export function noteInPortuguese(note: string, name: Translate): string | undefined {
-  const text = note.replace(/'/g, '’')
-  const sentences = text.match(/[^.]+(?:\.\d[^.]*)*(?:\.(?=\s|$)|$)/g)?.map((part) => sentence(part.trim(), name))
-  if (sentences?.length && !sentences.includes(undefined)) return sentences.join(' ')
-  // Nem todo ponto termina a frase: "ul. Smoluchowskiego".
-  return sentence(text, name)
-}
+/** O aviso em português, frase por frase. */
+export const noteInPortuguese = noteTranslator(SENTENCES, PORTUGUESE)

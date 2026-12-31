@@ -35,7 +35,7 @@ export interface Address { address: string, city?: string, region?: string, post
 /** Uma frase, não um endereço: "não conheço nenhuma igreja aqui", "we moved to the school". */
 export const isSentence = (text: string) => {
   const words = text.trim().split(/\s+/).length
-  return words > 5 && (!/\d/.test(text) || /(^|\s)(i['’]m|i am|we|is|isn['’]t|are|moved|not|não|está|fica|mudou|mudamos)(?=\s|$)/i.test(text))
+  return words > 5 && (!/\d/.test(text) || /(^|\s)(i['’]m|i am|we|is|isn['’]t|are|moved|not|não|está|fica|mudou|mudamos|nos|somos|mudó)(?=\s|$)/i.test(text))
 }
 
 const POSTAL = /[\s,-]+(\d{5}-\d{3}|\d{5}(?:-\d{4})?|[A-Z]\d[A-Z]\s?\d[A-Z]\d|[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2})$/i
@@ -53,7 +53,7 @@ export function splitAddress(text: string, regions: Region[], city = ''): Addres
     rest = rest.slice(0, postal.index)
   }
   const tail = rest.split(/[,/-]/).at(-1)!.trim()
-  const regionAt = (part: string) => regions.find(({ code, names }) => part === code || [names.pt, names.en].some((name) => name && normalize(name) === normalize(part)))
+  const regionAt = (part: string) => regions.find(({ code, names }) => part === code || [names.pt, names.en, names.es].some((name) => name && normalize(name) === normalize(part)))
   const words = tail.split(/\s+/)
   let region: Region | undefined
   for (let from = 0; from < words.length && !region; from++) {

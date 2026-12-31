@@ -1,9 +1,9 @@
 import { buildPage } from '../lib/page'
 import type { PageResponse } from '../lib/response'
-import { languageOf, parseRest, pathFor, splitCountry, type DirectoryRoute } from '../lib/routes'
+import { languageOf, parseRest, pathsFor, splitCountry, type DirectoryRoute } from '../lib/routes'
 import type { Lang } from '../lib/types'
 
-/** Trechos do endereço depois de `/igrejas` ou `/churches`. */
+/** Trechos do endereço depois de `/igrejas`, `/churches` ou `/iglesias`. */
 export const directorySegments = (rota: unknown) => [rota ?? []].flat().filter(Boolean) as string[]
 
 /**
@@ -42,7 +42,7 @@ function buildLocally(lang: Lang, segments: string[]): PageResponse | null {
   if (!page) return null
   const { payload } = source
   const target = page.route as DirectoryRoute
-  return { page, paths: { pt: pathFor(target, payload.country, 'pt', payload.regions), en: pathFor(target, payload.country, 'en', payload.regions) } }
+  return { page, paths: pathsFor(target, payload.country, payload.regions) }
 }
 
 /** Página pedida pelo dedo que acabou de encostar no link, antes de o toque terminar. */

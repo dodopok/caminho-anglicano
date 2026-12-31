@@ -1,5 +1,6 @@
 import type { Answers, Church, CountryPayload, Diocese, Lang, Organization, PrayerBook, Region, Service, Topic } from './types'
 import { normalize } from './normalize'
+import { SPANISH_CAPITALS, SPANISH_CITY_NAMES, spanishDiocese } from './spanish'
 
 /** Uma igreja ou uma diocese: o que a busca, o mapa e o quiz mostram. */
 export interface Item {
@@ -113,7 +114,7 @@ export function dioceseItem(diocese: Diocese, lang: Lang): Item {
     english: false,
     diocese,
     nameKey: normalize(diocese.names[lang]),
-    haystack: normalize([diocese.names.pt, diocese.names.en, diocese.city].join(' ')),
+    haystack: normalize([...Object.values(diocese.names), diocese.city].join(' ')),
   }
 }
 
@@ -153,8 +154,11 @@ export function createDirectory(payload: CountryPayload, lang: Lang, totals?: To
   const organizations = new Map(payload.organizations.map((organization) => [organization.slug, organization]))
   // Quem busca pelo nome da jurisdição ou do estado também acha as igrejas dali.
   const extra = new Map<string, string>([
-    ...payload.organizations.map((organization): [string, string] => [organization.slug, normalize([organization.names.pt, organization.acronym].join(' '))]),
-    ...payload.regions.map((region): [string, string] => [`region:${region.code}`, normalize([region.names.pt, region.names.en, region.code].join(' '))]),
+    ...payload.organizations.map((organization): [string, string] => [
+      organization.slug,
+      normalize([organization.names.pt, organization.names.es, organization.acronym].join(' ')),
+    ]),
+    ...payload.regions.map((region): [string, string] => [`region:${region.code}`, normalize([...Object.values(region.names), region.code].join(' '))]),
   ])
   const total = totals ?? countTotals(items, organizations)
   if (ENGLISH_SPEAKING.has(payload.country.code)) for (const item of items) item.english = false
@@ -198,7 +202,12 @@ const PLURAL = /^(bahamas|ilhas)\b/i
 
 /** "Diocese do Recife" já diz tudo; de "Oxford" sozinho ninguém saberia que é uma diocese. */
 export function dioceseFullName(name: string, lang: Lang): string {
-  if (/dioces|distrito|região|churches|convocação|territory of|área missionária|missionary area/i.test(name)) return name
+  if (
+    /dioces|distrito|região|churches|convocação|territory of|área missionária|missionary area|convocación|región|área misionera/i.test(name) ||
+    /diócesis/i.test(name)
+  )
+    return name
+  if (lang === 'es') return spanishDiocese(name)
   if (lang === 'en') return `Diocese of ${WITH_THE.test(name) ? 'the ' : ''}${name}`
   return `Diocese ${PLURAL.test(name) ? 'das' : MASCULINE.test(name) ? 'do' : FEMININE.test(name) ? 'da' : 'de'} ${name.replaceAll(' and ', ' e ')}`
 }
@@ -492,13 +501,16 @@ const LOCAL_CITY_NAMES: Record<string, string> = {
   Thoothukudi: 'Tuticorin',
 }
 
-const portugueseCity = (name: string, region?: string) =>
-  name === 'London' && region && region !== name
-    ? name
-    : PORTUGUESE_CITY_NAMES[`${name}, ${region}`] || (!region && PORTUGUESE_CAPITALS[name]) || PORTUGUESE_CITY_NAMES[name] || name
+type CityNames = Record<string, string>
+const translatedCity = (names: CityNames, capitals: CityNames) => (name: string, region?: string) =>
+  name === 'London' && region && region !== name ? name : names[`${name}, ${region}`] || (!region && capitals[name]) || names[name] || name
+
+const portugueseCity = translatedCity(PORTUGUESE_CITY_NAMES, PORTUGUESE_CAPITALS)
+const spanishCity = translatedCity(SPANISH_CITY_NAMES, SPANISH_CAPITALS)
 
 /** London de Ontário e a do Kentucky continuam "London": só a da Inglaterra é "Londres". */
-export const cityName = (name: string, lang: Lang, region?: string) => (lang === 'pt' ? portugueseCity(name, region) : name)
+export const cityName = (name: string, lang: Lang, region?: string) =>
+  lang === 'pt' ? portugueseCity(name, region) : lang === 'es' ? spanishCity(name, region) : name
 
 /** Países em ordem alfabética na língua da página: África do Sul vem no A. */
 export function byCountryName(lang: Lang) {
@@ -509,9 +521,10 @@ export function byCountryName(lang: Lang) {
 /** Outros jeitos de escrever o lugar, já normalizados: "Roma" e "Firenze" acham Rome e Florence. */
 export function cityAliases(name: string, region?: string): string[] {
   const local = LOCAL_CITY_NAMES[region ? `${name}, ${region}` : name]
-  const portuguese = portugueseCity(name, region)
+  const translated = new Set([portugueseCity(name, region), spanishCity(name, region)])
+  translated.delete(name)
   // Nome com espaço dentro: "La Habana|Habana".
-  return [...(portuguese === name ? [] : [portuguese]), ...(local?.split(local.includes('|') ? '|' : ' ') ?? [])].map(normalize)
+  return [...new Set([...translated, ...(local?.split(local.includes('|') ? '|' : ' ') ?? [])].map(normalize))]
 }
 
 /** Regiões que ninguém escreve depois da cidade: as províncias do Sri Lanka ("Colombo, Western") e a capital que é uma província só dela. */

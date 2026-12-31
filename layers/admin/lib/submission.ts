@@ -16,7 +16,7 @@ export function countryOf(submission: Submission, countries: CountrySummary[]): 
 }
 
 /** As frases que o próprio formulário escreve não são a descrição da igreja. */
-const OWN_WORDS = /(País|Idioma do culto|Quem cadastrou): [^.]*\.\s*|Cadastro feito na versão em inglês\.\s*/g
+const OWN_WORDS = /(País|Idioma do culto|Quem cadastrou): [^.]*\.\s*|Cadastro feito na versão em (?:inglês|espanhol)\.\s*/g
 
 const web = (value?: string | null) => {
   const text = value?.trim() ?? ''

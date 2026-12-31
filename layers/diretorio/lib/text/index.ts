@@ -40,7 +40,7 @@ export type Text = typeof pt
 
 /**
  * Cada página traz só os textos do idioma dela: `/igrejas` os de `pt.ts`, `/churches` os de
- * `en.ts` (`provideText`, nas duas páginas). Quem precisa do outro idioma depois, como o aviso
+ * `en.ts` e `/iglesias` os de `es.ts` (`provideText`, nas três páginas). Quem precisa do outro idioma depois, como o aviso
  * de erro, que sempre segue em português para a equipe, pede com `loadText`.
  */
 const texts: Partial<Record<Lang, Text>> = {}
@@ -53,6 +53,12 @@ export function textFor(lang: Lang): Text {
   return text
 }
 
+const load: Record<Lang, () => Promise<Text>> = {
+  pt: async () => (await import('./pt')).pt,
+  en: async () => (await import('./en')).en,
+  es: async () => (await import('./es')).es,
+}
+
 export async function loadText(lang: Lang): Promise<Text> {
-  return (texts[lang] ??= lang === 'pt' ? (await import('./pt')).pt : (await import('./en')).en)
+  return (texts[lang] ??= await load[lang]())
 }
