@@ -475,6 +475,8 @@ export const en: Text = {
     draft: 'Profiles under review: we gathered what is public, and not all have been checked by a person.',
     churchesIn: (n) => (n === 1 ? '1 church' : `${thousands(n)} churches`),
     byRegion: 'Churches by state',
+    abroad: 'In other countries',
+    worldwide: (churches, countries) => `${thousands(churches)} ${churches === 1 ? 'church' : 'churches'} in ${countries} ${countries === 1 ? 'country' : 'countries'}`,
     officialSite: 'Official website',
     finder: 'Official finder',
   },

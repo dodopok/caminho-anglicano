@@ -2,6 +2,7 @@ import { byCountryName, fullDirectory, type Directory, type Item, type Totals } 
 import { gridPoints, hasManyChurches } from './brief'
 import { bookFor } from './ordo'
 import { distanceKm } from './geo'
+import { MAX_LISTED, type CountryPresence } from './abroad'
 import { citySlug, type DirectoryRoute } from './routes'
 import type { Church, CountryPayload, CountrySummary, Diocese, Lang } from './types'
 
@@ -21,6 +22,8 @@ export interface PageData {
   points?: Array<[number, number, number]>
   /** Jurisdição grande demais para listar as igrejas: quantas em cada estado. */
   regionCounts?: Array<[string, number]>
+  /** Na página de uma jurisdição: ela em todos os países. Só o servidor preenche. */
+  presence?: CountryPresence[]
 }
 
 /** Só o que um cartão mostra. */
@@ -110,9 +113,6 @@ export interface PageSource {
   countries: CountrySummary[]
   lang: Lang
 }
-
-/** Mais igrejas que isto e a página da jurisdição leva aos estados e às dioceses, sem listar uma por uma. */
-const MAX_LISTED = 300
 
 const ELSEWHERE = ['US', 'ENG', 'PT', 'BR', 'CA', 'AU', 'ZA']
 

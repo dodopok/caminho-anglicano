@@ -1,4 +1,5 @@
 import { aboutDiocese, aboutOrganization, aboutPlace, churchesKind, churchKind, itemsIn, organizationFull, placeIn, someTimed } from './about'
+import { worldTotal } from './abroad'
 import { churchItem, cityLabel, cityName, dioceseFullName, organizationName, organizationShort, regionName, type Directory, type Item } from './directory'
 import { CONTACT } from './info/contact'
 import { LOGOS } from './logos'
@@ -411,10 +412,11 @@ export function seoFor(page: PageData, context: SeoContext): Seo {
       const items = directory.items
       const total = directory.totals.byOrganization[route.slug] ?? items.length
       const count = directory.byDiocese ? t.common.dioceses(total) : t.common.churches(total)
+      const world = worldTotal(page.presence ?? [], directory.country.code, total)
       const about = organization ? aboutOrganization(organization, page, directory, lang) : null
       return seo(
         `${organizationFull(organization, lang)}: ${directory.byDiocese ? 'dioceses' : en ? 'churches' : 'igrejas'} ${place}`,
-        `${organization?.descriptions?.[lang] ?? name} ${total ? `${count}.` : ''}`,
+        `${world ? `${t.organizations.worldwide(world.churches, world.countries)}. ` : ''}${organization?.descriptions?.[lang] ?? name} ${total && !world ? `${count}.` : ''}`,
         [
           {
             '@type': 'Organization',
