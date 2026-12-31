@@ -89,16 +89,17 @@ describe('busca em espanhol', () => {
 
   it('entende dia, parte do dia, língua e cidade', () => {
     const filters = find('culto en inglés el domingo por la mañana en Madrid')
-    expect(filters).toMatchObject({ english: true, days: [0], period: 'morning' })
+    expect(filters).toMatchObject({ english: true, days: [0], periods: ['morning'] })
     expect(filters.place?.name).toBe('Madrid')
     expect(filters.text).toBe('')
-    expect(find('misa el miércoles por la noche')).toMatchObject({ days: [3], period: 'evening' })
+    expect(find('misa el miércoles por la noche')).toMatchObject({ days: [3], periods: ['evening'] })
     expect(find('mañana por la mañana').days).toHaveLength(1)
   })
 
   it('o nome da igreja vem antes da palavra "reformada"', () => {
-    expect(find('Iglesia Española Reformada Episcopal')).toMatchObject({ organization: 'iere', tradition: null })
-    expect(find('iglesia reformada').tradition).toBe('reformed')
+    expect(find('Iglesia Española Reformada Episcopal')).toMatchObject({ organizations: ['iere'], traditions: [] })
+    expect(find('iglesia reformada').traditions).toEqual(['reformed'])
+    expect(find('sábado y domingo')).toMatchObject({ days: [0, 6], text: '' })
   })
 })
 

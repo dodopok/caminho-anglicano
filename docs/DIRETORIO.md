@@ -116,6 +116,11 @@ um país tiverem horário, os filtros de dia e hora ficam desligados (`ENOUGH_TI
 eles esconderiam quase todas. Os Estados Unidos já passaram disso. O horário aparece na página de cada igreja que já tem. Com o filtro ligado, a lista conta quantas
 igrejas ficaram de fora por não termos o horário delas, e um toque mostra todas (`countWithoutTimes`).
 
+Dia, período, tradição, casamento e jurisdição aceitam mais de uma escolha: dentro de um filtro basta a igreja
+ter uma delas, e os filtros entre si se somam como exigências. No endereço vão separadas por vírgula
+(`?org=acna,acc,apa`), e os endereços antigos, com uma só, continuam valendo. A ordenação segue com uma
+escolha, porque as duas respostas se excluem.
+
 O mapa oficial da Igreja Episcopal (episcopalassetmap.org, com autorização confirmada em 29/12/2026)
 entra depois de tudo isso, só para completar: o horário de quem não tinha nenhum, o site que faltava
 e as igrejas que a base aberta não trazia. Ele nem sempre está em dia (comparado com o site da igreja,

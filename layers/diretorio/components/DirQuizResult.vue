@@ -115,7 +115,7 @@ const organizations = computed(() =>
   }),
 )
 const countLabel = (count: number) => (directory.value.byDiocese ? t.common.dioceses(count) : t.common.churches(count))
-const churchesOf = (organization: Organization) => searchLink(emptyFilters({ organization: organization.slug, place: place.value }))
+const churchesOf = (organization: Organization) => searchLink(emptyFilters({ organizations: [organization.slug], place: place.value }))
 
 /* ---------- ações ---------- */
 

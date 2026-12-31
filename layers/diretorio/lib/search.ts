@@ -30,12 +30,13 @@ export interface Place extends Point {
 export interface Filters {
   place: Place | null
   region: string | null
+  /** Nas listas, basta a igreja ter uma das escolhas: ACNA ou ACC ou APA. */
   days: number[]
-  period: Period | null
-  organization: string | null
-  tradition: Tradition | null
+  periods: Period[]
+  organizations: string[]
+  traditions: Tradition[]
   women: 'yes' | 'no' | null
-  marriage: Marriage | null
+  marriages: Marriage[]
   english: boolean
   withTimes: boolean
   saved: boolean
@@ -46,11 +47,11 @@ export const emptyFilters = (over: Partial<Filters> = {}): Filters => ({
   place: null,
   region: null,
   days: [],
-  period: null,
-  organization: null,
-  tradition: null,
+  periods: [],
+  organizations: [],
+  traditions: [],
   women: null,
-  marriage: null,
+  marriages: [],
   english: false,
   withTimes: false,
   saved: false,
@@ -61,11 +62,11 @@ export const emptyFilters = (over: Partial<Filters> = {}): Filters => ({
 export const hasFilters = (filters: Filters) =>
   Boolean(
     filters.days.length ||
-    filters.period ||
-    filters.organization ||
-    filters.tradition ||
+    filters.periods.length ||
+    filters.organizations.length ||
+    filters.traditions.length ||
     filters.women ||
-    filters.marriage ||
+    filters.marriages.length ||
     filters.english ||
     filters.withTimes ||
     filters.saved ||
@@ -73,23 +74,27 @@ export const hasFilters = (filters: Filters) =>
     filters.text,
   )
 
+/** Liga ou desliga uma escolha, sem mexer nas outras. */
+export const toggled = <T>(list: T[], value: T): T[] => (list.includes(value) ? list.filter((other) => other !== value) : [...list, value])
+
 export function matches(item: Item, filters: Filters, directory: Directory, saved: ReadonlySet<string>): boolean {
   if (filters.region && !item.regions.includes(filters.region)) return false
-  if (filters.organization && item.organization !== filters.organization) return false
+  if (filters.organizations.length && !filters.organizations.includes(item.organization)) return false
   if (filters.english && !item.english) return false
   if (filters.saved && !saved.has(item.key)) return false
-  if (filters.tradition || filters.women || filters.marriage) {
+  if (filters.traditions.length || filters.women || filters.marriages.length) {
     const answers = answersOf(item, directory)
-    if (filters.tradition && !answers.tradition?.value?.flat().includes(filters.tradition)) return false
+    if (filters.traditions.length && !answers.tradition?.value?.flat().some((value) => filters.traditions.includes(value))) return false
     const ordination = answers.ordination?.value
     if (filters.women === 'yes' && ordination !== 'all' && ordination !== 'priests') return false
     if (filters.women === 'no' && ordination !== 'deacons' && ordination !== 'men') return false
-    if (filters.marriage && answers.marriage?.value !== filters.marriage) return false
+    if (filters.marriages.length && !filters.marriages.some((value) => value === answers.marriage?.value)) return false
   }
   if (filters.withTimes && !item.services.length) return false
-  if (filters.days.length || filters.period) {
+  if (filters.days.length || filters.periods.length) {
     const fits = worshipServices(item).some(
-      (service) => (!filters.days.length || filters.days.includes(service.day)) && (!filters.period || periodOf(service.time) === filters.period),
+      (service) =>
+        (!filters.days.length || filters.days.includes(service.day)) && (!filters.periods.length || filters.periods.includes(periodOf(service.time))),
     )
     if (!fits) return false
   }
@@ -121,8 +126,8 @@ const NEARBY_KM = 50
  * sabemos quando é o culto. A tela conta quantas são, para ninguém achar que não existem.
  */
 export function countWithoutTimes(filters: Filters, directory: Directory, saved: ReadonlySet<string> = new Set()): number {
-  if (!filters.days.length && !filters.period && !filters.withTimes) return 0
-  const anyTime: Filters = { ...filters, days: [], period: null, withTimes: false }
+  if (!filters.days.length && !filters.periods.length && !filters.withTimes) return 0
+  const anyTime: Filters = { ...filters, days: [], periods: [], withTimes: false }
   const { place } = filters
   return directory.items.filter(
     (item) =>
@@ -447,7 +452,7 @@ export function understand(typed: string, { directory, cities, lang }: SearchCon
   )
   // Sem horário para a maior parte das igrejas, as palavras saem da busca, mas não filtram: esconderiam quase todas.
   const onDay = (day: number) => directory.hasTimes && filters.days.push(day)
-  const during = (period: Period) => directory.hasTimes && (filters.period = period)
+  const during = (period: Period) => directory.hasTimes && filters.periods.push(period)
   take(/\b(hoje|today|hoy)\b/, () => onDay(now.day))
   // "Mañana" é o dia seguinte e também a parte do dia: "mañana por la mañana", "el domingo por la mañana".
   take(/\b(por|de|en|a) la mananas?\b|\b(?<=(domingo|lunes|martes|miercoles|jueves|viernes|sabado) )manana\b/, () => during('morning'))
@@ -459,20 +464,24 @@ export function understand(typed: string, { directory, cities, lang }: SearchCon
   take(/\b((a|de|da|in the|(por|de|en|a) la) )?(tarde|afternoons?)\b/, () => during('afternoon'))
   take(/\b((a|de|da|in the|(por|de|en|a) la) )?(noite|noches?|evenings?|nights?)\b/, () => during('evening'))
 
+  const chosen = new Set<string>()
   for (const organization of directory.organizations.values()) {
     if (organization.independent) continue
     for (const name of new Set(Object.values(organization.names).map(normalize))) {
       if (!name || !text.includes(` ${name} `)) continue
-      filters.organization = organization.slug
+      chosen.add(organization.slug)
       text = text.replace(name, ' ')
     }
   }
   // Depois dos nomes: "Iglesia Española Reformada Episcopal" é uma igreja, e não o filtro "reformada".
-  for (const [pattern, tradition] of TRADITIONS) take(pattern, () => (filters.tradition = tradition))
+  for (const [pattern, tradition] of TRADITIONS) take(pattern, () => filters.traditions.push(tradition))
   for (const organization of directory.organizations.values()) {
     const acronym = normalize(organization.acronym)
-    if (acronym.length > 1) take(new RegExp(`\\b${acronym}\\b`), () => (filters.organization = organization.slug))
+    if (acronym.length > 1) take(new RegExp(`\\b${acronym}\\b`), () => chosen.add(organization.slug))
   }
+  filters.organizations = [...chosen]
+  // "ACNA, ACC ou APA", "sábado e domingo": o que sobra entre as escolhas não é nome de igreja.
+  if (chosen.size + filters.traditions.length + filters.days.length + filters.periods.length > 1) text = text.replace(/ (e|ou|and|or|y|o|u)(?= )/g, ' ')
 
   text = text.replace(NOISE, ' ').replace(/\s+/g, ' ').trim()
   const afterPreposition = ` ${text}`.match(/ (em|no|na|in|near|en) (.+)$/)
@@ -533,6 +542,8 @@ export function understand(typed: string, { directory, cities, lang }: SearchCon
 
 export interface Tag {
   id: string
+  /** A que filtro a escolha pertence. */
+  group: string
   label: string
   /** Filtro de verdade, e não o lugar ou o texto buscado. */
   filter: boolean
@@ -541,16 +552,24 @@ export interface Tag {
 
 export function tagsOf(filters: Filters, directory: Directory, t: Text, lang: Lang): Tag[] {
   const tags: Tag[] = []
-  const add = (id: string, label: string, remove: Tag['remove'], filter = true) => tags.push({ id, label, remove, filter })
+  const add = (id: string, label: string, remove: Tag['remove'], filter = true, group = id) => tags.push({ id, group, label, remove, filter })
+  const each = <T extends string | number>(
+    group: 'days' | 'periods' | 'organizations' | 'traditions' | 'marriages',
+    values: T[],
+    label: (value: T) => string,
+  ) => {
+    for (const value of values)
+      add(`${group}-${value}`, label(value), (f) => Object.assign(f, { [group]: (f[group] as T[]).filter((other) => other !== value) }), true, group)
+  }
   if (filters.place) add('place', filters.place.postalCode ? filters.place.name : placeLabel(filters.place, lang), (f) => (f.place = null), false)
   if (filters.region) add('region', regionName(directory, filters.region, lang), (f) => (f.region = null), false)
   if (filters.text) add('text', `“${filters.text}”`, (f) => (f.text = ''), false)
-  for (const day of [...filters.days].sort()) add(`day-${day}`, t.days.long[day]!, (f) => (f.days = f.days.filter((other) => other !== day)))
-  if (filters.period) add('period', t.filters[filters.period], (f) => (f.period = null))
-  if (filters.organization) add('organization', organizationShort(directory.organizations.get(filters.organization), lang), (f) => (f.organization = null))
-  if (filters.tradition) add('tradition', t.traditions[filters.tradition], (f) => (f.tradition = null))
+  each('days', [...filters.days].sort(), (day) => t.days.long[day]!)
+  each('periods', filters.periods, (period) => t.filters[period])
+  each('organizations', filters.organizations, (slug) => organizationShort(directory.organizations.get(slug), lang))
+  each('traditions', filters.traditions, (tradition) => t.traditions[tradition])
   if (filters.women) add('women', filters.women === 'yes' ? t.filters.womenYes : t.filters.womenNo, (f) => (f.women = null))
-  if (filters.marriage) add('marriage', `${t.filters.marriage}: ${t.marriage[filters.marriage].toLowerCase()}`, (f) => (f.marriage = null))
+  each('marriages', filters.marriages, (marriage) => `${t.filters.marriage}: ${t.marriage[marriage].toLowerCase()}`)
   if (filters.withTimes) add('withTimes', t.filters.withTimes, (f) => (f.withTimes = false))
   if (filters.english) add('english', t.filters.inEnglish, (f) => (f.english = false))
   if (filters.saved) add('saved', t.filters.saved, (f) => (f.saved = false))
@@ -559,19 +578,30 @@ export function tagsOf(filters: Filters, directory: Directory, t: Text, lang: La
 
 const itemsWord = (directory: Directory, t: Text) => (directory.byDiocese ? t.common.diocesesTitle : t.search.churches)
 
+/** "ACNA, ACC e APA". */
+function listed(names: string[], t: Text): string {
+  const last = names.at(-1) ?? ''
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')}${t.common.and}${last}` : last
+}
+const organizationNames = (filters: Filters, directory: Directory, t: Text, lang: Lang) =>
+  listed(
+    filters.organizations.map((slug) => organizationShort(directory.organizations.get(slug), lang)),
+    t,
+  )
+
 /** "Igrejas em Recife, domingo de manhã". */
 export function phraseOf(filters: Filters, directory: Directory, t: Text, lang: Lang): string {
   const what = [
     itemsWord(directory, t),
-    filters.organization && organizationShort(directory.organizations.get(filters.organization), lang),
-    filters.tradition && `(${t.traditions[filters.tradition].toLowerCase()})`,
+    organizationNames(filters, directory, t, lang),
+    filters.traditions.length && `(${filters.traditions.map((tradition) => t.traditions[tradition].toLowerCase()).join(', ')})`,
     filters.text && `“${filters.text}”`,
     filters.english && t.filters.inEnglish.toLowerCase(),
     filters.place &&
       (filters.place.postalCode ? `${t.results.nearPostalCode} ${filters.place.name}` : t.results.in(cityName(filters.place.name, lang, filters.place.region))),
     filters.region && inRegion(filters.region, directory, t, lang),
   ]
-  const when = [filters.days.map((day) => t.days.long[day]).join(', '), filters.period && t.periods[filters.period]]
+  const when = [filters.days.map((day) => t.days.long[day]).join(', '), filters.periods.map((period) => t.periods[period]).join(', ')]
   return [what.filter(Boolean).join(' '), when.filter(Boolean).join(' ')].filter(Boolean).join(', ')
 }
 
@@ -604,7 +634,8 @@ export function titleOf(filters: Filters, directory: Directory, t: Text, lang: L
     return `${items} ${filters.place.postalCode ? `${t.results.nearPostalCode} ${filters.place.name}` : t.results.near(cityName(filters.place.name, lang, filters.place.region))}`
   if (filters.region) return `${items} ${inRegion(filters.region, directory, t, lang)}`
   if (filters.text) return t.results.resultsFor(filters.text)
-  if (filters.organization) return `${items}: ${organizationShort(directory.organizations.get(filters.organization), lang)}`
+  // Com muitas, o título não cabe no celular; os filtros marcados já dizem quais são.
+  if (filters.organizations.length && filters.organizations.length <= 3) return `${items}: ${organizationNames(filters, directory, t, lang)}`
   return `${items} ${countryIn(directory, lang)}`
 }
 
@@ -704,10 +735,19 @@ export function regionWord(text: string, directory: Pick<Directory, 'country'>, 
         .replace('state', word)
 }
 
-/** O que muda ao tirar cada filtro, quando a busca não achou nada. */
+/** O que muda ao tirar cada filtro, com todas as escolhas dele, quando a busca não achou nada. */
 export function wayOut(filters: Filters, directory: Directory, t: Text, lang: Lang, saved: ReadonlySet<string>): Array<{ tag: Tag; count: number }> {
-  return tagsOf(filters, directory, t, lang)
-    .filter((tag) => tag.id !== 'place')
+  const groups = new Map<string, Tag[]>()
+  for (const tag of tagsOf(filters, directory, t, lang)) if (tag.id !== 'place') groups.set(tag.group, [...(groups.get(tag.group) ?? []), tag])
+  return [...groups.values()]
+    .map((tags): Tag => ({
+      ...tags[0]!,
+      label: listed(
+        tags.map((tag) => tag.label),
+        t,
+      ),
+      remove: (next) => tags.forEach((tag) => tag.remove(next)),
+    }))
     .map((tag) => {
       const without = cloneFilters(filters)
       tag.remove(without)
@@ -716,7 +756,27 @@ export function wayOut(filters: Filters, directory: Directory, t: Text, lang: La
     .filter((entry) => entry.count)
 }
 
-export const cloneFilters = (filters: Filters): Filters => ({ ...filters, days: [...filters.days] })
+export const cloneFilters = (filters: Filters): Filters => ({
+  ...filters,
+  days: [...filters.days],
+  periods: [...filters.periods],
+  organizations: [...filters.organizations],
+  traditions: [...filters.traditions],
+  marriages: [...filters.marriages],
+})
+
+/** Buscas guardadas no aparelho quando cada filtro só aceitava uma escolha. */
+type OldFilters = Partial<Filters & { period: Period | null; organization: string | null; tradition: Tradition | null; marriage: Marriage | null }>
+
+export function restoreFilters({ period, organization, tradition, marriage, ...stored }: OldFilters): Filters {
+  const old = emptyFilters({
+    periods: period ? [period] : [],
+    organizations: organization ? [organization] : [],
+    traditions: tradition ? [tradition] : [],
+    marriages: marriage ? [marriage] : [],
+  })
+  return { ...old, ...stored }
+}
 
 /* ---------- filtros no endereço da página ---------- */
 
@@ -732,26 +792,29 @@ export function filtersToQuery(filters: Filters, lang: Lang): Record<string, str
   if (place && !place.postalCode) query.at = `${place.lat.toFixed(2)},${place.lng.toFixed(2)}`
   if (filters.region) query.region = filters.region
   if (filters.days.length) query.day = [...filters.days].sort().join(',')
-  if (filters.period) query.time = filters.period
-  if (filters.organization) query.org = filters.organization
-  if (filters.tradition) query.tradition = filters.tradition
+  if (filters.periods.length) query.time = filters.periods.join(',')
+  if (filters.organizations.length) query.org = filters.organizations.join(',')
+  if (filters.traditions.length) query.tradition = filters.traditions.join(',')
   if (filters.women) query.women = filters.women
-  if (filters.marriage) query.marriage = filters.marriage
+  if (filters.marriages.length) query.marriage = filters.marriages.join(',')
   if (filters.english) query.english = '1'
   if (filters.withTimes) query.times = '1'
   if (filters.saved) query.saved = '1'
   return query
 }
 
-const TRADITION_VALUES = ['anglo-catholic', 'reformed', 'evangelical', 'charismatic', 'broad']
-const MARRIAGE_VALUES = ['inclusive', 'blessings', 'man-woman', 'two-teachings', 'discerning']
+const PERIOD_VALUES: Period[] = ['morning', 'afternoon', 'evening']
+const TRADITION_VALUES: Tradition[] = ['anglo-catholic', 'reformed', 'evangelical', 'charismatic', 'broad']
+const MARRIAGE_VALUES: Marriage[] = ['inclusive', 'blessings', 'man-woman', 'two-teachings', 'discerning']
 
 export function filtersFromQuery(query: Query, context: SearchContext): Filters {
   const read = (name: string) => {
     const value = query[name]
     return typeof value === 'string' ? value : ''
   }
-  const oneOf = <T extends string>(name: string, values: readonly string[]) => (values.includes(read(name)) ? (read(name) as T) : null)
+  /** "acna,acc,apa": só o que existe, uma vez cada. */
+  const listOf = <T extends string>(name: string, exists: (value: string) => boolean) => [...new Set(read(name).split(','))].filter(exists) as T[]
+  const among = (values: readonly string[]) => (value: string) => values.includes(value)
   const typed = read('q')
   const filters = typed ? understand(typed, context) : emptyFilters()
   const at = read('at').match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/)
@@ -768,12 +831,15 @@ export function filtersFromQuery(query: Query, context: SearchContext): Filters 
     .map(Number)
   if (context.directory.hasTimes) {
     if (days.length) filters.days = days
-    filters.period = oneOf<Period>('time', ['morning', 'afternoon', 'evening']) ?? filters.period
+    const periods = listOf<Period>('time', among(PERIOD_VALUES))
+    if (periods.length) filters.periods = periods
   }
-  if (context.directory.organizations.has(read('org'))) filters.organization = read('org')
-  filters.tradition = oneOf<Tradition>('tradition', TRADITION_VALUES) ?? filters.tradition
-  filters.women = oneOf<'yes' | 'no'>('women', ['yes', 'no'])
-  filters.marriage = oneOf<Marriage>('marriage', MARRIAGE_VALUES)
+  const organizations = listOf<string>('org', (slug) => context.directory.organizations.has(slug))
+  if (organizations.length) filters.organizations = organizations
+  const traditions = listOf<Tradition>('tradition', among(TRADITION_VALUES))
+  if (traditions.length) filters.traditions = traditions
+  filters.women = read('women') === 'yes' ? 'yes' : read('women') === 'no' ? 'no' : null
+  filters.marriages = listOf<Marriage>('marriage', among(MARRIAGE_VALUES))
   filters.english = read('english') === '1' || filters.english
   filters.withTimes = read('times') === '1'
   filters.saved = read('saved') === '1'

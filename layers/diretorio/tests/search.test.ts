@@ -16,10 +16,13 @@ import {
   localWords,
   matchingCities,
   regionWord,
+  restoreFilters,
   search,
   similarCities,
+  tagsOf,
   titleOf,
   understand,
+  wayOut,
 } from '../lib/search'
 import { brazil, church, cities, directory, unitedStates } from './fixtures'
 
@@ -100,7 +103,7 @@ describe('título da busca numa região', () => {
 describe('busca em uma frase só', () => {
   it('entende dia, período e cidade', () => {
     const filters = understand('culto domingo de manhã no Recife', context, wednesday)
-    expect(filters).toMatchObject({ days: [0], period: 'morning', text: '' })
+    expect(filters).toMatchObject({ days: [0], periods: ['morning'], text: '' })
     expect(filters.place?.name).toBe('Recife')
   })
 
@@ -109,10 +112,10 @@ describe('busca em uma frase só', () => {
   })
 
   it('entende jurisdição, idioma e tradição', () => {
-    expect(understand('IEAB', context).organization).toBe('ieab')
+    expect(understand('IEAB', context).organizations).toEqual(['ieab'])
     expect(understand('igreja em inglês', context).english).toBe(true)
     expect(understand('church in english', { ...context, directory: { ...context.directory, items: [] } }).english).toBe(false)
-    expect(understand('anglocatólica', context).tradition).toBe('anglo-catholic')
+    expect(understand('anglocatólica', context).traditions).toEqual(['anglo-catholic'])
   })
 
   it('entende CEP pela igreja de número mais próximo', () => {
@@ -286,11 +289,11 @@ describe('filtros no endereço', () => {
   it('voltam iguais', () => {
     const filters = emptyFilters({
       days: [0, 6],
-      period: 'evening',
-      organization: 'iab',
-      tradition: 'evangelical',
+      periods: ['morning', 'evening'],
+      organizations: ['iab', 'ieab'],
+      traditions: ['evangelical', 'reformed'],
       women: 'yes',
-      marriage: 'man-woman',
+      marriages: ['man-woman', 'blessings'],
       english: true,
       withTimes: true,
       region: 'PE',
@@ -300,6 +303,61 @@ describe('filtros no endereço', () => {
 
   it('ignoram o que não existe', () => {
     expect(filtersFromQuery({ org: 'nada', day: '9', tradition: 'x', region: 'ZZ', at: 'abc' }, context)).toEqual(emptyFilters())
+  })
+})
+
+describe('mais de uma escolha no mesmo filtro', () => {
+  const t = textFor('pt')
+  const found = (over: Parameters<typeof emptyFilters>[0]) => search(emptyFilters(over), directory).length
+
+  it('soma as jurisdições, as tradições e os casamentos, e cruza um filtro com o outro', () => {
+    expect([found({ organizations: ['iab'] }), found({ organizations: ['ieab'] }), found({ organizations: ['iab', 'ieab'] })]).toEqual([1, 2, 3])
+    expect(found({ traditions: ['evangelical', 'broad'] })).toBe(3)
+    expect(found({ marriages: ['man-woman', 'inclusive'] })).toBe(3)
+    expect(found({ periods: ['morning', 'evening'] })).toBe(2)
+    expect(found({ organizations: ['iab', 'ieab'], traditions: ['broad'] })).toBe(2)
+  })
+
+  it('tira uma escolha sem mexer nas outras', () => {
+    const filters = emptyFilters({ organizations: ['iab', 'ieab'] })
+    const tags = tagsOf(filters, directory, t, 'pt')
+    expect(tags.map((tag) => tag.label)).toEqual(['IAB', 'IEAB'])
+    tags[0]!.remove(filters)
+    expect(filters.organizations).toEqual(['ieab'])
+  })
+
+  it('diz no título quais são', () => {
+    expect(titleOf(emptyFilters({ organizations: ['iab', 'ieab'] }), directory, t, 'pt')).toBe('Igrejas: IAB e IEAB')
+  })
+
+  it('entende as siglas digitadas juntas', () => {
+    for (const typed of ['IAB, IEAB', 'IAB ou IEAB', 'iab e ieab no Recife']) {
+      const filters = understand(typed, context)
+      expect(filters).toMatchObject({ organizations: ['iab', 'ieab'], text: '' })
+    }
+    expect(understand('sábado e domingo', context)).toMatchObject({ days: [0, 6], text: '' })
+  })
+
+  it('sem resultado, oferece tirar o filtro inteiro, e não uma escolha só', () => {
+    const filters = emptyFilters({ region: 'SP', days: [0, 6] })
+    const out = wayOut(filters, directory, t, 'pt', new Set())
+    expect(out.map(({ tag, count }) => [tag.label, count])).toEqual([
+      ['São Paulo', 2],
+      ['domingo e sábado', 1],
+    ])
+  })
+
+  it('do endereço, aceita uma ou várias e ignora a que não existe', () => {
+    expect(filtersFromQuery({ org: 'iab' }, context).organizations).toEqual(['iab'])
+    expect(filtersFromQuery({ org: 'iab,nada,ieab,iab' }, context).organizations).toEqual(['iab', 'ieab'])
+  })
+
+  it('abre as buscas guardadas no aparelho antes desta mudança', () => {
+    const { periods, organizations, traditions, marriages, ...rest } = emptyFilters({ text: 'catedral' })
+    expect([periods, organizations, traditions, marriages].flat()).toEqual([])
+    expect(restoreFilters({ ...rest, period: 'morning', organization: 'iab', tradition: null, marriage: null })).toEqual(
+      emptyFilters({ text: 'catedral', periods: ['morning'], organizations: ['iab'] }),
+    )
   })
 })
 
