@@ -2,7 +2,7 @@
 import type { InboxRef } from '../lib/types'
 
 /** Resolver ou descartar sem mudar nenhuma igreja. Descartar pede só um toque no motivo. */
-const props = defineProps<{ items: InboxRef[], resolve?: string }>()
+const props = defineProps<{ items: InboxRef[], resolve?: string, /** Não há o que publicar: resolver é o próximo passo. */ done?: boolean }>()
 const emit = defineEmits<{ settled: [ids: string[]] }>()
 const { notify, undo } = usePanel()
 const choosing = ref(false)
@@ -40,7 +40,7 @@ async function mark(status: 'approved' | 'rejected', reason: string | null) {
 <template>
   <div class="pn-actions">
     <button type="button" class="bt p3" @click="discard()"><PnIcon name="cross" />{{ items.length > 1 ? `Descartar os ${items.length}` : 'Descartar' }}</button>
-    <button type="button" class="bt p3" :disabled="busy" @click="mark('approved', null)"><PnIcon name="check" />{{ resolve ?? (items.length > 1 ? `Resolver os ${items.length} sem mudar nada` : 'Resolver sem mudar nada') }}</button>
+    <button type="button" :class="['bt', done ? 'p1' : 'p3']" :disabled="busy" @click="mark('approved', null)"><PnIcon name="check" />{{ resolve ?? (items.length > 1 ? `Resolver os ${items.length} sem mudar nada` : 'Resolver sem mudar nada') }}</button>
     <PnSheet :open="choosing" :title="target.length > 1 ? `Por que descartar os ${target.length}?` : 'Por que descartar?'" @close="choosing = false">
       <ul class="pn-reasons"><li v-for="reason in REASONS" :key="reason"><button type="button" :disabled="busy" @click="mark('rejected', reason)">{{ reason }}<PnIcon name="next" /></button></li></ul>
       <form class="pn-other" @submit.prevent="note.trim() && mark('rejected', note)"><label class="pn-field pn-grow"><span>Outro motivo</span><input v-model="note" maxlength="300" /></label><button type="submit" class="bt p2" :disabled="busy || !note.trim()">Descartar</button></form>

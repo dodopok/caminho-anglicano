@@ -24,6 +24,8 @@ const props = withDefaults(defineProps<{
   review?: boolean
   /** A pessoa avisou que o ponto está errado: procurar mesmo com o endereço igual. */
   seekPoint?: boolean
+  /** O que dizer quando não há nenhuma mudança. */
+  idle?: string
 }>(), { church: null, start: null, focus: () => [], inbox: null, source: '', email: '' })
 const emit = defineEmits<{ saved: [saved: Saved], dirty: [dirty: boolean] }>()
 
@@ -157,9 +159,9 @@ const reset = () => (form.value = structuredClone(from.value))
 <template>
   <div ref="root" class="pn-editor" @keydown="onKey">
     <section v-if="review" class="pn-card pn-review">
-      <h2>{{ changes.length ? 'Como fica se você publicar' : 'O que mudar na ficha' }}</h2>
+      <h2>{{ changes.length ? 'Como fica se você publicar' : idle ? 'Nada de novo' : 'O que mudar na ficha' }}</h2>
       <PnChanges v-if="changes.length" :changes="changes" @revert="revert(form, from, $event)" />
-      <p v-else class="mut">Leia o que a pessoa contou e corrija abaixo. Nada foi mudado ainda.</p>
+      <p v-else class="mut">{{ idle || 'Leia o que a pessoa contou e corrija abaixo. Nada foi mudado ainda.' }}</p>
     </section>
 
     <div v-if="pointState !== 'idle'" class="pn-point" :class="`is-${pointState}`" role="status">

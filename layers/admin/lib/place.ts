@@ -39,6 +39,8 @@ export const isSentence = (text: string) => {
 }
 
 const POSTAL = /[\s,-]+(\d{5}-\d{3}|\d{5}(?:-\d{4})?|[A-Z]\d[A-Z]\s?\d[A-Z]\d|[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2})$/i
+/** Siglas de estado que no endereço costumam ser outra coisa. */
+const DIRECTIONS = /^(NE|SE|CT)$/
 const COUNTRY = /[\s,]+(usa|u\.s\.a\.|united states(?: of america)?|brasil|brazil|canada|canadá|united kingdom|uk)\.?$/i
 
 /** "2141 Porter SW\nWyoming, MI 49509" → rua, cidade, estado e código postal, cada um no seu campo. */
@@ -50,19 +52,20 @@ export function splitAddress(text: string, regions: Region[], city = ''): Addres
     found.postalCode = postal[1]!.toUpperCase()
     rest = rest.slice(0, postal.index)
   }
-  const tail = rest.match(/[\s,/-]+([^,/-]+)$/)?.[1]?.trim() ?? ''
+  const tail = rest.split(/[,/-]/).at(-1)!.trim()
   const regionAt = (part: string) => regions.find(({ code, names }) => part === code || [names.pt, names.en].some((name) => name && normalize(name) === normalize(part)))
   const words = tail.split(/\s+/)
   let region: Region | undefined
   for (let from = 0; from < words.length && !region; from++) {
     const part = words.slice(from).join(' ')
     region = regionAt(part)
-    // Cidade com o nome do estado ("New York") só é estado quando ainda sobra a cidade antes.
-    if (region) {
-      const before = rest.slice(0, rest.length - part.length).replace(/[\s,/-]+$/, '')
-      if (!before) region = undefined
-      else rest = before
-    }
+    if (!region) continue
+    const before = rest.slice(0, rest.length - part.length).replace(/[\s,/-]+$/, '')
+    const afterCity = Boolean(city) && normalize(before).endsWith(normalize(city))
+    // "Rua Bahia" não é a Bahia, "I Street NE" não é o Nebraska, e "New York" pode ser só a cidade.
+    const isState = afterCity || (from ? part === region.code && Boolean(postal) && !DIRECTIONS.test(part) : normalize(part) !== normalize(city))
+    if (before && isState) rest = before
+    else region = undefined
   }
   if (region) found.region = region.code
   const end = city && rest.toLowerCase().endsWith(city.toLowerCase()) ? rest.slice(0, rest.length - city.length) : null

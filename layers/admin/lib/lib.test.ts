@@ -6,7 +6,7 @@ import { changesOf, formOf, newChurchOf, patchOf, problemsOf, revert } from './f
 import { noticeOf, sectionOf } from './notice'
 import { isSentence, parsePoint, pickPlace, splitAddress } from './place'
 import { parseServices, parseTimes, parseWeeks, serviceText } from './services'
-import { countryOf, formFromSubmission } from './submission'
+import { complete, countryOf, formFromSubmission } from './submission'
 import { combine, partsOf, rowsOf, rowText } from './group'
 import { parseLanguages } from './languages'
 import { kindFrom, linkFrom } from './links'
@@ -162,6 +162,30 @@ describe('cadastros', () => {
   })
 })
 
+describe('cadastro de igreja que já está no site', () => {
+  const sent = (over: object = {}) => formFromSubmission({ name: 'Missão Santo Agostinho', jurisdiction: 'IEAB', address: 'Rua Zurick, 625, Belo Horizonte - MG, Brasil', schedules: 'domingo, 10:00', website: 'www.exemplo.org/', ...over }, country)
+  const from = formOf(church)
+  it('não propõe nada quando a ficha já diz tudo', () => {
+    const { form, differs } = complete(from, sent())
+    expect([changesOf(from, form), differs]).toEqual([[], []])
+  })
+  it('completa o que falta e soma o horário novo', () => {
+    const { form, differs } = complete(from, sent({ schedules: 'domingo, 10:00\nquarta, 19:30', website: 'https://www.facebook.com/missao' }))
+    expect(changesOf(from, form).map(({ key }) => key)).toEqual(['services', 'links.facebook'])
+    expect([form.services.length, differs]).toEqual([2, []])
+  })
+  it('o que contradiz a ficha espera uma escolha', () => {
+    const other = sent({ website: 'novo.org' })
+    expect(complete(from, other).differs.map(({ key }) => key)).toEqual(['links.website'])
+    expect(changesOf(from, complete(from, other).form)).toEqual([])
+    expect(complete(from, other, new Set(['links.website'])).form.links.website).toBe('https://novo.org')
+  })
+  it('entende o endereço inteiro escrito na linha da rua', () => {
+    const us = { ...country, country: { ...country.country, code: 'US', names: { pt: 'Estados Unidos', en: 'United States' } }, regions: [{ code: 'VT', names: { pt: 'Vermont', en: 'Vermont' } }] } as PanelCountry
+    expect(formFromSubmission({ name: 'x', jurisdiction: 'x', address: '38 Grand Ave., Swanton, VT 05488, Swanton, VT, Estados Unidos', description: 'País: Estados Unidos. Idioma do culto: Inglês.' }, us)).toMatchObject({ address: '38 Grand Ave.', city: 'Swanton', region: 'VT', postalCode: '05488', languages: [] })
+  })
+})
+
 it('a planilha não executa o que alguém escreveu', () => {
   expect(csvCell('=HYPERLINK("x")')).toBe('"\'=HYPERLINK(""x"")"')
   expect(csvCell('+55 31 3413-5855')).toBe('+55 31 3413-5855')
@@ -214,6 +238,8 @@ describe('respostas livres viram sugestão', () => {
       expect(splitAddress('1 Main St, New York, New York 10001', regions)).toEqual({ address: '1 Main St', city: 'New York', region: 'NY', postalCode: '10001' })
       expect(splitAddress('Rua Nova, 10 - Centro, Belo Horizonte - MG, 30140-000', regions, 'Belo Horizonte')).toEqual({ address: 'Rua Nova, 10 - Centro', city: 'Belo Horizonte', region: 'MG', postalCode: '30140-000' })
       expect(splitAddress('Rua Nova, 10', regions, 'Recife')).toEqual({ address: 'Rua Nova, 10' })
+      expect(splitAddress('Rua Minas Gerais', regions, 'Recife')).toEqual({ address: 'Rua Minas Gerais' })
+      expect(splitAddress('1 Main St, New York', regions, 'New York')).toEqual({ address: '1 Main St', city: 'New York' })
       expect(splitAddress('12345 Old Mill Rd', regions)).toEqual({ address: '12345 Old Mill Rd' })
     })
     it('não toma uma frase por endereço', () => {
