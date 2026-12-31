@@ -570,6 +570,11 @@ equipe não tem o que corrigir, e nem o formulário nem o servidor aceitam. As p
 e motivo saem de `questionsFor`, em `lib/report.ts`; nas posições são as opções do quiz. Quem viu o
 erro mas não sabe o certo conta o que viu (`clue`).
 
+Dá para corrigir vários campos da mesma página e enviar tudo de uma vez ("Corrigir mais alguma
+coisa"); como a pessoa sabe é perguntado uma vez só. O pedido leva `{ reports: [...] }`, o servidor
+grava um aviso por correção e manda uma mensagem só no Telegram. Fechar com correções por enviar
+avisa antes de perdê-las.
+
 O aviso vai para `/api/submissions/report` e o cadastro para `/api/submissions/church`, no
 localizador. Cada aviso fica em `bulk_church_submissions` duas vezes: como texto, em `bulk_data`, e
 como dados, em `details` (`reportDetails`, em `layers/localizador/server/utils/churchReport.ts`),

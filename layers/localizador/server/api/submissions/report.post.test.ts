@@ -35,14 +35,14 @@ async function send(body: object) {
   const handler = (await import('./report.post')).default as unknown as (event: H3Event) => Promise<unknown>
   return handler({ waitUntil: vi.fn() } as unknown as H3Event)
 }
-const savedText = () => insert.mock.calls[0][0].bulk_data as string
+const savedText = () => insert.mock.calls[0][0][0].bulk_data as string
 
 describe('POST /api/submissions/report', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.spyOn(console, 'error').mockImplementation(() => {})
     foundChurch = churchRow
-    insert = vi.fn(() => ({ select: () => ({ single: async () => ({ data: { id: 'x', bulk_data: '' }, error: null }) }) }))
+    insert = vi.fn((rows: object[]) => ({ select: async () => ({ data: rows.map((_, index) => ({ id: index ? `x${index}` : 'x' })), error: null }) }))
     vi.mocked(createClient).mockReturnValue({
       from: (table: string) => table === 'churches'
         ? { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: foundChurch, error: null }) }) }) }
@@ -75,29 +75,42 @@ describe('POST /api/submissions/report', () => {
       'Como você sabe? Estive lá'
     ].join('\n'))
     expect(savedText()).not.toMatch(/segredo@exemplo.com|vindo do navegador/)
-    expect(sendTelegramNotification).toHaveBeenCalledWith('church_report', expect.objectContaining({ id: 'x', name: 'Paróquia da Trindade' }))
+    expect(sendTelegramNotification).toHaveBeenCalledWith('church_report', { id: 'x', notices: [expect.objectContaining({ name: 'Paróquia da Trindade' })] })
   })
 
   it('grava também como dados, com os códigos', async () => {
     await send(worship)
-    expect(insert.mock.calls[0][0].details).toMatchObject({ version: 1, part: { id: 'worship' }, answers: [{ values: ['informal'] }, { values: ['visit'] }] })
-    expect(insert.mock.calls[0][0].details).not.toHaveProperty('website')
+    expect(insert.mock.calls[0][0][0].details).toMatchObject({ version: 1, part: { id: 'worship' }, answers: [{ values: ['informal'] }, { values: ['visit'] }] })
+    expect(insert.mock.calls[0][0][0].details).not.toHaveProperty('website')
+  })
+
+  it('várias correções juntas: um aviso por correção, uma mensagem só', async () => {
+    const languages = { ...worship, part: { id: 'languages', label: 'Idiomas do culto' }, answers: [{ id: 'languages', question: 'Em que línguas?', answer: 'Inglês', values: ['en'] }] }
+    await send({ reports: [worship, languages] })
+    expect(insert).toHaveBeenCalledTimes(1)
+    expect(insert.mock.calls[0][0]).toMatchObject([{ status: 'pending', details: { part: { id: 'worship' } } }, { details: { part: { id: 'languages' } } }])
+    expect(sendTelegramNotification).toHaveBeenCalledTimes(1)
+    expect(sendTelegramNotification.mock.calls[0][1].notices).toHaveLength(2)
+  })
+
+  it('recusa correções de páginas diferentes, vazias ou demais no mesmo envio', async () => {
+    for (const reports of [[worship, { ...worship, churchId: null }], [worship, { ...worship, answers: [] }], [], Array(16).fill(worship)])
+      await expect(send({ reports })).rejects.toMatchObject({ statusCode: 400 })
+    expect(insert).not.toHaveBeenCalled()
   })
 
   it('não perde o aviso se o banco ainda não tem a coluna dos dados', async () => {
     let first = true
     insert.mockImplementation(() => ({
-      select: () => ({
-        single: async () => {
-          const refused = first
-          first = false
-          return refused ? { data: null, error: { code: 'PGRST204' } } : { data: { id: 'x' }, error: null }
-        }
-      })
+      select: async () => {
+        const refused = first
+        first = false
+        return refused ? { data: null, error: { code: 'PGRST204' } } : { data: [{ id: 'x' }], error: null }
+      }
     }))
     await expect(send(worship)).resolves.toEqual({ success: true })
     expect(insert).toHaveBeenCalledTimes(2)
-    expect(insert.mock.calls[1][0]).not.toHaveProperty('details')
+    expect(insert.mock.calls[1][0][0]).not.toHaveProperty('details')
   })
 
   it('a página em inglês abre em findanglican.com, e nunca fora do site', async () => {

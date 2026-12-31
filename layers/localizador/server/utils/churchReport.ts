@@ -49,6 +49,18 @@ export const ChurchReportSchema = z.object({
 
 export type ChurchReport = z.infer<typeof ChurchReportSchema>
 
+/** Quantas correções da mesma página cabem num envio. */
+export const MAX_REPORTS = 15
+
+/** Uma correção, ou várias da mesma página enviadas juntas. Cada uma vira um aviso na fila. */
+export const ReportSubmissionSchema = z.union([
+  z.object({ reports: z.array(ChurchReportSchema).min(1).max(MAX_REPORTS) }),
+  ChurchReportSchema.transform(report => ({ reports: [report] }))
+]).refine(
+  ({ reports }) => new Set(reports.map(({ churchId, target }) => `${churchId}/${target?.kind}/${target?.slug}`)).size === 1,
+  { message: 'As correções são de páginas diferentes', path: ['reports'] }
+)
+
 /** O aviso pronto para mostrar: vira o texto do painel e a mensagem do Telegram. */
 export interface ReportNotice {
   /** "Paróquia da Trindade", ou vazio quando é sobre o site. */
@@ -58,7 +70,7 @@ export interface ReportNotice {
   part: string
   reason: string
   current: string
-  answers: Array<{ question: string, answer: string }>
+  answers: Array<{ id: string, question: string, answer: string }>
   message: string
   contact: string
   english: boolean
@@ -89,7 +101,7 @@ export function reportNotice(report: ChurchReport, row: ChurchWithJurisdiction |
     part: oneLine(report.part?.label ?? '') || (church ? reportField(report.field)?.label || 'Outra coisa' : ''),
     reason: oneLine(report.reason?.label ?? ''),
     current: report.current || (church ? currentValue(church, report.field) : ''),
-    answers: report.answers.map(({ question, answer }) => ({ question: oneLine(question), answer })),
+    answers: report.answers.map(({ id, question, answer }) => ({ id, question: oneLine(question), answer })),
     message: report.message,
     contact: oneLine(report.contact),
     english: report.lang === 'en',

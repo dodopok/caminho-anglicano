@@ -1,9 +1,12 @@
+import { rowsOf } from '../lib/group'
 import type { InboxItem, InboxKind, InboxPage, InboxStatus } from '../lib/types'
 
 const PAGE = 40
 
 /** A lista aberta na caixa. Fica viva enquanto a pessoa vai de um item a outro. */
 const items = shallowRef<InboxItem[]>([])
+/** Os avisos da mesma igreja numa linha só. */
+const rows = computed(() => rowsOf(items.value))
 const total = ref(0)
 const kind = ref<InboxKind | null>(null)
 const status = ref<InboxStatus>('pending')
@@ -39,15 +42,18 @@ async function load({ more = false, quiet = false } = {}) {
 }
 
 /** Tira o que foi resolvido da lista de pendentes e diz qual abrir em seguida. */
-function settle(id: string): string | null {
-  const index = items.value.findIndex((item) => item.id === id)
+function settle(ids: string[]): string | null {
   const { pending } = usePanel()
-  const settled = items.value[index]
-  if (status.value !== 'pending' || !settled) return null
-  items.value = items.value.filter((item) => item.id !== id)
-  total.value = Math.max(0, total.value - 1)
-  pending.value = { ...pending.value, [settled.kind]: Math.max(0, pending.value[settled.kind] - 1) }
-  return (items.value[index] ?? items.value[index - 1])?.id ?? null
+  const settled = items.value.filter((item) => ids.includes(item.id))
+  if (status.value !== 'pending' || !settled.length) return null
+  const index = rows.value.findIndex((row) => row.items.includes(settled[0]!))
+  items.value = items.value.filter((item) => !ids.includes(item.id))
+  total.value = Math.max(0, total.value - settled.length)
+  const left = { ...pending.value }
+  for (const { kind } of settled) left[kind] = Math.max(0, left[kind] - 1)
+  pending.value = left
+  // O que ficou da mesma igreja continua na mesma linha, e é o próximo.
+  return (rows.value[index] ?? rows.value[index - 1])?.id ?? null
 }
 
-export const useInbox = () => ({ items, total, kind, status, query, loading, problem, loaded, load, settle })
+export const useInbox = () => ({ items, rows, total, kind, status, query, loading, problem, loaded, load, settle })

@@ -137,6 +137,11 @@ export interface ReportDraft extends ReportTarget {
 
 /** Resposta em que a pessoa diz que nenhuma das opções serve, e escreve a dela. */
 const OTHER = 'other'
+/** Mais uma além das marcadas, que a pessoa escreve. */
+const MORE = 'more'
+/** Línguas a oferecer: as que a página mostra, as mais comuns no país e as que mais aparecem no mundo. */
+const COMMON_LANGUAGES = ['en', 'es', 'pt', 'fr']
+const LANGUAGE_CHOICES = 8
 /** Mais opções que isto cansam em botões: vira uma lista para abrir. */
 const MANY_OPTIONS = 8
 const NEARBY_KM = 3
@@ -158,6 +163,15 @@ function serviceOptions(item: Item, t: Text, lang: Lang): QuestionOption[] {
     })
   }
   return [...seen.values()]
+}
+
+function languageOptions(item: Item | undefined, directory: Directory, lang: Lang): QuestionOption[] {
+  const current = item?.church?.languages ?? []
+  const uses = new Map<string, number>()
+  for (const entry of directory.items) for (const code of entry.church?.languages ?? []) uses.set(code, (uses.get(code) ?? 0) + 1)
+  const local = [...uses].sort(([, a], [, b]) => b - a).map(([code]) => code)
+  const codes = [...new Set([...current, ...local.slice(0, LANGUAGE_CHOICES - COMMON_LANGUAGES.length), ...COMMON_LANGUAGES, ...local])]
+  return codes.slice(0, Math.max(LANGUAGE_CHOICES, current.length)).map((value) => ({ value, label: capitalize(languageName(value, lang)) }))
 }
 
 /** As perguntas que faltam para a equipe poder corrigir. Mudam conforme a pessoa responde. */
@@ -275,7 +289,9 @@ export function questionsFor(draft: ReportDraft, directory: Directory, t: Text, 
     case 'contact-missing':
       return [
         ...choice('kind', ask.contactKind, withOther(Object.entries(ask.contactKinds).map(([value, label]) => ({ value, label })))),
-        { id: 'contact', label: ask.contact, kind: 'text', hint: ask.contactHint },
+        first('kind') === 'clergy'
+          ? { id: 'contact', label: ask.clergy, kind: 'text', placeholder: ask.clergyPlaceholder }
+          : { id: 'contact', label: ask.contact, kind: 'text', hint: ask.contactHint },
         comment,
       ]
     case 'switched': {
@@ -340,19 +356,15 @@ export function questionsFor(draft: ReportDraft, directory: Directory, t: Text, 
             .map((question) => (question.options ? { ...question, oneOf: 'emphasis' } : question))
             .concat(how, comment)
         : [...positions.emphasis!(), ...how, comment]
-    case 'languages':
+    case 'languages': {
+      const options = [...languageOptions(item, directory, lang), { value: MORE, label: ask.moreLanguages }]
       return [
-        {
-          id: 'languages',
-          label: ask.languages,
-          kind: 'text',
-          placeholder: ask.languagesPlaceholder,
-          start: [currentText(draft, directory, t, lang)],
-          mustChange: true,
-        },
+        { id: 'languages', label: ask.languages, kind: 'chips', options, max: options.length, hint: ask.all, start: item?.church?.languages ?? [], mustChange: true },
+        ...(values.languages?.includes(MORE) ? [{ id: `languages-${OTHER}`, label: ask.otherWhich, kind: 'text' as const }] : []),
         ...how,
         comment,
       ]
+    }
     case 'features':
       return [
         {
@@ -394,7 +406,7 @@ export function reportBody(draft: ReportDraft & { contact?: string }, directory:
   const church = item?.church
   const questions = questionsFor(draft, directory, pt, 'pt')
   const answers = questions.flatMap((question) => {
-    const chosen = valueOf(question, values).filter((value) => value.trim() && (!question.options || value !== OTHER))
+    const chosen = valueOf(question, values).filter((value) => value.trim() && (!question.options || (value !== OTHER && value !== MORE)))
     if (!chosen.length) return []
     // O que se escreve em "outra opção" responde à pergunta de cima.
     const asked = questions.find((entry) => question.id === `${entry.id}-${OTHER}`) ?? question
@@ -421,6 +433,17 @@ export function reportBody(draft: ReportDraft & { contact?: string }, directory:
     website: '',
   }
 }
+
+/* ---------- várias correções da mesma página ---------- */
+
+/** Como a pessoa sabe vale para a página toda: pergunta uma vez só. */
+const HOW = ['how', 'how-other', 'link']
+export const howOf = (values: ReportValues): ReportValues => (values.how?.length ? Object.fromEntries(HOW.flatMap((id) => (values[id] ? [[id, values[id]]] : []))) : {})
+/** As perguntas ainda por fazer, quando a pessoa já disse como sabe numa correção anterior. */
+export const withoutHow = (questions: ReportQuestion[], known: ReportValues) => (known.how ? questions.filter((question) => !HOW.includes(question.id)) : questions)
+
+/** Onde escolher outro assunto da mesma página. */
+export const wholePage = ({ item, organization }: ReportTarget): ReportTarget => ({ field: item?.kind === 'church' ? 'church' : 'page', item, organization })
 
 /** Identifica o aviso no aparelho, para o botão mostrar "Avisado". */
 export const reportId = ({ field, item, organization }: ReportTarget) => `${item?.key ?? `organization:${organization?.slug ?? ''}`}/${field}`

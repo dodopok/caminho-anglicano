@@ -1,20 +1,22 @@
 <script setup lang="ts">
 import { organizationTopics } from '../lib/profile'
-import { formOf } from '../lib/form'
+import { formOf, namesOf } from '../lib/form'
+import { combine, partsOf, type Report } from '../lib/group'
 import { KINDS } from '../lib/labels'
 import { noticeOf, sectionOf } from '../lib/notice'
-import { suggest } from '../lib/suggest'
-import type { InboxItem, PanelChurch, PanelCountry, Saved } from '../lib/types'
+import type { InboxItem, InboxRef, InboxRefs, ReportBody, PanelChurch, PanelCountry, Saved } from '../lib/types'
 
-/** Um aviso de erro ou uma mensagem: o que a pessoa disse, e a correção pronta para publicar. */
+/**
+ * Um aviso de erro ou uma mensagem: o que a pessoa disse, e a correção pronta para publicar.
+ * Os outros avisos que esperam sobre a mesma igreja vêm juntos, numa publicação só.
+ */
 const props = defineProps<{ item: Extract<InboxItem, { source: 'report' }> }>()
-const emit = defineEmits<{ settled: [], dirty: [dirty: boolean] }>()
+const emit = defineEmits<{ settled: [ids: string[]], gone: [id: string], dirty: [dirty: boolean] }>()
 const { country: readCountry, notify, published } = usePanel()
 
 const notice = computed(() => noticeOf(props.item.body))
 const details = computed(() => props.item.body.details)
 const isOpen = computed(() => props.item.status === 'pending')
-const inbox = { source: 'report' as const, id: props.item.id }
 
 const church = shallowRef<PanelChurch | null>(null)
 const country = shallowRef<PanelCountry | null>(null)
@@ -43,7 +45,43 @@ onMounted(async () => {
   if (profile.value?.country) country.value = await readCountry(profile.value.country).catch(() => null)
 })
 
-const suggestion = computed(() => church.value && suggest(formOf(church.value.record), details.value, country.value))
+/* ---------- os avisos desta igreja ---------- */
+
+/** Descartados aqui, um a um. */
+const gone = ref(new Set<string>())
+const reports = computed<Report[]>(() => {
+  const mine = { id: props.item.id, at: props.item.at, details: details.value }
+  const others = props.item.kind === 'report'
+    ? (church.value?.inbox ?? []).filter((entry) => entry.kind === 'report' && entry.status === 'pending' && entry.id !== mine.id).map(({ id, at, body }) => ({ id, at, details: (body as ReportBody).details }))
+    : []
+  return [...others.filter(({ details: known }) => known?.version), mine].filter(({ id }) => !gone.value.has(id)).sort((a, b) => a.at.localeCompare(b.at))
+})
+const record = computed(() => church.value && formOf(church.value.record))
+const parts = computed(() => (record.value ? partsOf(record.value, reports.value, country.value, namesOf(country.value)) : []))
+const chosen = ref(new Set<string>())
+// O que só a pessoa que administra pode resolver fica desmarcado, para não sumir sem ser visto.
+watch(church, () => (chosen.value = new Set(parts.value.filter(({ state }) => parts.value.length === 1 || state !== 'read').map(({ id }) => id))))
+const accepted = computed(() => parts.value.filter(({ id }) => chosen.value.has(id)))
+const suggestion = computed(() => record.value && combine(record.value, accepted.value, country.value))
+
+const refOf = (id: string) => ({ source: 'report' as const, id })
+const pendingRefs = computed(() => reports.value.map(({ id }) => refOf(id)))
+/** O que publicar resolve. */
+const inbox = computed<InboxRefs | null>(() => {
+  const [first, ...also] = church.value ? accepted.value.map(({ id }) => refOf(id)) : [refOf(props.item.id)]
+  return first ? { ...first, ...(also.length && { also }) } : null
+})
+const settledNow = () => emit('settled', accepted.value.map(({ id }) => id))
+const settle = useTemplateRef<{ discard: (items: InboxRef[]) => void }>('settle')
+function onDiscarded(ids: string[]) {
+  if (ids.length >= reports.value.length) return emit('settled', ids)
+  for (const id of ids) {
+    gone.value.add(id)
+    chosen.value.delete(id)
+    emit('gone', id)
+  }
+}
+
 const section = computed(() => sectionOf(props.item.body, notice.value))
 const choosing = ref(false)
 async function choose(slug: string) {
@@ -62,9 +100,9 @@ async function merge() {
   if (!church.value || !twin.value) return
   merging.value = true
   try {
-    const saved = await panelApi<Saved>('churches/save', { method: 'POST', body: { id: church.value.id, patch: { hidden: true, sameAs: twin.value.id }, inbox } })
+    const saved = await panelApi<Saved>('churches/save', { method: 'POST', body: { id: church.value.id, patch: { hidden: true, sameAs: twin.value.id }, inbox: inbox.value } })
     void published(saved, 'Repetida tirada do site')
-    emit('settled')
+    settledNow()
   }
   catch (error) {
     notify(problemOf(error), { tone: 'bad' })
@@ -73,6 +111,12 @@ async function merge() {
     merging.value = false
   }
 }
+const contacts = computed(() => [...new Set(parts.value.map((part) => part.details?.contact?.trim() ?? '').filter(Boolean))])
+/** Página citada como fonte: só quando todos os aceitos citam a mesma. */
+const source = computed(() => {
+  const links = new Set(accepted.value.map((part) => noticeOf({ text: '', details: part.details }).link))
+  return links.size === 1 ? [...links][0]! : ''
+})
 const said = computed(() => [...notice.value.answers, ...(notice.value.message ? [{ question: '', answer: notice.value.message }] : [])])
 const siteLink = computed(() => notice.value.url)
 </script>
@@ -88,7 +132,9 @@ const siteLink = computed(() => notice.value.url)
       </p>
     </header>
 
-    <section class="pn-card pn-said">
+    <PnReports v-if="isOpen && parts.length > 1" v-model="chosen" :parts="parts" @discard="settle?.discard([refOf($event)])" />
+    <PnContact v-for="contact in isOpen && parts.length > 1 ? contacts : []" :key="contact" :contact="contact" :subject="church?.record.name ?? notice.title" :english="notice.english" />
+    <section v-if="!isOpen || parts.length <= 1" class="pn-card pn-said">
       <h2 v-if="notice.part && item.kind === 'report'">{{ notice.part }}<small v-if="notice.reason">{{ notice.reason }}</small></h2>
       <div class="pn-versus" :class="{ 'is-single': !notice.current }">
         <div v-if="notice.current" class="is-now"><h3>No site, quando avisaram</h3><p>{{ notice.current }}</p></div>
@@ -116,17 +162,17 @@ const siteLink = computed(() => notice.value.url)
       </section>
 
       <template v-if="church && country && suggestion">
-        <ul v-if="suggestion.notes.length" class="pn-notes"><li v-for="note in suggestion.notes" :key="note"><PnIcon name="warning" />{{ note }}</li></ul>
-        <PnEditor :key="church.id" :church="church" :country="country" :start="suggestion.form" :focus="section ? [section] : []" :inbox="inbox" :source="notice.link" review @saved="emit('settled')" @dirty="emit('dirty', $event)" />
+        <ul v-if="suggestion.notes.length" class="pn-notes"><li v-for="note in suggestion.notes" :key="note"><PnIcon name="warning" /><PnText :text="note" /></li></ul>
+        <PnEditor :key="church.id" :church="church" :country="country" :start="suggestion.form" :focus="section && parts.length === 1 ? [section] : []" :inbox="inbox" :source="source" review @saved="settledNow" @dirty="emit('dirty', $event)" />
       </template>
-      <PnProfile v-else-if="profile && country" :slug="profile.slug" :country="country" :inbox="inbox" :start="organizationTopics(details)" :source="notice.link" @saved="emit('settled')" @dirty="emit('dirty', $event)" />
+      <PnProfile v-else-if="profile && country" :slug="profile.slug" :country="country" :inbox="refOf(item.id)" :start="organizationTopics(details)" :source="notice.link" @saved="emit('settled', [item.id])" @dirty="emit('dirty', $event)" />
       <section v-else-if="!loading" class="pn-card pn-attach">
         <p>{{ item.kind === 'report' ? 'Não achei a igreja deste aviso.' : 'É sobre uma igreja do site?' }}</p>
         <button type="button" class="bt p3" @click="choosing = true"><PnIcon name="search" />Escolher a igreja e corrigir</button>
         <NuxtLink v-if="item.kind === 'message'" :to="`${PANEL_PATH}/igrejas/nova`" class="bt p3"><PnIcon name="plus" />Cadastrar uma igreja</NuxtLink>
       </section>
 
-      <PnSettle :item="inbox" :resolve="item.kind === 'message' ? 'Marcar como resolvida' : undefined" @settled="emit('settled')" />
+      <PnSettle ref="settle" :items="pendingRefs" :resolve="item.kind === 'message' ? 'Marcar como resolvida' : undefined" @settled="onDiscarded" />
       <PnSheet :open="choosing" title="Sobre qual igreja?" @close="choosing = false"><PnChurchSearch autofocus :start="item.kind === 'report' ? notice.title : ''" @pick="choose($event.slug)" /></PnSheet>
     </template>
   </div>

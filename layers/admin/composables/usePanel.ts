@@ -127,10 +127,12 @@ const forgetCountries = () => (countryCache = once((code) => panelApi<PanelCount
 
 /** Muda quando algo foi desfeito: quem mostra listas lê de novo. */
 const undone = shallowRef<{ at: number, result: Undone } | null>(null)
-async function undo(event: number) {
+async function undo(events: number | number[]) {
   const id = notify('Desfazendo…', { tone: 'plain', busy: true })
   try {
-    const result = await panelApi<Undone>('undo', { method: 'POST', body: { event } })
+    let result: Undone | null = null
+    for (const event of [events].flat()) result = await panelApi<Undone>('undo', { method: 'POST', body: { event } })
+    if (!result) return null
     undone.value = { at: Date.now(), result }
     if (result.kind === 'profile') forgetCountries()
     amend(id, { text: 'Desfeito. Tudo voltou a ser como era.', tone: 'done', busy: false })

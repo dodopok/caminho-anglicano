@@ -2,7 +2,7 @@
 import type { Topic } from '../../diretorio/lib/types'
 import { changesOf, emptyForm, formOf, LANGUAGE_LABEL_OPTIONS, languageLabel, namesOf, newChurchOf, patchOf, problemsOf, revert, SECTIONS, type ChurchForm, type Section } from '../lib/form'
 import { FEATURES, LINKS, type LinkKind } from '../lib/labels'
-import type { InboxRef, PanelChurch, PanelCountry, Saved } from '../lib/types'
+import type { InboxRefs, PanelChurch, PanelCountry, Saved } from '../lib/types'
 
 /**
  * A ficha inteira de uma igreja, por partes. Serve para corrigir (`church`), para publicar uma
@@ -15,7 +15,7 @@ const props = withDefaults(defineProps<{
   start?: ChurchForm | null
   /** Partes abertas ao chegar. */
   focus?: Section[]
-  inbox?: InboxRef | null
+  inbox?: InboxRefs | null
   /** Página de onde veio a informação. */
   source?: string
   email?: string
@@ -119,6 +119,11 @@ async function save() {
   }
 }
 // Salva e fica na mesma tela: a ficha nova passa a ser o ponto de partida.
+// Um aviso a mais ou a menos muda só o que ele diz; o que já foi corrigido à mão fica.
+watch(() => props.start, (start, old) => {
+  if (!start || !old) return
+  for (const { key } of changesOf(old, start)) revert(form.value, toRaw(start), key)
+})
 watch(() => props.church, (church, old) => church && church !== old && (form.value = formOf(church.record)))
 
 const place = useTemplateRef<{ search: (quiet?: boolean) => Promise<unknown> } | null>('place')

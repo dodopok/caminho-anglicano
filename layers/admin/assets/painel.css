@@ -940,6 +940,7 @@
   grid-area: 3 / 2 / 4 / 4;
 }
 .pn .pn-mails i {
+  position: relative;
   grid-area: 1 / 1 / 4 / 2;
   align-self: start;
   width: 34px;
@@ -1053,6 +1054,94 @@
 }
 .pn .pn-done .bt {
   background: var(--card);
+}
+.pn .pn-many {
+  position: absolute;
+  top: -7px;
+  inset-inline-end: -7px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--rubb);
+  color: var(--card);
+  font: 700 13px/20px 'Source Sans 3', sans-serif;
+  text-align: center;
+  overflow: visible;
+}
+.pn .pn-reports > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pn .pn-reports ul {
+  position: relative;
+  display: grid;
+}
+.pn .pn-reports li {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.pn .pn-reports label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 13px;
+  cursor: pointer;
+}
+.pn .pn-reports input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--rubb);
+}
+.pn .pn-reports label > span {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+  overflow-wrap: anywhere;
+  transition: opacity 0.2s;
+}
+.pn .pn-reports .is-off label > span {
+  opacity: 0.62;
+}
+.pn .pn-reports b small {
+  margin-inline-start: 8px;
+  font-weight: 400;
+  color: var(--mut);
+}
+.pn .pn-reports em {
+  font-style: normal;
+  white-space: pre-line;
+}
+.pn .pn-reports-said {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.pn .pn-reports-said del {
+  color: var(--mut);
+  white-space: pre-line;
+}
+.pn .pn-reports-said ins {
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--ok);
+}
+.pn .pn-reports-said svg.i {
+  width: 16px;
+  color: var(--mut);
+}
+.pn .pn-pill.is-hot {
+  background: var(--hot);
+  color: var(--link);
 }
 .pn .pn-versus {
   display: grid;

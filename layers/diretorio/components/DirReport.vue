@@ -4,6 +4,7 @@ import { animate } from '../lib/motion'
 import { normalize } from '../lib/normalize'
 import {
   currentText,
+  howOf,
   mayNotKnow,
   missingFrom,
   questionsFor,
@@ -12,6 +13,9 @@ import {
   reportId,
   subjectOf,
   valueOf,
+  wholePage,
+  withoutHow,
+  type ReportDraft,
   type ReportTarget,
   type ReportValues,
 } from '../lib/report'
@@ -41,17 +45,28 @@ const failed = ref(false)
 const done = ref(false)
 const typed = ref('')
 const body = useTemplateRef<HTMLElement>('body')
+/** Correções desta página já respondidas, à espera do envio. */
+const kept = shallowRef<Array<{ draft: ReportDraft; trail: ReportTarget[]; label: string }>>([])
+/** Como a pessoa sabe, dito na primeira correção. */
+const known = ref<ReportValues>({})
+/** Fechou com correções por enviar. */
+const leaving = ref(false)
+/** Quantas vão num envio só; o servidor aceita `MAX_REPORTS`. */
+const MOST = 14
 
 function reset(next: ReportTarget | null) {
   about.value = next
   trail.value = []
   contact.value = ''
   done.value = false
+  kept.value = []
+  known.value = {}
+  leaving.value = false
   openForm(next && !reasonsFor(next, t).length ? '' : null)
 }
 function openForm(value: string | null) {
   reason.value = value
-  values.value = {}
+  values.value = { ...known.value }
   missing.value = []
   failed.value = false
 }
@@ -129,9 +144,11 @@ const today = computed(() => (about.value ? currentText(about.value, directory.v
 /** Nas escolhas de assunto não há um campo só para mostrar; no que a página não diz, só atrapalha. */
 const showsToday = computed(() => about.value && !asksTime.value && !['church', 'profile', 'page', 'quiz'].includes(about.value.field))
 const title = computed(() => {
+  if (leaving.value) return t.report.unsent
   if (!about.value) return t.report.which
   if (done.value) return t.report.thanks
   if (reason.value !== null) return ['closed', 'no-book'].includes(reason.value) ? t.report.ask.closedTitle : t.report.ask.title
+  if (kept.value.length) return t.report.more
   return about.value.field === 'quiz' ? t.report.quizQuestion : asksTime.value ? t.report.knowTime : t.report.question
 })
 function choose(value: string) {
@@ -144,7 +161,7 @@ function choose(value: string) {
   } else openForm(value)
   slide()
 }
-const canGoBack = computed(() => !done.value && (Boolean(reason.value) || trail.value.length > 0))
+const canGoBack = computed(() => !done.value && !leaving.value && (Boolean(reason.value) || trail.value.length > 0))
 function back() {
   // Do motivo volta à lista de motivos; dela, ao assunto anterior.
   if (!reason.value) {
@@ -158,7 +175,7 @@ function back() {
 /* ---------- como é o certo ---------- */
 
 const draft = computed(() => about.value && { ...about.value, reason: reason.value ?? '', values: values.value })
-const questions = computed(() => (draft.value && reason.value !== null ? questionsFor(draft.value, directory.value, t, lang) : []))
+const questions = computed(() => (draft.value && reason.value !== null ? withoutHow(questionsFor(draft.value, directory.value, t, lang), known.value) : []))
 function answer(id: string, value: string[]) {
   values.value = { ...values.value, [id]: value }
   missing.value = missing.value.filter((entry) => entry !== id)
@@ -173,24 +190,65 @@ const address = computed(() => {
   const { item, organization } = about.value ?? {}
   return item ? itemLink(item) : organization ? link({ view: 'organization', slug: organization.slug }) : route.path
 })
-async function send() {
-  if (!draft.value || sending.value) return
+/** Leva a pessoa ao que falta responder. */
+async function isComplete() {
   missing.value = missingFrom(questions.value, values.value)
-  if (missing.value.length) {
-    await nextTick()
-    const first = body.value?.querySelector<HTMLElement>(`[data-question="${missing.value[0]}"]`)
-    first?.scrollIntoView({ block: 'center', behavior: 'smooth' })
-    return first?.querySelector<HTMLElement>('button, input, select, textarea')?.focus({ preventScroll: true })
-  }
+  if (!missing.value.length) return true
+  await nextTick()
+  const first = body.value?.querySelector<HTMLElement>(`[data-question="${missing.value[0]}"]`)
+  first?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  first?.querySelector<HTMLElement>('button, input, select, textarea')?.focus({ preventScroll: true })
+  return false
+}
+function keep() {
+  if (!draft.value || !about.value) return
+  const label = [t.report.fields[about.value.field], reasonLabel.value].filter(Boolean).join(': ')
+  kept.value = [...kept.value, { draft: draft.value, trail: trail.value, label }]
+  if (!known.value.how) known.value = howOf(values.value)
+}
+/** Volta aos assuntos da mesma página; tudo o que a pessoa já respondeu vai junto no fim. */
+function openPage() {
+  if (!about.value) return
+  about.value = wholePage(about.value)
+  trail.value = []
+  done.value = false
+  openForm(null)
+  slide()
+}
+async function another() {
+  if (sending.value || !(await isComplete())) return
+  keep()
+  openPage()
+}
+function drop(index: number) {
+  kept.value = kept.value.filter((_, position) => position !== index)
+  if (kept.value.length) return
+  // Sem nenhuma guardada, volta a perguntar como a pessoa sabe.
+  known.value = {}
+  leaving.value = false
+}
+function close() {
+  if (!kept.value.length || leaving.value || sending.value) return emit('close')
+  leaving.value = true
+  slide()
+}
+async function send() {
+  if (sending.value) return
+  const open = !leaving.value && reason.value !== null
+  if (open && !(await isComplete())) return
+  const last = open && draft.value ? [{ draft: draft.value, trail: trail.value }] : []
+  const all = [...kept.value, ...last]
+  if (!all.length) return
   sending.value = true
   failed.value = false
   try {
     const pt = await loadText('pt')
-    await $fetch('/api/submissions/report', {
-      method: 'POST',
-      body: reportBody({ ...draft.value, contact: contact.value }, directory.value, address.value, lang, pt),
-    })
-    for (const target of [...trail.value, about.value!]) remember(reportId(target))
+    const reports = all.map((entry) => reportBody({ ...entry.draft, contact: contact.value }, directory.value, address.value, lang, pt))
+    await $fetch('/api/submissions/report', { method: 'POST', body: reports.length > 1 ? { reports } : reports[0] })
+    for (const entry of all) for (const target of [...entry.trail, entry.draft]) remember(reportId(target))
+    if (!known.value.how) known.value = howOf(last[0]?.draft.values ?? {})
+    kept.value = []
+    leaving.value = false
     done.value = true
     slide()
   } catch {
@@ -202,8 +260,8 @@ async function send() {
 </script>
 
 <template>
-  <DirSheet :open="Boolean(props.target)" name="report" short :content-key="`${about?.field ?? 'find'}-${reason}-${done}`" @close="emit('close')">
-    <DirSheetHeader name="report" @close="emit('close')">
+  <DirSheet :open="Boolean(props.target)" name="report" short :content-key="`${about?.field ?? 'find'}-${reason}-${done}-${leaving}`" @close="close">
+    <DirSheetHeader name="report" @close="close">
       <template #label>{{ about ? [t.report.fields[about.field], reasonLabel].filter(Boolean).join(': ') : t.report.title }}</template>
       <template #title>{{ title }}</template>
       <p v-if="about">{{ nameOf(about) }}</p>
@@ -211,7 +269,12 @@ async function send() {
     </DirSheetHeader>
 
     <div ref="body" class="fc fer">
-      <template v-if="!about">
+      <template v-if="leaving">
+        <p>{{ t.report.unsentText }}</p>
+        <DirReportKept :labels="kept.map(({ label }) => label)" @drop="drop" />
+      </template>
+
+      <template v-else-if="!about">
         <div v-if="directory.items.length" class="qli">
           <DirIcon name="search" /><input
             id="qle"
@@ -244,6 +307,7 @@ async function send() {
       </p>
 
       <template v-else>
+        <DirReportKept v-if="kept.length" :labels="kept.map(({ label }) => label)" @drop="drop" />
         <div v-if="showsToday" class="hojm">
           <span>{{ t.report.today }}</span>
           <p class="dir-lines">{{ today || t.church.nothing }}</p>
@@ -287,11 +351,23 @@ async function send() {
       </template>
       <p v-if="failed" class="er" role="alert">{{ t.report.failed }}</p>
     </div>
-    <div v-if="done || canGoBack || reason !== null" class="pef">
-      <button v-if="canGoBack" type="button" class="bt p3" @click="back">{{ t.add.back }}</button>
-      <button v-if="done" type="button" class="bt p1" @click="emit('close')">{{ t.report.close }}</button>
-      <button v-else-if="reason !== null" type="submit" form="report-form" class="bt p1" :disabled="sending">
-        {{ sending ? t.report.sending : t.report.send }}
+    <div v-if="done || leaving || canGoBack || reason !== null || kept.length" class="pef" :class="{ mult: reason !== null && !done && !leaving }">
+      <button v-if="!done && !leaving && reason !== null && kept.length < MOST" type="button" class="mais" :disabled="sending" @click="another">
+        <DirIcon name="plus" /><span
+          >{{ t.report.another }} <small>{{ t.report.anotherHint }}</small></span
+        >
+      </button>
+      <button v-if="leaving" type="button" class="bt p3" @click="emit('close')">{{ t.report.discard }}</button>
+      <button v-else-if="canGoBack" type="button" class="bt p3" @click="back">{{ t.add.back }}</button>
+      <template v-if="done">
+        <button type="button" class="bt p3" @click="emit('close')">{{ t.report.close }}</button>
+        <button type="button" class="bt p1" @click="openPage">{{ t.report.oneMore }}</button>
+      </template>
+      <button v-else-if="!leaving && reason !== null" type="submit" form="report-form" class="bt p1" :disabled="sending">
+        {{ sending ? t.report.sending : kept.length ? t.report.sendAll(kept.length + 1) : t.report.send }}
+      </button>
+      <button v-else-if="kept.length" type="button" class="bt p1" :disabled="sending" @click="send">
+        {{ sending ? t.report.sending : t.report.sendAll(kept.length) }}
       </button>
     </div>
   </DirSheet>
