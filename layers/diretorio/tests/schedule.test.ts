@@ -112,7 +112,7 @@ describe('horários do cadastro', () => {
     const filters = understand('domingo de manhã recife', { directory: few, cities, lang: 'pt' })
     expect(filters).toMatchObject({ days: [], periods: [], text: '', place: { name: 'Recife' } })
     expect(search(filters, few)).toHaveLength(10)
-    expect(understand('domingo de manhã recife', { directory, cities, lang: 'pt' })).toMatchObject({ days: [0], period: 'morning' })
+    expect(understand('domingo de manhã recife', { directory, cities, lang: 'pt' })).toMatchObject({ days: [0], periods: ['morning'] })
   })
 })
 
