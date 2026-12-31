@@ -129,6 +129,11 @@ o domingo não bate em 13% dos casos), por isso:
 
 Os programas e as listas lidas ficam fora do repositório, na pasta da pesquisa do projeto.
 
+A diocese do Mid-South (`acna-mid-south`) foi aprovada pela ACNA em junho de 2026, com igrejas que eram da
+Diocese do Sul. A lista de igrejas é a do site dela (midsouthdiocese.org/churches), lida em 31/12/2026: 14. A ACNA fala em
+15, e a do Texas não tem nome publicado. Ela ainda não tem sede, por isso a ficha não traz `see`, e o ponto no mapa
+é o centro das 14 igrejas. Quando houver bispo (eleição prevista para a primavera de 2027 nos Estados Unidos), atualizar o perfil em `dioceses.json`.
+
 ### Canadá
 
 A base é a lista nacional da Igreja Anglicana do Canadá (findachurch.ca, com autorização confirmada
