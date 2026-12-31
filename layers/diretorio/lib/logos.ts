@@ -69,6 +69,7 @@ export const LOGOS: ReadonlySet<string> = new Set([
   'acna-living-word',
   'acna-mid-america-rec',
   'acna-mid-atlantic',
+  'acna-mid-south',
   'acna-new-england',
   'acna-northeast-and-mid-atlantic-rec',
   'acna-pittsburgh',
