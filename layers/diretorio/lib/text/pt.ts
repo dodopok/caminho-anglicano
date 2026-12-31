@@ -909,6 +909,8 @@ export const pt = {
       every: 'Com que frequência?',
       everyWeek: 'Toda semana',
       someWeeks: 'Só em algumas',
+      label: 'Como se chama esse culto?',
+      labelPlaceholder: 'Ex.: Oração da Tarde, Santa Ceia',
       weeks: 'Em quais semanas?',
       weeksPlaceholder: 'Ex.: 1º e 3º domingos',
       address: 'Qual é o endereço certo?',

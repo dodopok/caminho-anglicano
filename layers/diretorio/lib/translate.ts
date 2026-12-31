@@ -452,6 +452,7 @@ const ROLES: Record<string, string> = {
   'associate priest': 'presbítero(a) associado(a)',
   'assistant priest': 'presbítero(a) auxiliar',
   'associate rector': 'reitor(a) associado(a)',
+  'bishop in residence': 'bispo(a) residente',
   curate: 'coadjutor(a)',
   chaplain: 'capelão ou capelã',
   // Chile

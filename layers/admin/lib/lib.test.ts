@@ -5,7 +5,7 @@ import { csvCell } from './csv'
 import { changesOf, formOf, newChurchOf, patchOf, problemsOf, revert } from './form'
 import { noticeOf, sectionOf } from './notice'
 import { isSentence, parsePoint, pickPlace, splitAddress } from './place'
-import { parseServices, parseTimes, parseWeeks, serviceText } from './services'
+import { parseServices, namedServices, parseTimes, parseWeeks, serviceText } from './services'
 import { complete, countryOf, formFromSubmission } from './submission'
 import { combine, partsOf, rowsOf, rowText } from './group'
 import { parseLanguages } from './languages'
@@ -215,6 +215,41 @@ describe('respostas livres viram sugestão', () => {
   const from = formOf(church)
   const details = (part: string, reason: string, ...answers: Array<[string, string]>): ReportDetails => ({
     version: 1, part: { id: part, label: part }, reason: reason ? { id: reason, label: reason } : null, answers: answers.map(([id, value]) => ({ id, question: id, answer: value, values: [value] })),
+  })
+  describe('jurisdição escrita à mão', () => {
+    const body = (slug: string, acronym: string | undefined, en: string, extra = {}) => ({ slug, acronym, names: { pt: en, en }, answers: {}, ...extra })
+    const here = { ...country, organizations: [
+      ...country.organizations, body('acna', 'ACNA', 'Anglican Church in North America'), body('amia', 'AMiA', 'Anglican Mission in America'), body('apa', 'APA', 'Anglican Province of America'),
+      body('independente', undefined, 'Independent', { independent: true }), body('continuante-independente', undefined, 'Independent Continuing', { independent: true, family: 'continuing' }), body('unconfirmed-us', undefined, 'Church body not confirmed', { independent: true, unconfirmed: true }),
+    ] } as PanelCountry
+    const read = (text: string, organization = 'unconfirmed-us') => suggest({ ...from, organization, diocese: '' }, details('organization', 'switched', ['organization-other', text]), here)
+    it('acha pelo nome ou pela sigla, e as sem jurisdição', () => {
+      expect(['Anglican Mission in America (AMiA)', 'the AMIA', 'Independent parish', 'Non-denominational', 'Independent, part of the Continuum'].map((text) => read(text).form.organization)).toEqual(['amia', 'amia', 'independente', 'independente', 'continuante-independente'])
+      expect(read('AMiA')).toMatchObject({ notes: [], open: [], understood: true })
+    })
+    it('não adivinha quando o texto nega, cita duas ou fala de uma tradição', () => {
+      for (const text of ['Not part of ACNA', 'ACNA or APA', 'Continuing Anglican / traditional anglican/anglocatholic', 'Igreja do bairro']) {
+        const { form, notes, open } = read(text)
+        expect([form.organization, notes.length, open]).toEqual(['unconfirmed-us', 1, ['identity']])
+      }
+      expect(read('Continuing Anglican').notes[0]).toContain('independentes')
+    })
+    it('a independente que se diz continuante já está certa', () => {
+      expect(partsOf({ ...from, organization: 'continuante-independente', diocese: '' }, [{ id: '1', at: '', details: details('organization', 'switched', ['organization-other', 'Continuing Anglican']) }], here)[0]!.state).toBe('same')
+    })
+  })
+  it('lê o nome de cada culto no comentário', () => {
+    expect(namedServices('The Wednesday services should read:\n\n5:30 pm Evening Prayer\n6:00 pm Mass')).toEqual([{ day: 3, time: '17:30', label: 'Evening Prayer' }, { day: 3, time: '18:00', label: 'Mass' }])
+    expect(namedServices('Wednesday Evening Prayer at 5:30 P.M. & Low Mass at 6:00 P.M.')).toEqual([{ day: 3, time: '17:30', label: 'Evening Prayer' }, { day: 3, time: '18:00', label: 'Low Mass' }])
+    expect(namedServices('Quarta: Missa às 19h30', 0)).toEqual([{ day: 3, time: '19:30', label: 'Missa' }])
+    expect(namedServices('There is no longer a 9:00 Mass', 0)).toEqual([])
+    expect(namedServices('Coffee at 9:00', 0)).toEqual([])
+    const week = { ...from, services: [{ day: 3, time: '17:30' }, { day: 3, time: '18:00' }] }
+    const { form, notes } = suggest(week, details('schedule', 'time-missing', ['day', '3'], ['time', '18:00'], ['comment', 'The Wednesday services should read:\n\n5:30 pm Evening Prayer\n6:00 pm Mass']), country)
+    expect([form.services, notes]).toEqual([[{ day: 3, time: '17:30', label: 'Evening Prayer' }, { day: 3, time: '18:00', label: 'Mass' }], []])
+  })
+  it('usa o nome do culto que a pessoa disse', () => {
+    expect(suggest(from, details('schedule', 'time-missing', ['day', '3'], ['time', '07:00'], ['label', 'Morning Prayer']), country).form.services).toContainEqual({ day: 3, time: '07:00', label: 'Morning Prayer' })
   })
   it('reconhece a rede de quem marcou "Outra opção"', () => {
     const url = 'https://bsky.app/profile/graca.bsky.social'

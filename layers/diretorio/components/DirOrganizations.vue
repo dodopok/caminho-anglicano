@@ -10,7 +10,10 @@ const MAX_COMPARED = 3
 const tradition = ref<Tradition | null>(null)
 const compared = ref<string[]>([])
 
-const organizations = computed(() => sortedOrganizations(directory.value))
+/** "Independente" sem nenhuma igreja no país não tem o que explicar. */
+const organizations = computed(() =>
+  sortedOrganizations(directory.value).filter(({ slug, independent }) => !independent || directory.value.totals.byOrganization[slug]),
+)
 const traditions = computed(() => [...new Set(organizations.value.flatMap((organization) => organization.answers.tradition?.value?.flat() ?? []))])
 const shown = computed(() =>
   organizations.value.filter((organization) => !tradition.value || organization.answers.tradition?.value?.flat().includes(tradition.value)),

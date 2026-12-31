@@ -327,6 +327,11 @@
   display: grid;
   gap: 8px;
 }
+.pn .pn-notes > .pn-notes-do {
+  flex-wrap: wrap;
+  padding: 0;
+  background: none;
+}
 .pn .pn-notes svg.i,
 .pn .pn-alert svg.i {
   margin-top: 2px;
@@ -1143,6 +1148,17 @@
 .pn .pn-reports em {
   font-style: normal;
   white-space: pre-line;
+}
+.pn .pn-reports li:has(.pn-reports-do) {
+  flex-wrap: wrap;
+}
+.pn .pn-reports-do {
+  order: 1;
+  flex-basis: 100%;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding-inline-start: 35px;
 }
 .pn .pn-reports-said {
   display: flex;

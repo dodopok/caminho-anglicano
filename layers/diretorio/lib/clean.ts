@@ -31,10 +31,11 @@ export function cleanServices(services: Array<Partial<Service>> = []): Service[]
 
 /**
  * Arruma o que veio torto do cadastro, sem mexer no banco: nome em caixa alta,
- * cidade que na verdade é a sigla do estado, e ponto do mapa em outra cidade.
+ * cidade que na verdade é a sigla do estado, diocese de outra jurisdição, e ponto do mapa em outra cidade.
  */
 export function cleanPayload(payload: CountryPayload, cities: CityRow[] = []): CountryPayload {
   const centres = new Map(cities.map(([name, region, lat, lng]) => [normalize(name) + region, { lat, lng }]))
+  const dioceses = new Map(payload.dioceses.map((diocese) => [diocese.slug, diocese.organization]))
   const cleanChurch = (church: Church): Church => {
     const isCapital = payload.country.code === 'BR' && normalize(church.city) === 'brasilia'
     const region = church.region ?? (isCapital ? 'DF' : undefined)
@@ -48,6 +49,8 @@ export function cleanPayload(payload: CountryPayload, cities: CityRow[] = []): C
       region,
       city,
       services: cleanServices(church.services),
+      // Quem trocou de jurisdição e não tem diocese na nova ainda traz do banco a antiga.
+      ...(church.diocese && dioceses.has(church.diocese) && dioceses.get(church.diocese) !== church.organization && { diocese: undefined }),
     }
     const centre = city ? centres.get(normalize(city) + (region ?? '')) : undefined
     if (centre && distanceKm(centre, church) > 60) Object.assign(cleaned, centre, { approximate: true })
