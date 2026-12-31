@@ -280,7 +280,7 @@ export const pt = {
       (region: string) => string
     >,
     noneInCity: (c: string, o: string, d: string) => `Ainda não temos igreja cadastrada ${inCity(c)}. A mais próxima fica ${inCity(o)}, a ${d}.`,
-    postalCodeNote: 'Distância aproximada: partimos da igreja com o CEP mais próximo do seu.',
+    postalCodeNote: 'Distância aproximada: partimos do meio da área deste CEP.',
     none: 'Nenhuma igreja com todos esses filtros',
     noneHint: 'Tirando um deles, aparecem:',
     withoutTimes: (count: number) =>

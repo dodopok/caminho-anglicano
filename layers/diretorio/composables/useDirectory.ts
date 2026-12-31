@@ -6,6 +6,7 @@ import { CHOICE_COOKIES } from '../lib/entry'
 import type { PageData } from '../lib/page'
 import { newQuiz, restoreQuiz, type QuizState } from '../lib/quiz'
 import { normalize, without } from '../lib/normalize'
+import { postalFile, type PostalRow } from '../lib/postal'
 import { countryOfTimezone } from '../lib/timezones'
 import type { PageResponse } from '../lib/response'
 import { DEFAULT_COUNTRY, pathFor, type DirectoryRoute } from '../lib/routes'
@@ -29,6 +30,8 @@ export interface DirectoryContext {
   load: () => Promise<Directory>
   cities: ShallowRef<City[]>
   loadCities: () => Promise<City[]>
+  /** Os códigos postais vizinhos do que foi digitado; vazio se não for um código do país. */
+  loadPostalCodes: (typed: string) => Promise<PostalRow[]>
   /** Lugar buscado, para a folha dizer a distância e o lado. */
   origin: ShallowRef<Place | null>
   /** Momento usado nos textos ("hoje", "amanhã"); o do servidor até a página abrir. */
@@ -125,6 +128,12 @@ export const loadedCountry = (code: string) => loaded.get(`country-${code}`) as 
 export const loadedCountries = () => loaded.get('countries') as CountrySummary[] | undefined
 /** Arquivos de `public/diretorio`: mapas, cidades e planisfério. */
 export const loadFile = <T>(path: string) => once(path, () => $fetch<T>(`/diretorio/${path}.json`, { responseType: 'json' }))
+/** Parte de uma tabela dividida em arquivos: a que não existe não tem nada, e isso não é erro. */
+const loadPart = <T>(path: string) =>
+  loadFile<T[]>(path).catch((error: { statusCode?: number }) => {
+    if (error.statusCode === 404) return []
+    throw error
+  })
 
 const CITY_FILES =
   'AD AE AG AO AR AS AT AU AW BB BD BE BG BH BI BM BO BR BS BW BZ CA CD CH CI CL CO CR CU CY CZ DE DK DO DZ EC EE EG ENG ES ET FI FJ FR GD GE GG GH GI GM GR GT GU GY HK HN HT HU ID IE IL IM IN IQ IS IT JE JM JO JP KE KH KN KR KW KY LA LB LC LK LR LS LU LV MA MC MG MM MP MS MT MU MW MX MY MZ NA NG NI NL NO NZ OM PA PE PG PH PK PL PS PT PY QA RO RS RU RW SB SCT SD SE SG SH SI SL SN SS SV SZ TC TH TN TO TR TT TW TZ UA UG US UY VC VE VN VU WLS WS ZA ZM ZW'.split(
@@ -182,6 +191,10 @@ export function provideDirectory(lang: Lang, first: DirectoryPage): DirectoryCon
       return list
     }
     return cities.value
+  }
+  const loadPostalCodes = async (typed: string) => {
+    const file = postalFile(typed, directory.value.country.code)
+    return file ? loadPart<PostalRow>(file) : []
   }
   const show = (next: DirectoryPage) => {
     const { country } = directory.value
@@ -338,6 +351,7 @@ export function provideDirectory(lang: Lang, first: DirectoryPage): DirectoryCon
     load,
     cities,
     loadCities,
+    loadPostalCodes,
     origin,
     now,
     mounted,

@@ -13,6 +13,7 @@ import {
 } from './directory'
 import { distanceKm, type Point } from './geo'
 import { hasWords, normalize } from './normalize'
+import { isPostalCode, postalLabel, postalPoint, POSTAL_SYSTEMS, type PostalRow } from './postal'
 import { hourOf, nowIn, periodOf, worshipServices, type Period } from './schedule'
 import type { Text } from './text'
 
@@ -328,99 +329,30 @@ export interface SearchContext {
   directory: Directory
   cities: City[]
   lang: Lang
+  /** A parte da tabela de códigos postais onde está o que foi digitado (`postalFile`). */
+  postalCodes?: PostalRow[]
 }
 
-interface PostalCode {
-  name: string | Record<Lang, string>
-  pattern: RegExp
-  digits: number
-  base?: number
-  spread?: (code: string) => string
-}
-const ZIP: PostalCode = { name: 'ZIP', pattern: /^\d{5}(-\d{4})?$/, digits: 5 }
-/** "SW1A 1AA": área, distrito e final têm tamanhos diferentes, e cada parte ganha o seu lugar fixo. */
-const BRITISH: PostalCode = {
-  name: '',
-  pattern: /^[a-z]{1,2}\d[a-z\d]?( ?\d[a-z]{2})?$/i,
-  digits: 8,
-  base: 36,
-  spread: (code) => {
-    const [, area = '', number = '', letter = '', end = ''] = /^([a-z]+)(\d+?)([a-z]?)(\d[a-z]{2})?$/i.exec(code.replace(/ /g, '')) ?? []
-    return area.padEnd(2, '0') + number.padStart(2, '0') + letter.padEnd(1, '0') + end
-  },
-}
-
-/** "D02 X285", na República, ou o código britânico, na Irlanda do Norte. */
-const IRISH: PostalCode = {
-  name: '',
-  pattern: /^(bt\d{1,2}( ?\d[a-z]{2})?|[ac-fhknprtv-y]\d[\dw]( ?[a-z\d]{4})?)$/i,
-  digits: 8,
-  base: 36,
-  spread: (code) => (/^bt/i.test(code) ? BRITISH.spread!(code) : code),
-}
-const fourDigits = (en: string): PostalCode => ({ name: { pt: 'código postal', en }, pattern: /^\d{4}$/, digits: 4 })
-const FIVE_DIGITS: PostalCode = { name: { pt: 'código postal', en: 'postal code' }, pattern: /^\d{5}$/, digits: 5 }
-
-/** Código postal que a busca entende, por país. A distância parte da igreja com o número mais próximo. */
-const POSTAL_CODES: Record<string, PostalCode> = {
-  BR: { name: 'CEP', pattern: /^\d{5}-?\d{3}$/, digits: 8 },
-  US: ZIP,
-  PR: ZIP,
-  VI: ZIP,
-  // Letras e números; a primeira metade basta.
-  CA: { name: '', pattern: /^[a-z]\d[a-z]( ?\d[a-z]\d)?$/i, digits: 6, base: 36 },
-  ENG: BRITISH,
-  SCT: BRITISH,
-  WLS: BRITISH,
-  IE: IRISH,
-  AU: fourDigits('postcode'),
-  NZ: fourDigits('postcode'),
-  ZA: fourDigits('postal code'),
-  MX: FIVE_DIGITS,
-  MY: FIVE_DIGITS,
-  SG: { name: { pt: 'código postal', en: 'postal code' }, pattern: /^\d{6}$/, digits: 6 },
-  JP: { name: { pt: 'código postal', en: 'postal code' }, pattern: /^\d{3}-?\d{4}$/, digits: 7 },
-  KR: FIVE_DIGITS,
-  IM: BRITISH,
-  JE: BRITISH,
-  GG: BRITISH,
-  DE: FIVE_DIGITS,
-  ES: FIVE_DIGITS,
-  FR: FIVE_DIGITS,
-  IT: FIVE_DIGITS,
-  AT: fourDigits('postal code'),
-  BE: fourDigits('postal code'),
-  CH: fourDigits('postal code'),
-  // "1012 AB": os quatro números bastam.
-  NL: { name: { pt: 'código postal', en: 'postal code' }, pattern: /^\d{4}( ?[a-z]{2})?$/i, digits: 4 },
+/** O estado da igreja mais perto: o código postal só diz o ponto. */
+function nearestRegion(point: Point, { items }: Directory): string {
+  let nearest = { region: '', distance: Infinity }
+  for (const item of items) {
+    const distance = item.anywhere ? Infinity : distanceKm(point, item)
+    if (distance < nearest.distance) nearest = { region: item.region ?? '', distance }
+  }
+  return nearest.region
 }
 
 /** "culto em inglês domingo de manhã no Recife" → filtros. */
-export function understand(typed: string, { directory, cities, lang }: SearchContext, now = nowIn(directory.country.timezone)): Filters {
+export function understand(typed: string, { directory, cities, lang, postalCodes = [] }: SearchContext, now = nowIn(directory.country.timezone)): Filters {
   const filters = emptyFilters()
 
-  const postal = POSTAL_CODES[directory.country.code]
-  if (postal?.pattern.test(typed.trim())) {
-    const digits = (code: string) =>
-      parseInt(
-        (postal.spread?.(code) ?? code)
-          .replace(/[^a-z\d]/gi, '')
-          .slice(0, postal.digits)
-          .padEnd(postal.digits, '0'),
-        postal.base ?? 10,
-      )
-    const target = digits(typed)
-    const nearest = directory.items
-      .filter((item) => item.church?.postalCode)
-      .sort((a, b) => Math.abs(digits(a.church!.postalCode!) - target) - Math.abs(digits(b.church!.postalCode!) - target))[0]
-    if (nearest)
-      filters.place = {
-        name: `${typeof postal.name === 'string' ? postal.name : postal.name[lang]} ${typed.trim().toUpperCase()}`.trim(),
-        region: nearest.region ?? '',
-        lat: nearest.lat,
-        lng: nearest.lng,
-        postalCode: true,
-      }
+  const { code } = directory.country
+  if (isPostalCode(typed, code)) {
+    const point = postalPoint(typed, code, postalCodes)
+    // Código que não existe: a busca fica com o texto e diz que não achou, em vez de mostrar o lugar errado.
+    if (point) filters.place = { ...point, name: postalLabel(typed, code, lang), region: nearestRegion(point, directory), postalCode: true }
+    else filters.text = typed.trim()
     return filters
   }
 
@@ -595,23 +527,8 @@ export const countryIn = (directory: Pick<Directory, 'country'>, lang: Lang) => 
 
 /** Cada país com o seu código postal e a sua medida; onde não buscamos por código, ele sai da frase. */
 export function localWords(text: string, { country }: Pick<Directory, 'country'>, lang: Lang): string {
-  const postal = POSTAL_CODES[country.code]
-  const words: Record<string, [string, string]> = {
-    US: ['ZIP code', 'ZIP'],
-    PR: ['ZIP code', 'ZIP'],
-    VI: ['ZIP code', 'ZIP'],
-    CA: ['postal code', 'código postal'],
-    IE: ['Eircode', 'código postal'],
-    AU: ['postcode', 'código postal'],
-    NZ: ['postcode', 'código postal'],
-    ZA: ['postal code', 'código postal'],
-    MX: ['postal code', 'código postal'],
-    MY: ['postcode', 'código postal'],
-    ...Object.fromEntries(['AT', 'BE', 'CH', 'DE', 'ES', 'FR', 'IT', 'JP', 'KR', 'NL', 'SG'].map((code) => [code, ['postal code', 'código postal']])),
-    ...Object.fromEntries(['ENG', 'SCT', 'WLS', 'IM', 'JE', 'GG'].map((code) => [code, ['postcode', 'código postal']])),
-  }
-  const local = words[country.code]
-  const named = !postal ? text.replace(/, (CEP|postcode) (ou|or) /, ' $2 ') : local ? text.replace('postcode', local[0]).replace('CEP', local[1]) : text
+  const word = POSTAL_SYSTEMS[country.code]?.word
+  const named = word ? text.replace('postcode', word.en).replace('CEP', word.pt) : text.replace(/, (CEP|postcode) (ou|or) /, ' $2 ')
   if (!country.miles || lang !== 'en') return named
   return named.replace('50 km', '30 miles').replace('100 km', '60 miles').replace('200 km', '125 miles')
 }

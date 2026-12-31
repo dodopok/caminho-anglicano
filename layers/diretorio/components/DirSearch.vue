@@ -24,7 +24,7 @@ import {
 } from '../lib/search'
 
 /** Resultados: lista e mapa lado a lado; no celular, um de cada vez. */
-const { t, lang, directory, cities, load, loadCities, saved, mounted, origin, sheet, openSheet, openItem, link, now } = useDirectory()
+const { t, lang, directory, cities, load, loadCities, loadPostalCodes, saved, mounted, origin, sheet, openSheet, openItem, link, now } = useDirectory()
 const route = useRoute()
 const router = useRouter()
 
@@ -38,8 +38,12 @@ const showMap = useState('directory-show-map', () => false)
 const map = useTemplateRef<{ refit: () => void }>('map')
 
 /** O endereço manda: ler, voltar e avançar passam por aqui. */
-function readAddress() {
-  filters.value = filtersFromQuery(route.query, { directory: directory.value, cities: cities.value, lang })
+async function readAddress(): Promise<void> {
+  const { query } = route
+  const postalCodes = await loadPostalCodes(typeof query.q === 'string' ? query.q : '')
+  // O endereço mudou enquanto a tabela chegava: vale o de agora.
+  if (query !== route.query) return readAddress()
+  filters.value = filtersFromQuery(query, { directory: directory.value, cities: cities.value, postalCodes, lang })
   limit.value = FIRST_PAGE
 }
 async function start() {
@@ -47,7 +51,7 @@ async function start() {
   loading.value = true
   try {
     await Promise.all([load(), loadCities()])
-    readAddress()
+    await readAddress()
     loading.value = false
   } catch {
     failed.value = true
@@ -59,7 +63,7 @@ watch(
   (query) => {
     // A própria página acabou de escrever este endereço: não há o que reler.
     const written = new URLSearchParams(filtersToQuery(filters.value, lang)).toString()
-    if (!loading.value && new URLSearchParams(query as Record<string, string>).toString() !== written) readAddress()
+    if (!loading.value && new URLSearchParams(query as Record<string, string>).toString() !== written) readAddress().catch(() => (failed.value = true))
   },
 )
 onBeforeUnmount(() => (origin.value = null))

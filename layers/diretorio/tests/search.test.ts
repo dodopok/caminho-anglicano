@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { cityLabel, cityName, createDirectory, regionAfter } from '../lib/directory'
 import { normalize } from '../lib/normalize'
+import type { PostalRow } from '../lib/postal'
 import { textFor } from '../lib/text'
 import type { City } from '../lib/types'
 
@@ -115,33 +116,30 @@ describe('busca em uma frase só', () => {
     expect(understand('anglocatólica', context).tradition).toBe('anglo-catholic')
   })
 
-  it('entende CEP pela igreja de número mais próximo', () => {
-    expect(understand('50050-000', context).place).toMatchObject({ postalCode: true, region: 'PE' })
+  it('entende CEP pelo ponto da tabela, com o estado da igreja mais perto', () => {
+    const postalCodes: PostalRow[] = [['01305', -23.552, -46.651], ['50050', -8.06, -34.89]]
+    expect(understand('50050-000', { ...context, postalCodes }).place).toEqual({ name: 'CEP 50050-000', region: 'PE', lat: -8.06, lng: -34.89, postalCode: true })
   })
 
-  it('entende o ZIP de cinco dígitos nos Estados Unidos', () => {
+  it('código que não existe vira texto, e não um lugar qualquer', () => {
+    expect(understand('99999-999', { ...context, postalCodes: [['50050', -8.06, -34.89]] })).toMatchObject({ place: null, text: '99999-999' })
+  })
+
+  it('ZIPs vizinhos partem de pontos vizinhos, mesmo que a igreja de número parecido fique longe', () => {
     const churches = [
-      church({ id: 'z1', slug: 'longe', postalCode: '90012', region: 'CA' }),
-      church({ id: 'z2', slug: 'perto', postalCode: '10025-1234', region: 'NY' }),
+      church({ id: 'z1', slug: 'vernon', postalCode: '76384', region: 'TX', lat: 34.15, lng: -99.27 }),
+      church({ id: 'z2', slug: 'stephenville', postalCode: '76401', region: 'TX', lat: 32.22, lng: -98.2 }),
     ]
     const there = {
       directory: createDirectory({ ...unitedStates, country: { ...unitedStates.country, coverage: 3 }, churches }, 'en'),
       cities: [],
       lang: 'en' as const,
+      postalCodes: [['76384', 34.153, -99.29], ['76390', 32.98, -98.6], ['76401', 32.22, -98.21]] as PostalRow[],
     }
-    expect(understand('10027', there).place).toMatchObject({ name: 'ZIP 10027', postalCode: true, region: 'NY' })
-  })
-
-  it('entende o código postal do Canadá, inteiro ou só a primeira metade', () => {
-    const churches = [
-      church({ id: 'c1', slug: 'longe', postalCode: 'V6C 2B6', region: 'BC' }),
-      church({ id: 'c2', slug: 'perto', postalCode: 'K1P 5Z7', region: 'ON' }),
-    ]
-    const country = { ...unitedStates.country, code: 'CA', names: { pt: 'Canadá', en: 'Canada' }, coverage: 3 as const }
-    const there = { directory: createDirectory({ ...unitedStates, country, churches }, 'en'), cities: [], lang: 'en' as const }
-    expect(understand('k1n 6n5', there).place).toMatchObject({ name: 'K1N 6N5', postalCode: true, region: 'ON' })
-    expect(understand('V6B', there).place).toMatchObject({ name: 'V6B', region: 'BC' })
-    expect(localWords('City, postcode or church name', there.directory, 'en')).toBe('City, postal code or church name')
+    const filters = understand('76390', there)
+    expect(filters.place).toMatchObject({ name: 'ZIP 76390', postalCode: true, lat: 32.98 })
+    expect(search(filters, there.directory).map(({ item }) => item.slug)).toEqual(['stephenville', 'vernon'])
+    expect(localWords('City, postcode or church name', { country: { ...there.directory.country, code: 'CA' } }, 'en')).toBe('City, postal code or church name')
   })
 
   it('entende o código postal da Inglaterra e o condado depois da cidade', () => {
@@ -157,10 +155,9 @@ describe('busca em uma frase só', () => {
       { name: 'Reigate', region: 'Surrey', lat: 51.24, lng: -0.2, key: 'reigate', churches: 1 },
       { name: 'London', region: 'London', lat: 51.51, lng: -0.13, key: 'london', churches: 1 },
     ]
-    const there = { directory: createDirectory({ ...unitedStates, country, regions, churches }, 'en'), cities: places, lang: 'en' as const }
-    expect(understand('SW1A 1AA', there).place).toMatchObject({ name: 'SW1A 1AA', postalCode: true, lat: 51.499 })
-    expect(understand('BN2', there).place).toMatchObject({ region: 'East Sussex' })
-    expect(understand('rh1', there).place).toMatchObject({ name: 'RH1', region: 'Surrey' })
+    const postalCodes: PostalRow[] = [['SW1A 1', 51.501, -0.141]]
+    const there = { directory: createDirectory({ ...unitedStates, country, regions, churches }, 'en'), cities: places, postalCodes, lang: 'en' as const }
+    expect(understand('sw1a 1aa', there).place).toMatchObject({ name: 'SW1A 1AA', postalCode: true, lat: 51.501, region: 'London' })
     expect(understand('Reigate, Surrey', there).place).toMatchObject({ name: 'Reigate' })
     expect(understand('surrey', there).region).toBe('Surrey')
     expect(
@@ -179,28 +176,6 @@ describe('busca em uma frase só', () => {
     expect(near('Cape Town', 'Western Cape')).toBe('Igrejas perto da Cidade do Cabo')
     expect(near('Rio de Janeiro', 'RJ')).toBe('Igrejas perto do Rio de Janeiro')
     expect(near('Porto Alegre', 'RS')).toBe('Igrejas perto de Porto Alegre')
-  })
-
-  it('entende o Eircode, o código da Irlanda do Norte e os de quatro números', () => {
-    const at = (code: string, churches: Array<ReturnType<typeof church>>) => ({
-      directory: createDirectory({ ...unitedStates, country: { ...unitedStates.country, code, coverage: 3 as const }, churches }, 'en'),
-      cities: [],
-      lang: 'en' as const,
-    })
-    const ireland = at('IE', [
-      church({ id: 'i1', slug: 'dublin', postalCode: 'D08 H6X3', region: 'Dublin' }),
-      church({ id: 'i2', slug: 'cork', postalCode: 'T12 V295', region: 'Cork' }),
-      church({ id: 'i3', slug: 'belfast', postalCode: 'BT7 1LB', region: 'Antrim' }),
-    ])
-    expect(understand('D08 AB12', ireland).place).toMatchObject({ name: 'D08 AB12', region: 'Dublin' })
-    expect(understand('t12', ireland).place).toMatchObject({ region: 'Cork' })
-    expect(understand('BT9 5AA', ireland).place).toMatchObject({ region: 'Antrim' })
-    const australia = at('AU', [
-      church({ id: 'a1', slug: 'sydney', postalCode: '2000', region: 'NSW' }),
-      church({ id: 'a2', slug: 'perth', postalCode: '6000', region: 'WA' }),
-    ])
-    expect(understand('6005', australia).place).toMatchObject({ name: 'postcode 6005', region: 'WA' })
-    expect(understand('6005', { ...australia, lang: 'pt' }).place).toMatchObject({ name: 'código postal 6005' })
   })
 
   it('chama de ilha o que nas Ilhas Virgens não é estado', () => {

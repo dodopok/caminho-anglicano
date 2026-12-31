@@ -24,6 +24,7 @@
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:chromium": "playwright test --project=chromium",
     "test:all": "pnpm test:run && pnpm test:e2e",
+    "diretorio:codigos-postais": "tsx layers/diretorio/scripts/codigos-postais.ts",
     "diretorio:sincronizar": "tsx layers/diretorio/scripts/sincronizar.ts",
     "episcopado:validate": "tsx layers/episcopado/scripts/validate.ts",
     "episcopado:search": "tsx layers/episcopado/scripts/search.ts",

@@ -2,6 +2,7 @@ import { cityAliases, cityLabel, cityName, organizationName, organizationShort, 
 import { distanceKm, distanceLabel } from './geo'
 import type { IconName } from './icons'
 import { capitalize, hasWords, normalize } from './normalize'
+import type { PostalRow } from './postal'
 import { scheduleLine } from './schedule'
 import {
   emptyFilters,
@@ -49,6 +50,8 @@ export interface SuggestionGroup {
 export interface SuggestionContext {
   directory: Directory
   cities: City[]
+  /** A parte da tabela de códigos postais onde está o que foi digitado. */
+  postalCodes?: PostalRow[]
   t: Text
   lang: Lang
 }
@@ -173,7 +176,7 @@ export function typedSuggestions(typed: string, world: WorldContext, context: Su
   const found = matchingCities(cities, typed, 4)
   const similar = found.length ? [] : similarCities(cities, key)
 
-  const filters = understand(typed, { directory, cities, lang })
+  const filters = understand(typed, { directory, cities, postalCodes: context.postalCodes, lang })
   const hasDetail = Boolean(
     filters.days.length ||
     filters.period ||
