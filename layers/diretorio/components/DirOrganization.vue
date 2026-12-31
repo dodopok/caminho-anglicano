@@ -63,7 +63,7 @@ const dioceses = computed(() =>
 
   <div class="fc">
     <div class="ac">
-      <NuxtLink v-if="count" class="bt p1" :to="searchLink(emptyFilters({ organization: organization.slug }))" :prefetch="false">
+      <NuxtLink v-if="count" class="bt p1" :to="searchLink(emptyFilters({ organizations: [organization.slug] }))" :prefetch="false">
         <DirIcon name="pin" />{{ directory.byDiocese ? t.organizations.seeDioceses : t.organizations.seeChurches }} ({{ count.toLocaleString(lang) }})
       </NuxtLink>
       <a v-if="outside" class="bt" :class="count ? 'p3' : 'p1'" :href="outside" target="_blank" rel="noopener">{{

@@ -10,7 +10,7 @@ import { countryOfTimezone } from '../lib/timezones'
 import type { PageResponse } from '../lib/response'
 import { DEFAULT_COUNTRY, pathFor, type DirectoryRoute } from '../lib/routes'
 import type { ReportTarget } from '../lib/report'
-import { citiesFrom, filtersToQuery, type Filters, type Place } from '../lib/search'
+import { citiesFrom, filtersToQuery, restoreFilters, type Filters, type Place } from '../lib/search'
 import { itemRoute } from '../lib/seo'
 import { textFor, type Text } from '../lib/text'
 import type { Church, City, CityRow, CountryPayload, CountrySummary, Lang } from '../lib/types'
@@ -371,7 +371,8 @@ export interface RecentSearch {
   filters: Filters
 }
 
-export const recentSearches = (code: string) => deviceStorage.read<Record<string, RecentSearch[]>>('recent', {})[code] ?? []
+export const recentSearches = (code: string): RecentSearch[] =>
+  (deviceStorage.read<Record<string, RecentSearch[]>>('recent', {})[code] ?? []).map(({ label, filters }) => ({ label, filters: restoreFilters(filters) }))
 
 function rememberSearch(code: string, typed: string, filters: Filters) {
   const label = typed.trim()

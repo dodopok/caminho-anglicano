@@ -4293,7 +4293,7 @@
   flex: none;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
+  border-radius: 7px;
   border: 1.5px solid light-dark(#a58a72, #8f7460);
   display: grid;
   place-items: center;
