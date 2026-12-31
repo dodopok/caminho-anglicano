@@ -548,7 +548,10 @@ export function cityLabel(item: Pick<Item, 'city' | 'region'>, directory: Direct
  * Respostas de um item, da mais próxima para a mais geral: a própria igreja, a
  * diocese e a jurisdição, sempre dizendo de quem é. Quando a jurisdição responde
  * "varia por diocese" e sabemos a diocese, não sabemos a resposta, e dizemos isso.
+ * A tradição não desce da jurisdição: numa província inteira convivem várias, e a da
+ * maioria não diz como é esta igreja. Só no Brasil, onde uma pessoa conferiu cada perfil.
  */
+const TRADITION_FROM_ORGANIZATION = new Set(['BR'])
 export function answersOf(item: Item, directory: Directory): Answers {
   const diocese = item.diocese ?? directory.dioceses.get(item.church?.diocese ?? '')
   const general = directory.organizations.get(item.organization)?.answers ?? {}
@@ -558,6 +561,7 @@ export function answersOf(item: Item, directory: Directory): Answers {
     const local = diocese?.answers?.[topic]
     if (local) return { ...local, level: 'diocese' }
     const inherited = general[topic]
+    if (topic === 'tradition' && !TRADITION_FROM_ORGANIZATION.has(directory.country.code)) return undefined
     if (!inherited || (diocese && inherited.value === 'varies')) return undefined
     return { ...inherited, level: 'organization' }
   }
@@ -568,6 +572,17 @@ export function answersOf(item: Item, directory: Directory): Answers {
     ordination: pick('ordination'),
     marriage: pick('marriage'),
   }
+}
+
+/**
+ * O que a diocese ou a jurisdição de uma igreja afirma, sem o que a própria igreja diz.
+ * "Varia por diocese" fica à mostra quando não achamos a posição da diocese.
+ */
+export function answersAround(item: Item, directory: Directory): Answers {
+  const around = answersOf(item.church ? { ...item, church: { ...item.church, answers: undefined } } : item, directory)
+  const general = directory.organizations.get(item.organization)?.answers.ordination
+  if (around.ordination?.value || general?.value !== 'varies') return around
+  return { ...around, ordination: { ...general, level: 'organization' } }
 }
 
 /** Jurisdições em ordem de tamanho; as independentes ficam por último. */

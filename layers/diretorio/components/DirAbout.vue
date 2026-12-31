@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { organizationName, type Item } from '../lib/directory'
+import { answersAround, organizationName, type Item } from '../lib/directory'
 import type { Organization } from '../lib/types'
 
-/** Na página da igreja: de que jurisdição e diocese ela é, e o que essa jurisdição afirma. */
-defineProps<{ organization: Organization; diocese?: Item }>()
-const { t, lang, link, openOrganization } = useDirectory()
+/** Na página da igreja: de que jurisdição e diocese ela é, e o que elas afirmam. */
+const props = defineProps<{ item: Item; organization: Organization; diocese?: Item }>()
+const { t, lang, directory, link, openOrganization } = useDirectory()
+
+const answers = computed(() => answersAround(props.item, directory.value))
 </script>
 
 <template>
@@ -17,7 +19,7 @@ const { t, lang, link, openOrganization } = useDirectory()
       </div>
     </header>
     <p v-if="organization.descriptions?.[lang]">{{ organization.descriptions[lang] }}</p>
-    <DirPositions v-if="!organization.independent" :organization="organization">
+    <DirPositions v-if="!organization.independent" :organization="organization" :answers="answers">
       <DirAboutDiocese v-if="diocese" :diocese="diocese" />
     </DirPositions>
     <dl v-else-if="diocese" class="fat"><DirAboutDiocese :diocese="diocese" /></dl>
