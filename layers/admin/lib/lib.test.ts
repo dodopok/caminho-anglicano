@@ -7,8 +7,11 @@ import { noticeOf, sectionOf } from './notice'
 import { parsePoint } from './place'
 import { parseServices, parseTimes, parseWeeks, serviceText } from './services'
 import { countryOf, formFromSubmission } from './submission'
+import { combine, partsOf, rowsOf, rowText } from './group'
+import { parseLanguages } from './languages'
+import { linkFrom } from './links'
 import { suggest } from './suggest'
-import type { PanelCountry, ReportDetails } from './types'
+import type { InboxItem, PanelCountry, ReportDetails } from './types'
 
 const church: Church = {
   number: 1, slug: 'missao', name: 'Missão Santo Agostinho', city: 'Belo Horizonte', region: 'MG', address: 'Rua Zurick, 625', lat: -19.93, lng: -43.98,
@@ -163,4 +166,71 @@ it('a planilha não executa o que alguém escreveu', () => {
   expect(csvCell('=HYPERLINK("x")')).toBe('"\'=HYPERLINK(""x"")"')
   expect(csvCell('+55 31 3413-5855')).toBe('+55 31 3413-5855')
   expect(csvCell(-19.93)).toBe('-19.93')
+})
+
+describe('respostas livres viram sugestão', () => {
+  it('lê os idiomas escritos em qualquer língua', () => {
+    expect(parseLanguages('English')).toEqual({ codes: ['en'], rest: '' })
+    expect(parseLanguages('English and Spanish')).toEqual({ codes: ['en', 'es'], rest: '' })
+    expect(parseLanguages('Português, inglês e español')).toEqual({ codes: ['pt', 'en', 'es'], rest: '' })
+    expect(parseLanguages('en').codes).toEqual(['en'])
+    expect(parseLanguages('Deutsch / Mandarin').codes).toEqual(['de', 'zh'])
+    expect(parseLanguages('English, Klingon')).toEqual({ codes: ['en'], rest: 'klingon' })
+  })
+  it('completa o endereço de cada rede', () => {
+    expect(linkFrom('youtube', '@graca')).toBe('https://www.youtube.com/@graca')
+    expect(linkFrom('instagram', '@igreja.graca')).toBe('https://www.instagram.com/igreja.graca')
+    expect(linkFrom('facebook', 'facebook.com/graca')).toBe('https://facebook.com/graca')
+    expect(linkFrom('website', 'exemplo.org')).toBe('https://exemplo.org')
+    expect(linkFrom('website', '@graca')).toBe('')
+    expect(linkFrom('instagram', 'procure por graça')).toBe('')
+  })
+  const from = formOf(church)
+  const details = (part: string, reason: string, ...answers: Array<[string, string]>): ReportDetails => ({
+    version: 1, part: { id: part, label: part }, reason: reason ? { id: reason, label: reason } : null, answers: answers.map(([id, value]) => ({ id, question: id, answer: value, values: [value] })),
+  })
+  it('não troca a diocese por outra de nome parecido', () => {
+    const us = { ...country, dioceses: [{ slug: 'acna-south', organization: 'acna', names: { pt: 'South', en: 'South' } }] } as unknown as PanelCountry
+    const read = (name: string) => suggest(from, details('organization', 'switched', ['organization', 'acna'], ['diocese', name]), us)
+    expect(read('Anglican Diocese of the South').form.diocese).toBe('acna-south')
+    expect(read('Anglican Diocese of the Mid-South').form.diocese).toBe('')
+    expect(read('Anglican Diocese of the Mid-South').notes[0]).toContain('Mid-South')
+  })
+  it('entende como é o domingo e pede para conferir', () => {
+    const { form, notes } = suggest(from, details('worship', '', ['worship-other', 'Solemn service with vestments and traditional hymns']), country)
+    expect(form.answers.worship).toEqual([['solemn', 'traditional'], []])
+    expect(notes).toHaveLength(1)
+  })
+  it('avisa do horário que só aparece no comentário', () => {
+    expect(suggest(from, details('schedule', 'time-missing', ['day', '0'], ['time', '11:30'], ['comment', 'English at 11:30am, Spanish at 9:30am']), country).notes[0]).toContain('9:30am')
+    expect(suggest(from, details('schedule', 'time-missing', ['day', '0'], ['time', '11:30'], ['comment', 'Always at 11:30am']), country).notes).toEqual([])
+  })
+
+  describe('vários avisos da mesma igreja', () => {
+    const report = (id: string, body: ReportDetails) => ({ id, at: `2026-12-31T13:0${id}:00Z`, details: body })
+    const parts = partsOf(from, [
+      report('1', details('languages', '', ['languages', 'English'])),
+      report('2', details('contact', 'contact-missing', ['kind', 'youtube'], ['contact', '@graca'])),
+      report('3', details('schedule', 'time-missing', ['day', '3'], ['time', '19:30'])),
+      report('4', details('schedule', 'time-missing', ['day', '0'], ['time', '10:00'])),
+      report('5', details('contact', 'contact-missing', ['kind', 'clergy'], ['contact', 'rev@exemplo.org'])),
+      report('6', details('languages', '', ['languages', 'Spanish'])),
+    ], country)
+    it('diz o que cada um muda', () => expect(parts.map((part) => part.state)).toEqual(['change', 'change', 'change', 'same', 'read', 'change']))
+    it('junta tudo numa ficha, e avisa onde discordam', () => {
+      const { form, notes } = combine(from, parts, country)
+      expect(form.links.youtube).toBe('https://www.youtube.com/@graca')
+      expect(form.services).toHaveLength(2)
+      expect(form.languages).toEqual(['es'])
+      expect(notes.some((note) => note.startsWith('Respostas diferentes em Idiomas'))).toBe(true)
+      expect(combine(from, parts.slice(0, 1), country).form.links.youtube).toBe('')
+    })
+  })
+
+  it('a caixa tem uma linha por igreja, e os cadastros continuam separados', () => {
+    const item = (id: string, over: object) => ({ id, source: 'report', kind: 'report', status: 'pending', at: '', body: { text: '', details: details(`parte ${id}`, '') }, church: { id: 'c', slug: 's', name: 'Graça', country: 'BR' }, ...over }) as unknown as InboxItem
+    const rows = rowsOf([item('1', {}), item('2', { church: { id: 'd', slug: 'd', name: 'Outra', country: 'BR' } }), item('3', {}), item('4', { status: 'approved', event: { id: 9 } }), item('5', { status: 'approved', event: { id: 9 } })])
+    expect(rows.map((row) => row.items.map((entry) => entry.id))).toEqual([['1', '3'], ['2'], ['4', '5']])
+    expect(rowText(rows[0]!)).toMatchObject({ title: 'Graça', line: 'parte 1, parte 3' })
+  })
 })

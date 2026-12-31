@@ -9,13 +9,19 @@ corrige, publica, junta repetidas e guarda as posições de cada jurisdição. S
 | Endereço | O que faz |
 | --- | --- |
 | `/` | O que espera por você, igrejas com horário em cada país e as últimas mudanças |
-| `/caixa` e `/caixa/<id>` | Avisos, cadastros e mensagens. O aviso já chega com a correção preenchida |
+| `/caixa` e `/caixa/<id>` | Avisos, cadastros e mensagens. O aviso já chega com a correção preenchida, e os da mesma igreja vêm juntos |
 | `/igrejas`, `/igrejas/<slug>`, `/igrejas/nova` | Busca, planilha, ficha inteira e cadastro à mão ou pelo Google |
 | `/jurisdicoes` e `/jurisdicoes/<slug>` | O que cada jurisdição ou diocese afirma |
 | `/historico` | Tudo o que o painel mudou, com desfazer |
 
 Qualquer aviso ou cadastro abre em `/portal-do-douglas/caixa/<id>`. Os endereços do painel antigo
 levam aos novos (`nuxt.config.ts`).
+
+Os avisos que esperam sobre a mesma igreja ficam numa linha da caixa e numa tela só (`lib/group.ts`).
+Cada um pode ser desmarcado ou descartado; publicar grava tudo de uma vez e resolve os marcados, e
+desfazer devolve todos. O evento guarda o principal em `inbox` e os outros em `inbox.also`
+(`supabase/migrations/directory_panel_group.sql`). O que a sugestão não sabe pôr na ficha começa
+desmarcado, para não sumir sem ser visto. Onde dois avisos discordam, vale o mais novo, com um alerta.
 
 Atalhos: `/` ou `Ctrl K` busca uma igreja, `J` e `K` andam na caixa, `Ctrl Enter` publica.
 

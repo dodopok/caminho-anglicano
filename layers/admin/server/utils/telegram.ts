@@ -21,8 +21,8 @@ export interface BulkSubmissionData {
   bulk_data: string
 }
 
-/** Aviso de erro: o que a pessoa contou, já conferido por `reportNotice`. */
-export type ChurchReportData = ReportNotice & { id: string }
+/** Aviso de erro: o que a pessoa contou, já conferido por `reportNotice`. Várias correções da mesma página vêm juntas. */
+export interface ChurchReportData { id: string, notices: ReportNotice[] }
 
 interface Notifications {
   church_submission: ChurchSubmissionData
@@ -73,27 +73,50 @@ function join(blocks: string[]): string {
   return kept.join('\n\n')
 }
 
+/** Como a pessoa sabe é a mesma resposta em todas as correções de um envio. */
+const HOW = ['how', 'how-other', 'link']
+const howKnown = (notices: ReportNotice[]) =>
+  (notices.find(({ answers }) => answers.some(({ id }) => HOW.includes(id)))?.answers ?? []).filter(({ id }) => HOW.includes(id)).map(({ question, answer }) => field(question, answer))
+
+/** Uma entre várias correções, em poucas linhas. */
+function correction({ part, reason, current, answers, message }: ReportNotice, index: number): string {
+  const said = [...answers.filter(({ id }) => !HOW.includes(id)).map(({ answer }) => answer), message].filter(Boolean)
+  const line = (label: string, text: string) => text && `${label}${escapeHtml(cut(text.replace(/\s*\n\s*/g, ', '), MAX_FIELD))}`
+  return [bold(`${index + 1}. ${[part, reason].filter(Boolean).join(': ')}`), line('Hoje: ', current), line('✅ ', said.join(' · '))].filter(Boolean).join('\n')
+}
+
 const now = () => new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })
 
 const builders: { [Type in NotificationType]: (data: Notifications[Type]) => Message } = {
-  church_report: (report) => {
-    const page = [report.name && bold(cut(report.name, 300)), report.place && escapeHtml(report.place)].filter(Boolean).join('\n')
+  church_report: ({ id, notices }) => {
+    const [report] = notices as [ReportNotice, ...ReportNotice[]]
+    const page = [report.name && bold(cut(report.name, 300)), report.place && escapeHtml(report.place)].filter(Boolean).join('\n') || 'Sobre o site em geral'
+    const footer = [
+      field('Contato', report.contact || 'Não deixou'),
+      `<i>${report.sentAt}${report.english ? ', pela versão em inglês' : ''}</i>`
+    ]
+    const buttons = [
+      ...(report.url ? [{ text: 'Ver a página', url: report.url }] : []),
+      { text: 'Abrir no painel', url: inPanel(id) }
+    ]
+    if (notices.length > 1) {
+      return {
+        text: join([`⚑ ${bold(`${notices.length} correções da mesma página`)}`, page, ...notices.map(correction), ...howKnown(notices), ...footer]),
+        buttons
+      }
+    }
     const [first, ...rest] = report.answers
     return {
       text: join([
         `⚑ ${bold(`Aviso de erro${report.part && `: ${report.part}`}`)}${report.reason && `\n${escapeHtml(report.reason)}`}`,
-        page || 'Sobre o site em geral',
+        page,
         field('Hoje no site', report.current),
         first ? `✅ ${field(first.question, first.answer)}` : '',
         ...rest.map(({ question, answer }) => field(question, answer)),
         field('O que a pessoa escreveu', report.message),
-        `${field('Contato', report.contact || 'Não deixou')}`,
-        `<i>${report.sentAt}${report.english ? ', pela versão em inglês' : ''}</i>`
+        ...footer
       ]),
-      buttons: [
-        ...(report.url ? [{ text: 'Ver a página', url: report.url }] : []),
-        { text: 'Abrir no painel', url: inPanel(report.id) }
-      ]
+      buttons
     }
   },
 

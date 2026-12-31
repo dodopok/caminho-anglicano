@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { churchBody, newDraft, validEmail, withService } from '../lib/add-church'
-import { missingFrom, questionsFor, reasonsFor, reportBody, requestBody, subjectOf, type ReportDraft, type ReportField, type ReportTarget } from '../lib/report'
+import { howOf, missingFrom, questionsFor, reasonsFor, reportBody, requestBody, subjectOf, type ReportDraft, type ReportField, type ReportTarget, wholePage, withoutHow } from '../lib/report'
 import { textFor } from '../lib/text'
 import { directory } from './fixtures'
 
@@ -54,6 +54,24 @@ describe('aviso de erro', () => {
       { id: 'how', question: pt.report.ask.how, answer: 'Vi na internet', values: ['online'] },
       { id: 'link', question: pt.report.ask.link, answer: 'https://exemplo.org', values: ['https://exemplo.org'] },
     ])
+  })
+
+  it('os idiomas são botões, com os códigos, e dá para escrever outro', () => {
+    const [languages] = asked({ field: 'languages' })
+    expect(languages).toMatchObject({ kind: 'chips' })
+    expect(languages!.options?.map((option) => option.value)).toEqual(expect.arrayContaining(['en', 'es', 'pt', 'fr', 'more']))
+    expect(missing({ field: 'languages', values: { languages: ['en', 'more'], how: ['member'] } })).toEqual(['languages-other'])
+    const body = sent({ field: 'languages', values: { languages: ['en', 'more'], 'languages-other': ['tagalo'], how: ['member'] } })
+    expect(body.answers.slice(0, 2)).toMatchObject([{ id: 'languages', answer: 'Inglês', values: ['en'] }, { id: 'languages-other', question: pt.report.ask.languages, values: ['tagalo'] }])
+  })
+
+  it('numa segunda correção não pergunta de novo como a pessoa sabe, mas a resposta vai junto', () => {
+    const known = howOf({ worship: ['blended'], how: ['online'], link: ['https://exemplo.org'] })
+    const values = { ...known, languages: ['en', 'fr'] }
+    expect(withoutHow(asked({ field: 'languages', values }), known).map((question) => question.id)).toEqual(['languages', 'comment'])
+    expect(sent({ field: 'languages', values }).answers.map((answer) => answer.id)).toEqual(['languages', 'how', 'link'])
+    expect(howOf({ worship: ['blended'] })).toEqual({})
+    expect(wholePage({ field: 'languages', item }).field).toBe('church')
   })
 
   it('quem não se vê nas opções escreve a sua', () => {

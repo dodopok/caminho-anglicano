@@ -5,6 +5,8 @@ import type { Answers, Church, CountryPayload, Names } from '../../diretorio/lib
 export type InboxKind = 'church' | 'report' | 'message'
 export type InboxStatus = 'pending' | 'approved' | 'rejected'
 export interface InboxRef { source: 'report' | 'church', id: string }
+/** O pedido que uma mudança resolve, e os outros da mesma igreja que ela resolve junto. */
+export interface InboxRefs extends InboxRef { also?: InboxRef[] }
 
 /** As colunas de `church_submissions`. */
 export interface Submission {

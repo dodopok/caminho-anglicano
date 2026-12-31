@@ -91,7 +91,7 @@ const raw = computed(() => ([
         <PnEditor :key="code" :country="country" :start="start" :inbox="inbox" :email="body.responsible_email ?? ''" @saved="emit('settled')" />
       </template>
       <PnSkeleton v-else-if="!problem" />
-      <PnSettle :item="inbox" resolve="Resolver sem publicar" @settled="emit('settled')" />
+      <PnSettle :items="[inbox]" resolve="Resolver sem publicar" @settled="emit('settled')" />
     </template>
   </div>
 </template>

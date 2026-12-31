@@ -77,6 +77,8 @@ export const answersSchema = z.object({
 }).partial().strict()
 
 const inboxItem = z.object({ source: z.enum(['report', 'church']), id: z.string().uuid() }).strict()
+/** Uma publicação pode resolver vários avisos da mesma igreja. */
+const inboxItems = inboxItem.extend({ also: z.array(inboxItem).max(100).optional() }).strict()
 const note = z.string().trim().max(2000).nullable().default(null)
 
 export const saveBody = z.object({
@@ -85,7 +87,7 @@ export const saveBody = z.object({
   patch: patchSchema.default({}),
   answers: answersSchema.default({}),
   reset: z.array(z.enum(Object.keys(churchShape) as [string, ...string[]])).max(30).default([]),
-  inbox: inboxItem.nullable().default(null),
+  inbox: inboxItems.nullable().default(null),
   note,
 }).strict()
 

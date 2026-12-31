@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { KINDS } from '../../lib/labels'
-import { summaryOf } from '../../lib/notice'
+import { rowText } from '../../lib/group'
 import type { InboxKind, InboxStatus } from '../../lib/types'
 
 useHead({ title: 'Caixa de entrada' })
-const { items, total, kind, status, query, loading, problem, loaded, load } = useInbox()
+const { items, rows, total, kind, status, query, loading, problem, loaded, load } = useInbox()
 const { pending, pendingTotal, undone } = usePanel()
 const route = useRoute()
 const openId = computed(() => (typeof route.params.id === 'string' ? route.params.id : ''))
@@ -45,13 +45,13 @@ onMounted(() => {
   onBeforeUnmount(() => media.removeEventListener('change', update))
 })
 watch([wide, items, openId, loading], () => {
-  if (wide.value && !openId.value && !loading.value && items.value.length && route.path.startsWith(`${PANEL_PATH}/caixa`)) void navigateTo({ path: `${PANEL_PATH}/caixa/${items.value[0]!.id}` }, { replace: true })
+  if (wide.value && !openId.value && !loading.value && items.value.length && route.path.startsWith(`${PANEL_PATH}/caixa`)) void navigateTo({ path: `${PANEL_PATH}/caixa/${rows.value[0]!.id}` }, { replace: true })
 })
 
 const list = useTemplateRef<HTMLElement>('list')
 function step(by: number) {
-  const index = items.value.findIndex((item) => item.id === openId.value)
-  const next = items.value[index + by]
+  const index = rows.value.findIndex((row) => row.items.some((item) => item.id === openId.value))
+  const next = rows.value[index + by]
   if (!next) return
   void navigateTo(`${PANEL_PATH}/caixa/${next.id}`, { replace: Boolean(openId.value) })
   void nextTick(() => list.value?.querySelector(`[data-id="${next.id}"]`)?.scrollIntoView({ block: 'nearest' }))
@@ -84,11 +84,11 @@ const STATUSES: Array<[InboxStatus, string]> = [['pending', 'Pendentes'], ['appr
       <PnSkeleton v-else-if="loading && !items.length" :lines="6" />
       <p v-else-if="loaded && !items.length" class="mut pn-list-none">{{ query ? 'Nada com essas palavras.' : status === 'pending' ? 'Nenhum pedido esperando.' : 'Nada aqui ainda.' }}</p>
       <TransitionGroup v-else name="pn-mail" tag="ul" class="pn-mails">
-        <li v-for="item in items" :key="item.id" :data-id="item.id">
-          <NuxtLink :to="`${PANEL_PATH}/caixa/${item.id}`" :replace="Boolean(openId)" :aria-current="item.id === openId ? 'true' : undefined">
-            <i :class="`is-${item.kind}`"><PnIcon :name="KINDS[item.kind].icon" /></i>
-            <span><b>{{ summaryOf(item).title }}</b><small>{{ summaryOf(item).place }}</small><em>{{ summaryOf(item).line }}</em></span>
-            <time :datetime="item.at" :title="exactTime(item.at)">{{ ago(item.at) }}</time>
+        <li v-for="row in rows" :key="row.id" :data-id="row.id">
+          <NuxtLink :to="`${PANEL_PATH}/caixa/${row.id}`" :replace="Boolean(openId)" :aria-current="row.items.some((item) => item.id === openId) ? 'true' : undefined">
+            <i :class="`is-${row.lead.kind}`"><PnIcon :name="KINDS[row.lead.kind].icon" /><b v-if="row.items.length > 1" class="pn-many" :aria-label="`${row.items.length} avisos`">{{ row.items.length }}</b></i>
+            <span><b>{{ rowText(row).title }}</b><small>{{ rowText(row).place }}</small><em>{{ rowText(row).line }}</em></span>
+            <time :datetime="row.lead.at" :title="exactTime(row.lead.at)">{{ ago(row.lead.at) }}</time>
           </NuxtLink>
         </li>
       </TransitionGroup>
