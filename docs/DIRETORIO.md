@@ -164,6 +164,12 @@ autorização confirmada em 29/12/2026. Cada paróquia cuida da própria página
 em `ids.acny`. As fichas ficam num arquivo por condado cerimonial (`eng-<condado>.json`), que é a região
 da Inglaterra no site: o código do condado é o nome dele em inglês.
 
+- **Livro de 1662:** na Inglaterra, "BCP" e "prayer book" querem dizer o livro de 1662, e muita igreja o usa só às 8h ou no meio da
+  semana. O nome do culto guarda o livro ("Holy Communion, BCP"), e `bcpUse` (`lib/main-service.ts`) diz se ele é o do culto
+  principal: o de domingo entre 9h e 13h que mais se repete no mês, visto semana a semana. Sem culto de manhã, vale o da
+  tarde. Só com o das 8h na lista, ou com todos em BCP numa página que também fala do Common Worship, não afirmamos nada.
+  Um `worship` "traditional" não pode vir só de um culto BCP ocasional (`tests/main-service.test.ts` acusa). Numa amostra
+  sorteada de 73 igrejas lida no A Church Near You em 31/12/2026, a regra acertou 67.
 - **Horário:** os cultos que se repetem. Quando a página só diz que os horários mudam e manda ver o
   calendário, a ficha leva um recado (`kind: "note"`) em vez de um horário.
 - **Cidade:** a que a igreja escreve no endereço, ou a do código postal, pelo GeoNames. Nome de bairro
@@ -172,12 +178,6 @@ da Inglaterra no site: o código do condado é o nome dele em inglês.
 - **Tradição:** só quando a própria igreja usa a palavra para falar de si. Quem se diz da Society, ou sob os
   cuidados dos bispos de Fulham, Richborough, Beverley ou Oswestry, leva `ordination: "deacons"`, com a
   página como fonte.
-- **Livro de 1662:** na Inglaterra, "BCP" e "prayer book" querem dizer o livro de 1662, e muita igreja o usa só às 8h ou no meio da
-  semana. O nome do culto guarda o livro ("Holy Communion, BCP"), e `bcpUse` (`lib/main-service.ts`) diz se ele é o do culto
-  principal: o de domingo entre 9h e 13h que mais se repete no mês, visto semana a semana. Sem culto de manhã, vale o da
-  tarde. Só com o das 8h na lista, ou com todos em BCP numa página que também fala do Common Worship, não afirmamos nada.
-  Um `worship` "traditional" não pode vir só de um culto BCP ocasional (`tests/main-service.test.ts` acusa). Numa amostra
-  sorteada de 73 igrejas lida no A Church Near You em 31/12/2026, a regra acertou 67.
 - **Código postal:** a busca aceita "SW1A", "SW1A 1AA" e põe as igrejas mais perto na frente
   (`BRITISH` em `lib/search.ts`, que vale também na Escócia).
 

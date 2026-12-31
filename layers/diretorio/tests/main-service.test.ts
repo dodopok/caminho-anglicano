@@ -52,7 +52,7 @@ describe('culto principal de domingo', () => {
 })
 
 describe('o livro de 1662 nas fichas', () => {
-  type Sheet = Pick<Church, 'slug' | 'answers'> & { data: Pick<Church, 'services' | 'books' | 'mainBook'> }
+  type Sheet = Pick<Church, 'slug' | 'answers' | 'organization'> & { data: Pick<Church, 'services' | 'books' | 'mainBook'> }
   const folder = join(process.cwd(), 'layers/diretorio/data/igrejas')
   const sheets = readdirSync(folder)
     .filter((file) => file.endsWith('.json'))
@@ -60,10 +60,10 @@ describe('o livro de 1662 nas fichas', () => {
   const useOf = (slug: string) => bcpUse(sheets.find((sheet) => sheet.slug === slug)!.data)
 
   it('um culto BCP que não é o principal não prova que o culto da igreja é tradicional', () => {
-    const wrong = sheets.filter(({ data, answers }) => {
+    const wrong = sheets.filter(({ data, answers, organization }) => {
       const only = JSON.stringify(answers?.worship?.value) === '[["traditional"],[]]'
       const other = data.services?.some(({ label }) => /choral|traditional/i.test(label ?? ''))
-      return only && !other && ['other', 'unclear'].includes(bcpUse(data) ?? '')
+      return organization === 'cofe' && only && !other && ['other', 'unclear'].includes(bcpUse(data) ?? '')
     })
     expect(wrong.map(({ slug }) => slug)).toEqual([])
   })
