@@ -4,6 +4,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
 import { cleanPayload } from '../lib/clean'
+import { fillSpanish } from '../lib/languages'
 import { splitCountry } from '../lib/dataset'
 import { COUNTRIES_FILE, idsFile, pack, shardFile, snapshotFile, type Snapshot } from '../lib/snapshot'
 import type { CityRow, CountryPayload, CountrySummary } from '../lib/types'
@@ -183,7 +184,7 @@ const write = (file: string, value: unknown) => {
 }
 
 const at = new Date(Date.now() - 60_000).toISOString()
-const countries = await readForCopy<CountrySummary[]>('directory_countries')
+const countries = fillSpanish(await readForCopy<CountrySummary[]>('directory_countries'), 'en')
 write(COUNTRIES_FILE, countries)
 const brazilianCities = JSON.parse(readFileSync(new URL('../public/diretorio/cidades/BR.json', import.meta.url), 'utf8')) as CityRow[]
 

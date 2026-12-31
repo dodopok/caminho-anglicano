@@ -1,7 +1,7 @@
 import type { RouteLocationNormalized } from 'vue-router'
 
-/** `/igrejas` e `/churches`, sem trazer para cá as rotas do diretório. */
-const inDirectory = (path: string) => /^\/(igrejas|churches)(\/|$)/.test(path)
+/** `/igrejas`, `/churches` e `/iglesias`, sem trazer para cá as rotas do diretório. */
+const inDirectory = (path: string) => /^\/(igrejas|churches|iglesias)(\/|$)/.test(path)
 
 /**
  * Liga a troca de telas do diretório (`client/navigation.ts`) à navegação do site. Um plugin

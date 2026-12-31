@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CountrySummary } from '../../diretorio/lib/types'
 import type { ChurchForm } from '../lib/form'
+import { writtenIn } from '../lib/notice'
 import { countryOf, formFromSubmission, roleOf } from '../lib/submission'
 import type { FoundChurch, InboxItem, PanelChurch, PanelCountry, SearchPage } from '../lib/types'
 
@@ -72,7 +73,7 @@ const raw = computed(() => ([
     <section class="pn-card pn-said">
       <h2>O que a pessoa escreveu</h2>
       <dl class="pn-facts"><template v-for="[label, value] in raw" :key="label"><dt>{{ label }}</dt><dd><PnText :text="value!" /></dd></template></dl>
-      <PnContact v-if="body.responsible_email" :contact="body.responsible_email" :subject="body.name" :english="/versão em inglês/.test(body.description ?? '')" />
+      <PnContact v-if="body.responsible_email" :contact="body.responsible_email" :subject="body.name" :lang="writtenIn(body.description)" />
     </section>
 
     <template v-if="isOpen">

@@ -1,11 +1,12 @@
 import { slugify as citySlug } from '../../localizador/utils/slug'
+import { eachLanguage, LANGUAGES } from './languages'
 import { slugify } from './normalize'
 import type { Country, CountrySummary, Lang, Region } from './types'
 
 /**
  * Endereços do site. O português mantém os que o Google já conhece
  * (`/igrejas/iab/...`, `/igrejas/localidade/pe`), por isso o Brasil não aparece
- * no caminho; o inglês sempre diz o país, menos no início.
+ * no caminho; o inglês e o espanhol sempre dizem o país, menos no início.
  */
 
 /** Sobre os dados, política editorial, correções, termos e privacidade: iguais em qualquer país. */
@@ -24,14 +25,14 @@ export type DirectoryRoute =
   | { view: 'diocese'; slug: string }
   | { view: 'place'; region?: string; city?: string }
 
-export type RouteCountry = Pick<Country, 'code' | 'slug' | 'slugEn'>
+export type RouteCountry = Pick<Country, 'code' | 'slug' | 'slugEn'> & { names?: Partial<Country['names']> }
 
-export const DEFAULT_COUNTRY: Record<Lang, string> = { pt: 'BR', en: 'US' }
+export const DEFAULT_COUNTRY: Record<Lang, string> = { pt: 'BR', en: 'US', es: 'ES' }
 
-const BASE: Record<Lang, string> = { pt: '/igrejas', en: '/churches' }
+export const BASE: Record<Lang, string> = { pt: '/igrejas', en: '/churches', es: '/iglesias' }
 
 /** Idioma de um endereço do diretório; `undefined` fora dele. */
-export const languageOf = (path: string): Lang | undefined => (['pt', 'en'] as const).find((lang) => path === BASE[lang] || path.startsWith(`${BASE[lang]}/`))
+export const languageOf = (path: string): Lang | undefined => LANGUAGES.find((lang) => path === BASE[lang] || path.startsWith(`${BASE[lang]}/`))
 
 const WORDS: Record<Lang, Record<Exclude<ToolView, 'home'> | 'place' | 'dioceses', string>> = {
   pt: {
@@ -60,12 +61,31 @@ const WORDS: Record<Lang, Record<Exclude<ToolView, 'home'> | 'place' | 'dioceses
     place: 'in',
     dioceses: 'dioceses',
   },
+  es: {
+    search: 'buscar',
+    quiz: 'test',
+    organizations: 'jurisdicciones',
+    add: 'anadir-iglesia',
+    brand: 'identidad',
+    data: 'sobre-los-datos',
+    policy: 'politica-editorial',
+    corrections: 'correcciones',
+    terms: 'terminos-y-privacidad',
+    place: 'en',
+    dioceses: 'diocesis',
+  },
 }
 
 /** O endereço que conta para o Google, em cada idioma, de uma página que vale para o site todo. */
-export const globalPaths = (view: InfoView | 'brand'): Record<Lang, string> => ({ pt: `${BASE.pt}/${WORDS.pt[view]}`, en: `${BASE.en}/${WORDS.en[view]}` })
+export const globalPaths = (view: InfoView | 'brand'): Record<Lang, string> => eachLanguage((lang) => `${BASE[lang]}/${WORDS[lang][view]}`)
 
-export const countrySlug = (country: RouteCountry, lang: Lang) => (lang === 'en' ? country.slugEn : country.slug)
+/** Em espanhol o endereço sai do próprio nome ("reino-unido", "sudafrica"): o banco só guarda os outros dois. */
+export const countrySlug = (country: RouteCountry, lang: Lang) =>
+  lang === 'pt' ? country.slug : (lang === 'es' && slugify(country.names?.es ?? '')) || country.slugEn
+
+/** A mesma página em cada língua. */
+export const pathsFor = (route: DirectoryRoute, country: RouteCountry, regions: Region[] = []): Record<Lang, string> =>
+  eachLanguage((lang) => pathFor(route, country, lang, regions))
 
 /** Os estados do Brasil usam a sigla, que já está nos endereços de hoje; os outros, o nome. */
 export const regionSlug = (region: Region, countryCode: string, lang: Lang) => (countryCode === 'BR' ? region.code.toLowerCase() : slugify(region.names[lang]))
@@ -102,7 +122,7 @@ export interface ParsedPath {
 /** Separa o país do resto. Um país tem precedência sobre uma jurisdição de mesmo nome. */
 export function splitCountry(segments: string[], lang: Lang, countries: CountrySummary[]): ParsedPath {
   const [first, ...rest] = segments.map((segment) => segment.toLowerCase()).filter(Boolean)
-  const country = first && countries.find((entry) => (lang === 'en' ? entry.slugEn : entry.slug) === first || entry.slug === first || entry.slugEn === first)
+  const country = first && countries.find((entry) => countrySlug(entry, lang) === first || LANGUAGES.some((other) => countrySlug(entry, other) === first))
   if (country) return { countryCode: country.code, rest }
   return { countryCode: DEFAULT_COUNTRY[lang], rest: first ? [first, ...rest] : [] }
 }

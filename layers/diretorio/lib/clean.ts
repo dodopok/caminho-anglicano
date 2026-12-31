@@ -1,5 +1,6 @@
 import type { Church, CityRow, CountryPayload, Service } from './types'
 import { distanceKm } from './geo'
+import { fillSpanish } from './languages'
 import { normalize, softenCaps } from './normalize'
 
 /** Pedaços de endereço que o cadastro antigo guardou como se fossem a cidade. */
@@ -31,7 +32,7 @@ export function cleanServices(services: Array<Partial<Service>> = []): Service[]
 
 /**
  * Arruma o que veio torto do cadastro, sem mexer no banco: nome em caixa alta,
- * cidade que na verdade é a sigla do estado, e ponto do mapa em outra cidade.
+ * cidade que na verdade é a sigla do estado, ponto do mapa em outra cidade, e nome sem espanhol.
  */
 export function cleanPayload(payload: CountryPayload, cities: CityRow[] = []): CountryPayload {
   const centres = new Map(cities.map(([name, region, lat, lng]) => [normalize(name) + region, { lat, lng }]))
@@ -53,5 +54,6 @@ export function cleanPayload(payload: CountryPayload, cities: CityRow[] = []): C
     if (centre && distanceKm(centre, church) > 60) Object.assign(cleaned, centre, { approximate: true })
     return cleaned
   }
-  return { ...payload, churches: payload.churches.map(cleanChurch) }
+  const { churches, ...rest } = payload
+  return { ...fillSpanish(rest, payload.country.code === 'BR' ? 'pt' : 'en'), churches: churches.map(cleanChurch) }
 }

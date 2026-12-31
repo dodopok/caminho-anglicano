@@ -26,7 +26,7 @@ const organizations: Organization[] = [
   {
     slug: 'iab',
     acronym: 'IAB',
-    names: { pt: 'Igreja Anglicana no Brasil', en: 'Anglican Church in Brazil' },
+    names: { pt: 'Igreja Anglicana no Brasil', en: 'Anglican Church in Brazil', es: 'Iglesia Anglicana en Brasil' },
     answers: {
       tradition: { value: [['evangelical'], ['charismatic']], status: 'published' },
       ordination: { value: 'varies', status: 'published' },
@@ -36,7 +36,7 @@ const organizations: Organization[] = [
   {
     slug: 'ieab',
     acronym: 'IEAB',
-    names: { pt: 'Igreja Episcopal Anglicana do Brasil', en: 'Episcopal Anglican Church of Brazil' },
+    names: { pt: 'Igreja Episcopal Anglicana do Brasil', en: 'Episcopal Anglican Church of Brazil', es: 'Iglesia Episcopal Anglicana de Brasil' },
     answers: {
       tradition: { value: [['broad'], ['anglo-catholic']], status: 'published' },
       ordination: { value: 'all', status: 'published' },
@@ -46,10 +46,10 @@ const organizations: Organization[] = [
 ]
 
 export const brazil: CountryPayload = {
-  country: { code: 'BR', slug: 'brasil', slugEn: 'brazil', names: { pt: 'Brasil', en: 'Brazil' }, coverage: 3, timezone: 'America/Sao_Paulo' },
+  country: { code: 'BR', slug: 'brasil', slugEn: 'brazil', names: { pt: 'Brasil', en: 'Brazil', es: 'Brasil' }, coverage: 3, timezone: 'America/Sao_Paulo' },
   regions: [
-    { code: 'PE', names: { pt: 'Pernambuco', en: 'Pernambuco' } },
-    { code: 'SP', names: { pt: 'São Paulo', en: 'São Paulo' } },
+    { code: 'PE', names: { pt: 'Pernambuco', en: 'Pernambuco', es: 'Pernambuco' } },
+    { code: 'SP', names: { pt: 'São Paulo', en: 'São Paulo', es: 'São Paulo' } },
   ],
   organizations,
   dioceses: [],
@@ -89,13 +89,23 @@ export const unitedStates: CountryPayload = {
     code: 'US',
     slug: 'estados-unidos',
     slugEn: 'us',
-    names: { pt: 'Estados Unidos', en: 'United States' },
+    names: { pt: 'Estados Unidos', en: 'United States', es: 'Estados Unidos' },
     coverage: 2,
     timezone: 'America/New_York',
   },
-  regions: [{ code: 'NY', names: { pt: 'Nova York', en: 'New York' } }],
-  organizations: [{ slug: 'tec', acronym: 'TEC', names: { pt: 'Igreja Episcopal', en: 'The Episcopal Church' }, answers: {} }],
-  dioceses: [{ slug: 'tec-new-york', organization: 'tec', names: { pt: 'Nova York', en: 'New York' }, city: 'New York', region: 'NY', lat: 40.71, lng: -74 }],
+  regions: [{ code: 'NY', names: { pt: 'Nova York', en: 'New York', es: 'Nueva York' } }],
+  organizations: [{ slug: 'tec', acronym: 'TEC', names: { pt: 'Igreja Episcopal', en: 'The Episcopal Church', es: 'Iglesia Episcopal' }, answers: {} }],
+  dioceses: [
+    {
+      slug: 'tec-new-york',
+      organization: 'tec',
+      names: { pt: 'Nova York', en: 'New York', es: 'Nueva York' },
+      city: 'New York',
+      region: 'NY',
+      lat: 40.71,
+      lng: -74,
+    },
+  ],
   churches: [],
   books: [],
 }
@@ -105,7 +115,7 @@ const summary = ({ country: { code, slug, slugEn, names, coverage } }: CountryPa
 export const countries: CountrySummary[] = [
   summary(brazil),
   summary(unitedStates),
-  { code: 'FR', slug: 'franca', slugEn: 'france', names: { pt: 'França', en: 'France' }, coverage: 1 },
+  { code: 'FR', slug: 'franca', slugEn: 'france', names: { pt: 'França', en: 'France', es: 'Francia' }, coverage: 1 },
 ]
 
 export const directory = createDirectory(brazil, 'pt')

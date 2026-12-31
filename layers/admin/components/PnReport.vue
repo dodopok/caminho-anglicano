@@ -124,7 +124,7 @@ const siteLink = computed(() => notice.value.url)
 <template>
   <div class="pn-report">
     <header class="pn-open-head">
-      <p class="pn-kind"><PnIcon :name="KINDS[item.kind].icon" />{{ notice.part && item.kind === 'message' ? notice.part : KINDS[item.kind].one }}<span>{{ ago(item.at) }}</span><span v-if="notice.english" class="pn-pill">em inglês</span></p>
+      <p class="pn-kind"><PnIcon :name="KINDS[item.kind].icon" />{{ notice.part && item.kind === 'message' ? notice.part : KINDS[item.kind].one }}<span>{{ ago(item.at) }}</span><span v-if="notice.lang !== 'pt'" class="pn-pill">{{ notice.lang === 'en' ? 'em inglês' : 'em espanhol' }}</span></p>
       <h1>{{ church?.record.name ?? item.church?.name ?? notice.title }}</h1>
       <p class="mut">{{ notice.place }}
         <NuxtLink v-if="church" :to="`${PANEL_PATH}/igrejas/${church.slug}`" class="lk">Ficha inteira</NuxtLink>
@@ -133,7 +133,7 @@ const siteLink = computed(() => notice.value.url)
     </header>
 
     <PnReports v-if="isOpen && parts.length > 1" v-model="chosen" :parts="parts" @discard="settle?.discard([refOf($event)])" />
-    <PnContact v-for="contact in isOpen && parts.length > 1 ? contacts : []" :key="contact" :contact="contact" :subject="church?.record.name ?? notice.title" :english="notice.english" />
+    <PnContact v-for="contact in isOpen && parts.length > 1 ? contacts : []" :key="contact" :contact="contact" :subject="church?.record.name ?? notice.title" :lang="notice.lang" />
     <section v-if="!isOpen || parts.length <= 1" class="pn-card pn-said">
       <h2 v-if="notice.part && item.kind === 'report'">{{ notice.part }}<small v-if="notice.reason">{{ notice.reason }}</small></h2>
       <div class="pn-versus" :class="{ 'is-single': !notice.current }">
@@ -143,7 +143,7 @@ const siteLink = computed(() => notice.value.url)
           <p v-if="!said.length" class="mut">A pessoa não escreveu nada.</p>
         </div>
       </div>
-      <PnContact v-if="notice.contact" :contact="notice.contact" :subject="church?.record.name ?? notice.title" :english="notice.english" />
+      <PnContact v-if="notice.contact" :contact="notice.contact" :subject="church?.record.name ?? notice.title" :lang="notice.lang" />
       <p v-else class="mut peq">Não deixou contato.</p>
     </section>
 

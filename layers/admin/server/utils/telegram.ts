@@ -93,7 +93,7 @@ const builders: { [Type in NotificationType]: (data: Notifications[Type]) => Mes
     const page = [report.name && bold(cut(report.name, 300)), report.place && escapeHtml(report.place)].filter(Boolean).join('\n') || 'Sobre o site em geral'
     const footer = [
       field('Contato', report.contact || 'Não deixou'),
-      `<i>${report.sentAt}${report.english ? ', pela versão em inglês' : ''}</i>`
+      `<i>${report.sentAt}${{ pt: '', en: ', pela versão em inglês', es: ', pela versão em espanhol' }[report.lang]}</i>`
     ]
     const buttons = [
       ...(report.url ? [{ text: 'Ver a página', url: report.url }] : []),

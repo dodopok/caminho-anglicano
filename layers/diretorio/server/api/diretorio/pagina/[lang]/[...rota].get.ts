@@ -1,7 +1,8 @@
 import { buildPage, compactChurchPage, completePage, type PageData } from '../../../../../lib/page'
-import { parseRest, pathFor, placeAbove, splitCountry, type DirectoryRoute } from '../../../../../lib/routes'
+import { isLang } from '../../../../../lib/languages'
+import { parseRest, pathFor, pathsFor, placeAbove, splitCountry, type DirectoryRoute } from '../../../../../lib/routes'
 import type { PageResponse } from '../../../../../lib/response'
-import type { CountryPayload, Lang } from '../../../../../lib/types'
+import type { CountryPayload } from '../../../../../lib/types'
 import { findChurch, getCountries, getCountry } from '../../../../utils/directory'
 
 /**
@@ -9,8 +10,8 @@ import { findChurch, getCountries, getCountry } from '../../../../utils/director
  * sabe se a igreja, a cidade ou o país existe é este ponto; a página só mostra.
  */
 export default defineEventHandler(async (event): Promise<PageResponse> => {
-  const lang = getRouterParam(event, 'lang') as Lang
-  if (lang !== 'pt' && lang !== 'en') throw createError({ statusCode: 404, message: 'Idioma não encontrado' })
+  const lang = getRouterParam(event, 'lang')
+  if (!isLang(lang)) throw createError({ statusCode: 404, message: 'Idioma não encontrado' })
   // "_" é o início: uma rota precisa de ao menos um pedaço depois do idioma.
   const segments = (getRouterParam(event, 'rota', { decode: true }) ?? '').split('/').filter((segment) => segment && segment !== '_')
 
@@ -42,5 +43,5 @@ export default defineEventHandler(async (event): Promise<PageResponse> => {
 })
 
 function respond(page: PageData, route: DirectoryRoute, { country, regions }: CountryPayload): PageResponse {
-  return { page, paths: { pt: pathFor(route, country, 'pt', regions), en: pathFor(route, country, 'en', regions) } }
+  return { page, paths: pathsFor(route, country, regions) }
 }

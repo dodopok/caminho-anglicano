@@ -40,7 +40,7 @@ describe('a região depois da cidade', () => {
 
 describe('região de nome composto', () => {
   it('é achada por qualquer das metades, mas a cidade vem antes', () => {
-    const joined = { code: 'Kingston and St. Andrew', names: { pt: 'Kingston e St. Andrew', en: 'Kingston and St. Andrew' } }
+    const joined = { code: 'Kingston and St. Andrew', names: { pt: 'Kingston e St. Andrew', en: 'Kingston and St. Andrew', es: 'Kingston y St. Andrew' } }
     const jamaica = { ...context, directory: { ...directory, regions: [...directory.regions, joined] } }
     expect(understand('St Andrew', jamaica).region).toBe('Kingston and St. Andrew')
     expect(understand('Kingston e St. Andrew', jamaica).region).toBe('Kingston and St. Andrew')

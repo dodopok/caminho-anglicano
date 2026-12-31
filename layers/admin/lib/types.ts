@@ -35,7 +35,7 @@ export interface ReportDetails {
   current?: string
   answers?: Array<{ id: string, question: string, answer: string, values?: string[] }>
   message?: string
-  lang?: 'pt' | 'en'
+  lang?: 'pt' | 'en' | 'es'
   contact?: string
   page?: string
 }

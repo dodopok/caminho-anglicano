@@ -1,3 +1,4 @@
+import { LANGUAGES } from './languages'
 import type { Text } from './text'
 import type { Lang } from './types'
 
@@ -28,7 +29,7 @@ export const newDraft = (country: string, lang: Lang): ChurchDraft => ({
   city: '',
   address: '',
   services: [],
-  language: lang === 'en' ? 1 : 0,
+  language: LANGUAGES.indexOf(lang),
   website: '',
   role: 0,
 })
@@ -66,7 +67,7 @@ export function churchBody(draft: ChurchDraft, email: string, names: { country: 
       `País: ${names.country}.`,
       `Idioma do culto: ${add.languages[draft.language]}.`,
       `Quem cadastrou: ${add.roles[draft.role]}.`,
-      lang === 'en' ? 'Cadastro feito na versão em inglês.' : '',
+      { pt: '', en: 'Cadastro feito na versão em inglês.', es: 'Cadastro feito na versão em espanhol.' }[lang],
     ]
       .filter(Boolean)
       .join(' '),

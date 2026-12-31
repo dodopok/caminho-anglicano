@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { INFO_UPDATED } from '../lib/info'
 import { infoEn } from '../lib/info/en'
+import { infoEs } from '../lib/info/es'
 import { infoPt } from '../lib/info/pt'
+import { LANGUAGE } from '../lib/languages'
 import { INFO_VIEWS, type InfoView } from '../lib/routes'
 
 /** Sobre os dados, política editorial, correções, termos e privacidade: um menu e o texto da página aberta. */
@@ -16,8 +18,8 @@ onMounted(() => {
   if (box && current) box.scrollLeft = current.offsetLeft - (box.clientWidth - current.offsetWidth) / 2
 })
 
-const page = computed(() => (lang === 'en' ? infoEn : infoPt)[props.view])
-const updated = new Date(`${INFO_UPDATED}T12:00:00Z`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'pt-BR', { dateStyle: 'long', timeZone: 'UTC' })
+const page = computed(() => ({ pt: infoPt, en: infoEn, es: infoEs })[lang][props.view])
+const updated = new Date(`${INFO_UPDATED}T12:00:00Z`).toLocaleDateString(LANGUAGE[lang].dates, { dateStyle: 'long', timeZone: 'UTC' })
 </script>
 
 <template>

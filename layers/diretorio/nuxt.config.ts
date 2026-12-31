@@ -4,12 +4,13 @@ import { domainRoutes } from './lib/entry'
 import { refreshToken } from './lib/refresh'
 
 const PT = 'https://caminhoanglicano.com.br'
-/** Endereço de cada língua. Nas prévias as duas ficam no mesmo domínio, para testar as duas. */
-const directorySites = { pt: PT, en: process.env.VERCEL_ENV === 'production' ? 'https://findanglican.com' : PT }
+/** Endereço de cada língua; o espanhol mora com o inglês. Nas prévias todas ficam no mesmo domínio, para testar as três. */
+const WORLD = process.env.VERCEL_ENV === 'production' ? 'https://findanglican.com' : PT
+const directorySites = { pt: PT, en: WORLD, es: WORLD }
 
 /**
- * Diretório mundial de igrejas anglicanas: `/igrejas` em português e `/churches` em
- * inglês, com a mesma busca e os mesmos dados (docs/DIRETORIO.md).
+ * Diretório mundial de igrejas anglicanas: `/igrejas` em português, `/churches` em
+ * inglês e `/iglesias` em espanhol, com a mesma busca e os mesmos dados (docs/DIRETORIO.md).
  */
 export default defineNuxtConfig({
   runtimeConfig: {
@@ -36,6 +37,8 @@ export default defineNuxtConfig({
     '/igrejas': { isr: 86400, prerender: false },
     '/churches': { isr: 86400, prerender: false },
     '/churches/**': { isr: 604800, prerender: false },
+    '/iglesias': { isr: 86400, prerender: false },
+    '/iglesias/**': { isr: 604800, prerender: false },
     '/api/diretorio/**': { isr: 600 },
     '/sitemap-diretorio.xml': { isr: 86400 },
     '/llms.txt': { isr: 86400 },

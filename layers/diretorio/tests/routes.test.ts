@@ -41,7 +41,7 @@ describe('endereços do diretório', () => {
   })
 
   it('uma página do site todo tem um endereço só para o Google, sem país', () => {
-    expect(globalPaths('data')).toEqual({ pt: '/igrejas/sobre-os-dados', en: '/churches/about-the-data' })
+    expect(globalPaths('data')).toEqual({ pt: '/igrejas/sobre-os-dados', en: '/churches/about-the-data', es: '/iglesias/sobre-los-datos' })
     expect(globalPaths('policy').pt).toBe(pathFor({ view: 'policy' }, brazil.country, 'pt'))
     expect(globalPaths('policy').en).toBe(pathFor({ view: 'policy' }, unitedStates.country, 'en'))
   })

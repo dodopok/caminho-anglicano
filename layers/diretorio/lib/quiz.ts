@@ -1,4 +1,5 @@
 import { WORSHIP_SCALE, type Answers, type Degrees, type Feature, type Lang, type Topic } from './types'
+import { LANGUAGE } from './languages'
 import { answersOf, type Directory, type Item } from './directory'
 import { distanceKm } from './geo'
 import type { Place } from './search'
@@ -74,29 +75,29 @@ export function otherLanguage({ country, lang }: Pick<Directory, 'country' | 'la
 
 /** Línguas de igrejas da Austrália, da Ásia, da África e do Pacífico que o navegador não sabe dizer, ou só diz "chinês". */
 const LANGUAGE_NAMES: Record<string, Record<Lang, string>> = {
-  aii: { pt: 'assírio', en: 'Assyrian' },
-  apd: { pt: 'árabe sudanês', en: 'Sudanese Arabic' },
-  bfa: { pt: 'bari', en: 'Bari' },
-  cmn: { pt: 'mandarim', en: 'Mandarin' },
-  bem: { pt: 'bemba', en: 'Bemba' },
-  cr: { pt: 'cree', en: 'Cree' },
-  din: { pt: 'dinca', en: 'Dinka' },
-  esl: { pt: 'língua de sinais egípcia', en: 'Egyptian Sign Language' },
-  iba: { pt: 'iban', en: 'Iban' },
-  ilo: { pt: 'ilocano', en: 'Ilocano' },
-  kar: { pt: 'karen', en: 'Karen' },
-  ki: { pt: 'quicuio', en: 'Kikuyu' },
-  kri: { pt: 'krio', en: 'Krio' },
-  laj: { pt: 'lango', en: 'Lango' },
-  lg: { pt: 'luganda', en: 'Luganda' },
-  nan: { pt: 'taiwanês', en: 'Taiwanese' },
-  ng: { pt: 'oshindonga', en: 'Oshindonga' },
-  pis: { pt: 'pijin', en: 'Pijin' },
+  aii: { pt: 'assírio', en: 'Assyrian', es: 'asirio' },
+  apd: { pt: 'árabe sudanês', en: 'Sudanese Arabic', es: 'árabe sudanés' },
+  bfa: { pt: 'bari', en: 'Bari', es: 'bari' },
+  cmn: { pt: 'mandarim', en: 'Mandarin', es: 'mandarín' },
+  bem: { pt: 'bemba', en: 'Bemba', es: 'bemba' },
+  cr: { pt: 'cree', en: 'Cree', es: 'cree' },
+  din: { pt: 'dinca', en: 'Dinka', es: 'dinka' },
+  esl: { pt: 'língua de sinais egípcia', en: 'Egyptian Sign Language', es: 'lengua de signos egipcia' },
+  iba: { pt: 'iban', en: 'Iban', es: 'iban' },
+  ilo: { pt: 'ilocano', en: 'Ilocano', es: 'ilocano' },
+  kar: { pt: 'karen', en: 'Karen', es: 'karen' },
+  ki: { pt: 'quicuio', en: 'Kikuyu', es: 'kikuyu' },
+  kri: { pt: 'krio', en: 'Krio', es: 'krio' },
+  laj: { pt: 'lango', en: 'Lango', es: 'lango' },
+  lg: { pt: 'luganda', en: 'Luganda', es: 'luganda' },
+  nan: { pt: 'taiwanês', en: 'Taiwanese', es: 'taiwanés' },
+  ng: { pt: 'oshindonga', en: 'Oshindonga', es: 'oshindonga' },
+  pis: { pt: 'pijin', en: 'Pijin', es: 'pijin' },
 }
 
 export function languageName(code: string, lang: Lang): string {
   if (LANGUAGE_NAMES[code]) return LANGUAGE_NAMES[code][lang]
-  return new Intl.DisplayNames([lang === 'pt' ? 'pt-BR' : 'en'], { type: 'language' }).of(code) ?? code
+  return new Intl.DisplayNames([LANGUAGE[lang].tag], { type: 'language' }).of(code) ?? code
 }
 
 const withLanguage = (question: Question, directory: Pick<Directory, 'country' | 'lang'>, t: Text): Question => ({

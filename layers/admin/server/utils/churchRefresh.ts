@@ -1,17 +1,17 @@
 import type { H3Event } from 'h3'
 import { REFRESH_HEADER, refreshToken } from '../../../diretorio/lib/refresh'
 import { pathFor, type RouteCountry } from '../../../diretorio/lib/routes'
-import type { Lang } from '../../../diretorio/lib/types'
+import { LANGUAGES, oneSite, type Sites } from '../../../diretorio/lib/languages'
 import type { PanelChurch } from '../../lib/types'
 
 type ChurchRef = Pick<PanelChurch, 'slug' | 'record' | 'status' | 'country'>
 
 /** A ficha e a resposta usada na navegação têm caches próprios. A jurisdição faz parte do endereço. */
-export function churchTargets(sites: Record<Lang, string>, country: RouteCountry, church: ChurchRef, previous?: string) {
+export function churchTargets(sites: Sites, country: RouteCountry, church: ChurchRef, previous?: string) {
   const urls = new Set<string>()
   for (const organization of new Set([church.record.organization, previous])) {
     if (!organization) continue
-    for (const lang of ['pt', 'en'] as const) {
+    for (const lang of LANGUAGES) {
       const path = pathFor({ view: 'church', organization, slug: church.slug }, country, lang)
       urls.add(sites[lang] + path)
       urls.add(`${sites[lang]}/api/diretorio/pagina/${lang}/${path.split('/').slice(2).join('/')}`)
@@ -24,9 +24,9 @@ export function churchTargets(sites: Record<Lang, string>, country: RouteCountry
 
 export async function refreshChurch(event: H3Event, church: ChurchRef, previous?: string) {
   const { supabaseServiceKey, public: { directorySites } } = useRuntimeConfig(event)
-  const sites = directorySites as Record<Lang, string>
+  const sites = directorySites as Sites
   // Nunca envie o segredo a um Host recebido na requisição ou ao destino de um redirecionamento.
-  if (!supabaseServiceKey || sites.pt === sites.en) throw createError({ statusCode: 503, message: 'Revalidação disponível em produção.' })
+  if (!supabaseServiceKey || oneSite(sites)) throw createError({ statusCode: 503, message: 'Revalidação disponível em produção.' })
   const countries = await callPanel<RouteCountry[]>('directory_countries')
   const country = countries.find((entry) => entry.code === church.country)
   if (!country) throw createError({ statusCode: 404, message: 'País não encontrado.' })

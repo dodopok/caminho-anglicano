@@ -1,6 +1,7 @@
 import { createDirectory, type Directory } from './directory'
 import { INFO_UPDATED } from './info'
-import { citySlug, DEFAULT_COUNTRY, globalPaths, INFO_VIEWS, pathFor, type DirectoryRoute } from './routes'
+import { LANGUAGES, type Sites } from './languages'
+import { citySlug, DEFAULT_COUNTRY, globalPaths, INFO_VIEWS, pathsFor, type DirectoryRoute } from './routes'
 import { itemRoute } from './seo'
 import type { CountryPayload, CountrySummary, Lang } from './types'
 
@@ -32,7 +33,7 @@ function countryUrls(payload: CountryPayload): SitemapUrl[] {
       add(`${item.region ?? ''}/${citySlug(item.city)}`, { view: 'place', region: item.region, city: item.city }, item.church?.checkedAt)
   }
   routes.push(...places.values())
-  return routes.map(([route, lastmod]) => ({ paths: { pt: pathFor(route, country, 'pt', regions), en: pathFor(route, country, 'en', regions) }, lastmod }))
+  return routes.map(([route, lastmod]) => ({ paths: pathsFor(route, country, regions), lastmod }))
 }
 
 /** Onde os itens são igrejas, cada diocese com igrejas também tem página. */
@@ -44,9 +45,7 @@ function dioceses({ items, dioceseItems }: Directory): Array<[DirectoryRoute]> {
 /** Países em que só mostramos a província têm uma página cada, no início. */
 export function sitemapUrls(countries: CountrySummary[], payloads: CountryPayload[]): SitemapUrl[] {
   const detailed = new Set(payloads.map((payload) => payload.country.code))
-  const provinces = countries
-    .filter((country) => !detailed.has(country.code))
-    .map((country): SitemapUrl => ({ paths: { pt: pathFor({ view: 'home' }, country, 'pt'), en: pathFor({ view: 'home' }, country, 'en') } }))
+  const provinces = countries.filter((country) => !detailed.has(country.code)).map((country): SitemapUrl => ({ paths: pathsFor({ view: 'home' }, country) }))
   return [
     ...payloads.sort((a, b) => Number(b.country.code === DEFAULT_COUNTRY.pt) - Number(a.country.code === DEFAULT_COUNTRY.pt)).flatMap(countryUrls),
     ...provinces,
@@ -54,8 +53,8 @@ export function sitemapUrls(countries: CountrySummary[], payloads: CountryPayloa
   ]
 }
 
-/** Páginas por arquivo. Com os dois idiomas, cada arquivo fica perto de 2 MB; a Vercel não entrega mais que 4,5. */
-export const SITEMAP_SIZE = 2000
+/** Páginas por arquivo. Com os três idiomas, cada arquivo fica perto de 2,5 MB; a Vercel não entrega mais que 4,5. */
+export const SITEMAP_SIZE = 1200
 
 /** O arquivo de entrada: aponta para os outros, um a cada `SITEMAP_SIZE` páginas. */
 export function renderSitemapIndex(total: number, site: string): string {
@@ -68,14 +67,12 @@ export function renderSitemapIndex(total: number, site: string): string {
   )
 }
 
-/** Uma entrada por idioma, cada uma dizendo onde está a outra. */
-export function renderSitemap(urls: SitemapUrl[], sites: Record<Lang, string>): string {
+/** Uma entrada por idioma, cada uma dizendo onde estão as outras. */
+export function renderSitemap(urls: SitemapUrl[], sites: Sites): string {
   const address = (path: string, lang: Lang) => `${sites[lang]}${encodeURI(path)}`.replace(/&/g, '&amp;')
   const entries = urls.flatMap(({ paths, lastmod }) => {
-    const alternates = `<xhtml:link rel="alternate" hreflang="pt" href="${address(paths.pt, 'pt')}"/><xhtml:link rel="alternate" hreflang="en" href="${address(paths.en, 'en')}"/>`
-    return (['pt', 'en'] as const).map(
-      (lang) => `<url><loc>${address(paths[lang], lang)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}${alternates}</url>`,
-    )
+    const alternates = LANGUAGES.map((lang) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${address(paths[lang], lang)}"/>`).join('')
+    return LANGUAGES.map((lang) => `<url><loc>${address(paths[lang], lang)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}${alternates}</url>`)
   })
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',

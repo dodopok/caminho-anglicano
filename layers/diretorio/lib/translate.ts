@@ -1,17 +1,21 @@
-import { noteInPortuguese } from './notes'
+import { noteInPortuguese, type Translate } from './notes'
 import type { Lang } from './types'
 
 /**
  * Textos que a igreja escreveu e o banco guarda numa língua só: o nome de cada culto e a
- * apresentação dela. Aqui eles ganham a outra língua. O que não está aqui aparece como
+ * apresentação dela. Aqui eles ganham as outras línguas; o espanhol fica em `spanish-names.ts`,
+ * que só as páginas em espanhol baixam. O que não está aqui aparece como
  * foi escrito, e o teste `translate.test.ts` avisa quando uma ficha traz um nome novo.
  */
-const key = (text: string) => text.toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ').trim()
+export const key = (text: string) => text.toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ').trim()
 
 /* ---------- do inglês e do espanhol para o português ---------- */
 
-/** [nome em inglês, nome em português, gênero do que vem depois] */
-const BASES: Array<[string, string, 'a' | 'o']> = [
+type Gender = 'a' | 'o'
+/** [nome em inglês, nome na outra língua, gênero do que vem depois] */
+type Bases = Array<[string, string, Gender]>
+type Styles = Record<string, (gender: Gender) => string>
+const BASES: Bases = [
   ['holy eucharist', 'Santa Eucaristia', 'a'],
   ['eucharist', 'Eucaristia', 'a'],
   ['holy communion', 'Santa Comunhão', 'a'],
@@ -27,7 +31,7 @@ const BASES: Array<[string, string, 'a' | 'o']> = [
   ['service', 'Culto', 'o'],
   ['worship', 'Culto', 'o'],
 ]
-const STYLES: Record<string, (gender: 'a' | 'o') => string> = {
+const STYLES: Styles = {
   choral: () => 'com coro',
   sung: (g) => `cantad${g}`,
   spoken: () => 'sem música',
@@ -319,31 +323,58 @@ const TO_PORTUGUESE: Record<string, string> = {
   'youth eucharist': 'Eucaristia de jovens',
 }
 
-function toPortuguese(label: string): string | undefined {
-  // "BCP", na Inglaterra, é o Livro de Oração Comum de 1662.
-  const [, name = '', rite, bcp, bilingual] = /^(.*?)(?:, rite (i{1,2})|, (bcp)| (\(bilingual\)))?$/.exec(key(label)) ?? []
-  const translated = nameInPortuguese(name) ?? (label.endsWith('.') ? noteInPortuguese(label, toPortuguese) : undefined)
-  const detail = rite ? `, Rito ${rite.toUpperCase()}` : bcp ? ', LOC de 1662' : bilingual ? ' (bilíngue)' : ''
-  return translated && translated + detail
+/** O que uma língua precisa para traduzir os nomes de culto e os avisos escritos em inglês. */
+export interface ServiceWords {
+  bases: Bases
+  styles: Styles
+  names: Record<string, string>
+  note: (text: string, name: Translate) => string | undefined
+  rite: string
+  prayerBook: string
+  bilingual: string
+  and: (next: string) => string
+  or: (next: string) => string
 }
 
-function nameInPortuguese(name: string): string | undefined {
-  if (TO_PORTUGUESE[name]) return TO_PORTUGUESE[name]
-  const base = BASES.find(([english]) => name === english || name.endsWith(` ${english}`))
-  if (base) {
-    const [english, portuguese, gender] = base
-    const styles = name.slice(0, -english.length).trim().split(' ').filter(Boolean)
-    if (styles.every((style) => STYLES[style]) && styles.at(-1) !== 'and') return [portuguese, ...styles.map((style) => STYLES[style]!(gender))].join(' ')
+export function serviceTranslator({ bases, styles, names, note, rite: riteWord, prayerBook, bilingual: bilingualWord, and, or }: ServiceWords): Translate {
+  const nameOf = (name: string): string | undefined => {
+    if (names[name]) return names[name]
+    const base = bases.find(([english]) => name === english || name.endsWith(` ${english}`))
+    if (base) {
+      const [english, translated, gender] = base
+      const kinds = name.slice(0, -english.length).trim().split(' ').filter(Boolean)
+      if (kinds.every((kind) => styles[kind]) && kinds.at(-1) !== 'and') return [translated, ...kinds.map((kind) => styles[kind]!(gender))].join(' ')
+    }
+    // "Holy Communion, Morning Prayer or Family Service": uma lista, que termina em "or"
+    const [, head, rest] = /^([^,]+), (.+ or .+)$/.exec(name) ?? []
+    const listed = head && rest ? [nameOf(head), nameOf(rest)] : []
+    if (listed[0] && listed[1]) return listed.join(', ')
+    // "Holy Communion or Morning Prayer": os dois nomes, cada um traduzido
+    const [, first, link, second] = /^(.+) (or|and) (.+)$/.exec(name) ?? []
+    const both = first && second ? [nameOf(first), nameOf(second)] : []
+    return both[0] && both[1] ? both.join((link === 'or' ? or : and)(both[1])) : undefined
   }
-  // "Holy Communion, Morning Prayer or Family Service": uma lista, que termina em "or"
-  const [, head, rest] = /^([^,]+), (.+ or .+)$/.exec(name) ?? []
-  const listed = head && rest ? [nameInPortuguese(head), nameInPortuguese(rest)] : []
-  if (listed[0] && listed[1]) return listed.join(', ')
-  // "Holy Communion or Morning Prayer": os dois nomes, cada um traduzido
-  const [, first, link, second] = /^(.+) (or|and) (.+)$/.exec(name) ?? []
-  const both = first && second ? [nameInPortuguese(first), nameInPortuguese(second)] : []
-  return both[0] && both[1] ? both.join(link === 'or' ? ' ou ' : ' e ') : undefined
+  const translate = (label: string): string | undefined => {
+    // "BCP", na Inglaterra, é o Livro de Oração Comum de 1662.
+    const [, name = '', rite, bcp, bilingual] = /^(.*?)(?:, rite (i{1,2})|, (bcp)| (\(bilingual\)))?$/.exec(key(label)) ?? []
+    const translated = nameOf(name) ?? (label.endsWith('.') ? note(label, translate) : undefined)
+    const detail = rite ? `, ${riteWord} ${rite.toUpperCase()}` : bcp ? `, ${prayerBook}` : bilingual ? ` (${bilingualWord})` : ''
+    return translated && translated + detail
+  }
+  return translate
 }
+
+const toPortuguese = serviceTranslator({
+  bases: BASES,
+  styles: STYLES,
+  names: TO_PORTUGUESE,
+  note: noteInPortuguese,
+  rite: 'Rito',
+  prayerBook: 'LOC de 1662',
+  bilingual: 'bilíngue',
+  and: () => ' e ',
+  or: () => ' ou ',
+})
 
 /* ---------- do português e do espanhol para o inglês ---------- */
 
@@ -397,14 +428,29 @@ const TO_ENGLISH: Record<string, string> = {
   'culto en español': 'Worship in Spanish',
 }
 
+/** A tradução dos nomes para uma língua: `undefined` para o que ela não conhece. */
+export interface Names {
+  service: Translate
+  role: Translate
+  description?: Translate
+}
+
+/** Cada página traz os nomes da sua língua; os espanhóis chegam por `provideNames`, na página em espanhol. */
+const NAMES: Partial<Record<Lang, Names>> = {
+  pt: { service: toPortuguese, role: (role) => roleInPortuguese(role) },
+  en: { service: (label) => TO_ENGLISH[key(label)], role: () => undefined, description: (text) => ENGLISH_DESCRIPTIONS.get(key(text)) },
+}
+export const provideNames = (lang: Lang, names: Names) => void (NAMES[lang] = names)
+
 /** O nome de um culto na língua da página, ou como está no banco quando não sabemos traduzir. */
 export function serviceName<Label extends string | undefined>(label: Label, lang: Lang): Label | string {
   if (!label) return label
-  return (lang === 'pt' ? toPortuguese(label) : TO_ENGLISH[key(label)]) ?? label
+  return NAMES[lang]?.service(label) ?? label
 }
 
-/** Este nome de culto aparece bem nas duas línguas? Número de telefone não precisa de tradução. */
-export const isTranslated = (label: string) => /^[\d\s()+-]+$/.test(label) || Boolean(TO_ENGLISH[key(label)] ?? toPortuguese(label))
+/** Este nome de culto aparece bem em todas as línguas? Número de telefone não precisa de tradução. */
+export const isTranslated = (label: string) =>
+  /^[\d\s()+-]+$/.test(label) || (Boolean(TO_ENGLISH[key(label)] ?? toPortuguese(label)) && (!NAMES.es || Boolean(NAMES.es.service(label))))
 
 /* ---------- a função de cada pessoa do clero ---------- */
 
@@ -563,21 +609,21 @@ const ROLES: Record<string, string> = {
   'resident priest': 'presbítero(a) residente',
   'covering the vacancy': 'atende enquanto não há titular',
 }
-const ROLE_STYLES: Array<[RegExp, string]> = [
-  [/^(interim|acting) /, ' (interino/a)'],
-  [/^founding /, ' (fundação da igreja)'],
-]
 
-function roleInPortuguese(role: string): string | undefined {
-  const style = ROLE_STYLES.find(([pattern]) => pattern.test(key(role)))
-  const base = ROLES[style ? key(role).replace(style[0], '') : key(role)]
-  return base && base + (style?.[1] ?? '')
-}
+/** A função numa língua; `interim` e `founding` dizem o que vem junto de "Interim Rector" e "Founding Pastor". */
+export const roleTranslator =
+  (roles: Record<string, string>, interim: string, founding: string): Translate =>
+  (role) => {
+    const [, style, name = ''] = /^(?:(interim|acting|founding) )?(.+)$/.exec(key(role)) ?? []
+    const base = roles[name]
+    return base && base + (!style ? '' : ` (${style === 'founding' ? founding : interim})`)
+  }
+const roleInPortuguese = roleTranslator(ROLES, 'interino/a', 'fundação da igreja')
 
 /** "The Rev. Ana Lima, Rector": o nome fica como a igreja escreve; a função, na língua da página. */
 export function clergyName(entry: string, lang: Lang): string {
   const [, name, role] = /^(.+), ([^,]+)$/.exec(entry) ?? []
-  const translated = lang === 'pt' && role ? roleInPortuguese(role) : undefined
+  const translated = role ? NAMES[lang]?.role(role) : undefined
   return translated ? `${name}, ${translated}` : entry
 }
 
@@ -622,12 +668,12 @@ const ENGLISH_DESCRIPTIONS = new Map(DESCRIPTIONS.map(([written, english]) => [k
 
 /** Língua em que as igrejas de um país escrevem e cultuam: português no Brasil e em Portugal, espanhol em Porto Rico e na América hispânica, inglês nos demais. */
 const SPANISH = new Set('PR AR BO CL CO CR CU DO EC ES GQ GT HN MX NI PA PE PY SV UY VE'.split(' '))
-export const writtenLanguage = (country: string): Lang | 'es' => (['BR', 'PT'].includes(country) ? 'pt' : SPANISH.has(country) ? 'es' : 'en')
+export const writtenLanguage = (country: string): Lang => (['BR', 'PT'].includes(country) ? 'pt' : SPANISH.has(country) ? 'es' : 'en')
 
 /** O texto da igreja na língua da página; `original` diz que ele ficou na língua dela. */
-export function descriptionIn(text: string, lang: Lang, writtenIn: Lang | 'es'): { text: string; translated: boolean; original: boolean } {
-  const english = lang === 'en' ? ENGLISH_DESCRIPTIONS.get(key(text)) : undefined
+export function descriptionIn(text: string, lang: Lang, writtenIn: Lang): { text: string; translated: boolean; original: boolean } {
+  const translated = NAMES[lang]?.description?.(text)
   // Só símbolos, sem palavras: serve para qualquer língua.
   const wordless = !/\p{L}{2}/u.test(text)
-  return { text: english ?? text, translated: Boolean(english), original: !english && !wordless && lang !== writtenIn }
+  return { text: translated ?? text, translated: Boolean(translated), original: !translated && !wordless && lang !== writtenIn }
 }

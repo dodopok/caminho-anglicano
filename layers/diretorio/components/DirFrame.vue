@@ -2,8 +2,8 @@
 import { CONTACT } from '../lib/info/contact'
 import { SITE_NAMES } from '../lib/seo'
 import type { IconName } from '../lib/icons'
+import { LANGUAGE, LANGUAGES, type Sites } from '../lib/languages'
 import { INFO_VIEWS, type ToolView } from '../lib/routes'
-import type { Lang } from '../lib/types'
 
 /** Cabeçalho, abas do celular, rodapé, folhas e o aviso rápido. */
 const { lang, t, page, directory, link, openSheet, report, toast, quiz } = useDirectory()
@@ -25,7 +25,7 @@ const marker = computed(() => tabs.findIndex((tab) => isCurrent(tab.view)))
 const country = computed(() => directory.value.country)
 /** Nome curto no botão do cabeçalho: "EUA", "USA". */
 const countryShort = computed(() =>
-  country.value.code === 'US' ? (lang === 'pt' ? 'EUA' : 'USA') : (country.value.short?.[lang] ?? country.value.names[lang]),
+  country.value.code === 'US' ? { pt: 'EUA', en: 'USA', es: 'EE. UU.' }[lang] : (country.value.short?.[lang] ?? country.value.names[lang]),
 )
 const name = SITE_NAMES[lang].split(' ')
 
@@ -45,16 +45,11 @@ watch(toast, (value) => {
   requestAnimationFrame(() => (toastOn.value = true))
 })
 
-const languages: Array<{ code: Lang; label: string; tag: string }> = [
-  { code: 'pt', label: 'Português', tag: 'pt-BR' },
-  { code: 'en', label: 'English', tag: 'en' },
-]
 const languageLink = useLanguageLink()
 /** Veio do outro domínio pelo botão de língua: a escolha vale aqui também. */
 onMounted(() => {
-  const { directorySites } = useRuntimeConfig().public
-  const site = (directorySites as Record<Lang, string>)[lang === 'pt' ? 'en' : 'pt']
-  if (site !== location.origin && document.referrer.startsWith(`${site}/`)) rememberLanguage(lang)
+  const sites = Object.values(useRuntimeConfig().public.directorySites as Sites)
+  if (sites.some((site) => site !== location.origin && document.referrer.startsWith(`${site}/`))) rememberLanguage(lang)
 })
 </script>
 
@@ -87,15 +82,15 @@ onMounted(() => {
         </button>
         <div class="idi" role="group" aria-label="Idioma / Language">
           <NuxtLink
-            v-for="option in languages"
-            :key="option.code"
-            :to="languageLink(option.code)"
-            :lang="option.tag"
-            :hreflang="option.tag"
-            :aria-label="option.label"
-            :aria-current="option.code === lang ? 'true' : undefined"
-            @click="rememberLanguage(option.code)"
-            >{{ option.code.toUpperCase() }}</NuxtLink
+            v-for="code in LANGUAGES"
+            :key="code"
+            :to="languageLink(code)"
+            :lang="LANGUAGE[code].tag"
+            :hreflang="LANGUAGE[code].tag"
+            :aria-label="LANGUAGE[code].name"
+            :aria-current="code === lang ? 'true' : undefined"
+            @click="rememberLanguage(code)"
+            >{{ code.toUpperCase() }}</NuxtLink
           >
         </div>
       </div>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { cityLabel, organizationName, type Item } from '../lib/directory'
+import { LANGUAGE } from '../lib/languages'
 import { capitalize } from '../lib/normalize'
 import type { ReportField, ReportTarget } from '../lib/report'
 import { nextService, nowIn, serviceIn, serviceWhen, weeksNote } from '../lib/schedule'
@@ -61,7 +62,7 @@ const checkedAt = computed(() => {
   if (!church.value.checkedAt) return null
   const date = new Date(`${church.value.checkedAt}T12:00:00Z`)
   return {
-    text: date.toLocaleDateString(lang === 'pt' ? 'pt-BR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
+    text: date.toLocaleDateString(LANGUAGE[lang].dates, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
     old: now.value - date.getTime() > 365 * 864e5,
   }
 })
