@@ -18,6 +18,8 @@ export interface Snapshot {
 
 /** A lista de países, que toda página usa, também tem cópia. */
 export const COUNTRIES_FILE = 'paises.json.gz'
+/** As jurisdições em todos os países (`lib/abroad.ts`). */
+export const PRESENCE_FILE = 'jurisdicoes.json.gz'
 export const snapshotFile = (code: string) => `${code}.json.gz`
 /** Uma parte das fichas completas de um país grande (`lib/dataset.ts`). */
 export const shardFile = (code: string, shard: string) => `${code}/${shard}.json.gz`

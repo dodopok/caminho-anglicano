@@ -477,6 +477,8 @@ export const pt = {
     draft: 'Perfis em revisão: reunimos o que é público, e nem todos foram conferidos por uma pessoa.',
     churchesIn: (n: number) => (n === 1 ? '1 igreja' : `${thousands(n)} igrejas`),
     byRegion: 'Igrejas por estado',
+    abroad: 'Em outros países',
+    worldwide: (churches: number, countries: number) => `${thousands(churches)} ${churches === 1 ? 'igreja' : 'igrejas'} em ${countries} ${countries === 1 ? 'país' : 'países'}`,
     officialSite: 'Site oficial',
     finder: 'Localizador oficial',
   },

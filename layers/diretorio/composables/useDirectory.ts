@@ -3,6 +3,7 @@ import { onFirstTouch, whenIdle } from '../client/idle'
 import { isMany, unpackCountry, type PackedCountry } from '../lib/brief'
 import { createDirectory, fullDirectory, type Directory, type Item } from '../lib/directory'
 import { CHOICE_COOKIES } from '../lib/entry'
+import type { CountryPresence } from '../lib/abroad'
 import type { PageData } from '../lib/page'
 import { newQuiz, restoreQuiz, type QuizState } from '../lib/quiz'
 import { normalize, without } from '../lib/normalize'
@@ -119,6 +120,8 @@ export const loadCountry = (code: string) =>
   once(`country-${code}`, async () => unpackCountry(await $fetch<CountryPayload | PackedCountry>(`/api/diretorio/pais/${code}`)))
 /** Uma igreja com tudo, quando o país chegou resumido (`lib/brief.ts`). */
 export const loadChurch = (code: string, slug: string) => once(`church-${code}-${slug}`, () => $fetch<Church>(`/api/diretorio/igreja/${code}/${slug}`))
+/** Uma jurisdição em todos os países. */
+export const loadPresence = (slug: string) => once(`presence-${slug}`, () => $fetch<CountryPresence[]>(`/api/diretorio/jurisdicao/${slug}`))
 export const loadCountries = () => once('countries', () => $fetch<CountrySummary[]>('/api/diretorio/paises'))
 /** O que já chegou nesta visita, sem esperar nem começar um pedido. */
 export const loadedCountry = (code: string) => loaded.get(`country-${code}`) as CountryPayload | undefined
