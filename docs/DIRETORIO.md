@@ -143,6 +143,12 @@ Diocese do Sul. A lista de igrejas é a do site dela (midsouthdiocese.org/church
 15, e a do Texas não tem nome publicado. Ela ainda não tem sede, por isso a ficha não traz `see`, e o ponto no mapa
 é o centro das 14 igrejas. Quando houver bispo (eleição prevista para a primavera de 2027 nos Estados Unidos), atualizar o perfil em `dioceses.json`.
 
+**Ponto no mapa.** Em 31/12/2026 os 7.500 endereços foram comparados com o geocodificador do Census e, onde os dois
+discordavam em mais de 300 m, com o cadastro nacional de endereços (NAD, do Departamento de Transportes) e o OpenStreetMap.
+O Census sozinho não basta: ele calcula o número pelo meio da quadra, troca "North" por "South" e às vezes erra por mais de
+1 km onde o NAD confirma o nosso ponto. Igreja sem endereço e sem o ponto confirmado leva `approximate`, porque a base
+aberta costuma pôr nela o centro da cidade.
+
 ### Canadá
 
 A base é a lista nacional da Igreja Anglicana do Canadá (findachurch.ca, com autorização confirmada
