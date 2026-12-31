@@ -590,6 +590,17 @@ const SENTENCES: Array<[string, string]> = [
   ['Services every two weeks: check the day and time with the church.', 'Culto cada dos semanas: confirma el día y la hora con la iglesia.'],
   ['Check the dates with the church.', 'Confirma las fechas con la iglesia.'],
   ['Check the date with the church.', 'Confirma la fecha con la iglesia.'],
+  ['Holy Communion once a month: check the date with the church.', 'Santa Comunión una vez al mes: confirma la fecha con la iglesia.'],
+  [
+    'One service a month, often on the last Sunday: check the date with the church.',
+    'Un culto al mes, muchas veces el último domingo: confirma la fecha con la iglesia.',
+  ],
+  ['There is Holy Communion at least once a month.', 'Hay Santa Comunión al menos una vez al mes.'],
+  [
+    'On the 5th Sunday and the 2nd Wednesday of the month, the service is only on Zoom.',
+    'El 5.º domingo y el 2.º miércoles del mes, el culto es solo por Zoom.',
+  ],
+  ['In summer, the weekday services are at 8pm.', 'En verano, los encuentros entre semana son a las 20:00.'],
   ['Check the time with the church.', 'Confirma la hora con la iglesia.'],
   ['Check the times with the church.', 'Confirma los horarios con la iglesia.'],
   ['There are services in other languages too: check the times with the church.', 'También hay cultos en otros idiomas: confirma los horarios con la iglesia.'],

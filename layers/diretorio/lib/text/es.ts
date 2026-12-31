@@ -125,7 +125,7 @@ export const es: Text = {
       ES: [
         [
           '¿Cuál es la iglesia anglicana de España?',
-          'Es la Iglesia Española Reformada Episcopal (IERE), miembro de la Comunión Anglicana. Celebra en español y nació en el siglo XIX. Como no lleva la palabra “anglicana” en el nombre, mucha gente no sabe que lo es.',
+          'Es la Iglesia Española Reformada Episcopal (IERE), miembro de la Comunión Anglicana. Nació en 1868, y casi todas sus parroquias celebran en español. Como no lleva la palabra “anglicana” en el nombre, mucha gente no sabe que lo es.',
         ],
         [
           '¿Qué diferencia hay entre la IERE y la Iglesia de Inglaterra en España?',
