@@ -921,6 +921,7 @@ export const en: Text = {
         instagram: 'Instagram',
         facebook: 'Facebook',
         youtube: 'YouTube',
+        bluesky: 'Bluesky',
         whatsapp: 'WhatsApp',
         phone: 'Phone',
         clergy: 'Clergy',

@@ -2,9 +2,9 @@ import { normalize } from '../../diretorio/lib/normalize'
 import type { ChurchForm } from './form'
 import { LINKS, POSITIONS, type LinkKind } from './labels'
 import { parseLanguages } from './languages'
-import { linkFrom } from './links'
+import { kindFrom, linkFrom } from './links'
 import { valuesOf } from './notice'
-import { parsePoint } from './place'
+import { isSentence, parsePoint, splitAddress } from './place'
 import { parseTimes, parseWeeks, sortServices } from './services'
 import type { PanelCountry, ReportDetails } from './types'
 import type { Service, Topic } from '../../diretorio/lib/types'
@@ -18,12 +18,14 @@ export interface Suggestion {
   understood: boolean
   /** Endereço da igreja de que esta é repetição. */
   twin?: string
+  /** O endereço é este, mas o ponto do mapa está errado: procurar o ponto. */
+  seek?: boolean
 }
 
 /** Respostas que têm um campo na ficha. */
 const FIELDS = new Set(['time', 'ended', 'address', 'place', 'right', 'contact', 'clergy', 'name', 'organization', 'diocese', 'book', 'languages', 'features', ...POSITIONS.map(({ id }) => id)])
 
-const splitList = (text: string) => text.split(/\n|[,;]| e (?=(?:Rev|Rva|Pr|Dom|Bisp))/).map((part) => part.trim()).filter(Boolean)
+const splitList = (text: string) => text.split(/\n|[,;]| (?:e|and|&) (?=(?:(?:The )?(?:Very |Most |Right )?Rev|Rva|Pr|Dom|Bisp|Bishop|Canon|Fr|Father|Dcn|Deacon|Dr|Mother)\b)/i).map((part) => part.trim()).filter(Boolean)
 /** "0 10:00 Santa Ceia", como o aviso guarda o culto escolhido. */
 const serviceKey = ({ day, time, label }: Service) => [day, time, label].filter((part) => part !== undefined).join(' ')
 
@@ -77,16 +79,25 @@ export function suggest(from: ChurchForm, details: ReportDetails | null | undefi
   const ended = all('ended')
   if (ended.length) form.services = form.services.filter((service) => !ended.includes(serviceKey(service)))
 
-  if (has('address')) {
-    // A página mostra a cidade embaixo do endereço; no aviso as duas vêm juntas.
-    const city = [form.city, country?.regions.find((region) => region.code === form.region)?.names.pt, form.region].filter(Boolean).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-    form.address = first('address').replace(/\s*\n\s*/g, ', ').replace(city.length ? new RegExp(`[,\\s-]+${city[0]}(?:[\\s,/-]+(?:${city.slice(1).join('|') || city[0]}))?\\s*$`, 'i') : /$^/, '')
-    notes.push('Confira o ponto no mapa: o endereço mudou.')
+  const setAddress = (text: string) => {
+    const { address, city, region, postalCode } = splitAddress(text, country?.regions ?? [], form.city)
+    // O mesmo endereço escrito de outro jeito não é uma correção.
+    Object.assign(form, { ...(normalize(address) !== normalize(form.address) && { address }), ...(city && { city }), ...(region && { region }), ...(postalCode && { postalCode }) })
   }
-  if (has('place')) {
-    const point = parsePoint(first('place'))
+  if (first('address')) {
+    if (isSentence(first('address'))) quote('address', 'Endereço')
+    else setAddress(first('address'))
+  }
+  if (first('place')) {
+    const text = first('place')
+    const point = parsePoint(text)
     if (point) Object.assign(form, point, { unplaced: false, approximate: false })
-    else notes.push(`Onde fica, segundo a pessoa: “${first('place')}”. Marque o ponto no mapa.`)
+    else if (/https?:/i.test(text)) notes.push(`A pessoa mandou um link do lugar: ${text}. Abra e marque o ponto no mapa.`)
+    else if (/\d/.test(text) && !isSentence(text)) {
+      setAddress(text)
+      suggestion.seek = true
+    }
+    else notes.push(`Onde fica, segundo a pessoa: “${text}”. Marque o ponto no mapa.`)
   }
 
   const link = (kind: string, value: string) => {
@@ -105,7 +116,7 @@ export function suggest(from: ChurchForm, details: ReportDetails | null | undefi
   const isEmail = /^\S+@\S+\.\S+$/.test(contact)
   if (contact && first('kind') === 'clergy' && !isEmail && !/\d{4}|https?:/.test(contact)) form.clergy = [...form.clergy, ...splitList(contact).filter((name) => !form.clergy.includes(name))]
   else if (contact && isEmail) notes.push(`E-mail${first('kind') === 'clergy' ? ' do clero' : ''}: ${contact}. A ficha não mostra e-mail, então não há onde publicar.`)
-  else if (contact && !link(first('kind'), contact)) notes.push(`Contato que falta: ${first('kind-other') ? `${first('kind-other')}, ` : ''}${contact}.`)
+  else if (contact && !link(first('kind') in LINKS ? first('kind') : kindFrom(first('kind-other'), contact) ?? '', contact)) notes.push(`Contato que falta: ${first('kind-other') ? `${first('kind-other')}, ` : ''}${contact}.`)
   if (has('clergy')) form.clergy = splitList(first('clergy'))
   if (has('name')) form.name = first('name')
 

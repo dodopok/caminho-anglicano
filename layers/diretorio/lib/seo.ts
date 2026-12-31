@@ -33,7 +33,7 @@ export function shorten(text: string, max = 158): string {
 const externalLink = (value: string | undefined, base: string) =>
   !value ? null : /^https?:\/\//i.test(value) ? value : `${base}${value.replace(/^@/, '').replace(/[^\w.@/-]/g, '')}`
 
-export type LinkKind = 'website' | 'instagram' | 'facebook' | 'youtube' | 'spotify' | 'whatsapp' | 'phone'
+export type LinkKind = 'website' | 'instagram' | 'facebook' | 'youtube' | 'spotify' | 'bluesky' | 'whatsapp' | 'phone'
 
 export interface ChurchLink {
   kind: LinkKind
@@ -48,6 +48,7 @@ function kindOf(kind: LinkKind, url: string): LinkKind {
   if (/^instagram\.com/.test(host)) return 'instagram'
   if (/^(facebook|fb)\.(com|me)/.test(host)) return 'facebook'
   if (/^(youtube\.com|youtu\.be)/.test(host)) return 'youtube'
+  if (/^bsky\.app/.test(host)) return 'bluesky'
   return /^(open\.)?spotify\.com/.test(host) ? 'spotify' : 'website'
 }
 
@@ -57,6 +58,7 @@ const NETWORKS: Array<[LinkKind & keyof NonNullable<Church['links']>, string, st
   ['facebook', 'Facebook', 'https://www.facebook.com/'],
   ['youtube', 'YouTube', 'https://www.youtube.com/'],
   ['spotify', 'Spotify', 'https://open.spotify.com/'],
+  ['bluesky', 'Bluesky', 'https://bsky.app/profile/'],
 ]
 
 /** Site e redes da igreja, prontos para abrir, sem repetir a mesma rede. */

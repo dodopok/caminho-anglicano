@@ -332,6 +332,30 @@
   margin-top: 2px;
   color: var(--link);
 }
+.pn .pn-point {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+.pn .pn-point.is-missing {
+  background: var(--hot);
+}
+.pn .pn-point p {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  max-width: none;
+}
+.pn .pn-point svg.i {
+  flex: none;
+  margin-top: 2px;
+  color: var(--link);
+}
+.pn .pn-point .pn-actions svg.i {
+  margin: 0;
+}
 .pn .pn-alert {
   background: var(--badsoft);
   color: var(--bad);
@@ -2209,8 +2233,10 @@
   .pn .pn-cols {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* Presa na tela, e não na ficha: enquanto a ficha começava embaixo, ela ficava atrás do menu. */
   .pn .pn-bar {
-    bottom: calc(70px + env(safe-area-inset-bottom));
+    position: fixed;
+    inset: auto 12px calc(70px + env(safe-area-inset-bottom));
   }
   .pn .pn-bar-in {
     padding-inline-start: 14px;
