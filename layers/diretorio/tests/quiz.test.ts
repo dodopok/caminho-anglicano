@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { answersOf, createDirectory } from '../lib/directory'
+import { answersAround, answersOf, createDirectory } from '../lib/directory'
 import { evaluate, markFor, newQuiz, questionsFor, recommend, restoreQuiz } from '../lib/quiz'
+import { emptyFilters, search } from '../lib/search'
 import { textFor } from '../lib/text'
 import type { Answers, Church } from '../lib/types'
 import { brazil, church, cities, directory, unitedStates } from './fixtures'
@@ -169,5 +170,87 @@ describe('perguntas do quiz', () => {
     expect(old).toMatchObject({ step: 0, done: false })
     const current = { ...newQuiz(), step: 8, done: true, answers: { worship: 'solemn', needs: ['children'] } }
     expect(restoreQuiz(current, t)).toMatchObject(current)
+  })
+})
+
+describe('de quem é a posição que aparece na igreja', () => {
+  const abroad = (diocese: Answers, own?: Church['answers']) => {
+    const directory = createDirectory(
+      {
+        ...unitedStates,
+        country: { ...unitedStates.country, coverage: 3 },
+        organizations: [
+          {
+            ...unitedStates.organizations[0]!,
+            answers: {
+              tradition: {
+                value: [['evangelical'], ['reformed']],
+                status: 'proposed',
+              },
+              ordination: { value: 'varies', status: 'proposed' },
+              marriage: { value: 'man-woman', status: 'proposed' },
+            },
+          },
+        ],
+        dioceses: [{ ...unitedStates.dioceses[0]!, answers: diocese }],
+        churches: [
+          church({
+            organization: 'tec',
+            diocese: 'tec-new-york',
+            region: 'NY',
+            answers: own,
+          }),
+        ],
+      },
+      'en',
+    )
+    return {
+      directory,
+      item: directory.items.find((item) => item.kind === 'church')!,
+    }
+  }
+
+  it('fora do Brasil, a tradição da jurisdição não desce para a igreja nem para o filtro', () => {
+    const { directory, item } = abroad({})
+    expect(answersOf(item, directory).tradition).toBeUndefined()
+    expect(answersOf(item, directory).marriage).toMatchObject({
+      value: 'man-woman',
+      level: 'organization',
+    })
+    expect(search(emptyFilters({ traditions: ['reformed'] }), directory)).toHaveLength(0)
+  })
+
+  it('a da diocese e a da própria igreja continuam valendo', () => {
+    const local: Answers = {
+      tradition: { value: [['anglo-catholic'], []], status: 'proposed' },
+    }
+    const inherited = abroad(local)
+    expect(answersOf(inherited.item, inherited.directory).tradition).toMatchObject({ level: 'diocese' })
+    const own = abroad(local, {
+      tradition: { value: [['charismatic'], []], status: 'proposed' },
+    })
+    expect(answersOf(own.item, own.directory).tradition).toMatchObject({
+      value: [['charismatic'], []],
+      level: 'church',
+    })
+    expect(answersAround(own.item, own.directory).tradition).toMatchObject({
+      value: [['anglo-catholic'], []],
+      level: 'diocese',
+    })
+  })
+
+  it('no quadro da jurisdição, vale a ordenação da diocese, e "varia" quando não a sabemos', () => {
+    const known = abroad({
+      ordination: { value: 'priests', status: 'proposed' },
+    })
+    expect(answersAround(known.item, known.directory).ordination).toMatchObject({ value: 'priests', level: 'diocese' })
+    const unknown = abroad({ ordination: { value: null, status: 'proposed' } })
+    expect(answersAround(unknown.item, unknown.directory).ordination).toMatchObject({ value: 'varies', level: 'organization' })
+  })
+
+  it('no Brasil, a tradição conferida da jurisdição segue valendo', () => {
+    expect(answersOf(directory.items[0]!, directory).tradition).toMatchObject({
+      level: 'organization',
+    })
   })
 })

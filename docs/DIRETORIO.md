@@ -209,6 +209,14 @@ o que a pessoa digita na busca, e o endereço da página sai deles. Mudar um nom
 No quiz, a resposta da igreja vem primeiro, depois a da diocese, depois a da jurisdição, e a tela
 diz de onde veio cada uma. Resposta herdada pesa menos que a da própria igreja.
 
+**Tradição não se herda da jurisdição** (`answersOf`, em `lib/directory.ts`): na página, no filtro e no quiz, uma igreja só tem
+tradição quando ela mesma ou a diocese dela tem uma. Antes, toda igreja da ACNA aparecia com quatro das cinco. O perfil geral
+fica na página da jurisdição. A exceção é o Brasil (`TRADITION_FROM_ORGANIZATION`), onde uma pessoa conferiu cada perfil.
+
+O quadro "Sobre a jurisdição" da igreja (`answersAround`) mostra a posição da diocese antes da geral e diz de qual das duas é.
+As fontes de ordenação e casamento devem ser da própria igreja nacional (cânones, resoluções), e não a Wikipédia: feito na TEC
+e na ACNA; faltam as outras.
+
 ### Argentina
 
 As igrejas das duas dioceses da Igreja Anglicana da América do Sul no país, tiradas do site delas

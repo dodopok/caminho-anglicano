@@ -179,7 +179,7 @@ function shareChurch() {
 
     <section v-if="organization">
       <DirSectionTitle :target="target('organization')">{{ t.church.about }}</DirSectionTitle>
-      <DirAbout :organization="organization" :diocese="diocese" />
+      <DirAbout :item="item" :organization="organization" :diocese="diocese" />
     </section>
 
     <DirNearby :item="item" />
