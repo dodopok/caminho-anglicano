@@ -290,6 +290,24 @@ A base é a parte de fora da Inglaterra do A Church Near You; as da Igreja Episc
 - **Mapa:** Natural Earth 1:10m. Em Mônaco, em Gibraltar e nas ilhas o desenho é tão pequeno que os pontos do início
   usam três casas decimais (`DirHomeMap.vue`).
 
+### Igreja Espanhola Reformada Episcopal (IERE)
+
+São 37 igrejas em `es.json`, 27 com horário, conferidas em 31/12/2026. Com as 41 capelanias da Diocese na Europa, a Espanha tem 78.
+A base é o mapa de paróquias do site da IERE (anglicanos.es/parroquias), que ela mantém em dia: já traz a ermida de Aguadulce, cedida
+em abril de 2026.
+
+- **Barcelona:** a paróquia do Buen Pastor não está no mapa, mas a IERE deu notícia dela em dezembro de 2025. O endereço é o do guia da
+  cidade, e o horário não foi achado.
+- **Pontos:** os do mapa, conferidos no CartoCiudad, o geocodificador oficial da Espanha. Santiago, Salamanca, Aguadulce e La Manga
+  estavam no lugar errado e foram corrigidos pelo endereço ou pelo link da própria ficha. Cáceres não tem endereço e leva `unplaced`.
+- **Mesmo templo:** em Las Palmas e em Palma a IERE se reúne no templo da capelania inglesa. São comunidades diferentes, com fichas
+  diferentes.
+- **Valência:** em 2025 parte da congregação saiu e formou a Comunidad Anglicana Evangélica de Valencia, ligada ao Gafcon. A ficha é a da
+  paróquia que ficou na IERE, na Calle Dos de Abril.
+- **Fora da lista:** o diretório da FEREDE ainda traz León, Sabiñánigo, Águilas e Huércal de Almería, com endereços antigos. Sem sinal
+  recente, não entraram.
+- **Contato:** celular de clérigo não entra; a ficha leva ao mapa da IERE, onde a própria igreja os publica.
+
 ### Moçambique, Angola, Sri Lanka, Malásia, Singapura, Taiwan, Bermudas, Jamaica e Ilhas Cayman
 
 São 883 igrejas, conferidas em 30/12/2026 nas listas das dioceses; 133 têm horário, e quase todas as outras só têm o
