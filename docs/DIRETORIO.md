@@ -170,8 +170,8 @@ da Inglaterra no site: o código do condado é o nome dele em inglês.
 - **Tradição:** só quando a própria igreja usa a palavra para falar de si. Quem se diz da Society, ou sob os
   cuidados dos bispos de Fulham, Richborough, Beverley ou Oswestry, leva `ordination: "deacons"`, com a
   página como fonte.
-- **Código postal:** a busca aceita "SW1A", "SW1A 1AA" e põe as igrejas mais perto na frente
-  (`BRITISH` em `lib/search.ts`, que vale também na Escócia).
+- **Código postal:** a busca aceita "SW1A", "SW1A 1AA" e põe as igrejas mais perto na frente (veja "Busca por
+  código postal").
 
 Condados e códigos postais têm dados da Ordnance Survey, do Royal Mail e do ONS (Open Government Licence v3.0),
 com o crédito na página "Sobre os dados".
@@ -511,6 +511,33 @@ O que mantém as páginas leves, para não desfazer sem querer:
 - As estatísticas (Google Analytics) entram depois que a página carregou.
 
 Para medir: `pnpm nuxi analyze` mostra o que há em cada arquivo de código.
+
+## Busca por código postal
+
+A busca entende o código postal em 28 países. Tudo o que muda de um para o outro (formato, nome e até onde
+vale a precisão) fica em `lib/postal.ts`, e o ponto de cada código, em `public/diretorio/codigos-postais/`.
+O aparelho baixa só o arquivo com a parte do código digitado (`US/7.json` para "76390").
+
+Se o código não está na tabela, vale o meio dos que começam igual; se nenhum começa, a busca diz que não achou.
+Ela nunca adivinha pelo número: ZIPs seguidos podem ficar a mais de 100 km um do outro.
+
+| Tabela | Fonte | Detalhe guardado |
+| --- | --- | --- |
+| Brasil | CNEFE, o cadastro de endereços do Censo 2022 (IBGE) | cinco primeiros números, a mediana dos endereços |
+| Reino Unido, Ilha de Man, Jersey e Guernsey | GeoNames | setor ("SW1A 1") |
+| Canadá e Irlanda | GeoNames | três primeiros caracteres |
+| Japão e Singapura | GeoNames | cinco e três primeiros números |
+| Os outros | GeoNames | código inteiro |
+
+O GeoNames não serve para o Brasil: só tem um CEP por município. As tabelas vão no repositório e são refeitas à mão:
+
+```sh
+pnpm diretorio:codigos-postais          # todas; o Brasil baixa uns 4 GB, um estado por vez
+pnpm diretorio:codigos-postais US GB    # só estas
+```
+
+Se parar no meio, é só rodar de novo. `tests/postal-data.test.ts` compara cada tabela com as igrejas do país.
+Para mais um país: uma linha em `POSTAL_SYSTEMS` (`lib/postal.ts`) e outra em `TABLES` (`scripts/codigos-postais.ts`).
 
 ## Mapa da busca
 

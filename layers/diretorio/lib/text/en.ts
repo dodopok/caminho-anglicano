@@ -279,7 +279,7 @@ export const en: Text = {
     groups: [(c) => `In ${c}`, () => 'Within 50 km', () => 'Within 200 km', () => 'Further away'],
     dioceseGroups: [(u) => `Serving ${u}`, () => 'Closest to you', () => 'In other regions', () => 'No fixed territory'],
     noneInCity: (c, o, d) => `No church listed in ${c} yet. The nearest is in ${o}, ${d} away.`,
-    postalCodeNote: 'Approximate distance: we start from the church with the nearest postcode.',
+    postalCodeNote: 'Approximate distance: we start from the middle of this postcode area.',
     none: 'No church matches all of these filters',
     noneHint: 'Drop one and you get:',
     withoutTimes: (count: number) =>

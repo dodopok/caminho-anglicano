@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { normalize } from '../lib/normalize'
 import { isCompact } from '../lib/motion'
+import { postalFile, type PostalRow } from '../lib/postal'
 import { pathFor } from '../lib/routes'
 import { emptyFilters, exactName, filtersToQuery, localWords, search, similarCities, translateCity, understand, type Filters, type Place } from '../lib/search'
 import { deadEnd, shortcuts, typedSuggestions, type Suggestion, type SuggestionContext, type WorldContext } from '../lib/suggestions'
@@ -11,7 +12,7 @@ const props = withDefaults(defineProps<{ value?: string }>(), { value: '' })
 const emit = defineEmits<{ clear: [] }>()
 
 const context = useDirectory()
-const { t, lang, directory, cities, link, itemLink, openSheet, loadCities } = context
+const { t, lang, directory, cities, link, itemLink, openSheet, loadCities, loadPostalCodes } = context
 const router = useRouter()
 
 const id = 'dir-search'
@@ -53,10 +54,24 @@ const placeholder = computed(() => {
   return localWords(t.search.placeholderShort, directory.value, lang)
 })
 
-const suggestionContext = computed<SuggestionContext>(() => ({ directory: directory.value, cities: cities.value, t, lang }))
+/** Ao digitar um código postal, a parte da tabela onde ele está. Até ela chegar, nada de "não achamos". */
+const postalPart = computed(() => postalFile(typed.value, directory.value.country.code))
+const postal = shallowRef<{ part: string | null; rows: PostalRow[] }>({ part: null, rows: [] })
+const locating = computed(() => postalPart.value !== null && postal.value.part !== postalPart.value)
+watch(
+  postalPart,
+  async (part) => {
+    if (!part) return
+    const rows = await loadPostalCodes(typed.value).catch(() => [])
+    if (postalPart.value === part) postal.value = { part, rows }
+  },
+  { immediate: import.meta.client },
+)
+
+const suggestionContext = computed<SuggestionContext>(() => ({ directory: directory.value, cities: cities.value, postalCodes: postal.value.rows, t, lang }))
 const isBlank = computed(() => !touched.value || translateCity(normalize(typed.value)).length < 2)
-const found = computed(() => (ready.value && !isBlank.value ? typedSuggestions(typed.value, world.value, suggestionContext.value) : []))
-const nothing = computed(() => ready.value && !isBlank.value && !found.value.length)
+const found = computed(() => (ready.value && !isBlank.value && !locating.value ? typedSuggestions(typed.value, world.value, suggestionContext.value) : []))
+const nothing = computed(() => ready.value && !isBlank.value && !locating.value && !found.value.length)
 const groups = computed(() => {
   if (!open.value || near.status.value !== 'idle') return []
   if (isBlank.value) return shortcuts(recent.value, suggestionContext.value)
@@ -132,10 +147,10 @@ async function submit() {
   if (chooseActive()) return
   const text = typed.value.trim()
   if (!text) return go(emptyFilters(), '')
-  await loadCities()
+  const [, postalCodes] = await Promise.all([loadCities(), loadPostalCodes(text)])
   const church = exactName(text, directory.value)
   if (church) return choose({ action: { type: 'item', item: church } })
-  const filters = understand(text, { directory: directory.value, cities: cities.value, lang })
+  const filters = understand(text, { directory: directory.value, cities: cities.value, postalCodes, lang })
   // Só um nome que não existe: tenta a cidade com a grafia mais parecida.
   if (filters.text && !search(filters, directory.value).length) {
     const similar = similarCities(cities.value, translateCity(normalize(text)))[0]
