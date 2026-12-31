@@ -905,6 +905,8 @@ export const en: Text = {
       every: 'How often?',
       everyWeek: 'Every week',
       someWeeks: 'Only some weeks',
+      label: 'What is that service called?',
+      labelPlaceholder: 'E.g. Evening Prayer, Holy Communion',
       weeks: 'Which weeks?',
       weeksPlaceholder: 'E.g. 1st and 3rd Sundays',
       address: 'What’s the correct address?',

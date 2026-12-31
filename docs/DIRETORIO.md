@@ -139,6 +139,14 @@ A lista da APA é a do mapa oficial (anglicanprovince.org/find-a-church), confer
 37 estão nas fichas. O ciclo de oração dela traz ainda a St. Francis, de Bossier City, mas o site da igreja diz que ela é
 da ACC, e é assim que fica. O endereço da Holy Angels é o do site dela, em Aloha: o mapa ainda mostra o antigo, em Wilsonville.
 
+A lista da AMiA (Anglican Mission in America) é a do site dela (theamia.org/find-an-amia-church), lida em 31/12/2026: 13
+igrejas, 12 delas nas fichas. Falta a New Hope Mission, de St. Peters, que não tem site nem endereço na lista.
+A lista não traz endereços: eles são do site de cada igreja.
+
+`continuante-independente` é da igreja do movimento continuante que diz no próprio site que não pertence a nenhuma
+jurisdição maior (a Saint Luke's, de Sedona); `independente`, da que não é continuante. Sem essa declaração, ela fica em
+`unconfirmed-us`. "Continuing Anglican" é uma família de várias jurisdições (`family`), não o nome de uma.
+
 A diocese do Mid-South (`acna-mid-south`) foi aprovada pela ACNA em junho de 2026, com igrejas que eram da
 Diocese do Sul. A lista de igrejas é a do site dela (midsouthdiocese.org/churches), lida em 31/12/2026: 14. A ACNA fala em
 15, e a do Texas não tem nome publicado. Ela ainda não tem sede, por isso a ficha não traz `see`, e o ponto no mapa

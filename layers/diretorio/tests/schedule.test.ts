@@ -118,6 +118,11 @@ describe('horários do cadastro', () => {
 
 describe('arrumação do cadastro', () => {
   const clean = (over: Parameters<typeof church>[0]) => cleanPayload({ ...brazil, churches: [church(over)] }, [['Recife', 'PE', -8.05, -34.9]]).churches[0]!
+  it('tira a diocese que é de outra jurisdição', () => {
+    const payload = { ...brazil, dioceses: [{ slug: 'iab-recife', organization: 'iab', names: { pt: 'Recife', en: 'Recife' } }] }
+    const diocese = (organization: string) => cleanPayload({ ...payload, churches: [church({ organization, diocese: 'iab-recife' })] }).churches[0]!.diocese
+    expect([diocese('iab'), diocese('ieab')]).toEqual(['iab-recife', undefined])
+  })
 
   it('tira cidade que na verdade é CEP ou sigla', () => {
     expect(clean({ city: 'PE' }).city).toBeUndefined()
