@@ -475,11 +475,13 @@ Uma página é montada com o índice e completada só com as partes das igrejas 
 pequeno é um arquivo só. `tests/dataset.test.ts` confere que a página sai igual à montada com
 o país inteiro.
 
-O servidor compara a versão da cópia com a do banco (`directory.country_version`). Se algo
+O servidor compara a versão da cópia com a do banco (`version`, em `directory_countries`). Se algo
 mudou, `directory_country_changes` devolve só as igrejas novas, corrigidas ou retiradas desde
 a cópia. Uma página espera por isso no máximo 0,7 segundo (`copyWhenSlow`, em
 `lib/snapshot.ts`): com o banco lento ou fora do ar ela sai com a cópia, e o que chegar
-depois vale para a próxima. O registro da Vercel diz quando o banco foi usado, para quantas
+depois vale para a próxima. Nos 15 segundos depois de uma correção no painel a página espera o banco, para
+a cópia não trazer o erro de volta; só a lista de países pode sair da última que o banco deu, ou da
+do build, e aí o país pergunta direto o que mudou. O registro da Vercel diz quando o banco foi usado, para quantas
 igrejas e em quantos milissegundos.
 
 A carga das fichas no banco guarda, no cache do build (`node_modules/.cache/diretorio`), o

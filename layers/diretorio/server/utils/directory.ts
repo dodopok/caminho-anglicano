@@ -41,9 +41,12 @@ let onlyFreshUntil = 0
  * busca o novo em seguida.
  *
  * Na primeira leitura, `copy` dá o que mostrar se `load` demorar ou falhar; o que chegar
- * depois entra na memória.
+ * depois entra na memória. Com `anytime`, a cópia serve até logo depois de uma correção.
  */
-function remember<T>(load: (key: string) => Promise<T>, { copy, forever = false }: { copy?: (key: string) => Promise<T | null>; forever?: boolean } = {}) {
+function remember<T>(
+  load: (key: string) => Promise<T>,
+  { copy, anytime = false, forever = false }: { copy?: (key: string) => Promise<T | null>; anytime?: boolean; forever?: boolean } = {},
+) {
   const kept = new Map<string, { at: number; value: Promise<T> }>()
   const keep = (key: string, value: Promise<T>) => {
     const entry = { at: Date.now(), value }
@@ -54,7 +57,7 @@ function remember<T>(load: (key: string) => Promise<T>, { copy, forever = false 
   }
   const first = async (key: string): Promise<T> => {
     const fresh = load(key)
-    if (!copy || Date.now() < onlyFreshUntil) return fresh
+    if (!copy || (!anytime && Date.now() < onlyFreshUntil)) return fresh
     finishLater(fresh.catch(() => null))
     const ready = await copy(key)
     return ready === null ? fresh : orCopy(fresh, ready, (value) => void keep(key, Promise.resolve(value)))
@@ -121,14 +124,23 @@ const readSnapshot = remember(
 
 /** A lista de países como está agora no banco; os pedidos do mesmo minuto dividem uma leitura. */
 let latest: { at: number; value: Promise<CountrySummary[]> } | null = null
+/** A última que o banco deu a esta função. Nenhuma limpeza da memória a apaga. */
+let lastCountries: CountrySummary[] | null = null
 function countriesNow() {
   if (latest && Date.now() - latest.at < 60_000) return latest.value
-  const entry = { at: Date.now(), value: callDirectory<CountrySummary[]>('directory_countries') }
+  const entry = { at: Date.now(), value: callDirectory<CountrySummary[]>('directory_countries').then((list) => (lastCountries = list)) }
   entry.value.catch(() => latest === entry && (latest = null))
   latest = entry
   return entry.value
 }
-export const getCountries = remember(countriesNow, { copy: () => keepFile(COUNTRIES_FILE) as Promise<CountrySummary[] | null> })
+/**
+ * Com o banco lento, vale a última lista boa ou, na falta dela, a do build. A lista só tem os
+ * nomes, os endereços e os totais dos países: uma correção numa igreja não depende dela.
+ */
+export const getCountries = remember(countriesNow, {
+  copy: async () => lastCountries ?? ((await keepFile(COUNTRIES_FILE)) as CountrySummary[] | null),
+  anytime: true,
+})
 
 const cleaned = <T extends CountryPayload>(payload: T) => cleanPayload(payload, payload.country.code === 'BR' ? (brazilianCities as CityRow[]) : []) as T
 
@@ -139,7 +151,9 @@ async function countryNow(code: string): Promise<StoredCountry | null> {
   const countries = countriesNow()
   const copy = await readSnapshot(code)
   if (copy) {
-    if ((await countries).find((country) => country.code === code)?.version === copy.version) return copy.country
+    // Se a lista demorar ou falhar, não dá para saber se algo mudou: pergunta direto ao banco o que mudou.
+    const listed = await orCopy<CountrySummary[] | null>(countries, null, () => {})
+    if (listed && listed.find((country) => country.code === code)?.version === copy.version) return copy.country
     const [changes, ids] = await Promise.all([
       callDirectory<CountryChanges>('directory_country_changes', { p_code: code, p_since: copy.at }),
       copy.country.payload.brief ? readFile<string[]>(idsFile(code)) : null,

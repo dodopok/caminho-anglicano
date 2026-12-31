@@ -8,7 +8,7 @@ import type { CountryPayload } from './types'
  * (`directory_country_changes`), e nada disso faz a página esperar um banco lento.
  */
 export interface Snapshot {
-  /** `directory.country_version` no momento da cópia: igual à do banco, nada mudou. País sem igrejas não tem. */
+  /** A `version` de `directory_countries` no momento da cópia: igual à do banco, nada mudou. País sem igrejas não tem. */
   version?: string
   /** Momento da cópia, com folga: o que mudou no banco depois dele não está aqui. */
   at: string
