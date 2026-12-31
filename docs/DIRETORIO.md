@@ -394,11 +394,13 @@ São 859 igrejas em 50 países e territórios, conferidas em 30/12/2026; 48 têm
   do bairro no GeoNames; quando não há, a ficha leva `unplaced`.
 - **Lista antiga:** as igrejas da Diocese de Singapura na Indonésia, na Tailândia, no Camboja, no Vietnã e no Laos vêm de uma lista
   de 2020 (Laos, 2022) e levam `listedIn`; as que só estão na base aberta levam `unchecked`.
-- **Segurança:** no Iraque e na Síria a ficha só diz a cidade, e nos campos de refugiados da Tailândia, só o lugar. Líbia e Iêmen
+- **Segurança:** no Iraque a ficha só diz a cidade, e nos campos de refugiados da Tailândia, só o lugar. Líbia e Iêmen
   ficam sem ficha: aparecem na página da província.
 - **Síria e Líbano:** uma igreja em cada um, da página de paróquias da Diocese de Jerusalém (j-diocese.org/parishes-2), lida em 31/12/2026.
   Outra página do mesmo site, de 2020, diz que a de Damasco estava fechada; a de paróquias, atualizada em março de 2026, diz que a
-  congregação árabe seguiu com culto toda semana, sem dar a hora. O ponto de Beirute no mapa da diocese é só o centro da cidade: o da
+  congregação árabe seguiu com culto toda semana, sem dar a hora. A de Damasco é pública e aparece no mapa. Ninguém publica a rua:
+  a página de 2020 e o Facebook da igreja dizem só Jaramana, e o ponto é o do lugar no GeoNames, marcado como aproximado. O mapa da
+  diocese a põe no centro de Damasco, a uns 7 km. O ponto de Beirute no mapa da diocese é só o centro da cidade: o da
   ficha vem do OpenStreetMap.
 - **Jerusalém:** segue a base aberta (país Israel), e a ficha da Catedral de São Jorge diz "East Jerusalem" no bairro.
 - **Chipre:** a ilha inteira, com as igrejas dos dois lados.
