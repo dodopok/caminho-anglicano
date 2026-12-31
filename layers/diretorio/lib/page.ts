@@ -1,5 +1,6 @@
 import { byCountryName, fullDirectory, type Directory, type Item, type Totals } from './directory'
 import { gridPoints, hasManyChurches } from './brief'
+import { mainBooks } from './main-service'
 import { bookFor } from './ordo'
 import { distanceKm } from './geo'
 import { citySlug, type DirectoryRoute } from './routes'
@@ -88,10 +89,10 @@ export function compactChurchPage(page: PageData, lang: Lang): PageData {
   const [church, ...near] = payload.churches
   if (!church) return page
   const directory = fullDirectory(payload, lang)
-  const book = bookFor(directory, church.organization, church.books)?.book
+  const book = bookFor(directory, church.organization, mainBooks(church))?.book
   // Preserva o livro original também quando bookFor prefere outra tradução dele.
   const organization = directory.organizations.get(church.organization)
-  const own = [...(church.books ?? []), ...(organization?.books ?? [])].find((code) => directory.books.has(code))
+  const own = [...mainBooks(church), ...(organization?.books ?? [])].find((code) => directory.books.has(code))
   return {
     ...page,
     totals: { ...totals, cities: [], regions: {}, byOrganization: {} },

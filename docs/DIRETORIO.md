@@ -80,6 +80,8 @@ ela é criada com `origin = 'research'`.
   apagada.
 - **`books`:** o livro de oração que a própria igreja diz usar, pelo código do Ordo. Vale mais que o da
   jurisdição no convite do Ordo. Só entra quando está escrito no site dela.
+- **`mainBook`:** o livro do culto principal, quando a página da igreja diz qual é e os horários não bastam para saber: a
+  St Michael Cornhill só tem culto no meio da semana, todo do livro de 1662. Nas outras, sai dos horários (abaixo, em Inglaterra).
 - **`unplaced`:** não sabemos o ponto, só a cidade ou o departamento. `lat` e `lng` são do centro da
   cidade ou da sede do departamento, porque o banco exige um ponto, mas nem o mapa nem a distância os
   usam: a igreja aparece na lista, depois das outras. `area` guarda o povoado ou o bairro quando a
@@ -170,6 +172,12 @@ da Inglaterra no site: o código do condado é o nome dele em inglês.
 - **Tradição:** só quando a própria igreja usa a palavra para falar de si. Quem se diz da Society, ou sob os
   cuidados dos bispos de Fulham, Richborough, Beverley ou Oswestry, leva `ordination: "deacons"`, com a
   página como fonte.
+- **Livro de 1662:** na Inglaterra, "BCP" e "prayer book" querem dizer o livro de 1662, e muita igreja o usa só às 8h ou no meio da
+  semana. O nome do culto guarda o livro ("Holy Communion, BCP"), e `bcpUse` (`lib/main-service.ts`) diz se ele é o do culto
+  principal: o de domingo entre 9h e 13h que mais se repete no mês, visto semana a semana. Sem culto de manhã, vale o da
+  tarde. Só com o das 8h na lista, ou com todos em BCP numa página que também fala do Common Worship, não afirmamos nada.
+  Um `worship` "traditional" não pode vir só de um culto BCP ocasional (`tests/main-service.test.ts` acusa). Numa amostra
+  sorteada de 73 igrejas lida no A Church Near You em 31/12/2026, a regra acertou 67.
 - **Código postal:** a busca aceita "SW1A", "SW1A 1AA" e põe as igrejas mais perto na frente
   (`BRITISH` em `lib/search.ts`, que vale também na Escócia).
 
@@ -191,7 +199,7 @@ o que a pessoa digita na busca, e o endereço da página sai deles. Mudar um nom
 
 | Campo | O que vale como prova |
 | --- | --- |
-| `worship` | A descrição do culto no site ou nas redes: vestes, incenso, órgão, banda. Um valor por estilo de culto que ela mesma oferece |
+| `worship` | A descrição do culto principal no site ou nas redes: vestes, incenso, órgão, banda. Um valor por estilo de culto que ela mesma oferece. Um culto BCP às 8h ou no meio da semana não diz como é o de domingo |
 | `emphasis`, `tradition` | O que a igreja diz de si. Nunca deduzir pelo nome ou pela foto |
 | `ordination` | Declaração pública, ou mulheres no clero dela |
 | `marriage` | Só declaração pública da própria igreja. Nunca deduzir |

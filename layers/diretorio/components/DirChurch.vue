@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { cityLabel, organizationName, type Item } from '../lib/directory'
+import { mainBooks } from '../lib/main-service'
 import { capitalize } from '../lib/normalize'
 import type { ReportField, ReportTarget } from '../lib/report'
 import { nextService, nowIn, serviceIn, serviceWhen, weeksNote } from '../lib/schedule'
@@ -175,7 +176,7 @@ function shareChurch() {
       </ol>
     </section>
 
-    <DirOrdo v-if="!item.closed" :organization="item.organization" :books="church.books" medium="igreja" :target="target('book')" />
+    <DirOrdo v-if="!item.closed" :organization="item.organization" :books="mainBooks(church)" medium="igreja" :target="target('book')" />
 
     <section v-if="organization">
       <DirSectionTitle :target="target('organization')">{{ t.church.about }}</DirSectionTitle>

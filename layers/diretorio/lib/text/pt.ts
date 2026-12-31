@@ -1,5 +1,6 @@
 import { capitalize } from '../normalize'
 import { inCity, ofCity } from '../portuguese'
+import type { BcpUse } from '../main-service'
 import type { Counts, FaqItem, Pair, Question } from './index'
 
 const thousands = (n: number) => n.toLocaleString('pt-BR')
@@ -419,6 +420,12 @@ export const pt = {
     profileEmpty: 'Ainda não sabemos como é o culto aqui. Você conhece? Conte em uma linha.',
     profileTell: 'Contar como é',
     features: { children: 'Atividade para crianças', access: 'Entrada sem degraus', online: 'Transmissão ao vivo' },
+    bcp: {
+      main: 'O culto principal usa o Livro de Oração Comum de 1662.',
+      sometimes: 'O culto principal de domingo usa o Livro de Oração Comum de 1662 em algumas semanas do mês.',
+      other: 'Alguns cultos usam o Livro de Oração Comum de 1662, mas a igreja não o indica para o principal de domingo.',
+      unclear: 'Alguns cultos usam o Livro de Oração Comum de 1662.',
+    } as Record<BcpUse, string>,
     languages: 'Idiomas do culto',
     call: 'Telefone',
   },
@@ -493,8 +500,8 @@ export const pt = {
   },
   worshipSentences: {
     solemn: 'Culto solene, com vestes, canto e muitas vezes incenso.',
-    traditional: 'Liturgia do livro de oração, com hinos, leituras, sermão e comunhão.',
-    blended: 'Liturgia do livro de oração, com música atual.',
+    traditional: 'Liturgia tradicional, com hinos, leituras, sermão e comunhão.',
+    blended: 'Culto litúrgico, com música atual.',
     informal: 'Louvor com música atual e pouca liturgia.',
   },
   ordination: {
@@ -603,8 +610,8 @@ export const pt = {
         skip: 'Ainda não sei',
         options: [
           { value: 'solemn', label: 'Solene', hint: 'Vestes, incenso, procissão e liturgia cantada' },
-          { value: 'traditional', label: 'Tradicional', hint: 'Livro de oração, hinos, órgão ou piano' },
-          { value: 'blended', label: 'Litúrgico com música atual', hint: 'Livro de oração, com violão ou banda' },
+          { value: 'traditional', label: 'Tradicional', hint: 'Liturgia, hinos, órgão ou piano' },
+          { value: 'blended', label: 'Litúrgico com música atual', hint: 'Liturgia, com violão ou banda' },
           { value: 'informal', label: 'Informal', hint: 'Louvor, conversa e pouca liturgia' },
         ],
       },
