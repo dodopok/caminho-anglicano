@@ -24,7 +24,7 @@ export const serviceSchema = z.union([
 
 const phone = z.string().trim().min(5).max(60)
 const linksSchema = z.object({
-  website: webUrl, instagram: webUrl, facebook: webUrl, youtube: webUrl, spotify: webUrl, phone, whatsapp: phone,
+  website: webUrl, instagram: webUrl, facebook: webUrl, youtube: webUrl, spotify: webUrl, bluesky: webUrl, phone, whatsapp: phone,
 }).partial().strict()
 const nullable = <T extends z.ZodRawShape>(shape: z.ZodObject<T>) =>
   z.object(Object.fromEntries(Object.entries(shape.shape).map(([key, value]) => [key, (value as z.ZodTypeAny).nullable()]))).strict()

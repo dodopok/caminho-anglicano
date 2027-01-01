@@ -1,4 +1,4 @@
-import { changesOf, type Change, type ChurchForm, type Names } from './form'
+import { changesOf, type Change, type ChurchForm, type Names, type Section } from './form'
 import { summaryOf } from './notice'
 import { suggest, type Suggestion } from './suggest'
 import type { InboxItem, PanelCountry, ReportDetails } from './types'
@@ -34,27 +34,29 @@ export function rowText({ lead, items }: InboxRow): { title: string, place: stri
 export interface Report { id: string, at: string, details?: ReportDetails | null }
 /** `change` muda a ficha; `same` diz o que ela já diz; `read` só quem administra pode resolver. */
 export type ReportState = 'change' | 'same' | 'read'
-export interface ReportPart extends Report { changes: Change[], notes: string[], state: ReportState }
+export interface ReportPart extends Report { changes: Change[], notes: string[], open: Section[], state: ReportState }
 
 /** O que cada aviso muda sozinho, para dizer ao lado dele. */
 export function partsOf(from: ChurchForm, reports: Report[], country: PanelCountry | null, names?: Names): ReportPart[] {
   return reports.map((report) => {
-    const { form, notes, understood, twin } = suggest(from, report.details, country)
+    const { form, notes, open, understood, twin, seek } = suggest(from, report.details, country)
     const changes = changesOf(from, form, names)
-    return { ...report, changes, notes, state: changes.length || twin ? 'change' : understood && !notes.length ? 'same' : 'read' }
+    return { ...report, changes, notes, open, state: changes.length || twin || seek ? 'change' : understood && !notes.length ? 'same' : 'read' }
   })
 }
 
 /** Todos os avisos escolhidos numa ficha só, do mais antigo ao mais novo: onde discordam, vale o último. */
 export function combine(from: ChurchForm, parts: ReportPart[], country: PanelCountry | null): Suggestion {
-  const together: Suggestion = { form: structuredClone(from), notes: [], understood: false }
+  const together: Suggestion = { form: structuredClone(from), notes: [], open: [], understood: false }
   const said = new Map<string, { label: string, answers: Set<string> }>()
   for (const part of parts) {
     const next = suggest(together.form, part.details, country)
     together.form = next.form
     together.twin ??= next.twin
+    together.seek ||= next.seek
     together.understood ||= next.understood
     for (const note of next.notes) if (!together.notes.includes(note)) together.notes.push(note)
+    together.open = [...new Set([...together.open, ...next.open])]
     for (const { key, label, after } of part.changes) {
       // Horários somam; os outros campos têm uma resposta só.
       if (key === 'services') continue

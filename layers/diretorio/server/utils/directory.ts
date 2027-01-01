@@ -1,9 +1,10 @@
 import { createClient } from '@supabase/supabase-js'
 import brazilianCities from '../../public/diretorio/cidades/BR.json'
+import { presenceOf, type PresenceIndex } from '../../lib/abroad'
 import { cleanPayload } from '../../lib/clean'
 import { openCountry, patchCountry, storeCountry, type CountryChanges, type StoredCountry } from '../../lib/dataset'
 import { sitemapUrls } from '../../lib/sitemap'
-import { copyWhenSlow, COUNTRIES_FILE, idsFile, shardFile, snapshotFile, unpack, type Snapshot } from '../../lib/snapshot'
+import { copyWhenSlow, COUNTRIES_FILE, idsFile, PRESENCE_FILE, shardFile, snapshotFile, unpack, type Snapshot } from '../../lib/snapshot'
 import type { Church, CityRow, CountryPayload, CountrySummary } from '../../lib/types'
 
 /**
@@ -110,6 +111,9 @@ const readFile = async <T>(file: string): Promise<T | null> => {
 }
 /** O que toda página usa fica aberto enquanto a função viver: lido e montado uma vez só. */
 const keepFile = remember(readFile, { forever: true })
+
+/** A jurisdição em todos os países, como estava no build; sem o arquivo, nenhum. */
+export const getPresence = async (slug: string) => presenceOf((await keepFile(PRESENCE_FILE)) as PresenceIndex | null, slug)
 
 /** O país do build: o índice na memória, e cada parte das fichas lida quando uma página pede. */
 const readSnapshot = remember(

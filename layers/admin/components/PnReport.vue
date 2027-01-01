@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { organizationTopics } from '../lib/profile'
-import { formOf, namesOf } from '../lib/form'
+import { formOf, namesOf, SECTIONS, type Section } from '../lib/form'
 import { combine, partsOf, type Report } from '../lib/group'
 import { KINDS } from '../lib/labels'
 import { noticeOf, sectionOf } from '../lib/notice'
@@ -82,7 +82,11 @@ function onDiscarded(ids: string[]) {
   }
 }
 
+/** Tudo o que a pessoa contou já está na ficha: não há o que publicar, só o que resolver. */
+const settled = computed(() => parts.value.length > 0 && parts.value.every(({ state }) => state === 'same'))
 const section = computed(() => sectionOf(props.item.body, notice.value))
+const editor = useTemplateRef<{ goTo: (section: Section) => Promise<void> }>('editor')
+const openPart = (part: Section) => editor.value?.goTo(part)
 const choosing = ref(false)
 async function choose(slug: string) {
   choosing.value = false
@@ -132,7 +136,7 @@ const siteLink = computed(() => notice.value.url)
       </p>
     </header>
 
-    <PnReports v-if="isOpen && parts.length > 1" v-model="chosen" :parts="parts" @discard="settle?.discard([refOf($event)])" />
+    <PnReports v-if="isOpen && parts.length > 1" v-model="chosen" :parts="parts" @discard="settle?.discard([refOf($event)])" @open="openPart" />
     <PnContact v-for="contact in isOpen && parts.length > 1 ? contacts : []" :key="contact" :contact="contact" :subject="church?.record.name ?? notice.title" :english="notice.english" />
     <section v-if="!isOpen || parts.length <= 1" class="pn-card pn-said">
       <h2 v-if="notice.part && item.kind === 'report'">{{ notice.part }}<small v-if="notice.reason">{{ notice.reason }}</small></h2>
@@ -162,8 +166,10 @@ const siteLink = computed(() => notice.value.url)
       </section>
 
       <template v-if="church && country && suggestion">
-        <ul v-if="suggestion.notes.length" class="pn-notes"><li v-for="note in suggestion.notes" :key="note"><PnIcon name="warning" /><PnText :text="note" /></li></ul>
-        <PnEditor :key="church.id" :church="church" :country="country" :start="suggestion.form" :focus="section && parts.length === 1 ? [section] : []" :inbox="inbox" :source="source" review @saved="settledNow" @dirty="emit('dirty', $event)" />
+        <ul v-if="suggestion.notes.length" class="pn-notes"><li v-for="note in suggestion.notes" :key="note"><PnIcon name="warning" /><PnText :text="note" /></li>
+          <li v-if="suggestion.open.length" class="pn-notes-do"><button v-for="part in suggestion.open" :key="part" type="button" class="bt p3" @click="openPart(part)"><PnIcon name="next" />Abrir {{ SECTIONS[part].label }}</button></li>
+        </ul>
+        <PnEditor ref="editor" :key="church.id" :church="church" :country="country" :start="suggestion.form" :focus="section && parts.length === 1 ? [section] : []" :inbox="inbox" :source="source" :seek-point="suggestion.seek" :idle="settled ? 'A ficha já diz o que a pessoa contou. É só marcar como resolvido.' : undefined" review @saved="settledNow" @dirty="emit('dirty', $event)" />
       </template>
       <PnProfile v-else-if="profile && country" :slug="profile.slug" :country="country" :inbox="refOf(item.id)" :start="organizationTopics(details)" :source="notice.link" @saved="emit('settled', [item.id])" @dirty="emit('dirty', $event)" />
       <section v-else-if="!loading" class="pn-card pn-attach">
@@ -172,7 +178,7 @@ const siteLink = computed(() => notice.value.url)
         <NuxtLink v-if="item.kind === 'message'" :to="`${PANEL_PATH}/igrejas/nova`" class="bt p3"><PnIcon name="plus" />Cadastrar uma igreja</NuxtLink>
       </section>
 
-      <PnSettle ref="settle" :items="pendingRefs" :resolve="item.kind === 'message' ? 'Marcar como resolvida' : undefined" @settled="onDiscarded" />
+      <PnSettle ref="settle" :items="pendingRefs" :done="settled" :resolve="item.kind === 'message' ? 'Marcar como resolvida' : settled ? 'Já está certo, resolver' : undefined" @settled="onDiscarded" />
       <PnSheet :open="choosing" title="Sobre qual igreja?" @close="choosing = false"><PnChurchSearch autofocus :start="item.kind === 'report' ? notice.title : ''" @pick="choose($event.slug)" /></PnSheet>
     </template>
   </div>

@@ -4,12 +4,12 @@ import { answersSchema, newChurchSchema, patchSchema } from '../server/utils/pan
 import { csvCell } from './csv'
 import { changesOf, formOf, newChurchOf, patchOf, problemsOf, revert } from './form'
 import { noticeOf, sectionOf } from './notice'
-import { parsePoint } from './place'
-import { parseServices, parseTimes, parseWeeks, serviceText } from './services'
-import { countryOf, formFromSubmission } from './submission'
+import { isSentence, parsePoint, pickPlace, splitAddress } from './place'
+import { parseServices, namedServices, parseTimes, parseWeeks, serviceText } from './services'
+import { complete, countryOf, formFromSubmission } from './submission'
 import { combine, partsOf, rowsOf, rowText } from './group'
 import { parseLanguages } from './languages'
-import { linkFrom } from './links'
+import { kindFrom, linkFrom } from './links'
 import { suggest } from './suggest'
 import type { InboxItem, PanelCountry, ReportDetails } from './types'
 
@@ -162,6 +162,30 @@ describe('cadastros', () => {
   })
 })
 
+describe('cadastro de igreja que já está no site', () => {
+  const sent = (over: object = {}) => formFromSubmission({ name: 'Missão Santo Agostinho', jurisdiction: 'IEAB', address: 'Rua Zurick, 625, Belo Horizonte - MG, Brasil', schedules: 'domingo, 10:00', website: 'www.exemplo.org/', ...over }, country)
+  const from = formOf(church)
+  it('não propõe nada quando a ficha já diz tudo', () => {
+    const { form, differs } = complete(from, sent())
+    expect([changesOf(from, form), differs]).toEqual([[], []])
+  })
+  it('completa o que falta e soma o horário novo', () => {
+    const { form, differs } = complete(from, sent({ schedules: 'domingo, 10:00\nquarta, 19:30', website: 'https://www.facebook.com/missao' }))
+    expect(changesOf(from, form).map(({ key }) => key)).toEqual(['services', 'links.facebook'])
+    expect([form.services.length, differs]).toEqual([2, []])
+  })
+  it('o que contradiz a ficha espera uma escolha', () => {
+    const other = sent({ website: 'novo.org' })
+    expect(complete(from, other).differs.map(({ key }) => key)).toEqual(['links.website'])
+    expect(changesOf(from, complete(from, other).form)).toEqual([])
+    expect(complete(from, other, new Set(['links.website'])).form.links.website).toBe('https://novo.org')
+  })
+  it('entende o endereço inteiro escrito na linha da rua', () => {
+    const us = { ...country, country: { ...country.country, code: 'US', names: { pt: 'Estados Unidos', en: 'United States' } }, regions: [{ code: 'VT', names: { pt: 'Vermont', en: 'Vermont' } }] } as PanelCountry
+    expect(formFromSubmission({ name: 'x', jurisdiction: 'x', address: '38 Grand Ave., Swanton, VT 05488, Swanton, VT, Estados Unidos', description: 'País: Estados Unidos. Idioma do culto: Inglês.' }, us)).toMatchObject({ address: '38 Grand Ave.', city: 'Swanton', region: 'VT', postalCode: '05488', languages: [] })
+  })
+})
+
 it('a planilha não executa o que alguém escreveu', () => {
   expect(csvCell('=HYPERLINK("x")')).toBe('"\'=HYPERLINK(""x"")"')
   expect(csvCell('+55 31 3413-5855')).toBe('+55 31 3413-5855')
@@ -181,6 +205,9 @@ describe('respostas livres viram sugestão', () => {
     expect(linkFrom('youtube', '@graca')).toBe('https://www.youtube.com/@graca')
     expect(linkFrom('instagram', '@igreja.graca')).toBe('https://www.instagram.com/igreja.graca')
     expect(linkFrom('facebook', 'facebook.com/graca')).toBe('https://facebook.com/graca')
+    expect(linkFrom('bluesky', '@graca.bsky.social')).toBe('https://bsky.app/profile/graca.bsky.social')
+    expect(linkFrom('bluesky', 'graca')).toBe('https://bsky.app/profile/graca.bsky.social')
+    expect(linkFrom('bluesky', 'bsky.app/profile/graca.org')).toBe('https://bsky.app/profile/graca.org')
     expect(linkFrom('website', 'exemplo.org')).toBe('https://exemplo.org')
     expect(linkFrom('website', '@graca')).toBe('')
     expect(linkFrom('instagram', 'procure por graça')).toBe('')
@@ -188,6 +215,86 @@ describe('respostas livres viram sugestão', () => {
   const from = formOf(church)
   const details = (part: string, reason: string, ...answers: Array<[string, string]>): ReportDetails => ({
     version: 1, part: { id: part, label: part }, reason: reason ? { id: reason, label: reason } : null, answers: answers.map(([id, value]) => ({ id, question: id, answer: value, values: [value] })),
+  })
+  describe('jurisdição escrita à mão', () => {
+    const body = (slug: string, acronym: string | undefined, en: string, extra = {}) => ({ slug, acronym, names: { pt: en, en }, answers: {}, ...extra })
+    const here = { ...country, organizations: [
+      ...country.organizations, body('acna', 'ACNA', 'Anglican Church in North America'), body('amia', 'AMiA', 'Anglican Mission in America'), body('apa', 'APA', 'Anglican Province of America'),
+      body('independente', undefined, 'Independent', { independent: true }), body('continuante-independente', undefined, 'Independent Continuing', { independent: true, family: 'continuing' }), body('unconfirmed-us', undefined, 'Church body not confirmed', { independent: true, unconfirmed: true }),
+    ] } as PanelCountry
+    const read = (text: string, organization = 'unconfirmed-us') => suggest({ ...from, organization, diocese: '' }, details('organization', 'switched', ['organization-other', text]), here)
+    it('acha pelo nome ou pela sigla, e as sem jurisdição', () => {
+      expect(['Anglican Mission in America (AMiA)', 'the AMIA', 'Independent parish', 'Non-denominational', 'Independent, part of the Continuum'].map((text) => read(text).form.organization)).toEqual(['amia', 'amia', 'independente', 'independente', 'continuante-independente'])
+      expect(read('AMiA')).toMatchObject({ notes: [], open: [], understood: true })
+    })
+    it('não adivinha quando o texto nega, cita duas ou fala de uma tradição', () => {
+      for (const text of ['Not part of ACNA', 'ACNA or APA', 'Continuing Anglican / traditional anglican/anglocatholic', 'Igreja do bairro']) {
+        const { form, notes, open } = read(text)
+        expect([form.organization, notes.length, open]).toEqual(['unconfirmed-us', 1, ['identity']])
+      }
+      expect(read('Continuing Anglican').notes[0]).toContain('independentes')
+    })
+    it('a independente que se diz continuante já está certa', () => {
+      expect(partsOf({ ...from, organization: 'continuante-independente', diocese: '' }, [{ id: '1', at: '', details: details('organization', 'switched', ['organization-other', 'Continuing Anglican']) }], here)[0]!.state).toBe('same')
+    })
+  })
+  it('lê o nome de cada culto no comentário', () => {
+    expect(namedServices('The Wednesday services should read:\n\n5:30 pm Evening Prayer\n6:00 pm Mass')).toEqual([{ day: 3, time: '17:30', label: 'Evening Prayer' }, { day: 3, time: '18:00', label: 'Mass' }])
+    expect(namedServices('Wednesday Evening Prayer at 5:30 P.M. & Low Mass at 6:00 P.M.')).toEqual([{ day: 3, time: '17:30', label: 'Evening Prayer' }, { day: 3, time: '18:00', label: 'Low Mass' }])
+    expect(namedServices('Quarta: Missa às 19h30', 0)).toEqual([{ day: 3, time: '19:30', label: 'Missa' }])
+    expect(namedServices('There is no longer a 9:00 Mass', 0)).toEqual([])
+    expect(namedServices('Coffee at 9:00', 0)).toEqual([])
+    const week = { ...from, services: [{ day: 3, time: '17:30' }, { day: 3, time: '18:00' }] }
+    const { form, notes } = suggest(week, details('schedule', 'time-missing', ['day', '3'], ['time', '18:00'], ['comment', 'The Wednesday services should read:\n\n5:30 pm Evening Prayer\n6:00 pm Mass']), country)
+    expect([form.services, notes]).toEqual([[{ day: 3, time: '17:30', label: 'Evening Prayer' }, { day: 3, time: '18:00', label: 'Mass' }], []])
+  })
+  it('usa o nome do culto que a pessoa disse', () => {
+    expect(suggest(from, details('schedule', 'time-missing', ['day', '3'], ['time', '07:00'], ['label', 'Morning Prayer']), country).form.services).toContainEqual({ day: 3, time: '07:00', label: 'Morning Prayer' })
+  })
+  it('reconhece a rede de quem marcou "Outra opção"', () => {
+    const url = 'https://bsky.app/profile/graca.bsky.social'
+    expect(kindFrom('Bluesky', 'graca')).toBe('bluesky')
+    expect(kindFrom('', 'https://www.facebook.com/graca')).toBe('facebook')
+    expect(kindFrom('TikTok', 'https://tiktok.com/@graca')).toBeUndefined()
+    const { form, notes } = suggest(from, details('contact', 'contact-missing', ['kind', ''], ['kind-other', 'Bluesky'], ['contact', url]), country)
+    expect([form.links.bluesky, notes]).toEqual([url, []])
+    expect(patchSchema.safeParse({ links: { bluesky: url } }).success).toBe(true)
+  })
+  it('separa o clero escrito em inglês', () => {
+    expect(suggest(from, details('clergy', '', ['clergy', 'Rev. Dr. Emily Stone, Rev. Ron Stone and Rev. Aaron Hill']), country).form.clergy).toEqual(['Rev. Dr. Emily Stone', 'Rev. Ron Stone', 'Rev. Aaron Hill'])
+  })
+
+  describe('endereço', () => {
+    const regions = [['UT', 'Utah'], ['MI', 'Michigan'], ['TX', 'Texas'], ['NY', 'Nova York', 'New York'], ['IL', 'Illinois'], ['MG', 'Minas Gerais'], ['WA', 'Washington']].map(([code, pt, en]) => ({ code, names: { pt, en: en ?? pt } })) as PanelCountry['regions']
+    it('separa rua, cidade, estado e código postal', () => {
+      expect(splitAddress('2141 Porter SW\nWyoming, MI 49509', regions, 'Grand Rapids')).toEqual({ address: '2141 Porter SW', city: 'Wyoming', region: 'MI', postalCode: '49509' })
+      expect(splitAddress('7136 S 1700 E, Cottonwood Heights, UT 84121, USA', regions, 'Salt Lake City')).toEqual({ address: '7136 S 1700 E', city: 'Cottonwood Heights', region: 'UT', postalCode: '84121' })
+      expect(splitAddress('515 S Wheaton Ave Wheaton, IL', regions, 'Wheaton')).toEqual({ address: '515 S Wheaton Ave', city: 'Wheaton', region: 'IL' })
+      expect(splitAddress('1 Main St, New York, New York 10001', regions)).toEqual({ address: '1 Main St', city: 'New York', region: 'NY', postalCode: '10001' })
+      expect(splitAddress('Rua Nova, 10 - Centro, Belo Horizonte - MG, 30140-000', regions, 'Belo Horizonte')).toEqual({ address: 'Rua Nova, 10 - Centro', city: 'Belo Horizonte', region: 'MG', postalCode: '30140-000' })
+      expect(splitAddress('Rua Nova, 10', regions, 'Recife')).toEqual({ address: 'Rua Nova, 10' })
+      expect(splitAddress('Rua Minas Gerais', regions, 'Recife')).toEqual({ address: 'Rua Minas Gerais' })
+      expect(splitAddress('1 Main St, New York', regions, 'New York')).toEqual({ address: '1 Main St', city: 'New York' })
+      expect(splitAddress('12345 Old Mill Rd', regions)).toEqual({ address: '12345 Old Mill Rd' })
+    })
+    it('não toma uma frase por endereço', () => {
+      expect(isSentence('I’m not aware of any church like this around here')).toBe(true)
+      expect(isSentence('We moved to the school at 10 Main St')).toBe(true)
+      expect(isSentence('1313 I Street NW, Washington, DC 20005')).toBe(false)
+      expect(suggest(from, details('place', 'moved', ['address', 'I’m not aware of any church like this around here']), country).form).toEqual(from)
+    })
+    it('ponto errado com o endereço escrito procura o ponto', () => {
+      const read = suggest(from, details('place', 'wrong-pin', ['place', 'Rua Nova, 10, Belo Horizonte - MG']), country)
+      expect([read.seek, read.form.address, read.notes]).toEqual([true, 'Rua Nova, 10', []])
+    })
+    it('só fica com o lugar que é mesmo o endereço', () => {
+      const form = { ...from, address: '7136 S 1700 E', city: 'Cottonwood Heights', postalCode: '84121', lat: 40.76, lng: -111.89, unplaced: false }
+      const right = { lat: 40.62, lng: -111.84, label: '7136 South 1700 East, Cottonwood Heights', city: 'Cottonwood Heights' }
+      expect(pickPlace([{ ...right, label: 'South 1700 East, Cottonwood Heights' }, right], form)).toBe(right)
+      expect(pickPlace([{ ...right, label: '7136 Union Park Avenue, Cottonwood Heights' }], form)).toBeUndefined()
+      expect(pickPlace([{ ...right, approximate: true }], form)).toBeUndefined()
+      expect(pickPlace([{ ...right, city: 'Boise', lat: 43.6, lng: -116.2 }], form)).toBeUndefined()
+    })
   })
   it('não troca a diocese por outra de nome parecido', () => {
     const us = { ...country, dioceses: [{ slug: 'acna-south', organization: 'acna', names: { pt: 'South', en: 'South' } }] } as unknown as PanelCountry

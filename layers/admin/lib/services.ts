@@ -47,6 +47,35 @@ export function parseTimes(text: string): string[] {
 export const sortServices = (services: Service[]) =>
   [...services].sort((a, b) => Number(a.kind === 'note') - Number(b.kind === 'note') || (a.day ?? 9) - (b.day ?? 9) || (a.time ?? '').localeCompare(b.time ?? ''))
 
+const WORSHIP = /\b(mass|masses|missa|prayer|prayers|matins|evensong|vespers|vesperas|compline|completas|eucharist|eucaristia|communion|comunhao|ceia|worship|culto|service|liturgy|liturgia|oracao|benediction|litany|litania)\b/
+/** "Não há mais", "era às 9h": a frase fala do que não vale. */
+const DENIES = /\b(not|no longer|isn t|doesn t|used to|was|were|formerly|instead|nao|era|eram|antes|antigo)\b/
+const CLOCK = /\b\d{1,2}(?:\s*[:h.]\s*[0-5]\d|\s*h(?:oras?|rs?)?\b|(?=\s*[ap]\.?m\b))(?:\s*[ap]\.?\s?m\b\.?)?/gi
+const LONGEST_NAME = 40
+
+/** "5:30 pm Evening Prayer", "Missa às 18h": cultos com o nome, no dia escrito ou em `day`. */
+export function namedServices(text: string, day?: number): Service[] {
+  const services: Service[] = []
+  for (const line of text.split(/[\n;]|\.\s/)) {
+    const words = plain(line).replace(/['’]/g, ' ')
+    const named = DAY_WORDS.filter(([pattern]) => pattern.test(words)).map(([, known]) => known)
+    if (named.length) day = named.length === 1 ? named[0] : undefined
+    if (day === undefined || DENIES.test(words)) continue
+    const clocks = [...line.matchAll(CLOCK)]
+    const tidy = (part = '') => part.replace(/^[\s,:.()–—-]+|[\s,:.()–—-]+$/g, '').replace(/^(?:and|e|&|with|com|for|is|é)\s+/i, '').replace(/\s+(?:at|from|às|as|a|and|e|&)$/i, '').trim()
+    const between = clocks.map(({ index, 0: clock }, at) => tidy(line.slice(index + clock.length, clocks[at + 1]?.index)))
+    const before = clocks.map(({ index }, at) => tidy(line.slice(at ? clocks[at - 1]!.index + clocks[at - 1]![0].length : 0, index)))
+    // O nome vem sempre do mesmo lado da hora: depois dela, se depois da última há um.
+    const names = between.at(-1) && WORSHIP.test(plain(between.at(-1)!)) ? between : before
+    clocks.forEach(({ 0: clock }, at) => {
+      const [time] = parseTimes(clock.replace(/([ap])\.\s?m\b\.?/i, '$1m'))
+      const label = names[at]!.replace(/^(?:(?:on )?(?:sun|mon|tues|wednes|thurs|fri|satur)days?|(?:aos |às |na |no )?(?:domingos?|s[áa]bados?|(?:segunda|ter[çc]a|quarta|quinta|sexta)s?(?:-feiras?)?))\b[\s,:-]*/i, '')
+      if (time && label.length <= LONGEST_NAME && WORSHIP.test(plain(label))) services.push({ day: day!, time, label })
+    })
+  }
+  return services
+}
+
 /** Horários escritos à mão, uma linha ou frase por dia: "Domingos às 9h e 18h; quartas 19h30". */
 export function parseServices(text: string): Service[] {
   const services: Service[] = []

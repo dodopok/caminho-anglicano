@@ -41,6 +41,7 @@ export const LINKS = {
   facebook: { label: 'Facebook', placeholder: 'https://www.facebook.com/' },
   youtube: { label: 'YouTube', placeholder: 'https://www.youtube.com/' },
   spotify: { label: 'Spotify', placeholder: 'https://open.spotify.com/' },
+  bluesky: { label: 'Bluesky', placeholder: 'https://bsky.app/profile/' },
 } as const
 export type LinkKind = keyof typeof LINKS
 

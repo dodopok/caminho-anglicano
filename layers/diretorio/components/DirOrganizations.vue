@@ -10,7 +10,10 @@ const MAX_COMPARED = 3
 const tradition = ref<Tradition | null>(null)
 const compared = ref<string[]>([])
 
-const organizations = computed(() => sortedOrganizations(directory.value))
+/** "Independente" sem nenhuma igreja no país não tem o que explicar. */
+const organizations = computed(() =>
+  sortedOrganizations(directory.value).filter(({ slug, independent }) => !independent || directory.value.totals.byOrganization[slug]),
+)
 const traditions = computed(() => [...new Set(organizations.value.flatMap((organization) => organization.answers.tradition?.value?.flat() ?? []))])
 const shown = computed(() =>
   organizations.value.filter((organization) => !tradition.value || organization.answers.tradition?.value?.flat().includes(tradition.value)),
@@ -55,7 +58,7 @@ function bar<T extends string>(
 const differences = computed(() => {
   return organizations.value.flatMap((organization) => {
     const items = directory.value.dioceseItems.filter((item) => item.organization === organization.slug)
-    const base = { organization: organization.slug }
+    const base = { organizations: [organization.slug] }
     const bars = [
       bar(
         t.organizations.dioceseOrdination,
@@ -71,7 +74,7 @@ const differences = computed(() => {
         t.marriage,
         items,
         (item) => answersOf(item, directory.value).marriage?.value,
-        (value) => (value === 'unknown' ? null : emptyFilters({ ...base, marriage: value })),
+        (value) => (value === 'unknown' ? null : emptyFilters({ ...base, marriages: [value] })),
       ),
     ].filter((entry): entry is Bar => entry !== null)
     return bars.length ? [{ slug: organization.slug, name: organizationName(organization, lang), bars }] : []

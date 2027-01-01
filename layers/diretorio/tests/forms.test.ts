@@ -90,6 +90,12 @@ describe('aviso de erro', () => {
     expect(answers.map((entry) => entry.answer)).toEqual(['Dom 10:00', 'Dom', '11:00', 'Toda semana', 'Estive lá'])
   })
 
+  it('o nome do culto é opcional, e vai no aviso', () => {
+    const values = { day: ['3'], time: ['18:00'], how: ['member'] }
+    expect(missing({ reason: 'time-missing', values })).toEqual([])
+    expect(sent({ reason: 'time-missing', values: { ...values, label: ['Missa'] } }).answers).toContainEqual(expect.objectContaining({ id: 'label', answer: 'Missa' }))
+  })
+
   it('quem não sabe o certo conta o que viu', () => {
     expect(missing({ field: 'address', reason: 'moved', values: { unknown: ['yes'] } })).toEqual(['clue'])
     expect(missing({ field: 'address', reason: 'moved', values: { unknown: ['yes'], clue: ['Placa de aluga-se na porta'] } })).toEqual([])

@@ -3,6 +3,7 @@ import { onFirstTouch, whenIdle } from '../client/idle'
 import { isMany, unpackCountry, type PackedCountry } from '../lib/brief'
 import { createDirectory, fullDirectory, type Directory, type Item } from '../lib/directory'
 import { CHOICE_COOKIES } from '../lib/entry'
+import type { CountryPresence } from '../lib/abroad'
 import type { PageData } from '../lib/page'
 import { newQuiz, restoreQuiz, type QuizState } from '../lib/quiz'
 import { normalize, without } from '../lib/normalize'
@@ -10,7 +11,7 @@ import { countryOfTimezone } from '../lib/timezones'
 import type { PageResponse } from '../lib/response'
 import { DEFAULT_COUNTRY, pathFor, type DirectoryRoute } from '../lib/routes'
 import type { ReportTarget } from '../lib/report'
-import { citiesFrom, filtersToQuery, type Filters, type Place } from '../lib/search'
+import { citiesFrom, filtersToQuery, restoreFilters, type Filters, type Place } from '../lib/search'
 import { itemRoute } from '../lib/seo'
 import { textFor, type Text } from '../lib/text'
 import type { Church, City, CityRow, CountryPayload, CountrySummary, Lang } from '../lib/types'
@@ -119,6 +120,8 @@ export const loadCountry = (code: string) =>
   once(`country-${code}`, async () => unpackCountry(await $fetch<CountryPayload | PackedCountry>(`/api/diretorio/pais/${code}`)))
 /** Uma igreja com tudo, quando o país chegou resumido (`lib/brief.ts`). */
 export const loadChurch = (code: string, slug: string) => once(`church-${code}-${slug}`, () => $fetch<Church>(`/api/diretorio/igreja/${code}/${slug}`))
+/** Uma jurisdição em todos os países. */
+export const loadPresence = (slug: string) => once(`presence-${slug}`, () => $fetch<CountryPresence[]>(`/api/diretorio/jurisdicao/${slug}`))
 export const loadCountries = () => once('countries', () => $fetch<CountrySummary[]>('/api/diretorio/paises'))
 /** O que já chegou nesta visita, sem esperar nem começar um pedido. */
 export const loadedCountry = (code: string) => loaded.get(`country-${code}`) as CountryPayload | undefined
@@ -371,7 +374,8 @@ export interface RecentSearch {
   filters: Filters
 }
 
-export const recentSearches = (code: string) => deviceStorage.read<Record<string, RecentSearch[]>>('recent', {})[code] ?? []
+export const recentSearches = (code: string): RecentSearch[] =>
+  (deviceStorage.read<Record<string, RecentSearch[]>>('recent', {})[code] ?? []).map(({ label, filters }) => ({ label, filters: restoreFilters(filters) }))
 
 function rememberSearch(code: string, typed: string, filters: Filters) {
   const label = typed.trim()

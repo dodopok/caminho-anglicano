@@ -110,7 +110,7 @@ const typed = computed(() => {
 })
 const alternatives = computed(() => (results.value.length || loading.value ? [] : wayOut(filters.value, directory.value, t, lang, saved.value)))
 const withoutTimes = computed(() => (loading.value || directory.value.byDiocese ? 0 : countWithoutTimes(filters.value, directory.value, saved.value)))
-const showWithoutTimes = () => apply((next) => Object.assign(next, { days: [], period: null, withTimes: false } satisfies Partial<Filters>))
+const showWithoutTimes = () => apply((next) => Object.assign(next, { days: [], periods: [], withTimes: false } satisfies Partial<Filters>))
 const nearest = computed(() => results.value.find((result) => result.distance != null))
 const fromHere = computed(() => (place.value ? cityName(place.value.name, lang, place.value.region) : ''))
 
@@ -134,30 +134,33 @@ const missingIn = computed(() =>
 )
 const today = computed(() => new Date(now.value).getDay())
 
+/** As que mais aparecem no que foi buscado e ainda não estão marcadas, para somar mais uma com um toque. */
 const commonOrganizations = computed(() => {
+  const chosen = filters.value.organizations
+  const found = chosen.length ? search({ ...filters.value, organizations: [] }, directory.value, saved.value) : results.value
   const count = new Map<string, number>()
-  for (const { item } of results.value.slice(0, 200)) count.set(item.organization, (count.get(item.organization) ?? 0) + 1)
+  for (const { item } of found.slice(0, 200)) count.set(item.organization, (count.get(item.organization) ?? 0) + 1)
   return [...count.keys()]
-    .filter((slug) => !directory.value.organizations.get(slug)?.independent)
+    .filter((slug) => !chosen.includes(slug) && !directory.value.organizations.get(slug)?.independent)
     .sort((a, b) => count.get(b)! - count.get(a)!)
     .slice(0, 3)
 })
 
 /** Atalhos de um toque; o resto fica na folha de filtros. */
 const quick = computed(() => {
-  const { days, english, withTimes, women, organization } = filters.value
+  const { days, english, withTimes, women } = filters.value
   const list: Array<{ id: string; label: string; icon?: 'heart'; pressed: boolean; toggle: (next: Filters) => void }> = []
   if (directory.value.byDiocese) {
     if (!women) list.push({ id: 'women', label: t.filters.womenYes, pressed: false, toggle: (next) => (next.women = 'yes') })
   } else {
     // Com muita igreja sem horário no país, o atalho mais útil é a jurisdição: as que mais aparecem no que foi buscado.
-    if (!organization && !directory.value.mostTimes)
+    if (!directory.value.mostTimes)
       for (const slug of commonOrganizations.value)
         list.push({
           id: slug,
           label: organizationShort(directory.value.organizations.get(slug), lang),
           pressed: false,
-          toggle: (next) => (next.organization = slug),
+          toggle: (next) => (next.organizations = [...next.organizations, slug]),
         })
     if (directory.value.hasTimes && !days.length) {
       list.push({ id: 'sunday', label: t.filters.sunday, pressed: false, toggle: (next) => (next.days = [0]) })

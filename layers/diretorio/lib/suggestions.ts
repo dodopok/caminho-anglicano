@@ -111,7 +111,7 @@ export function shortcuts(recent: Array<{ label: string; filters: Filters }>, co
       items: recent.map(({ label, filters }) => ({
         icon: 'history',
         label,
-        action: { type: 'search', filters: { ...emptyFilters(), ...filters }, typed: label },
+        action: { type: 'search', filters, typed: label },
       })),
     },
     { title: directory.byDiocese ? t.search.startCities : t.search.topCities, items: startCities(context).map((city) => citySuggestion(city, '', context)) },
@@ -176,9 +176,9 @@ export function typedSuggestions(typed: string, world: WorldContext, context: Su
   const filters = understand(typed, { directory, cities, lang })
   const hasDetail = Boolean(
     filters.days.length ||
-    filters.period ||
-    filters.organization ||
-    filters.tradition ||
+    filters.periods.length ||
+    filters.organizations.length ||
+    filters.traditions.length ||
     filters.english ||
     filters.place?.postalCode ||
     (filters.place && filters.text),

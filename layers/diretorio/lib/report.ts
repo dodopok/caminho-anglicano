@@ -188,6 +188,7 @@ export function questionsFor(draft: ReportDraft, directory: Directory, t: Text, 
     ...(values[id]?.includes(OTHER) ? [{ id: `${id}-other`, label: write, kind: 'text' as const }] : []),
   ]
   const comment: ReportQuestion = { id: 'comment', label: ask.comment, kind: 'long', optional: true }
+  const called: ReportQuestion = { id: 'label', label: ask.label, kind: 'text', placeholder: ask.labelPlaceholder, optional: true }
   const how: ReportQuestion[] = [
     {
       id: 'how',
@@ -255,10 +256,10 @@ export function questionsFor(draft: ReportDraft, directory: Directory, t: Text, 
       return [...how, comment]
     case 'time-changed': {
       const chosen = first('service') ?? (services.length === 1 ? services[0]!.value : undefined)
-      return [pickService('service', ask.which), ...when(chosen?.split(' ')[0]), ...how, comment]
+      return [pickService('service', ask.which), ...when(chosen?.split(' ')[0]), called, ...how, comment]
     }
     case 'time-missing':
-      return [...when(), ...how, comment]
+      return [...when(), called, ...how, comment]
     case 'no-service':
       return [{ ...pickService('ended', ask.ended), max: services.length, hint: services.length > 1 ? ask.all : undefined }, ...how, comment]
     case 'moved':
@@ -296,7 +297,7 @@ export function questionsFor(draft: ReportDraft, directory: Directory, t: Text, 
         comment,
       ]
     case 'switched': {
-      const bodies = sortedOrganizations(directory).filter((entry) => !entry.independent && !entry.network)
+      const bodies = sortedOrganizations(directory).filter((entry) => !entry.unconfirmed && !entry.network)
       const same = first('organization') === item?.organization
       return [
         ...choice('organization', ask.organization, withOther(bodies.map((entry) => ({ value: entry.slug, label: organizationShort(entry, lang) })))),

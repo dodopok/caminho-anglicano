@@ -110,14 +110,19 @@ describe('horários do cadastro', () => {
     // Com poucos horários, "domingo de manhã" não pode esconder as igrejas de que ainda não sabemos a hora.
     const few = createDirectory({ ...brazil, churches: [church(), ...without] }, 'pt')
     const filters = understand('domingo de manhã recife', { directory: few, cities, lang: 'pt' })
-    expect(filters).toMatchObject({ days: [], period: null, text: '', place: { name: 'Recife' } })
+    expect(filters).toMatchObject({ days: [], periods: [], text: '', place: { name: 'Recife' } })
     expect(search(filters, few)).toHaveLength(10)
-    expect(understand('domingo de manhã recife', { directory, cities, lang: 'pt' })).toMatchObject({ days: [0], period: 'morning' })
+    expect(understand('domingo de manhã recife', { directory, cities, lang: 'pt' })).toMatchObject({ days: [0], periods: ['morning'] })
   })
 })
 
 describe('arrumação do cadastro', () => {
   const clean = (over: Parameters<typeof church>[0]) => cleanPayload({ ...brazil, churches: [church(over)] }, [['Recife', 'PE', -8.05, -34.9]]).churches[0]!
+  it('tira a diocese que é de outra jurisdição', () => {
+    const payload = { ...brazil, dioceses: [{ slug: 'iab-recife', organization: 'iab', names: { pt: 'Recife', en: 'Recife' } }] }
+    const diocese = (organization: string) => cleanPayload({ ...payload, churches: [church({ organization, diocese: 'iab-recife' })] }).churches[0]!.diocese
+    expect([diocese('iab'), diocese('ieab')]).toEqual(['iab-recife', undefined])
+  })
 
   it('tira cidade que na verdade é CEP ou sigla', () => {
     expect(clean({ city: 'PE' }).city).toBeUndefined()
