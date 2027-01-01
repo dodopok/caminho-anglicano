@@ -56,7 +56,7 @@ export const en: Text = {
       ],
       [
         'What is an Anglican service like?',
-        'It follows the prayer book: Bible readings, a sermon, the creed, prayers and, on many Sundays, communion. If you have been to a Catholic Mass you will recognise the order. The feel varies a lot, from incense and a choir to guitars and coffee.',
+        'It follows a set order: Bible readings, a sermon, the creed, prayers and, on many Sundays, communion. If you have been to a Catholic Mass you will recognise the order. The feel varies a lot, from incense and a choir to guitars and coffee.',
       ],
       [
         'How long does it last, and what do I wear?',
@@ -417,6 +417,12 @@ export const en: Text = {
     profileEmpty: 'We don’t know yet what worship is like here. Do you? Tell us in a line.',
     profileTell: 'Tell us what it’s like',
     features: { children: 'Something for children', access: 'Step-free entrance', online: 'Live stream' },
+    bcp: {
+      main: 'The main service uses the 1662 Book of Common Prayer.',
+      sometimes: 'The main Sunday service uses the 1662 Book of Common Prayer in some weeks of the month.',
+      other: 'Some services use the 1662 Book of Common Prayer, but the church doesn’t list it for the main Sunday one.',
+      unclear: 'Some services use the 1662 Book of Common Prayer.',
+    },
     languages: 'Languages of worship',
     call: 'Phone',
   },
@@ -493,8 +499,8 @@ export const en: Text = {
   },
   worshipSentences: {
     solemn: 'Solemn worship, with vestments, chant and often incense.',
-    traditional: 'Prayer book liturgy, with hymns, readings, a sermon and communion.',
-    blended: 'Prayer book liturgy, with modern music.',
+    traditional: 'Traditional liturgy, with hymns, readings, a sermon and communion.',
+    blended: 'Set liturgy, with modern music.',
     informal: 'Modern praise songs and little liturgy.',
   },
   ordination: {
@@ -602,8 +608,8 @@ export const en: Text = {
         skip: 'I’m not sure yet',
         options: [
           { value: 'solemn', label: 'Solemn', hint: 'Vestments, incense, procession and sung liturgy' },
-          { value: 'traditional', label: 'Traditional', hint: 'Prayer book, hymns, organ or piano' },
-          { value: 'blended', label: 'Liturgy with modern music', hint: 'Prayer book, with guitar or a band' },
+          { value: 'traditional', label: 'Traditional', hint: 'Set liturgy, hymns, organ or piano' },
+          { value: 'blended', label: 'Liturgy with modern music', hint: 'Set liturgy, with guitar or a band' },
           { value: 'informal', label: 'Informal', hint: 'Praise songs, a relaxed style and little liturgy' },
         ],
       },

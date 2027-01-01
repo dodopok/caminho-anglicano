@@ -94,6 +94,8 @@ export interface Church {
   links?: ChurchLinks
   /** Livros de oração que a própria igreja diz usar. */
   books?: string[]
+  /** O livro do culto principal, quando a página da igreja diz qual é e os horários não bastam para saber (`lib/main-service.ts`). */
+  mainBook?: string
   /** Idiomas do culto, quando a igreja diz quais são. */
   languages?: string[]
   features?: Features

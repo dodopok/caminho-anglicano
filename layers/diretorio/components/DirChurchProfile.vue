@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { Item } from '../lib/directory'
+import { bcpUse } from '../lib/main-service'
 import { languageName } from '../lib/quiz'
 import type { ReportTarget } from '../lib/report'
 import { NEED_FEATURES } from '../lib/types'
 
-/** Como é esta igreja, no que ela mesma diz: culto, ênfase, tradição e o que tem para quem chega. */
+/** Como é esta igreja, no que ela mesma diz: culto, livro, ênfase, tradição e o que tem para quem chega. */
 const props = defineProps<{ item: Item }>()
 const { t, lang } = useDirectory()
 
@@ -12,9 +13,15 @@ const church = computed(() => props.item.church!)
 const answers = computed(() => church.value.answers ?? {})
 const optionLabel = (id: string, value: string) =>
   t.quiz.questions.find((question) => question.id === id)?.options?.find((option) => option.value === value)?.label ?? value
+const bcp = computed(() => bcpUse(church.value))
+const bookSources = computed(() => {
+  const { books, services } = church.value.origins ?? {}
+  return [books ?? services ?? []].flat()
+})
 const lines = computed(() =>
   [
     { label: t.topics.worship, value: answers.value.worship?.value?.[0].map((value) => t.worshipSentences[value]).join(' '), answer: answers.value.worship },
+    { label: t.ordo.book, value: bcp.value && t.church.bcp[bcp.value], answer: { sources: bookSources.value } },
     {
       label: t.topics.emphasis,
       value: answers.value.emphasis?.value?.[0].map((value) => optionLabel('emphasis', value)).join('. '),

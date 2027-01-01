@@ -1,6 +1,7 @@
 import { answersOf, cityLabel, organizationName, organizationShort, sortedOrganizations, type Directory, type Item } from './directory'
 import { distanceKm } from './geo'
 import { capitalize } from './normalize'
+import { mainBooks } from './main-service'
 import { bookFor, bookName } from './ordo'
 import { languageName } from './quiz'
 import { byDay, dayTimes, weeksNote, worshipServices } from './schedule'
@@ -73,7 +74,7 @@ export function currentText({ field, item, organization }: ReportTarget, directo
       return [organizationName(directory.organizations.get(item.organization), lang), item.kind === 'church' && diocese?.names[lang]].filter(Boolean).join(', ')
     }
     case 'book': {
-      const found = item && bookFor(directory, item.organization, item.church?.books)
+      const found = item && bookFor(directory, item.organization, item.church && mainBooks(item.church))
       return found && !found.fit ? bookName(found.book, lang) : ''
     }
     case 'worship':
@@ -321,7 +322,7 @@ export function questionsFor(draft: ReportDraft, directory: Directory, t: Text, 
     case 'unfair':
       return [{ id: 'rewrite', label: ask.rewrite, kind: 'long' }]
     case 'other-book': {
-      const current = item && bookFor(directory, item.organization, item.church?.books)
+      const current = item && bookFor(directory, item.organization, item.church && mainBooks(item.church))
       const books = [...directory.books.values()].filter((book) => current?.fit || book.code !== current?.book.code)
       return [...choice('book', ask.book, withOther(books.map((book) => ({ value: book.code, label: bookName(book, lang) })))), ...how, comment]
     }
